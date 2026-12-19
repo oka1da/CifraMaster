@@ -1436,18 +1436,38 @@
           }
         } else if (state.activeTab === 'Favoritas') {
           const favObj = state.favorites || (typeof loadFavorites === 'function' ? loadFavorites() : { songIds: [], playlistIds: [], queues: [] });
+          const normalizeFavoriteSearch = (value) => String(value || '')
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .toLowerCase()
+            .trim();
+          const favoriteSearchQuery = normalizeFavoriteSearch(state.homeGroupSearchQuery);
+          const matchesFavoriteSearch = (value) => !favoriteSearchQuery
+            || normalizeFavoriteSearch(value).includes(favoriteSearchQuery);
           const favPls = (favObj.playlistIds || [])
             .map(id => state.playlists.find(p => p.id === id))
-            .filter(pl => pl && (!q || (pl.name || '').toLowerCase().includes(q)));
+            .filter(pl => pl && matchesFavoriteSearch(pl.name));
           const favQueues = (favObj.queues || [])
             .map(qItem => {
               const qSongs = (qItem.songIds || []).map(id => state.songs.find(s => s.id === id)).filter(Boolean);
               return qSongs.length ? { queue: qItem, songs: qSongs } : null;
             })
-            .filter(item => item && (!q || (item.queue.name || '').toLowerCase().includes(q)));
+            .filter(item => item && matchesFavoriteSearch(item.queue.name || 'Fila de reprodução'));
           const favSongs = (favObj.songIds || [])
             .map(id => state.songs.find(s => s.id === id))
-            .filter(s => s && (!q || (s.title || '').toLowerCase().includes(q) || (s.artist || '').toLowerCase().includes(q)));
+            .filter(s => s && matchesFavoriteSearch(`${s.title || ''} ${s.artist || ''}`));
+          const favCount = favPls.length + favQueues.length + favSongs.length;
+
+          html += `
+            <section class="section-block">
+              <div class="hub-section-header home-pill-toolbar">
+                <h2>Favoritas <span class="count-badge">${favCount}</span></h2>
+                <label class="home-pill-song-search">
+                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+                  <input type="search" id="home-pill-song-search" value="${escapeHtml(state.homeGroupSearchQuery || '')}" placeholder="Buscar nas favoritas" aria-label="Buscar nas favoritas" autocomplete="off" enterkeyhint="search" />
+                </label>
+              </div>
+            </section>`;
 
           if (favPls.length === 0 && favQueues.length === 0 && favSongs.length === 0) {
             html += `
@@ -1455,8 +1475,8 @@
                 <div class="home-fav-empty-ico" aria-hidden="true">
                   <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
                 </div>
-                <div class="home-fav-empty-title">Nenhuma favorita ainda</div>
-                <p class="home-fav-empty-desc">Use os 3 pontinhos (⋮) em qualquer Setlist, Fila ou Música para adicionar aqui.</p>
+                <div class="home-fav-empty-title">${favoriteSearchQuery ? 'Nenhuma favorita encontrada' : 'Nenhuma favorita ainda'}</div>
+                <p class="home-fav-empty-desc">${favoriteSearchQuery ? 'Tente buscar por outro nome.' : 'Use os 3 pontinhos (⋮) em qualquer Setlist, Fila ou Música para adicionar aqui.'}</p>
               </section>`;
           } else {
             const plPrefsFav = state.playlistPrefs || (typeof loadPlaylistPrefs === 'function' ? loadPlaylistPrefs() : {});
