@@ -421,6 +421,17 @@
 
       if (typeof syncTopOfflineIndicator === 'function') syncTopOfflineIndicator();
       const q = state.searchQuery.trim().toLowerCase();
+      const normalizePillSearch = (value) => String(value || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .toLowerCase()
+        .trim();
+      const pillSearchQuery = normalizePillSearch(state.homeGroupSearchQuery);
+      const renderPillSearchField = (placeholder, ariaLabel) => `
+        <label class="home-pill-song-search">
+          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+          <input type="search" id="home-pill-song-search" value="${escapeHtml(state.homeGroupSearchQuery || '')}" placeholder="${escapeHtml(placeholder)}" aria-label="${escapeHtml(ariaLabel)}" autocomplete="off" enterkeyhint="search" />
+        </label>`;
       const filteredSongs = homeSongs.filter(s => {
         if (!q) return true;
         return (s.title || '').toLowerCase().includes(q) ||
@@ -802,13 +813,14 @@
         const hiddenStageCount = isStageHome
           ? state.playlists.filter(pl => stageHiddenSet.has(pl.id)).length
           : 0;
+        const playlistSearchQuery = state.activeTab === 'Setlists' ? pillSearchQuery : normalizePillSearch(q);
         const filteredPls = state.playlists.filter(pl => {
           if (isStageHome && stageHiddenSet.has(pl.id)) return false;
-          if (!q) return true;
-          if ((pl.name || '').toLowerCase().includes(q)) return true;
+          if (!playlistSearchQuery) return true;
+          if (normalizePillSearch(pl.name).includes(playlistSearchQuery)) return true;
           return pl.songIds.some(id => {
             const s = state.songs.find(x => x.id === id);
-            return s && ((s.title || '').toLowerCase().includes(q) || (s.artist || '').toLowerCase().includes(q));
+            return s && normalizePillSearch(`${s.title || ''} ${s.artist || ''}`).includes(playlistSearchQuery);
           });
         });
 
@@ -1031,8 +1043,17 @@
         const stageHiddenPopupOpen = isStageHome && !!state.stageHiddenPopupOpen && hiddenStagePls.length > 0;
         html += `
           <section class="home-hub-section" aria-label="Setlists">
+            ${showAllPlaylistsTab ? `
+              <div class="hub-section-header home-pill-toolbar">
+                ${renderPillSearchField('Buscar setlist ou música', 'Buscar setlist ou música')}
+                <div class="hub-header-actions">
+                  ${renderPillsLayoutToggleBtn('id="btn-hub-pl-layout-toggle"')}
+                  <button type="button" class="hub-new-amber-btn" id="btn-hub-new-playlist" title="Novo setlist" aria-label="Novo setlist"><svg class="ico-svg ico-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg><span>Novo</span></button>
+                </div>
+              </div>
+            ` : ''}
             <div class="hub-section-header ${isStageHome ? 'is-stage-actions-header' : ''}">
-              ${!isStageHome && state.playlists.length > 0 ? `<h2>Meus setlists <span class="count-badge">${filteredPls.length}</span></h2>` : ''}
+              ${!isStageHome && (state.playlists.length > 0 || showAllPlaylistsTab) ? `<h2>Meus setlists <span class="count-badge">${filteredPls.length}</span></h2>` : ''}
               <div class="hub-header-actions">
                 ${isStageHome ? `
                   <button type="button" class="stage-home-filter-btn ${stageHideMode ? 'is-open' : ''}" id="btn-stage-filter-playlists" title="${stageHideMode ? 'Concluir ocultação' : 'Ocultar setlists nos cards'}" aria-label="Ocultar setlists nos cards" aria-pressed="${stageHideMode ? 'true' : 'false'}">
@@ -1058,8 +1079,10 @@
                     <svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2v10"/><path d="M18.4 6.6a9 9 0 1 1-12.77.04"/></svg>
                   </button>
                 ` : `
-                  ${renderPillsLayoutToggleBtn('id="btn-hub-pl-layout-toggle"')}
-                  <button type="button" class="hub-new-amber-btn" id="btn-hub-new-playlist" title="Novo setlist" aria-label="Novo setlist"><svg class="ico-svg ico-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg><span>Novo</span></button>
+                  ${showAllPlaylistsTab ? '' : `
+                    ${renderPillsLayoutToggleBtn('id="btn-hub-pl-layout-toggle"')}
+                    <button type="button" class="hub-new-amber-btn" id="btn-hub-new-playlist" title="Novo setlist" aria-label="Novo setlist"><svg class="ico-svg ico-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg><span>Novo</span></button>
+                  `}
                 `}
               </div>
             </div>
@@ -1112,7 +1135,7 @@
                   ${topThreePls.length === 0
                     ? (isStageHome && hiddenStageCount > 0
                         ? `<div class="hub-pl-empty stage-pl-all-hidden"><span>Todos os setlists estão ocultos neste modo</span><button type="button" class="stage-pl-filter-action" id="btn-stage-empty-show-all">Mostrar setlists</button></div>`
-                        : `<div class="hub-pl-empty">Nenhum setlist ainda</div>`)
+                        : `<div class="hub-pl-empty">${showAllPlaylistsTab && playlistSearchQuery ? 'Nenhum resultado encontrado.' : 'Nenhum setlist ainda'}</div>`)
                     : `<div class="hub-pl-cards">${topThreePls.map(pl => renderHubMiniCard(pl)).join('')}</div>${remainingPls.length > 0 ? `<div class="hub-pl-extra-collapse ${isPanelOpen ? 'is-open' : ''}" id="hub-pl-extra-collapse" aria-hidden="${isPanelOpen ? 'false' : 'true'}"><div class="hub-pl-extra-inner"><div class="hub-pl-cards hub-pl-extra-cards" id="hub-pl-extra-cards">${remainingPls.map((pl, idx) => renderHubMiniCard(pl, idx)).join('')}</div></div></div>` : ''}`
                   }
                 </div>
@@ -1239,10 +1262,10 @@
           if (activeCustomTab) {
             const cPls = (activeCustomTab.playlistIds || [])
               .map(id => state.playlists.find(p => p.id === id))
-              .filter(pl => pl && (!q || (pl.name || '').toLowerCase().includes(q)));
+              .filter(pl => pl && (!pillSearchQuery || normalizePillSearch(pl.name).includes(pillSearchQuery)));
             const cSongs = (activeCustomTab.songIds || [])
               .map(id => state.songs.find(s => s.id === id))
-              .filter(s => s && (!q || (s.title || '').toLowerCase().includes(q) || (s.artist || '').toLowerCase().includes(q)));
+              .filter(s => s && (!pillSearchQuery || normalizePillSearch(`${s.title || ''} ${s.artist || ''}`).includes(pillSearchQuery)));
             const totalC = cPls.length + cSongs.length;
             const customAllSongIds = [];
             const customSongSeen = new Set();
@@ -1273,13 +1296,20 @@
                   </button>
                 </div>`;
 
+            html += `
+              <section class="section-block">
+                <div class="hub-section-header home-pill-toolbar">
+                  ${renderPillSearchField('Buscar músicas ou setlists', 'Buscar músicas ou setlists')}
+                  <div class="hub-header-actions">${renderPillsLayoutToggleBtn()}</div>
+                </div>
+              </section>`;
+
             if (customAllSongIds.length > 0) html += `
               <div class="home-custom-tab-head">
                 <div class="home-custom-tab-titles">
                   <h2>${escapeHtml(activeCustomTab.name)} <span class="count-badge">${totalC}</span></h2>
                 </div>
                 <div class="home-custom-tab-actions">
-                  ${renderPillsLayoutToggleBtn()}
                   <div class="home-col-plus-wrap">
                     <button type="button" class="home-col-plus-btn" data-col-plus-toggle="custom:${escapeHtml(activeCustomTab.id)}" title="Criar setlist ou fila rápida" aria-label="Criar setlist ou fila rápida" aria-haspopup="menu" aria-expanded="false">
                       <svg class="ico-svg home-col-plus-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
@@ -1322,7 +1352,7 @@
             if (totalC === 0) {
               html += `
                 <section class="home-fav-empty" aria-label="${escapeHtml(activeCustomTab.name)}">
-                  <p class="home-fav-empty-desc">Adicione setlists ou músicas para acessar tudo rapidamente por aqui.</p>
+                  <p class="home-fav-empty-desc">${pillSearchQuery ? 'Nenhum resultado encontrado.' : 'Adicione setlists ou músicas para acessar tudo rapidamente por aqui.'}</p>
                 </section>
                 ${customTabFabHtml}`;
             } else {
@@ -1436,14 +1466,9 @@
           }
         } else if (state.activeTab === 'Favoritas') {
           const favObj = state.favorites || (typeof loadFavorites === 'function' ? loadFavorites() : { songIds: [], playlistIds: [], queues: [] });
-          const normalizeFavoriteSearch = (value) => String(value || '')
-            .normalize('NFD')
-            .replace(/[\u0300-\u036f]/g, '')
-            .toLowerCase()
-            .trim();
-          const favoriteSearchQuery = normalizeFavoriteSearch(state.homeGroupSearchQuery);
+          const favoriteSearchQuery = pillSearchQuery;
           const matchesFavoriteSearch = (value) => !favoriteSearchQuery
-            || normalizeFavoriteSearch(value).includes(favoriteSearchQuery);
+            || normalizePillSearch(value).includes(favoriteSearchQuery);
           const favPls = (favObj.playlistIds || [])
             .map(id => state.playlists.find(p => p.id === id))
             .filter(pl => pl && matchesFavoriteSearch(pl.name));
@@ -1456,16 +1481,12 @@
           const favSongs = (favObj.songIds || [])
             .map(id => state.songs.find(s => s.id === id))
             .filter(s => s && matchesFavoriteSearch(`${s.title || ''} ${s.artist || ''}`));
-          const favCount = favPls.length + favQueues.length + favSongs.length;
 
           html += `
             <section class="section-block">
               <div class="hub-section-header home-pill-toolbar">
-                <label class="home-pill-song-search">
-                  <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
-                  <input type="search" id="home-pill-song-search" value="${escapeHtml(state.homeGroupSearchQuery || '')}" placeholder="Buscar nas favoritas" aria-label="Buscar nas favoritas" autocomplete="off" enterkeyhint="search" />
-                </label>
-                <div class="hub-header-actions">${favCount ? renderPillsLayoutToggleBtn() : ''}</div>
+                ${renderPillSearchField('Buscar nas favoritas', 'Buscar nas favoritas')}
+                <div class="hub-header-actions">${renderPillsLayoutToggleBtn()}</div>
               </div>
             </section>`;
 
@@ -1728,18 +1749,13 @@
             }
             return a.localeCompare(b, 'pt-BR');
           });
-          const normalizeCategorySearch = (value) => String(value || '')
-            .normalize('NFD')
-            .replace(/[\u0300-\u036f]/g, '')
-            .toLowerCase()
-            .trim();
-          const categorySearchQuery = normalizeCategorySearch(state.homeGroupSearchQuery);
+          const categorySearchQuery = pillSearchQuery;
           const isTomTab = state.activeTab === 'Tom';
           const matchingCategorySongs = categorySearchQuery
-            ? allMatchedSongs.filter(s => normalizeCategorySearch(`${s.title || ''} ${s.artist || ''}`).includes(categorySearchQuery))
+            ? allMatchedSongs.filter(s => normalizePillSearch(`${s.title || ''} ${s.artist || ''}`).includes(categorySearchQuery))
             : [];
           const matchingCategoryGroups = categorySearchQuery
-            ? groupNames.filter(grp => normalizeCategorySearch(`${grp} ${isTomTab ? formatKeyDisplay(grp) : grp}`).includes(categorySearchQuery))
+            ? groupNames.filter(grp => normalizePillSearch(`${grp} ${isTomTab ? formatKeyDisplay(grp) : grp}`).includes(categorySearchQuery))
             : [];
           const categorySearchGroupSet = new Set(matchingCategoryGroups);
           matchingCategorySongs.forEach(song => {
@@ -1860,12 +1876,11 @@
             html += `
               <section class="section-block">
                 <div class="hub-section-header home-pill-toolbar">
-                  <h2>${escapeHtml(getTabLabel(state.activeTab))} <span class="count-badge">${categorySearchQuery ? categoryResultSongs.length : groupNames.length}</span></h2>
-                  <label class="home-pill-song-search">
-                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
-                    <input type="search" id="home-pill-song-search" value="${escapeHtml(state.homeGroupSearchQuery || '')}" placeholder="Buscar música ou ${escapeHtml(getTabLabel(state.activeTab).toLocaleLowerCase('pt-BR'))}" aria-label="Filtrar músicas ou ${escapeHtml(getTabLabel(state.activeTab).toLocaleLowerCase('pt-BR'))} em ${escapeHtml(getTabLabel(state.activeTab))}" autocomplete="off" enterkeyhint="search" />
-                  </label>
+                  ${renderPillSearchField(`Buscar música ou ${getTabLabel(state.activeTab).toLocaleLowerCase('pt-BR')}`, `Filtrar músicas ou ${getTabLabel(state.activeTab).toLocaleLowerCase('pt-BR')} em ${getTabLabel(state.activeTab)}`)}
                   <div class="hub-header-actions">${renderPillsLayoutToggleBtn()}</div>
+                </div>
+                <div class="hub-section-header">
+                  <h2>${escapeHtml(getTabLabel(state.activeTab))} <span class="count-badge">${categorySearchQuery ? categoryResultSongs.length : groupNames.length}</span></h2>
                 </div>
                 ${searchResultsHtml}
               </section>`;
