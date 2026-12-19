@@ -7426,6 +7426,79 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   border-bottom: 1px solid var(--divider) !important;
 }
 
+#home-view:not(.is-stage-home) #home-content .home-pill-toolbar {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 8px;
+  width: 100%;
+  min-width: 0;
+  margin: 4px 0 10px;
+}
+
+#home-view:not(.is-stage-home) #home-content .home-pill-toolbar h2 {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+#home-view:not(.is-stage-home) #home-content .home-pill-song-search {
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+  gap: 6px;
+  min-width: 56px;
+  height: 34px;
+  box-sizing: border-box;
+  padding: 0 9px;
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  background: var(--bg-card);
+  color: var(--text-muted);
+}
+
+#home-view:not(.is-stage-home) #home-content .home-pill-song-search svg {
+  flex: 0 0 auto;
+}
+
+#home-view:not(.is-stage-home) #home-content .home-pill-song-search input {
+  flex: 1 1 auto;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  border: 0;
+  outline: 0;
+  background: transparent;
+  box-shadow: none;
+  color: var(--text);
+  font: inherit;
+  font-size: 0.8rem;
+}
+
+#home-view:not(.is-stage-home) #home-content .home-pill-song-search input::placeholder {
+  color: var(--text-muted);
+  opacity: 0.8;
+}
+
+#home-view:not(.is-stage-home) #home-content .home-pill-toolbar .hub-header-actions {
+  flex: 0 0 auto;
+  gap: 4px;
+}
+
+@media (max-width: 360px) {
+  #home-view:not(.is-stage-home) #home-content .home-pill-toolbar {
+    gap: 5px;
+  }
+
+  #home-view:not(.is-stage-home) #home-content .home-pill-song-search {
+    min-width: 48px;
+    padding: 0 6px;
+  }
+
+  #home-view:not(.is-stage-home) #home-content .home-pill-toolbar .hub-header-actions {
+    gap: 2px;
+  }
+}
+
 #home-view:not(.is-stage-home) #home-content .home-cat-grid:not(.pl-cols-2) .home-cat-card:active,
 #home-view:not(.is-stage-home) #home-content .songs-grid.can-cols-2:not(.pl-cols-2) > .song-card:active,
 #home-view:not(.is-stage-home) #home-content .recent-list-card.can-cols-2:not(.pl-cols-2) .recent-card:active,

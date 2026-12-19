@@ -328,6 +328,7 @@
             state.activeTab = nextTab;
             state.selectedHomeStyle = null;
             state.homeGroupFilter = null;
+            state.homeGroupSearchQuery = '';
             if (nextTab === 'Todas') {
               if (typeof popNavTo === 'function') popNavTo('home-tab');
             } else {
@@ -1714,6 +1715,15 @@
             }
             return a.localeCompare(b, 'pt-BR');
           });
+          const normalizeCategorySearch = (value) => String(value || '')
+            .normalize('NFD')
+            .replace(/[\u0300-\u036f]/g, '')
+            .toLowerCase()
+            .trim();
+          const categorySearchQuery = normalizeCategorySearch(state.homeGroupSearchQuery);
+          const matchingCategorySongs = categorySearchQuery
+            ? allMatchedSongs.filter(s => normalizeCategorySearch(`${s.title || ''} ${s.artist || ''}`).includes(categorySearchQuery))
+            : [];
 
           if (state.homeGroupFilter && !grouped[state.homeGroupFilter]) {
             state.homeGroupFilter = null;
@@ -1767,10 +1777,18 @@
             html += `
               <section class="section-block">
                 <div class="hub-section-header home-pill-toolbar">
-                  <h2>${escapeHtml(getTabLabel(state.activeTab))} <span class="count-badge">${groupNames.length}</span></h2>
+                  <h2>${escapeHtml(getTabLabel(state.activeTab))} <span class="count-badge">${categorySearchQuery ? matchingCategorySongs.length : groupNames.length}</span></h2>
+                  <label class="home-pill-song-search">
+                    <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+                    <input type="search" id="home-pill-song-search" value="${escapeHtml(state.homeGroupSearchQuery || '')}" placeholder="Buscar música" aria-label="Filtrar músicas em ${escapeHtml(getTabLabel(state.activeTab))}" autocomplete="off" enterkeyhint="search" />
+                  </label>
                   <div class="hub-header-actions">${renderPillsLayoutToggleBtn()}</div>
                 </div>
-                <div class="home-cat-grid can-cols-2 ${isPillsGrid2 ? 'pl-cols-2' : ''} ${isTomTab ? 'is-key-grid' : ((isTuningTab || state.activeTab === 'Estilo' || state.activeTab === 'Estilos' || state.activeTab === 'Artista') ? 'is-tuning-grid' : '')}">
+                ${categorySearchQuery
+                  ? (matchingCategorySongs.length
+                    ? `<div class="songs-grid can-cols-2 ${isPillsGrid2 ? 'pl-cols-2' : ''}">${matchingCategorySongs.map(s => renderSongCardItem(s, undefined, { showQuickPlus: true })).join('')}</div>`
+                    : '<div class="empty-state">Nenhuma música encontrada.</div>')
+                  : `<div class="home-cat-grid can-cols-2 ${isPillsGrid2 ? 'pl-cols-2' : ''} ${isTomTab ? 'is-key-grid' : ((isTuningTab || state.activeTab === 'Estilo' || state.activeTab === 'Estilos' || state.activeTab === 'Artista') ? 'is-tuning-grid' : '')}">
                   ${groupNames.map(grp => {
                     const list = grouped[grp];
                     const label = state.activeTab === 'Tom' ? formatKeyDisplay(grp) : grp;
@@ -1813,8 +1831,7 @@
                           </button>
                         </div>
                       </div>`;
-                  }).join('')}
-                </div>
+                  }).join('')}</div>`}
               </section>`;
           }
         } else {
@@ -1912,6 +1929,7 @@
           state.activeTab = newTab;
           state.selectedHomeStyle = null;
           state.homeGroupFilter = null;
+          state.homeGroupSearchQuery = '';
           if (newTab === 'Todas') {
             if (typeof popNavTo === 'function') popNavTo('home-tab');
           } else {
@@ -1938,9 +1956,11 @@
           window.homePager.preloadNeighbors((neighborTab) => {
             const savedTab = state.activeTab;
             const savedGroup = state.homeGroupFilter;
+            const savedSearch = state.homeGroupSearchQuery;
             const savedStyle = state.selectedHomeStyle;
             state.activeTab = neighborTab;
             state.homeGroupFilter = null;
+            state.homeGroupSearchQuery = '';
             state.selectedHomeStyle = null;
             let previewHtml = '';
             try {
@@ -1948,6 +1968,7 @@
             } finally {
               state.activeTab = savedTab;
               state.homeGroupFilter = savedGroup;
+              state.homeGroupSearchQuery = savedSearch;
               state.selectedHomeStyle = savedStyle;
             }
             return previewHtml;
@@ -2470,6 +2491,7 @@
           if (!val) return;
           const wasEmpty = !state.homeGroupFilter;
           state.homeGroupFilter = val;
+          state.homeGroupSearchQuery = '';
           if (wasEmpty && typeof pushNav === 'function') pushNav('home-group');
           renderHome({ skipEntryAnim: true });
         };
@@ -2489,8 +2511,27 @@
       if (catBackBtn) {
         catBackBtn.addEventListener('click', () => {
           state.homeGroupFilter = null;
+          state.homeGroupSearchQuery = '';
           if (typeof popNav === 'function') popNav('home-group');
           renderHome({ skipEntryAnim: true });
+        });
+      }
+
+      const categorySearchInput = contentEl.querySelector('#home-pill-song-search');
+      if (categorySearchInput) {
+        categorySearchInput.addEventListener('input', () => {
+          const value = categorySearchInput.value;
+          const selectionStart = categorySearchInput.selectionStart;
+          const selectionEnd = categorySearchInput.selectionEnd;
+          state.homeGroupSearchQuery = value;
+          renderHome({ skipEntryAnim: true });
+          const updatedInput = contentEl.querySelector('#home-pill-song-search');
+          if (updatedInput) {
+            updatedInput.focus({ preventScroll: true });
+            if (Number.isInteger(selectionStart) && Number.isInteger(selectionEnd)) {
+              updatedInput.setSelectionRange(selectionStart, selectionEnd);
+            }
+          }
         });
       }
 

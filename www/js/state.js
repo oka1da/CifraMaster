@@ -876,6 +876,7 @@ Que a flor do campo é o alecrim`
       tabsReorderMode: false,
       homeGroupBy: 'style',
       homeGroupFilter: null,
+      homeGroupSearchQuery: '',
       homeGroupExpanded: false,
       selectedHomeStyle: null,
       playlistsPanelOpen: false,
@@ -1261,11 +1262,13 @@ Que a flor do campo é o alecrim`
         else if (top === 'stage-mode-modal') closeStageModeModal(true);
         else if (top === 'home-group') {
           state.homeGroupFilter = null;
+          state.homeGroupSearchQuery = '';
           if (typeof renderHome === 'function') renderHome({ skipEntryAnim: true });
         }
         else if (top === 'home-tab') {
           state.activeTab = 'Todas';
           state.homeGroupFilter = null;
+          state.homeGroupSearchQuery = '';
           state.selectedHomeStyle = null;
           if (typeof renderHome === 'function') renderHome({ skipEntryAnim: true });
           try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
