@@ -1721,8 +1721,27 @@
             .toLowerCase()
             .trim();
           const categorySearchQuery = normalizeCategorySearch(state.homeGroupSearchQuery);
+          const isTomTab = state.activeTab === 'Tom';
           const matchingCategorySongs = categorySearchQuery
             ? allMatchedSongs.filter(s => normalizeCategorySearch(`${s.title || ''} ${s.artist || ''}`).includes(categorySearchQuery))
+            : [];
+          const matchingToneGroups = categorySearchQuery && isTomTab
+            ? groupNames.filter(grp => normalizeCategorySearch(`${grp} ${formatKeyDisplay(grp)}`).includes(categorySearchQuery))
+            : [];
+          const categorySearchGroupSet = new Set(matchingToneGroups);
+          if (categorySearchQuery && isTomTab) {
+            matchingCategorySongs.forEach(song => {
+              const group = song.key || 'C';
+              if (grouped[group]) categorySearchGroupSet.add(group);
+            });
+          }
+          const categorySearchGroupNames = groupNames.filter(grp => categorySearchGroupSet.has(grp));
+          const categoryResultSongIds = new Set(matchingCategorySongs.map(song => song.id));
+          matchingToneGroups.forEach(grp => {
+            grouped[grp].forEach(song => categoryResultSongIds.add(song.id));
+          });
+          const categoryResultSongs = categorySearchQuery
+            ? allMatchedSongs.filter(song => categoryResultSongIds.has(song.id))
             : [];
 
           if (state.homeGroupFilter && !grouped[state.homeGroupFilter]) {
@@ -1773,65 +1792,71 @@
               </section>`;
           } else {
             const isTuningTab = state.activeTab === 'Afinação';
-            const isTomTab = state.activeTab === 'Tom';
+            const renderCategoryGroupCard = (grp) => {
+              const list = grouped[grp];
+              const label = isTomTab ? formatKeyDisplay(grp) : grp;
+              const suggestName = buildSuggestedPlName(state.activeTab, grp);
+              const durTxt = (typeof formatPlaylistTotalDuration === 'function') ? formatPlaylistTotalDuration(list) : '';
+              const idsCsv = list.map(x => x.id).join(',');
+              let titleHtml = `<span class="home-cat-card-name" data-pl-name-marquee="${escapeHtml(label)}">${escapeHtml(label)}</span>`;
+              if (isTuningTab) {
+                const match = grp.match(/^(.+?)\s*(\([^)]+\))$/);
+                if (match) {
+                  titleHtml = `<span class="home-cat-card-name is-tuning-name">${escapeHtml(match[1])} <span class="home-cat-tuning-notes">${escapeHtml(match[2])}</span></span>`;
+                }
+              }
+              return `
+                <div class="home-cat-card ${isTuningTab ? 'is-tuning-card' : ''} ${isTomTab ? 'is-key-card' : ''}" data-home-group-pick="${escapeHtml(grp)}" role="button" tabindex="0">
+                  ${renderGroupListCoverHtml(list, `${state.activeTab}:${grp}`)}
+                  <div class="home-cat-card-main">
+                    ${titleHtml}
+                    <span class="home-cat-card-sub">${list.length} ${list.length === 1 ? 'cifra' : 'cifras'}${durTxt ? ' · ' + escapeHtml(durTxt) : ''}</span>
+                  </div>
+                  ${renderSongsG2CoversHtml(list)}
+                  <div class="home-cat-actions">
+                    <div class="home-col-plus-wrap">
+                      <button type="button" class="home-col-plus-btn" data-col-plus-toggle="cat:${escapeHtml(state.activeTab)}:${escapeHtml(grp)}" title="Criar setlist ou fila rápida" aria-label="Criar setlist ou fila rápida para ${escapeHtml(label)}" aria-haspopup="menu" aria-expanded="false">
+                        <svg class="ico-svg home-col-plus-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+                      </button>
+                      <div class="song-card-menu home-col-plus-menu view-hidden" data-col-plus-menu="cat:${escapeHtml(state.activeTab)}:${escapeHtml(grp)}" role="menu">
+                        <button type="button" class="song-card-menu-item" data-col-create-setlist="${escapeHtml(idsCsv)}" data-col-label="${escapeHtml(suggestName)}" role="menuitem">
+                          <svg class="ico-svg ico-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15V6"/><path d="M18.5 18a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z"/><path d="M12 12H3"/><path d="M16 6H3"/><path d="M12 18H3"/></svg>
+                          <span>Criar setlist</span>
+                        </button>
+                        <button type="button" class="song-card-menu-item" data-col-create-queue="${escapeHtml(idsCsv)}" data-col-label="${escapeHtml(label)}" role="menuitem">
+                          <svg class="ico-svg ico-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h12"/><path d="M4 12h12"/><path d="M4 18h7"/><path d="M16 15v6"/><path d="M13 18h6"/></svg>
+                          <span>Fila rápida</span>
+                        </button>
+                      </div>
+                    </div>
+                    <button type="button" class="hub-pl-pill-icon hub-pl-rect-play home-col-play-btn" data-col-play-ids="${escapeHtml(idsCsv)}" data-col-play-label="${escapeHtml(label)}" title="Tocar ${escapeHtml(label)}" aria-label="Tocar ${escapeHtml(label)}">
+                      <svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M5.5 5.8c0-1.15 1.25-1.86 2.24-1.28l10.2 6.2c.98.59.98 1.97 0 2.56l-10.2 6.2c-.99.58-2.24-.13-2.24-1.28V5.8z"/></svg>
+                    </button>
+                  </div>
+                </div>`;
+            };
+            const categoryGridClass = `home-cat-grid can-cols-2 ${isPillsGrid2 ? 'pl-cols-2' : ''} ${isTomTab ? 'is-key-grid' : ((isTuningTab || state.activeTab === 'Estilo' || state.activeTab === 'Estilos' || state.activeTab === 'Artista') ? 'is-tuning-grid' : '')}`;
+            const renderCategoryGrid = (groups) => groups.length
+              ? `<div class="${categoryGridClass}">${groups.map(renderCategoryGroupCard).join('')}</div>`
+              : '';
+            const searchResultsHtml = categorySearchQuery
+              ? `${renderCategoryGrid(isTomTab ? categorySearchGroupNames : [])}${categoryResultSongs.length
+                ? `<div class="songs-grid can-cols-2 ${isPillsGrid2 ? 'pl-cols-2' : ''}">${categoryResultSongs.map(s => renderSongCardItem(s, undefined, { showQuickPlus: true })).join('')}</div>`
+                : ''}${!categorySearchGroupNames.length && !categoryResultSongs.length
+                  ? `<div class="empty-state">${isTomTab ? 'Nenhuma música ou tom encontrado.' : 'Nenhuma música encontrada.'}</div>`
+                  : ''}`
+              : renderCategoryGrid(groupNames);
             html += `
               <section class="section-block">
                 <div class="hub-section-header home-pill-toolbar">
-                  <h2>${escapeHtml(getTabLabel(state.activeTab))} <span class="count-badge">${categorySearchQuery ? matchingCategorySongs.length : groupNames.length}</span></h2>
+                  <h2>${escapeHtml(getTabLabel(state.activeTab))} <span class="count-badge">${categorySearchQuery ? categoryResultSongs.length : groupNames.length}</span></h2>
                   <label class="home-pill-song-search">
                     <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
-                    <input type="search" id="home-pill-song-search" value="${escapeHtml(state.homeGroupSearchQuery || '')}" placeholder="Buscar música" aria-label="Filtrar músicas em ${escapeHtml(getTabLabel(state.activeTab))}" autocomplete="off" enterkeyhint="search" />
+                    <input type="search" id="home-pill-song-search" value="${escapeHtml(state.homeGroupSearchQuery || '')}" placeholder="${isTomTab ? 'Buscar música ou tom' : 'Buscar música'}" aria-label="Filtrar ${isTomTab ? 'músicas ou tons' : 'músicas'} em ${escapeHtml(getTabLabel(state.activeTab))}" autocomplete="off" enterkeyhint="search" />
                   </label>
                   <div class="hub-header-actions">${renderPillsLayoutToggleBtn()}</div>
                 </div>
-                ${categorySearchQuery
-                  ? (matchingCategorySongs.length
-                    ? `<div class="songs-grid can-cols-2 ${isPillsGrid2 ? 'pl-cols-2' : ''}">${matchingCategorySongs.map(s => renderSongCardItem(s, undefined, { showQuickPlus: true })).join('')}</div>`
-                    : '<div class="empty-state">Nenhuma música encontrada.</div>')
-                  : `<div class="home-cat-grid can-cols-2 ${isPillsGrid2 ? 'pl-cols-2' : ''} ${isTomTab ? 'is-key-grid' : ((isTuningTab || state.activeTab === 'Estilo' || state.activeTab === 'Estilos' || state.activeTab === 'Artista') ? 'is-tuning-grid' : '')}">
-                  ${groupNames.map(grp => {
-                    const list = grouped[grp];
-                    const label = state.activeTab === 'Tom' ? formatKeyDisplay(grp) : grp;
-                    const suggestName = buildSuggestedPlName(state.activeTab, grp);
-                    const durTxt = (typeof formatPlaylistTotalDuration === 'function') ? formatPlaylistTotalDuration(list) : '';
-                    const idsCsv = list.map(x => x.id).join(',');
-                    let titleHtml = `<span class="home-cat-card-name" data-pl-name-marquee="${escapeHtml(label)}">${escapeHtml(label)}</span>`;
-                    if (isTuningTab) {
-                      const m = grp.match(/^(.+?)\s*(\([^)]+\))$/);
-                      if (m) {
-                        titleHtml = `<span class="home-cat-card-name is-tuning-name">${escapeHtml(m[1])} <span class="home-cat-tuning-notes">${escapeHtml(m[2])}</span></span>`;
-                      }
-                    }
-                    return `
-                      <div class="home-cat-card ${isTuningTab ? 'is-tuning-card' : ''} ${isTomTab ? 'is-key-card' : ''}" data-home-group-pick="${escapeHtml(grp)}" role="button" tabindex="0">
-                        ${renderGroupListCoverHtml(list, `${state.activeTab}:${grp}`)}
-                        <div class="home-cat-card-main">
-                          ${titleHtml}
-                          <span class="home-cat-card-sub">${list.length} ${list.length === 1 ? 'cifra' : 'cifras'}${durTxt ? ' · ' + escapeHtml(durTxt) : ''}</span>
-                        </div>
-                        ${renderSongsG2CoversHtml(list)}
-                        <div class="home-cat-actions">
-                          <div class="home-col-plus-wrap">
-                            <button type="button" class="home-col-plus-btn" data-col-plus-toggle="cat:${escapeHtml(state.activeTab)}:${escapeHtml(grp)}" title="Criar setlist ou fila rápida" aria-label="Criar setlist ou fila rápida para ${escapeHtml(label)}" aria-haspopup="menu" aria-expanded="false">
-                              <svg class="ico-svg home-col-plus-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
-                            </button>
-                            <div class="song-card-menu home-col-plus-menu view-hidden" data-col-plus-menu="cat:${escapeHtml(state.activeTab)}:${escapeHtml(grp)}" role="menu">
-                              <button type="button" class="song-card-menu-item" data-col-create-setlist="${escapeHtml(idsCsv)}" data-col-label="${escapeHtml(suggestName)}" role="menuitem">
-                                <svg class="ico-svg ico-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15V6"/><path d="M18.5 18a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z"/><path d="M12 12H3"/><path d="M16 6H3"/><path d="M12 18H3"/></svg>
-                                <span>Criar setlist</span>
-                              </button>
-                              <button type="button" class="song-card-menu-item" data-col-create-queue="${escapeHtml(idsCsv)}" data-col-label="${escapeHtml(label)}" role="menuitem">
-                                <svg class="ico-svg ico-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h12"/><path d="M4 12h12"/><path d="M4 18h7"/><path d="M16 15v6"/><path d="M13 18h6"/></svg>
-                                <span>Fila rápida</span>
-                              </button>
-                            </div>
-                          </div>
-                          <button type="button" class="hub-pl-pill-icon hub-pl-rect-play home-col-play-btn" data-col-play-ids="${escapeHtml(idsCsv)}" data-col-play-label="${escapeHtml(label)}" title="Tocar ${escapeHtml(label)}" aria-label="Tocar ${escapeHtml(label)}">
-                            <svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M5.5 5.8c0-1.15 1.25-1.86 2.24-1.28l10.2 6.2c.98.59.98 1.97 0 2.56l-10.2 6.2c-.99.58-2.24-.13-2.24-1.28V5.8z"/></svg>
-                          </button>
-                        </div>
-                      </div>`;
-                  }).join('')}</div>`}
+                ${searchResultsHtml}
               </section>`;
           }
         } else {
