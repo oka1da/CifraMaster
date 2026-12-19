@@ -44,6 +44,16 @@
       dl.innerHTML = getStylesList().map(st => `<option value="${escapeHtml(st)}"></option>`).join('');
     }
 
+    function syncHomeCustomTabFabPortal(contentEl) {
+      const homeView = $('home-view');
+      if (!homeView) return;
+      homeView.querySelectorAll(':scope > .home-custom-tab-fab-portal').forEach(fab => fab.remove());
+      const fab = contentEl && contentEl.querySelector('.home-custom-tab-empty-actions');
+      if (!fab) return;
+      fab.classList.add('home-custom-tab-fab-portal');
+      homeView.appendChild(fab);
+    }
+
     function renderHome(opts) {
       updateStyleDatalist();
       const songPlaylistMap = new Map();
@@ -1991,6 +2001,7 @@
           window.homePager.mountHomeQuickQueueBar();
           window.homePager.restoreScrollForTab(state.activeTab);
           bindHomeEvents();
+          syncHomeCustomTabFabPortal(activeSlide);
           window.homePager.preloadNeighbors((neighborTab) => {
             const savedTab = state.activeTab;
             const savedGroup = state.homeGroupFilter;
@@ -2028,6 +2039,7 @@
       contentEl.classList.add('no-entry-anim');
       contentEl.innerHTML = html;
       bindHomeEvents();
+      syncHomeCustomTabFabPortal(contentEl);
       if (reorderMode) bindHomeReorderEvents();
       if (!isStageHome && typeof hydrateSetlistsArtInBackground === 'function') {
         hydrateSetlistsArtInBackground();
