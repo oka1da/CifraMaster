@@ -6212,13 +6212,6 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   caret-color: var(--accent);
 }
 #home-view:not(.is-stage-home) .home-custom-tab-actions .home-col-plus-btn,
-#home-view:not(.is-stage-home) #home-content .home-pill-toolbar .home-col-plus-btn {
-  width: auto !important;
-  padding: 0 6px !important;
-  gap: 5px;
-  font-size: 0.84rem;
-  font-weight: 700;
-}
 #home-view:not(.is-stage-home) .home-custom-tab-fab-add {
   position: fixed;
   right: 16px;
@@ -6249,7 +6242,7 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
 #home-view:not(.is-stage-home) .home-custom-tab-empty-actions {
   position: fixed;
   right: 16px;
-  bottom: 8px;
+  bottom: calc(68px + env(safe-area-inset-bottom));
   z-index: 65;
   display: flex;
   flex-direction: column;

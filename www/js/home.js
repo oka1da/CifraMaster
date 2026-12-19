@@ -1316,7 +1316,6 @@
                   <div class="home-col-plus-wrap">
                     <button type="button" class="home-col-plus-btn" data-col-plus-toggle="custom:${escapeHtml(activeCustomTab.id)}" title="Criar setlist ou fila rápida" aria-label="Criar setlist ou fila rápida" aria-haspopup="menu" aria-expanded="false">
                       <svg class="ico-svg home-col-plus-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
-                      <span class="home-col-plus-label">Criar</span>
                     </button>
                     <div class="song-card-menu home-col-plus-menu view-hidden" data-col-plus-menu="custom:${escapeHtml(activeCustomTab.id)}" role="menu">
                       <button type="button" class="song-card-menu-item" data-col-create-setlist="${escapeHtml(customIdsCsv)}" data-col-label="${escapeHtml(activeCustomTab.name)}" role="menuitem">
