@@ -1688,6 +1688,7 @@
           };
 
           const grouped = {};
+          const songGroupNames = new Map();
           for (const s of allMatchedSongs) {
             let grpKey = (s.style || 'Outros').trim() || 'Outros';
             if (state.activeTab === 'Afinação') {
@@ -1702,6 +1703,7 @@
             }
             if (!grouped[grpKey]) grouped[grpKey] = [];
             grouped[grpKey].push(s);
+            songGroupNames.set(s.id, grpKey);
           }
 
           const groupNames = Object.keys(grouped).sort((a, b) => {
@@ -1725,19 +1727,17 @@
           const matchingCategorySongs = categorySearchQuery
             ? allMatchedSongs.filter(s => normalizeCategorySearch(`${s.title || ''} ${s.artist || ''}`).includes(categorySearchQuery))
             : [];
-          const matchingToneGroups = categorySearchQuery && isTomTab
-            ? groupNames.filter(grp => normalizeCategorySearch(`${grp} ${formatKeyDisplay(grp)}`).includes(categorySearchQuery))
+          const matchingCategoryGroups = categorySearchQuery
+            ? groupNames.filter(grp => normalizeCategorySearch(`${grp} ${isTomTab ? formatKeyDisplay(grp) : grp}`).includes(categorySearchQuery))
             : [];
-          const categorySearchGroupSet = new Set(matchingToneGroups);
-          if (categorySearchQuery && isTomTab) {
-            matchingCategorySongs.forEach(song => {
-              const group = song.key || 'C';
-              if (grouped[group]) categorySearchGroupSet.add(group);
-            });
-          }
+          const categorySearchGroupSet = new Set(matchingCategoryGroups);
+          matchingCategorySongs.forEach(song => {
+            const group = songGroupNames.get(song.id);
+            if (group) categorySearchGroupSet.add(group);
+          });
           const categorySearchGroupNames = groupNames.filter(grp => categorySearchGroupSet.has(grp));
           const categoryResultSongIds = new Set(matchingCategorySongs.map(song => song.id));
-          matchingToneGroups.forEach(grp => {
+          matchingCategoryGroups.forEach(grp => {
             grouped[grp].forEach(song => categoryResultSongIds.add(song.id));
           });
           const categoryResultSongs = categorySearchQuery
@@ -1840,10 +1840,10 @@
               ? `<div class="${categoryGridClass}">${groups.map(renderCategoryGroupCard).join('')}</div>`
               : '';
             const searchResultsHtml = categorySearchQuery
-              ? `${renderCategoryGrid(isTomTab ? categorySearchGroupNames : [])}${categoryResultSongs.length
+              ? `${renderCategoryGrid(categorySearchGroupNames)}${categoryResultSongs.length
                 ? `<div class="songs-grid can-cols-2 ${isPillsGrid2 ? 'pl-cols-2' : ''}">${categoryResultSongs.map(s => renderSongCardItem(s, undefined, { showQuickPlus: true })).join('')}</div>`
                 : ''}${!categorySearchGroupNames.length && !categoryResultSongs.length
-                  ? `<div class="empty-state">${isTomTab ? 'Nenhuma música ou tom encontrado.' : 'Nenhuma música encontrada.'}</div>`
+                  ? '<div class="empty-state">Nenhum resultado encontrado.</div>'
                   : ''}`
               : renderCategoryGrid(groupNames);
             html += `
@@ -1852,7 +1852,7 @@
                   <h2>${escapeHtml(getTabLabel(state.activeTab))} <span class="count-badge">${categorySearchQuery ? categoryResultSongs.length : groupNames.length}</span></h2>
                   <label class="home-pill-song-search">
                     <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
-                    <input type="search" id="home-pill-song-search" value="${escapeHtml(state.homeGroupSearchQuery || '')}" placeholder="${isTomTab ? 'Buscar música ou tom' : 'Buscar música'}" aria-label="Filtrar ${isTomTab ? 'músicas ou tons' : 'músicas'} em ${escapeHtml(getTabLabel(state.activeTab))}" autocomplete="off" enterkeyhint="search" />
+                    <input type="search" id="home-pill-song-search" value="${escapeHtml(state.homeGroupSearchQuery || '')}" placeholder="Buscar música ou ${escapeHtml(getTabLabel(state.activeTab).toLocaleLowerCase('pt-BR'))}" aria-label="Filtrar músicas ou ${escapeHtml(getTabLabel(state.activeTab).toLocaleLowerCase('pt-BR'))} em ${escapeHtml(getTabLabel(state.activeTab))}" autocomplete="off" enterkeyhint="search" />
                   </label>
                   <div class="hub-header-actions">${renderPillsLayoutToggleBtn()}</div>
                 </div>
