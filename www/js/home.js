@@ -904,7 +904,7 @@
           const durTxt = (plShowDuration && cnt > 0 && typeof formatPlaylistTotalDuration === 'function') ? formatPlaylistTotalDuration(plSongs) : '';
           const durClean = durTxt ? durTxt.replace(/^~\s*/, '') : '';
           const songsWord = cnt === 1 ? 'música' : 'músicas';
-          const summaryTxt = isStageHome || !showAllPlaylistsTab
+          const summaryTxt = isStageHome
             ? (cnt > 0 ? (durClean ? `${cnt} ${songsWord} • ${durClean}` : `${cnt} ${songsWord}`) : '0 músicas')
             : durClean;
           const isActivePl = !!(activePlSession && activePlSession.playlistId === pl.id);
@@ -976,9 +976,7 @@
                 <span class="hub-pl-mini-summary" title="${escapeHtml(summaryTxt)}">
                   ${isStageHome
                     ? `<span class="stage-summary-count stage-summary-marquee" data-pl-name-marquee="${escapeHtml(`${cnt} ${songsWord}`)}">${cnt} ${songsWord}</span>${durTxt ? `<span class="stage-summary-dur stage-summary-marquee" data-pl-name-marquee="${escapeHtml(durTxt)}">${escapeHtml(durTxt)}</span>` : ''}`
-                    : (showAllPlaylistsTab
-                        ? (durClean ? `<span class="hub-pl-meta-inline"><span class="hub-pl-meta-dur">${escapeHtml(durClean)}</span>${offlineMetaHtml}</span>` : '')
-                        : `<span class="hub-pl-meta-inline"><span class="hub-pl-meta-count">${cnt} ${songsWord}</span>${durClean ? `<span class="hub-pl-meta-sep" aria-hidden="true"> · </span><span class="hub-pl-meta-dur">${escapeHtml(durClean)}</span>` : ''}${offlineMetaHtml}</span>`)
+                    : (durClean ? `<span class="hub-pl-meta-inline"><span class="hub-pl-meta-dur">${escapeHtml(durClean)}</span>${offlineMetaHtml}</span>` : '')
                   }
                 </span>
                 ${!isStageHome
