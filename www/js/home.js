@@ -1461,11 +1461,11 @@
           html += `
             <section class="section-block">
               <div class="hub-section-header home-pill-toolbar">
-                <h2>Favoritas <span class="count-badge">${favCount}</span></h2>
                 <label class="home-pill-song-search">
                   <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
                   <input type="search" id="home-pill-song-search" value="${escapeHtml(state.homeGroupSearchQuery || '')}" placeholder="Buscar nas favoritas" aria-label="Buscar nas favoritas" autocomplete="off" enterkeyhint="search" />
                 </label>
+                <div class="hub-header-actions">${favCount ? renderPillsLayoutToggleBtn() : ''}</div>
               </div>
             </section>`;
 
@@ -1490,12 +1490,6 @@
             const decoFavSvg = `<span class="hub-pl-deco" aria-hidden="true"><svg class="hub-pl-deco-guitar" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m20.5 3.5-5.8 5.8"/><path d="M18.6 2.6 21.4 5.4"/><path d="M14.7 9.3a4 4 0 0 0-5.4 1.1c-.7 1-.9 2-1.8 2.9-.9.9-2.2.7-3.2 1.7a3.8 3.8 0 0 0 0 5.4 3.8 3.8 0 0 0 5.4 0c1-1 .8-2.3 1.7-3.2.9-.9 1.9-1.1 2.9-1.8a4 4 0 0 0 1.1-5.4Z"/><circle cx="9.2" cy="14.8" r="1.1"/></svg></span>`;
             const listFallbackFav = `<div class="hub-pl-art-card is-fallback" aria-hidden="true"><span class="hub-pl-art-fallback-ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m20.5 3.5-5.8 5.8"/><path d="M18.6 2.6 21.4 5.4"/><path d="M14.7 9.3a4 4 0 0 0-5.4 1.1c-.7 1-.9 2-1.8 2.9-.9.9-2.2.7-3.2 1.7a3.8 3.8 0 0 0 0 5.4 3.8 3.8 0 0 0 5.4 0c1-1 .8-2.3 1.7-3.2.9-.9 1.9-1.1 2.9-1.8a4 4 0 0 0 1.1-5.4Z"/><circle cx="9.2" cy="14.8" r="1.1"/></svg></span></div>`;
 
-            const favToggleNeeded = { done: false };
-            const takeFavToggle = () => {
-              if (favToggleNeeded.done) return '';
-              favToggleNeeded.done = true;
-              return renderPillsLayoutToggleBtn();
-            };
             if (favPls.length > 0) {
               const favPlCardsHtml = favPls.map(pl => {
                 const plSongs = (pl.songIds || []).map(id => state.songs.find(s => s.id === id)).filter(Boolean);
@@ -1572,7 +1566,6 @@
                 <section class="home-hub-section home-fav-section" aria-label="Setlists favoritos">
                   <div class="hub-section-header">
                     <h2>Setlists favoritos <span class="count-badge">${favPls.length}</span></h2>
-                    <div class="hub-header-actions">${takeFavToggle()}</div>
                   </div>
                   <div class="playlists-hub-card can-cols-2 pl-layout-${plLayoutFav} ${isPillsGrid2 ? 'pl-cols-2' : ''} ${!plShowCoverFav ? 'pl-no-cover' : ''}">
                     <div class="playlists-hub-main">
@@ -1622,7 +1615,6 @@
                 <section class="home-hub-section home-fav-section" aria-label="Filas favoritas">
                   <div class="hub-section-header">
                     <h2>Filas favoritas <span class="count-badge">${favQueues.length}</span></h2>
-                    ${!favToggleNeeded.done ? `<div class="hub-header-actions">${takeFavToggle()}</div>` : ''}
                   </div>
                   <div class="recent-list-card can-cols-2 ${isPillsGrid2 ? 'pl-cols-2' : ''}">
                     <div class="recent-strip">${favQueuesHtml}</div>
@@ -1637,7 +1629,6 @@
                   <div class="hub-section-header">
                     <h2>Músicas favoritas <span class="count-badge">${favSongs.length}</span></h2>
                     <div class="hub-header-actions">
-                      ${takeFavToggle()}
                       <div class="home-col-plus-wrap">
                         <button type="button" class="home-col-plus-btn" data-col-plus-toggle="fav-songs" title="Criar setlist ou fila" aria-label="Criar setlist ou fila com músicas favoritas" aria-haspopup="menu" aria-expanded="false">
                           <svg class="ico-svg home-col-plus-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
