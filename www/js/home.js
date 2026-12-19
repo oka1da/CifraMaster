@@ -1302,16 +1302,7 @@
               <section class="section-block">
                 <div class="hub-section-header home-pill-toolbar">
                   ${renderPillSearchField('Buscar músicas ou setlists', 'Buscar músicas ou setlists')}
-                  <div class="hub-header-actions">${renderPillsLayoutToggleBtn()}</div>
-                </div>
-              </section>`;
-
-            if (customAllSongIds.length > 0) html += `
-              <div class="home-custom-tab-head">
-                <div class="home-custom-tab-titles">
-                  <h2>${escapeHtml(activeCustomTab.name)}</h2>
-                </div>
-                <div class="home-custom-tab-actions">
+                  <div class="hub-header-actions">
                   <div class="home-col-plus-wrap">
                     <button type="button" class="home-col-plus-btn" data-col-plus-toggle="custom:${escapeHtml(activeCustomTab.id)}" title="Criar setlist ou fila rápida" aria-label="Criar setlist ou fila rápida" aria-haspopup="menu" aria-expanded="false">
                       <svg class="ico-svg home-col-plus-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
@@ -1333,6 +1324,7 @@
                       <svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M5.5 5.8c0-1.15 1.25-1.86 2.24-1.28l10.2 6.2c.98.59.98 1.97 0 2.56l-10.2 6.2c-.99.58-2.24-.13-2.24-1.28V5.8z"/></svg>
                     </button>
                   ` : ''}
+                  ${renderPillsLayoutToggleBtn()}
                   <div class="recent-menu-wrap custom-tab-menu-wrap">
                     <button type="button" class="recent-kebab-btn" id="btn-custom-tab-kebab" title="Opções da seção" aria-label="Opções da seção" aria-haspopup="menu" aria-expanded="false">
                       <svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none"/><circle cx="12" cy="19" r="1.5" fill="currentColor" stroke="none"/></svg>
@@ -1349,7 +1341,7 @@
                     </div>
                   </div>
                 </div>
-              </div>`;
+              </section>`;
 
             if (totalC === 0) {
               html += `
@@ -2244,7 +2236,9 @@
       if (btnCustomTabKebab && customTabKebabMenu) {
         btnCustomTabKebab.addEventListener('click', (e) => {
           e.stopPropagation();
-          const secTitle = contentEl.querySelector('.home-custom-tab-titles h2')?.textContent?.trim() || 'Opções da seção';
+          const activeCustomId = String(state.activeTab || '').startsWith('custom:') ? String(state.activeTab).slice(7) : '';
+          const activeCustomTab = (Array.isArray(state.customTabs) ? state.customTabs : []).find(tab => tab && tab.id === activeCustomId);
+          const secTitle = activeCustomTab ? activeCustomTab.name : 'Opções da seção';
           if (typeof openContextSheetFromMenu === 'function') {
             btnCustomTabKebab.setAttribute('aria-expanded', 'true');
             openContextSheetFromMenu(customTabKebabMenu, { title: secTitle }, () => {
@@ -2261,25 +2255,25 @@
           const cid = btn.dataset.renameCustomTab;
           const target = (Array.isArray(state.customTabs) ? state.customTabs : []).find(t => t && t.id === cid);
           if (!target) return;
-          const headTitles = contentEl.querySelector('.home-custom-tab-titles');
-          if (!headTitles) return;
-          const h2 = headTitles.querySelector('h2');
-          if (!h2) return;
+          const toolbar = contentEl.querySelector('.home-pill-toolbar');
+          const searchField = toolbar && toolbar.querySelector('.home-pill-song-search');
+          const actions = toolbar && toolbar.querySelector('.hub-header-actions');
+          if (!toolbar || !searchField || !actions) return;
           const inp = document.createElement('input');
           inp.type = 'text';
           inp.className = 'home-custom-tab-rename-input';
           inp.value = target.name || '';
           inp.maxLength = 28;
           inp.setAttribute('aria-label', 'Renomear seção');
-          h2.style.display = 'none';
-          headTitles.appendChild(inp);
+          searchField.classList.add('view-hidden');
+          toolbar.insertBefore(inp, actions);
           let done = false;
           const finishRename = (commit) => {
             if (done) return;
             done = true;
             const clean = (inp.value || '').trim();
             inp.remove();
-            h2.style.display = '';
+            searchField.classList.remove('view-hidden');
             if (commit && clean && clean !== target.name) {
               target.name = clean;
               if (typeof saveCustomTabs === 'function') saveCustomTabs(false);
