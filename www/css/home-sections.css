@@ -6242,7 +6242,7 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
 #home-view:not(.is-stage-home) .home-custom-tab-empty-actions {
   position: fixed;
   right: 16px;
-  bottom: calc(68px + env(safe-area-inset-bottom));
+  bottom: calc(90px + env(safe-area-inset-bottom));
   z-index: 65;
   display: flex;
   flex-direction: column;
