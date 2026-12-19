@@ -1877,9 +1877,6 @@
                   ${renderPillSearchField(`Buscar música ou ${getTabLabel(state.activeTab).toLocaleLowerCase('pt-BR')}`, `Filtrar músicas ou ${getTabLabel(state.activeTab).toLocaleLowerCase('pt-BR')} em ${getTabLabel(state.activeTab)}`)}
                   <div class="hub-header-actions">${renderPillsLayoutToggleBtn()}</div>
                 </div>
-                <div class="hub-section-header">
-                  <h2>${escapeHtml(getTabLabel(state.activeTab))}</h2>
-                </div>
                 ${searchResultsHtml}
               </section>`;
           }
