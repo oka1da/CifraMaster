@@ -3535,6 +3535,45 @@ body.pl-menu-active .hub-pl-mini-name-track {
   width: 100%;
   min-width: 0;
 }
+.rep-scoped-section {
+  padding: 0 var(--pad);
+}
+.rep-scoped-section-title {
+  padding: 12px 0 6px;
+  color: var(--text-muted);
+  font-size: 0.74rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+.rep-favorite-row {
+  width: 100%;
+  min-height: 54px;
+  border: 0;
+  border-bottom: 1px solid var(--home-oled-divider, var(--border));
+  background: transparent;
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  text-align: left;
+  cursor: pointer;
+}
+.rep-favorite-row-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.92rem;
+  font-weight: 700;
+}
+.rep-favorite-row-meta {
+  flex-shrink: 0;
+  color: var(--text-muted);
+  font-size: 0.76rem;
+}
 
 /* ==========================================================================
    ETAPA 39: BOTÃO "+ FILA" NO REPERTÓRIO SEM SETLIST + POP-UP REDONDO

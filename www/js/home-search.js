@@ -316,6 +316,15 @@
       function getActiveSearchScope() {
         const homeView = $('home-view');
         if (!homeView || !homeView.classList.contains('is-repertoire-searching')) return null;
+        const activeTabEl = document.querySelector('#home-tabs-primary-row .tab-pill.active');
+        const activeTab = activeTabEl ? activeTabEl.dataset.tab : (state.activeTab || '');
+        if (activeTab === 'Favoritas') {
+          return {
+            type: 'favorites',
+            label: 'Favoritas',
+            placeholder: 'Buscar nas favoritas...'
+          };
+        }
         if (homeSearchMode === 'artist' && homeSelectedArtist) {
           const cleanName = cleanArtistDisplayName(homeSelectedArtist.name) || homeSelectedArtist.name;
           return {
@@ -402,6 +411,7 @@
         $('home-search-backdrop').classList.remove('view-hidden');
         $('home-cancel-search').classList.remove('view-hidden');
         $('home-search').setAttribute('aria-expanded', 'true');
+        syncHomeSearchPlaceholder();
         if ($('btn-home-search')) $('btn-home-search').classList.add('active');
         if ($('btn-home-dock-home')) $('btn-home-dock-home').classList.remove('active');
         if (!wasSearching && typeof pushNav === 'function') {
@@ -2185,7 +2195,63 @@
         let bodyHtml = '';
         let countText = '';
 
-        if (scope.type === 'style-artists') {
+        if (scope.type === 'favorites') {
+          const favObj = state.favorites || (typeof loadFavorites === 'function'
+            ? loadFavorites()
+            : { songIds: [], playlistIds: [], queues: [] });
+          const filteredPlaylists = (favObj.playlistIds || [])
+            .map(id => state.playlists.find(pl => pl && pl.id === id))
+            .filter(pl => pl && matchesScopedTokens(pl.name || '', qNorm));
+          const filteredQueues = (favObj.queues || [])
+            .filter(qItem => qItem && matchesScopedTokens(qItem.name || 'Fila de reprodução', qNorm));
+          const filteredSongs = (favObj.songIds || [])
+            .map(id => state.songs.find(s => s && s.id === id))
+            .filter(s => s && matchesScopedTokens(`${s.title || ''} ${s.artist || ''}`, qNorm));
+
+          homeScopedSongsItems = filteredSongs;
+          homeScopedArtistsItems = [];
+          const total = filteredPlaylists.length + filteredQueues.length + filteredSongs.length;
+          countText = total ? `${total} ${total === 1 ? 'favorita' : 'favoritas'}` : '';
+
+          const sections = [];
+          if (filteredPlaylists.length) {
+            sections.push(`
+              <div class="rep-scoped-section">
+                <div class="rep-scoped-section-title">Setlists</div>
+                ${filteredPlaylists.map(pl => `
+                  <button type="button" class="rep-favorite-row" data-act="scoped-favorite-playlist" data-id="${escapeHtml(pl.id)}">
+                    <span class="rep-favorite-row-name">${escapeHtml(pl.name)}</span>
+                    <span class="rep-favorite-row-meta">${(pl.songIds || []).length} ${(pl.songIds || []).length === 1 ? 'música' : 'músicas'}</span>
+                  </button>
+                `).join('')}
+              </div>
+            `);
+          }
+          if (filteredQueues.length) {
+            sections.push(`
+              <div class="rep-scoped-section">
+                <div class="rep-scoped-section-title">Filas</div>
+                ${filteredQueues.map(qItem => `
+                  <button type="button" class="rep-favorite-row" data-act="scoped-favorite-queue" data-id="${escapeHtml(qItem.id)}">
+                    <span class="rep-favorite-row-name">${escapeHtml(qItem.name || 'Fila de reprodução')}</span>
+                    <span class="rep-favorite-row-meta">${(qItem.songIds || []).length} ${(qItem.songIds || []).length === 1 ? 'música' : 'músicas'}</span>
+                  </button>
+                `).join('')}
+              </div>
+            `);
+          }
+          if (filteredSongs.length) {
+            sections.push(`
+              <div class="rep-scoped-section">
+                <div class="rep-scoped-section-title">Músicas</div>
+                ${homeOnlineRowsHtml(filteredSongs, false, false, 80, 0, 'scoped-song')}
+              </div>
+            `);
+          }
+          bodyHtml = total
+            ? sections.join('')
+            : `<div class="rep-popup-empty">Nenhuma favorita encontrada para “${escapeHtml(rawQuery)}”.</div>`;
+        } else if (scope.type === 'style-artists') {
           const allArt = buildScopedArtistPool(scope);
           const filtered = allArt.filter(a => matchesScopedTokens(a.name, qNorm));
           homeScopedArtistsItems = filtered;
@@ -2260,7 +2326,7 @@
           const currentMatches = scope.type === 'style-artists'
             ? homeScopedArtistsItems.length
             : homeScopedSongsItems.length;
-          if (!isFromFocus && query.length >= 2 && (scope.type === 'artist-songs' || currentMatches < 6)) {
+          if (!isFromFocus && scope.type !== 'favorites' && query.length >= 2 && (scope.type === 'artist-songs' || currentMatches < 6)) {
             queueHomeScopedRemoteLookup(scope, query, false);
           }
           return;
@@ -2481,6 +2547,25 @@ function initHomeSearchListeners() {
           if (act === 'scoped-close') {
             $('home-search').blur();
             closeHomeScopedSearchOverlay(true, false);
+          } else if (act === 'scoped-favorite-playlist') {
+            const pl = state.playlists.find(p => p && p.id === el.dataset.id);
+            if (!pl) return;
+            $('home-search').blur();
+            closeHomeScopedSearchOverlay(true, 'replace');
+            if (typeof openPlaylistViewModal === 'function') openPlaylistViewModal(pl.id);
+          } else if (act === 'scoped-favorite-queue') {
+            const qItem = state.favorites && Array.isArray(state.favorites.queues)
+              ? state.favorites.queues.find(q => q && q.id === el.dataset.id)
+              : null;
+            if (!qItem) return;
+            $('home-search').blur();
+            closeHomeScopedSearchOverlay(true, 'replace');
+            if (typeof openPlaylistViewModal === 'function') {
+              openPlaylistViewModal(typeof QUEUE_PLAYLIST_ID !== 'undefined' ? QUEUE_PLAYLIST_ID : '__queue__', {
+                queueItem: qItem,
+                fromRecent: false
+              });
+            }
           } else if (act === 'scoped-artist-card') {
             const art = homeScopedArtistsItems[parseInt(el.dataset.idx, 10)];
             if (!art) return;
@@ -2552,7 +2637,9 @@ function initHomeSearchListeners() {
             const qNow = ($('home-search').value || '').trim();
             if (qNow) {
               renderHomeScopedSearchOverlay();
-              queueHomeScopedRemoteLookup(scope, qNow, true);
+              if (scope.type !== 'favorites') {
+                queueHomeScopedRemoteLookup(scope, qNow, true);
+              }
             }
             return;
           }
