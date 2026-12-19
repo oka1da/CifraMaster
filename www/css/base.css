@@ -1,0 +1,536 @@
+    /* Fonte monoespaçada embutida 100% offline (Roboto Mono variable 400-700) */
+    @font-face {
+      font-family: "Roboto Mono";
+      font-style: normal;
+      font-weight: 100 700;
+      font-display: swap;
+      src: url("../fonts/roboto-mono-latin-ext.woff2") format("woff2");
+      unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C0, U+2113, U+2C60-2C7F, U+A720-A7FF;
+    }
+    @font-face {
+      font-family: "Roboto Mono";
+      font-style: normal;
+      font-weight: 100 700;
+      font-display: swap;
+      src: url("../fonts/roboto-mono-latin.woff2") format("woff2");
+      unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+    }
+
+    /* === NOVO SISTEMA DE TEMAS — MODO ESCURO (4 MODELOS BASEADOS NO NOVO VISUAL) ===
+       REGRA: --chord-color, --lyrics-color e --hover-tint permanecem neutros e fixos
+       em todos os temas para NUNCA alterar cifras, acordes, intro ou solo. */
+    :root,
+    [data-theme="dark"],
+    [data-theme="dark"][data-theme-variant="obsidian"] {
+      --background-color: #121212;
+      --surface-color: #212121;
+      --surface-pressed: #2B2B2B;
+      --bg: var(--background-color);
+      --home-oled-bg: var(--background-color);
+      --bg-card: var(--surface-color);
+      --home-oled-card: var(--surface-color);
+      --bg-elev: var(--surface-color);
+      --home-oled-elev: var(--surface-color);
+      --border: #FFFFFF1F;
+      --divider: #FFFFFF1F;
+      --text: #FFFFFF;
+      --text-muted: #B3B3B3;
+      --accent: #f59e0b;
+      --accent-hover: #fbbf24;
+      --accent-fg: #09090b;
+      --accent-soft: rgba(245, 158, 11, 0.14);
+      --accent-border: rgba(245, 158, 11, 0.46);
+      --accent-glow: rgba(245, 158, 11, 0.17);
+      --danger: #ef4444;
+      --success: #22c55e;
+      --chord-color: #f59e0b;
+      --lyrics-color: #e5e7eb;
+      --hover-tint: rgba(255, 255, 255, 0.08);
+      --shadow: 0 14px 36px rgba(0, 0, 0, 0.62);
+      --mono: "Roboto Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Courier New", monospace;
+      --sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    }
+
+    [data-theme="dark"][data-theme-variant="amoled"] {
+      --bg: #000000;
+      --bg-card: #0e0e11;
+      --bg-elev: #17171b;
+      --border: rgba(255, 255, 255, 0.11);
+      --divider: rgba(255, 255, 255, 0.09);
+      --text: #ffffff;
+      --text-muted: #b4bac6;
+      --chord-color: #f59e0b;
+      --lyrics-color: #e5e7eb;
+      --hover-tint: rgba(255, 255, 255, 0.08);
+      --shadow: 0 16px 40px rgba(0, 0, 0, 0.78);
+    }
+
+    [data-theme="dark"][data-theme-variant="suave"] {
+      --bg: #14151a;
+      --bg-card: #1c1e25;
+      --bg-elev: #252832;
+      --border: rgba(255, 255, 255, 0.09);
+      --divider: rgba(255, 255, 255, 0.07);
+      --text: #f1f2f6;
+      --text-muted: #b7bcc9;
+      --chord-color: #f59e0b;
+      --lyrics-color: #e5e7eb;
+      --hover-tint: rgba(255, 255, 255, 0.08);
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.44);
+    }
+
+    [data-theme="dark"][data-theme-variant="noturno"] {
+      --bg: #0e131b;
+      --bg-card: #151c27;
+      --bg-elev: #1d2635;
+      --border: rgba(226, 232, 240, 0.10);
+      --divider: rgba(226, 232, 240, 0.08);
+      --text: #f0f4f8;
+      --text-muted: #acb8cb;
+      --chord-color: #f59e0b;
+      --lyrics-color: #e5e7eb;
+      --hover-tint: rgba(255, 255, 255, 0.08);
+      --shadow: 0 14px 36px rgba(0, 0, 0, 0.54);
+    }
+
+    /* === MODO CLARO (3 MODELOS LIMPOS BASEADOS NO NOVO VISUAL) === */
+    [data-theme="light"],
+    [data-theme="light"][data-theme-variant="claro"] {
+      --bg: #f5f5f7;
+      --bg-card: #ffffff;
+      --bg-elev: #ebebef;
+      --border: rgba(15, 23, 42, 0.10);
+      --divider: rgba(15, 23, 42, 0.08);
+      --text: #14151a;
+      --text-muted: #5b606e;
+      --accent: #d97706;
+      --accent-hover: #b45309;
+      --accent-fg: #ffffff;
+      --accent-soft: rgba(217, 119, 6, 0.12);
+      --accent-border: rgba(217, 119, 6, 0.42);
+      --accent-glow: rgba(217, 119, 6, 0.12);
+      --chord-color: #d97706;
+      --lyrics-color: #2c2e36;
+      --hover-tint: rgba(15, 23, 42, 0.06);
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.10);
+    }
+
+    [data-theme="light"][data-theme-variant="areia"] {
+      --bg: #f5f1ea;
+      --bg-card: #fcfaf6;
+      --bg-elev: #ebe4d8;
+      --border: rgba(44, 37, 29, 0.11);
+      --divider: rgba(44, 37, 29, 0.08);
+      --text: #231f1a;
+      --text-muted: #6b6257;
+      --chord-color: #d97706;
+      --lyrics-color: #2c2e36;
+      --hover-tint: rgba(15, 23, 42, 0.06);
+      --shadow: 0 10px 28px rgba(44, 37, 29, 0.10);
+    }
+
+    [data-theme="light"][data-theme-variant="nuvem"] {
+      --bg: #ebedf2;
+      --bg-card: #f7f8fa;
+      --bg-elev: #e0e3eb;
+      --border: rgba(15, 23, 42, 0.11);
+      --divider: rgba(15, 23, 42, 0.08);
+      --text: #111827;
+      --text-muted: #4b5563;
+      --chord-color: #d97706;
+      --lyrics-color: #2c2e36;
+      --hover-tint: rgba(15, 23, 42, 0.06);
+      --shadow: 0 10px 28px rgba(15, 23, 42, 0.10);
+    }
+
+    .ico-svg {
+      width: 16px;
+      height: 16px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+      display: inline-block;
+      vertical-align: middle;
+    }
+    .ico-svg-sm { width: 14px; height: 14px; }
+    .ico-svg-lg { width: 18px; height: 18px; }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    /* Sem destaque azul ao tocar/clicar */
+    * { -webkit-tap-highlight-color: transparent; }
+    :is(button, a, summary, label, select, [role="button"], [role="option"], [tabindex]):focus { outline: none; }
+    :is(button, a, summary, [role="button"], [role="option"], [tabindex]):focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+    :is(button, a, summary, [role="button"], [role="option"], [tabindex]):focus:not(:focus-visible) { outline: none; }
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+      -webkit-text-size-adjust: 100%;
+      text-size-adjust: 100%;
+    }
+
+    .view-hidden { display: none !important; }
+
+    button, input, select, textarea {
+      font-family: inherit;
+      color: inherit;
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 0.9rem;
+      font-weight: 500;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: background 0.15s, border-color 0.15s, transform 0.1s;
+    }
+    button:hover { border-color: var(--accent); }
+    button:active { transform: scale(0.97); }
+    button:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+    .btn-primary {
+      background: var(--accent-fill, var(--accent-soft));
+      color: var(--accent);
+      border-color: color-mix(in srgb, var(--accent) 42%, var(--border));
+      font-weight: 700;
+      box-shadow: none;
+    }
+    .btn-primary:hover {
+      background: var(--accent-fill, var(--accent-soft));
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    [data-theme="light"] .btn-primary {
+      background: var(--accent-fill, var(--accent-soft));
+      border-color: color-mix(in srgb, var(--accent) 38%, var(--border));
+      color: var(--accent);
+    }
+    .btn-danger { color: var(--danger); border-color: rgba(239, 68, 68, 0.35); }
+    .btn-danger:hover { background: rgba(239, 68, 68, 0.12); border-color: var(--danger); }
+    .btn-ghost { background: transparent; border-color: transparent; }
+    .btn-ghost:hover { background: var(--accent-soft); border-color: transparent; }
+    .btn-sm { padding: 5px 10px; font-size: 0.8rem; border-radius: 8px; }
+    .btn-icon { width: 38px; height: 38px; padding: 0; }
+
+    /* SELO DISCRETO DE STATUS OFFLINE */
+    .offline-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      font-size: 0.72rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .offline-badge::before {
+      content: "";
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--accent);
+      flex-shrink: 0;
+    }
+
+    /* === IMPRESSÃO / EXPORTAÇÃO LIMPA EM PDF === */
+    #cm-print-sheet {
+      display: none;
+    }
+    @media print {
+      @page {
+        margin: 14mm 14mm 16mm;
+      }
+      html, body {
+        height: auto !important;
+        background: #ffffff !important;
+        color: #111111 !important;
+        overflow: visible !important;
+        -webkit-print-color-adjust: exact;
+        print-color-adjust: exact;
+      }
+      body > *:not(#cm-print-sheet) {
+        display: none !important;
+      }
+      #cm-print-sheet {
+        display: block !important;
+        background: #ffffff !important;
+        color: #111111 !important;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      }
+      .cm-print-song {
+        page-break-after: always;
+        break-after: page;
+      }
+      .cm-print-song:last-child {
+        page-break-after: auto;
+        break-after: auto;
+      }
+      .cm-print-head {
+        border-bottom: 1.5px solid #222222;
+        padding-bottom: 6px;
+        margin-bottom: 10px;
+      }
+      .cm-print-title {
+        font-size: 16pt;
+        font-weight: 800;
+        color: #000000;
+        margin: 0;
+        line-height: 1.2;
+      }
+      .cm-print-meta {
+        font-size: 9.5pt;
+        color: #444444;
+        margin-top: 3px;
+        font-weight: 600;
+      }
+      .cm-print-note {
+        font-size: 9pt;
+        color: #333333;
+        background: #f3f4f6;
+        border-left: 3px solid #111111;
+        padding: 4px 8px;
+        margin: 6px 0 10px;
+      }
+      .cm-print-body {
+        font-family: "Roboto Mono", ui-monospace, Consolas, "Courier New", monospace;
+        font-size: 10pt;
+        line-height: 1.55;
+        white-space: pre-wrap;
+        word-break: break-word;
+        color: #111111;
+      }
+      .cm-print-body.is-two-col {
+        column-count: 2;
+        column-gap: 24px;
+        column-rule: 1px solid #d4d4d8;
+        font-size: 9pt;
+      }
+      .cm-print-chord-line {
+        font-weight: 800;
+        color: #000000;
+        margin-top: 6px;
+        line-height: 1.2;
+      }
+      .cm-print-section {
+        font-weight: 800;
+        color: #111111;
+        background: #eceef2;
+        display: inline-block;
+        padding: 1px 6px;
+        border-radius: 4px;
+        margin: 8px 0 3px;
+        font-size: 9pt;
+      }
+      .cm-print-lyric-line {
+        color: #222222;
+        min-height: 1.1em;
+      }
+    }
+
+
+
+/* ==========================================================================
+   ETAPA 18: REMOVE SELEÇÃO/DESTAQUE PRESO EM MENUS E BOTÕES APÓS TOQUE
+   Evita que :hover ou :focus fiquem acesos ao abrir e fechar menus no celular.
+   ========================================================================== */
+button:focus:not(:focus-visible),
+[role="button"]:focus:not(:focus-visible),
+[role="menuitem"]:focus:not(:focus-visible) {
+  outline: none;
+  box-shadow: none;
+}
+
+@media (hover: none), (pointer: coarse) {
+  /* Dock inferior e cabeçalho da Home */
+  #home-view:not(.is-stage-home) .home-dock .dock-item:not(.active):hover,
+  .home-dock .dock-item:not(.active):hover {
+    background: transparent !important;
+    color: var(--text-muted) !important;
+  }
+  #home-view:not(.is-stage-home) .btn-header-theme:hover {
+    border-color: var(--home-oled-border) !important;
+    background: var(--home-oled-card) !important;
+    color: var(--text-muted) !important;
+  }
+  .btn-header-account:hover {
+    border-color: var(--accent-border) !important;
+    background: var(--accent-soft) !important;
+  }
+
+  /* Menu lateral (#side-drawer) */
+  #side-drawer .drawer-item:hover {
+    background: transparent !important;
+    color: var(--text) !important;
+  }
+  #side-drawer .drawer-item:hover .ico-svg {
+    color: var(--text-muted) !important;
+  }
+  #side-drawer #btn-close-drawer:hover {
+    background: transparent !important;
+    color: var(--text-muted) !important;
+  }
+
+  /* Menus de 3 pontinhos (Setlists, Músicas, Tela de Setlist) */
+  .hub-pl-more-btn:not([aria-expanded="true"]):hover,
+  .pl-view-row-more-btn:not([aria-expanded="true"]):hover,
+  .song-menu-btn:not([aria-expanded="true"]):hover,
+  .hub-icon-btn:hover {
+    background: transparent !important;
+    color: var(--text-muted) !important;
+  }
+  .hub-pl-more-menu.is-portal .hub-pl-more-item:not(.is-active):not(.is-danger):hover,
+  .song-card-menu-item:not(.danger):hover {
+    background: transparent !important;
+    color: var(--text) !important;
+  }
+  .hub-pl-more-menu.is-portal .hub-pl-more-item:not(.is-active):not(.is-danger):hover .ico-svg {
+    color: var(--text-muted) !important;
+  }
+  .hub-pl-more-menu.is-portal .hub-pl-more-item.is-danger:hover,
+  .song-card-menu-item.danger:hover {
+    background: transparent !important;
+  }
+
+  /* Botões + Fila, Ver mais, ações de modais e configurações */
+  #home-view:not(.is-stage-home) .hub-pl-rect-queue:hover,
+  #home-view:not(.is-stage-home) .hub-pl-queue-btn:hover {
+    background: var(--home-oled-elev) !important;
+    border-color: var(--home-oled-border) !important;
+    color: var(--text) !important;
+  }
+  .pl-view-act-btn:not(.is-primary):not(.is-danger):hover,
+  .pl-play-pop-btn:not(.is-primary):hover,
+  #account-modal .acc-sec-btn:not(.btn-danger):hover,
+  .recent-queue-edit-btn:hover {
+    background: var(--bg-card) !important;
+    border-color: var(--border) !important;
+    color: var(--text) !important;
+  }
+  .pl-view-edit-btn:not(.is-editing):hover {
+    background: var(--bg-card) !important;
+    border-color: var(--border) !important;
+    color: var(--text) !important;
+  }
+  #home-view:not(.is-stage-home) .playlists-hub-card .playlists-hub-more-btn:hover,
+  .hub-new-amber-btn:hover {
+    background: transparent !important;
+  }
+
+  /* Evita hover/foco travado e colorido em todo o app e nos cards do leitor após o toque */
+  button:focus:not(:focus-visible),
+  a:focus:not(:focus-visible),
+  label:focus:not(:focus-visible) {
+    outline: none !important;
+    box-shadow: none !important;
+  }
+  .adjust-nav-row:not(.is-primary):hover,
+  .adjust-group-card .adjust-inner-nav:hover,
+  .adjust-expand-head:hover,
+  .adjust-vis-card-row:not(.is-disabled) .adjust-vis-row-head:hover,
+  .adjust-head-btn:hover,
+  .ctrl-pop-icon:hover {
+    background: transparent !important;
+    border-color: transparent !important;
+    color: var(--text) !important;
+  }
+  .adjust-tool-tile:not(.is-active):hover,
+  .adjust-pill-btn:hover,
+  .adjust-zoom-btn:hover,
+  .adjust-eye-btn:hover,
+  .ctrl-pop-act:hover,
+  .scroll-speed-step-btn:hover:not(:disabled),
+  .hub-pl-pill-icon:not(.active):not(.danger):hover,
+  .btn-sm:not(.btn-primary):not(.btn-danger):hover {
+    background: var(--bg-card) !important;
+    border-color: var(--border) !important;
+    color: var(--text) !important;
+  }
+  .adjust-toggle-chip:not(.is-active):hover {
+    background: var(--bg-elev) !important;
+    border-color: var(--border) !important;
+    color: var(--text-muted) !important;
+  }
+  .dock-btn:not(.active):hover,
+  .reader-dock button:not(.active):hover,
+  .btn-icon:not(.active):hover {
+    background: transparent !important;
+    color: var(--text-muted) !important;
+  }
+}
+
+/* ==========================================================================
+   ACABAMENTO LIMPO: REMOVE BORDAS DE BOTÕES, CARDS E MENUS
+   ========================================================================== */
+button:not(.cfg-color-dot):not(.font-swatch-btn):not(.font-swatch-custom),
+.btn-primary,
+.btn-sm,
+.btn-icon,
+.cfg-group,
+.cfg-cat-btn,
+.cfg-mode-seg,
+.cfg-mode-btn,
+.cfg-bg-card,
+.cfg-font-chip,
+.cfg-seg-btn,
+.modal-box,
+.drawer-item,
+.ctrl-pop,
+.ctrl-pill-btn,
+.ctrl-pop-chip,
+.ctrl-pop-act,
+.ctrl-pop-restore,
+.pl-view-act-btn,
+.pl-mode-btn,
+.queue-picker-done-btn,
+.queue-v2-add-more-btn,
+.sqq-sheet,
+.sqq-song-row,
+.sqq-add-btn,
+.home-qq-toggle-btn,
+.hub-pl-mini-card,
+.hub-pl-pill-icon,
+.hub-pl-rect-play,
+.hub-pl-rect-queue,
+.hub-pl-queue-btn,
+.loose-song-queue-btn,
+.recent-song-queue-btn,
+.song-card-queue-btn,
+.song-card,
+.recent-list-card,
+.loose-hub-card,
+.mode-pill-btn,
+.auto-opt-pill,
+.font-target-pill,
+.adjust-uni-pill,
+.adjust-tool-tile,
+.adjust-toggle-chip,
+.adjust-hide-scope-btn,
+.adjust-nav-row,
+.tuner-card,
+.metro-card,
+.metro-play-btn,
+.metro-seg-pill,
+.tuner-string-btn {
+  border-color: transparent !important;
+}

@@ -1,0 +1,6181 @@
+    /* HOME VIEW */
+    #home-view {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .home-header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: var(--bg);
+      border-bottom: 1px solid var(--border);
+      padding: calc(12px + env(safe-area-inset-top)) 16px 10px;
+      backdrop-filter: blur(10px);
+    }
+
+    .header-top {
+      max-width: 1100px;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+    }
+    .header-brand-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .header-brand-row .brand {
+      justify-content: flex-start;
+    }
+    .header-right-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      justify-content: flex-end;
+    }
+    .btn-header-theme,
+    .btn-header-action {
+      width: 38px;
+      height: 38px;
+      padding: 0;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: border-color 0.15s, background 0.15s, color 0.15s, transform 0.12s;
+    }
+    .btn-header-theme:hover,
+    .btn-header-action:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .btn-header-theme svg {
+      width: 18px;
+      height: 18px;
+      stroke: currentColor;
+      fill: none;
+      display: block;
+    }
+    /* PÍLULA COMPACTA DO MODO PALCO NO TOPO */
+    .header-stage-pill {
+      height: 38px;
+      display: inline-flex;
+      align-items: stretch;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      overflow: hidden;
+      flex-shrink: 0;
+      transition: border-color 0.16s ease, background 0.16s ease;
+    }
+    .header-stage-pill.is-on {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .header-stage-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 0 10px 0 12px;
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 700;
+      line-height: 1;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+    }
+    .header-stage-pill.is-on .header-stage-toggle {
+      color: var(--accent);
+    }
+    .header-stage-toggle:hover {
+      background: var(--hover-tint);
+      border-color: transparent;
+    }
+    .header-stage-toggle:active {
+      transform: none;
+      background: var(--accent-soft);
+    }
+    .header-stage-pill .stage-status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      border: 1.6px solid var(--text-muted);
+      background: transparent;
+      flex-shrink: 0;
+      transition: background 0.16s ease, border-color 0.16s ease;
+    }
+    .header-stage-pill.is-on .stage-status-dot {
+      border-color: var(--accent);
+      background: var(--accent);
+    }
+    .header-stage-cfg {
+      width: 34px;
+      padding: 0;
+      border: 0;
+      border-left: 1px solid var(--border);
+      border-radius: 0;
+      background: transparent;
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+    }
+    .header-stage-cfg svg {
+      width: 15px;
+      height: 15px;
+      display: block;
+    }
+    .header-stage-pill.is-on .header-stage-cfg {
+      border-left-color: var(--accent);
+      color: var(--accent);
+    }
+    .header-stage-cfg:hover {
+      background: var(--hover-tint);
+      color: var(--accent);
+      border-color: transparent;
+      border-left-color: var(--border);
+    }
+    .header-stage-pill.is-on .header-stage-cfg:hover {
+      border-left-color: var(--accent);
+    }
+    .header-stage-cfg:active {
+      transform: scale(0.94);
+    }
+    @media (max-width: 360px) {
+      .header-stage-toggle {
+        padding: 0 8px 0 10px;
+        gap: 5px;
+        font-size: 0.73rem;
+      }
+      .header-stage-cfg {
+        width: 30px;
+      }
+    }
+    .search-ico-svg {
+      position: absolute;
+      left: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 15px;
+      height: 15px;
+      color: var(--text-muted);
+      pointer-events: none;
+      display: block;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      font-weight: 800;
+      font-size: 1.15rem;
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+    .brand-icon {
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .brand-icon img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .search-dual-wrap {
+      width: 100%;
+      display: none;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 10px;
+      align-items: center;
+    }
+    .search-box {
+      min-width: 0;
+      width: 100%;
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+    .home-search-cancel {
+      width: auto;
+      padding: 8px 0 8px 4px;
+      border: 0;
+      background: transparent;
+      color: var(--accent);
+      font-size: 0.88rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+    .home-search-cancel:hover {
+      border: 0;
+      background: transparent;
+      color: var(--accent-hover);
+    }
+    .search-box input {
+      width: 100%;
+      height: 40px;
+      padding: 9px 14px 9px 36px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      font-size: 0.88rem;
+      color: var(--text);
+      outline: none;
+    }
+    .search-box input::placeholder {
+      color: var(--text-muted);
+      opacity: 1;
+    }
+    .search-box input:focus { border-color: var(--accent); }
+    .search-box .search-ico {
+      position: absolute;
+      left: 13px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      pointer-events: none;
+    }
+    .quick-online-btn {
+      height: 40px;
+      padding: 0 14px 0 34px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      font-size: 0.84rem;
+      font-weight: 600;
+      color: var(--text);
+      width: auto;
+      justify-content: center;
+      white-space: nowrap;
+    }
+    .quick-online-btn:hover {
+      border-color: var(--accent);
+      background: var(--bg-elev);
+      color: var(--text);
+    }
+
+    /* BUSCA DA HOME — tela cheia, sem contornos */
+    #home-search-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 110;
+      background: var(--bg);
+      animation: backdropFadeIn 0.16s ease-out;
+    }
+    #home-view.is-repertoire-searching .home-header {
+      z-index: 120;
+      background: var(--bg);
+      border-bottom-color: transparent;
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+    }
+    #home-view.is-repertoire-searching .header-brand-row,
+    #home-view.is-repertoire-searching .tabs-bar {
+      display: none !important;
+    }
+    #home-view.is-repertoire-searching .search-dual-wrap {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto;
+    }
+    #home-view.is-repertoire-searching #home-search-wrap {
+      z-index: 125;
+    }
+    #home-view.is-repertoire-searching #home-search {
+      border-color: transparent;
+      box-shadow: none;
+    }
+
+    .repertoire-search-popup {
+      --pad: max(16px, calc((100% - 860px) / 2));
+      position: fixed;
+      top: var(--search-top, 64px);
+      left: 0;
+      right: 0;
+      bottom: var(--kb-inset, 0px);
+      width: 100%;
+      max-height: none;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      -webkit-overflow-scrolling: touch;
+      background: var(--bg);
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+      z-index: 125;
+      padding: 2px 0 calc(40px + env(safe-area-inset-bottom));
+      display: block;
+    }
+    .rep-popup-item {
+      width: 100%;
+      padding: 9px var(--pad);
+      border: 0;
+      border-radius: 0;
+      background: transparent;
+      display: flex;
+      align-items: center;
+      justify-content: flex-start;
+      gap: 12px;
+      text-align: left;
+      font-weight: 400;
+    }
+    .rep-popup-item:hover,
+    .rep-popup-item.is-active {
+      border: 0;
+      background: var(--accent-soft);
+    }
+    .rep-popup-item:active { transform: none; background: var(--accent-soft); }
+    .rep-popup-rank {
+      width: 22px;
+      flex-shrink: 0;
+      text-align: center;
+      font-family: var(--mono);
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+    .rep-popup-ico {
+      width: 22px;
+      flex-shrink: 0;
+      display: inline-flex;
+      justify-content: center;
+      color: var(--text-muted);
+    }
+    .rep-popup-text { min-width: 0; flex: 1; }
+    .rep-popup-main,
+    .rep-popup-sub {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .rep-popup-main { font-weight: 600; font-size: 0.95rem; color: var(--text); }
+    .rep-popup-sub { font-size: 0.78rem; color: var(--text-muted); margin-top: 1px; }
+    .rep-popup-main mark {
+      background: transparent;
+      color: var(--text);
+      font-weight: 800;
+      text-decoration: underline;
+      text-underline-offset: 3px;
+      text-decoration-thickness: 1px;
+    }
+    .rep-popup-tag {
+      flex-shrink: 0;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+    .rep-popup-meta {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+    .rep-popup-source {
+      font-size: 0.7rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 2px 8px;
+      white-space: nowrap;
+    }
+    .rep-popup-item .key-badge {
+      border: 0;
+      background: transparent;
+      padding: 0;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+    .rep-popup-empty {
+      padding: 20px var(--pad);
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+    .rep-popup-section-title {
+      padding: 12px var(--pad) 6px;
+      color: var(--text-muted);
+      font-size: 0.74rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+    .rep-popup-section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px var(--pad) 6px;
+    }
+    .rep-popup-section-head .rep-popup-section-title {
+      padding: 0;
+    }
+    .rep-popup-toggle-btn-top {
+      height: 26px;
+      padding: 0 12px;
+      font-size: 0.74rem;
+    }
+    .rep-popup-more-wrap {
+      display: flex;
+      justify-content: center;
+      padding: 8px var(--pad) 4px;
+    }
+    .rep-popup-toggle-btn {
+      height: 30px;
+      padding: 0 16px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      color: var(--text);
+      flex-shrink: 0;
+    }
+    .rep-popup-toggle-btn:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .rep-popup-toggle-btn.is-expanded {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .rep-popup-styles-section {
+      margin-top: 10px;
+      padding-top: 4px;
+      border-top: 1px solid var(--border);
+    }
+    .rep-style-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      padding: 4px var(--pad) 16px;
+    }
+    @media (min-width: 640px) {
+      .rep-style-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+    .rep-style-card {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 13px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+      transition: border-color 0.15s, background 0.15s, transform 0.1s;
+    }
+    .rep-style-card:hover {
+      border-color: var(--accent);
+      background: var(--bg-elev);
+    }
+    .rep-style-card:active {
+      transform: scale(0.97);
+    }
+    .rep-style-card-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+      flex: 1;
+    }
+    .rep-style-card-ico {
+      width: 32px;
+      height: 32px;
+      border-radius: 10px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      color: var(--text);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .rep-style-card:hover .rep-style-card-ico {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .rep-style-card-info {
+      min-width: 0;
+      flex: 1;
+    }
+    .rep-style-card-name {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.2;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .rep-style-card-sub {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .rep-style-card-chevron {
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+    .rep-style-view-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px var(--pad) 10px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 4px;
+    }
+    .rep-style-view-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+    .rep-style-back-btn {
+      height: 30px;
+      padding: 0 11px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      color: var(--text);
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .rep-style-back-btn:hover {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+    .rep-style-view-title {
+      font-size: 0.96rem;
+      font-weight: 800;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .rep-style-view-sub {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+    .home-styles-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin-bottom: 22px;
+    }
+    @media (min-width: 640px) {
+      .home-styles-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+    }
+
+    .tabs-bar {
+      max-width: 1100px;
+      margin: 10px auto 0;
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+      scrollbar-width: none;
+    }
+    .tabs-bar::-webkit-scrollbar { display: none; }
+
+    .tab-pill {
+      padding: 7px 14px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      white-space: nowrap;
+      border: 1px solid var(--border);
+      background: var(--bg-elev);
+      color: var(--text-muted);
+    }
+    .tab-pill.active {
+      background: var(--accent);
+      color: var(--accent-fg);
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+
+    .home-main {
+      max-width: 1100px;
+      width: 100%;
+      margin: 0 auto;
+      padding: 18px 16px calc(96px + env(safe-area-inset-bottom));
+      flex: 1;
+    }
+
+    /* HOME DOCK INDIVIDUAL */
+    #home-dock-wrap {
+      position: fixed;
+      left: 50%;
+      bottom: calc(14px + env(safe-area-inset-bottom));
+      transform: translateX(-50%);
+      z-index: 45;
+      pointer-events: none;
+    }
+    .home-dock {
+      pointer-events: auto;
+      display: flex;
+      align-items: stretch;
+      justify-content: space-around;
+      width: min(94vw, 408px);
+      max-width: 408px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 9px 6px;
+      box-shadow: var(--shadow);
+      backdrop-filter: blur(12px);
+    }
+    .home-dock .dock-item {
+      border-radius: 16px;
+      padding: 4px 2px;
+      transition: color 0.15s, background 0.15s, transform 0.1s;
+    }
+    .home-dock .dock-item:hover {
+      background: var(--hover-tint);
+      color: var(--accent);
+    }
+    .home-dock .dock-item:active {
+      transform: scale(0.95);
+    }
+    .home-dock-avatar-slot {
+      position: relative;
+      width: 22px;
+      height: 22px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .home-dock-account-alert {
+      position: absolute;
+      top: -5px;
+      right: -6px;
+      width: 14px;
+      height: 14px;
+      border-radius: 999px;
+      background: #ef4444;
+      color: #ffffff;
+      border: 1.5px solid var(--bg-elev);
+      font-size: 9.5px;
+      font-weight: 900;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 6px rgba(239, 68, 68, 0.48);
+      pointer-events: none;
+      z-index: 2;
+    }
+    .home-dock-account-alert.view-hidden {
+      display: none !important;
+    }
+    .home-dock-avatar {
+      width: 22px;
+      height: 22px;
+      border-radius: 999px;
+      object-fit: cover;
+      border: 1.5px solid var(--border);
+      display: block;
+    }
+    .home-dock .dock-item:hover .home-dock-avatar {
+      border-color: var(--accent);
+    }
+
+
+
+/* BUSCA ONLINE: FILTRO DE ESTILO (MAIS ACESSADAS / VER TODAS), BOTÃO SALVAR & ANIMAÇÕES */
+@keyframes searchBackdropFade {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@keyframes searchPopupSlideIn {
+  from {
+    opacity: 0;
+    transform: translateY(14px) scale(0.988);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+@keyframes searchRowPopIn {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+#home-view.is-repertoire-searching #home-search-backdrop {
+  animation: searchBackdropFade 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+#home-view.is-repertoire-searching #home-search-popup:not(.view-hidden) {
+  animation: searchPopupSlideIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+#home-search-wrap .search-wrap {
+  transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, box-shadow 0.2s ease;
+}
+#home-search-wrap .search-wrap:focus-within {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+}
+#home-search-popup .rep-popup-item,
+#home-search-popup .rep-style-card {
+  animation: searchRowPopIn 0.2s cubic-bezier(0.22, 1, 0.36, 1) both;
+  cursor: pointer;
+}
+#home-search-popup .rep-popup-item:active,
+#home-search-popup .rep-style-card:active {
+  transform: scale(0.985);
+}
+.rep-style-view-count {
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+.rep-style-mode-bar {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0;
+  padding: 4px;
+  margin: 0 0 10px;
+  border-radius: 12px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  overflow: hidden;
+}
+.rep-style-mode-pill {
+  position: absolute;
+  top: 4px;
+  bottom: 4px;
+  left: 4px;
+  width: calc(50% - 4px);
+  border-radius: 9px;
+  background: var(--accent);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.18);
+  transform: translateX(0%);
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  pointer-events: none;
+  z-index: 0;
+}
+.rep-style-mode-bar.is-all .rep-style-mode-pill {
+  transform: translateX(100%);
+}
+.rep-style-mode-btn {
+  position: relative;
+  z-index: 1;
+  height: 34px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+  font-weight: 700;
+  transition: color 0.2s ease, transform 0.12s ease;
+}
+.rep-style-mode-btn:hover {
+  color: var(--text);
+}
+.rep-style-mode-btn.active {
+  background: transparent;
+  color: var(--accent-fg);
+}
+.rep-style-mode-btn:active {
+  transform: scale(0.97);
+}
+
+/* ANIMAÇÕES SUAVES PARA VER MAIS / VER MENOS / VER TODAS NA BUSCA */
+.rep-popup-toggle-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: border-color 0.18s ease, background 0.18s ease, color 0.18s ease, opacity 0.22s ease, transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.rep-toggle-chevron {
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+  flex-shrink: 0;
+}
+.rep-popup-toggle-btn.is-expanded .rep-toggle-chevron {
+  transform: rotate(180deg);
+}
+.rep-popup-toggle-btn-top {
+  opacity: 0;
+  transform: translateY(-4px) scale(0.92);
+  pointer-events: none;
+}
+.rep-popup-toggle-btn-top.is-visible {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  pointer-events: auto;
+}
+.rep-top-extra-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    grid-template-rows 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.24s ease;
+}
+.rep-top-extra-collapse.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  pointer-events: auto;
+}
+.rep-top-extra-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+.rep-top-extra-collapse .rep-popup-item {
+  animation: none !important;
+  opacity: 0;
+  transform: translateY(-6px);
+  transition:
+    opacity 0.22s ease,
+    transform 0.28s cubic-bezier(0.22, 1, 0.36, 1),
+    background 0.15s ease;
+  transition-delay: 0ms, 0ms, 0ms;
+}
+.rep-top-extra-collapse.is-open .rep-popup-item {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay:
+    calc(min(var(--stagger-i, 0), 10) * 20ms),
+    calc(min(var(--stagger-i, 0), 10) * 20ms),
+    0ms;
+}
+.rep-styles-collapse {
+  display: grid;
+  grid-template-rows: 1fr;
+  opacity: 1;
+  transition:
+    grid-template-rows 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.24s ease;
+}
+.rep-styles-collapse.is-collapsed {
+  grid-template-rows: 0fr;
+  opacity: 0;
+  pointer-events: none;
+}
+.rep-styles-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+@keyframes repSlideFromRight {
+  from {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+@keyframes repSlideFromLeft {
+  from {
+    opacity: 0;
+    transform: translateX(-18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
+}
+.rep-anim-from-right {
+  animation: repSlideFromRight 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.rep-anim-from-left {
+  animation: repSlideFromLeft 0.26s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.rep-style-list-stage .rep-popup-item {
+  animation: searchRowPopIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation-delay: calc(min(var(--stagger-i, 0), 12) * 18ms);
+}
+.rep-popup-save-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 999px;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  color: var(--text);
+  flex-shrink: 0;
+  transition: background 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.1s ease;
+}
+.rep-popup-save-btn:hover {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-fg);
+}
+.rep-popup-save-btn:active {
+  transform: scale(0.93);
+}
+
+/* RESUMO COMPACTO NAS PLAYLISTS DA HOME (EX: 11/~35 min SEM CÍRCULO) */
+.hub-pl-mini-summary {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--text-muted);
+  white-space: nowrap;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+/* CARDS DAS ABAS DO TOPO: ESTILO · AFINAÇÃO · TOM · ARTISTA */
+.home-cat-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+  width: 100%;
+}
+.home-cat-grid.is-tuning-grid {
+  grid-template-columns: 1fr;
+}
+@media (min-width: 680px) {
+  .home-cat-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .home-cat-grid.is-tuning-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.home-cat-card.is-tuning-card {
+  padding: 13px 12px 13px 14px;
+}
+.home-cat-card-name.is-tuning-name {
+  white-space: normal;
+  line-height: 1.3;
+}
+.home-cat-tuning-notes {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+.home-cat-card {
+  width: 100%;
+  min-width: 0;
+  padding: 11px 10px 11px 12px;
+  border-radius: 13px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  cursor: pointer;
+  transition: border-color 0.14s ease, background 0.14s ease, transform 0.1s ease;
+}
+.home-cat-card:hover {
+  border-color: var(--accent);
+  background: var(--bg-elev);
+}
+.home-cat-card:active {
+  transform: scale(0.975);
+}
+.home-cat-card-main {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.home-cat-card-name {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.home-cat-card-sub {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.home-cat-card-pl-btn {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 0;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: color 0.14s ease, transform 0.1s ease;
+}
+.home-cat-card-pl-btn svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 2.2;
+}
+.home-cat-card-pl-btn:hover {
+  background: transparent !important;
+  border-color: transparent !important;
+  color: var(--accent);
+}
+.home-cat-detail-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.home-cat-back-btn {
+  height: 32px;
+  padding: 0 12px 0 8px;
+  border-radius: 999px;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  color: var(--text);
+  font-size: 0.78rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.home-cat-back-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.home-cat-addpl-btn {
+  height: 32px;
+  padding: 0 13px;
+  border-radius: 999px;
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  color: var(--accent-fg);
+  font-size: 0.78rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.home-cat-addpl-btn:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+.home-metro-live-dot {
+  position: absolute;
+  top: -3px;
+  right: -4px;
+  width: 9px;
+  height: 9px;
+  border-radius: 999px;
+  background: var(--accent);
+  border: 1.5px solid var(--bg-elev);
+  box-shadow: 0 0 8px var(--accent);
+  animation: pulse 0.9s infinite;
+  pointer-events: none;
+}
+
+/* GRUPO "NO REPERTÓRIO SEM PLAYLIST" (MESMO PADRÃO DO CARD DE PLAYLISTS) */
+.loose-hub-card {
+  width: 100%;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: visible;
+  transition: border-color 0.15s;
+}
+.loose-hub-body {
+  padding: 8px;
+}
+.loose-hub-card .songs-grid {
+  gap: 6px;
+}
+.loose-hub-card .song-card {
+  background: var(--bg-elev);
+  border-radius: 12px;
+}
+.loose-hub-card .song-card:hover {
+  background: var(--bg-elev);
+}
+.loose-hub-card .playlists-hub-footer {
+  border-radius: 0 0 15px 15px;
+  overflow: hidden;
+}
+.loose-hub-card.open .playlists-hub-chevron {
+  transform: rotate(180deg);
+}
+.loose-extra-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  margin-top: 0;
+  pointer-events: none;
+  transition:
+    grid-template-rows 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.24s ease,
+    margin-top 0.34s cubic-bezier(0.22, 1, 0.36, 1);
+}
+.loose-extra-collapse.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  margin-top: 6px;
+  pointer-events: auto;
+}
+.loose-extra-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+.loose-extra-collapse.is-open .loose-extra-inner {
+  overflow: visible;
+}
+.loose-extra-collapse .loose-song-extra {
+  opacity: 0;
+  transform: translateY(-6px) scale(0.975);
+  transition:
+    opacity 0.22s ease,
+    transform 0.3s cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 0.15s ease,
+    background 0.15s ease;
+  transition-delay: 0ms, 0ms, 0ms, 0ms;
+}
+.loose-extra-collapse.is-open .loose-song-extra {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  transition-delay:
+    calc(min(var(--stagger-i, 0), 8) * 28ms),
+    calc(min(var(--stagger-i, 0), 8) * 28ms),
+    0ms,
+    0ms;
+}
+.home-hub-section.has-song-menu-open {
+  position: relative;
+  z-index: 60;
+}
+
+
+/* === MODO PALCO NA TELA INICIAL (ALTO CONTRASTE, CARDS MAIORES, SEM DOCK) === */
+body.stage-home-active {
+  background: #000000;
+}
+#home-view.is-stage-home {
+  --bg: #000000;
+  --bg-card: #0c0c10;
+  --bg-elev: #15151d;
+  --border: #3d3d4d;
+  --text: #ffffff;
+  --text-muted: #c8c8d6;
+  --accent: #facc15;
+  --accent-hover: #eab308;
+  --accent-fg: #000000;
+  --accent-soft: rgba(250, 204, 21, 0.16);
+  --chord-color: #facc15;
+  --hover-tint: rgba(250, 204, 21, 0.10);
+  background: radial-gradient(ellipse 130% 240px at 50% 0%, rgba(250, 204, 21, 0.15) 0%, #000000 72%), #000000;
+  color: #ffffff;
+}
+#home-view.is-stage-home .home-header,
+#home-view.is-stage-home .tabs-bar,
+#home-view.is-stage-home #home-dock-wrap {
+  display: none !important;
+}
+#home-view.is-stage-home .home-main {
+  padding: calc(18px + env(safe-area-inset-top)) 14px calc(32px + env(safe-area-inset-bottom));
+}
+#home-view.is-stage-home .hub-section-header h2,
+#home-view.is-stage-home .resume-header h2,
+#home-view.is-stage-home .recent-header h2 {
+  font-size: 0.84rem;
+  font-weight: 800;
+  letter-spacing: 0.09em;
+  color: #facc15;
+}
+#home-view.is-stage-home .count-badge {
+  background: rgba(250, 204, 21, 0.16);
+  border-color: rgba(250, 204, 21, 0.45);
+  color: #facc15;
+  font-size: 0.78rem;
+  padding: 2px 9px;
+}
+
+.hub-pl-pill-label {
+  display: none;
+}
+
+/* Setlists em alto contraste (2 linhas compactas: Linha 1 Nome inteiro | Linha 2 Qtd/Tempo + Play ou Sequência/Aleatório/X) */
+#home-view.is-stage-home .playlists-hub-card {
+  background: #0a0a0e;
+  border: 1.5px solid #3f3f50;
+  border-radius: 18px;
+}
+#home-view.is-stage-home .playlists-hub-main {
+  padding: 9px;
+}
+#home-view.is-stage-home .hub-pl-cards {
+  gap: 8px;
+}
+#home-view.is-stage-home .hub-pl-mini-card {
+  padding: 10px 12px;
+  border-radius: 14px;
+  border: 1.5px solid #4c4c62;
+  background: #14141c;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: 8px;
+  row-gap: 8px;
+  overflow: hidden;
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+#home-view.is-stage-home .hub-pl-mini-card:hover {
+  border-color: #facc15;
+  background: #1b1b26;
+}
+#home-view.is-stage-home .hub-pl-mini-card.has-play-open,
+#home-view.is-stage-home .hub-pl-mini-card.has-play-open:hover {
+  border-color: #facc15;
+  background: #181822;
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+#home-view.is-stage-home .hub-pl-mini-card.is-pinned-pl:not(.has-stage-quick-btn) .hub-pl-mini-open,
+#home-view.is-stage-home .hub-pl-mini-card.is-stage-editable:not(.has-stage-quick-btn) .hub-pl-mini-open {
+  padding-right: 24px;
+}
+#home-view.is-stage-home .hub-pl-mini-card.is-stage-editable {
+  border-style: dashed;
+  border-color: rgba(250, 204, 21, 0.55);
+}
+#home-view.is-stage-home .stage-pl-pin-corner,
+#home-view.is-stage-home .stage-pl-edit-corner {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+  align-self: start;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: #facc15;
+  opacity: 0.6;
+  pointer-events: none;
+  margin-top: 2px;
+}
+#home-view.is-stage-home .stage-pl-edit-corner {
+  opacity: 0.85;
+}
+#home-view.is-stage-home .stage-pl-pin-corner svg,
+#home-view.is-stage-home .stage-pl-edit-corner svg {
+  width: 13px;
+  height: 13px;
+}
+.stage-home-edit-lock-btn {
+  gap: 3px;
+  padding: 0 10px;
+}
+.stage-home-edit-lock-btn .stage-lock-pencil-ico {
+  width: 13px;
+  height: 13px;
+  opacity: 0.9;
+}
+.stage-home-edit-lock-btn.is-locked {
+  border-color: rgba(239, 68, 68, 0.62);
+  background: rgba(239, 68, 68, 0.16);
+  color: #f87171;
+}
+.stage-home-edit-lock-btn.is-locked:hover {
+  border-color: #ef4444;
+  background: rgba(239, 68, 68, 0.26);
+  color: #ffffff;
+}
+.stage-home-edit-lock-btn.is-unlocked {
+  border-color: var(--accent-container);
+  background: var(--accent-container);
+  color: var(--accent);
+}
+.stage-home-edit-lock-btn.is-unlocked:hover {
+  border-color: var(--accent);
+  background: var(--accent-container);
+  color: #bbf7d0;
+}
+#home-view.is-stage-home .recent-hide-stage-btn,
+#home-view.is-stage-home .recent-clear-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 999px;
+  border: 1.5px solid #3f3f52;
+  background: #14141c;
+  color: #d4d4e0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease, transform 0.1s ease;
+}
+#home-view.is-stage-home .recent-hide-stage-btn svg,
+#home-view.is-stage-home .recent-clear-btn svg {
+  width: 18px;
+  height: 18px;
+}
+#home-view.is-stage-home .recent-hide-stage-btn:hover {
+  border-color: #facc15;
+  background: rgba(250, 204, 21, 0.14);
+  color: #facc15;
+}
+#home-view.is-stage-home .recent-card-remove {
+  width: 32px;
+  height: 32px;
+  border-radius: 999px;
+}
+#home-view.is-stage-home .recent-card-remove svg {
+  width: 16px;
+  height: 16px;
+}
+#home-view.is-stage-home .hub-pl-mini-open {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  justify-content: flex-start;
+  text-align: left;
+}
+#home-view.is-stage-home .hub-pl-mini-name {
+  font-size: 1.14rem;
+  font-weight: 800;
+  color: #ffffff;
+  letter-spacing: -0.015em;
+  line-height: 1.2;
+}
+#home-view.is-stage-home .hub-pl-mini-actions,
+#home-view.is-stage-home .hub-pl-mini-card.has-play-open > .hub-pl-mini-actions {
+  display: contents;
+}
+#home-view.is-stage-home .hub-pl-mini-summary {
+  grid-column: 1;
+  grid-row: 2;
+  justify-self: start;
+  align-self: center;
+  width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+#home-view.is-stage-home .stage-summary-marquee {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+}
+#home-view.is-stage-home .stage-summary-marquee.is-overflowing {
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 5px, #000 calc(100% - 7px), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, #000 5px, #000 calc(100% - 7px), transparent 100%);
+}
+#home-view.is-stage-home .stage-summary-marquee.is-overflowing .hub-pl-mini-name-track {
+  display: inline-flex;
+  gap: 24px;
+  padding-left: 4px;
+  animation: pl-name-marquee var(--pl-marquee-dur, 10s) linear infinite;
+}
+#home-view.is-stage-home .stage-summary-count {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: #f4f4f8;
+  letter-spacing: -0.01em;
+}
+#home-view.is-stage-home .stage-summary-dur {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #b8b8ca;
+}
+#home-view.is-stage-home .hub-pl-pill-icon[data-mini-play-toggle] {
+  grid-column: 2;
+  grid-row: 2;
+  justify-self: end;
+  width: auto;
+  min-width: 104px;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 11px;
+  border: 1.5px solid #56566e;
+  background: #0b0b10;
+  color: #facc15;
+  gap: 6px;
+}
+#home-view.is-stage-home .hub-pl-pill-icon[data-mini-play-toggle] svg {
+  width: 16px;
+  height: 16px;
+}
+#home-view.is-stage-home .hub-pl-pill-icon[data-mini-play-toggle] .hub-pl-pill-label {
+  display: inline;
+  font-size: 0.84rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  color: #ffffff;
+}
+#home-view.is-stage-home .hub-pl-pill-icon[data-mini-play-toggle]:hover {
+  border-color: #facc15;
+  background: rgba(250, 204, 21, 0.16);
+  color: #facc15;
+}
+#home-view.is-stage-home .hub-pl-mini-card.has-play-open [data-mini-play-toggle] {
+  display: none;
+}
+#home-view.is-stage-home .hub-pl-play-popover {
+  grid-column: 2;
+  grid-row: 2;
+  justify-self: end;
+  width: auto;
+  display: grid;
+  grid-template-columns: auto auto 36px;
+  align-items: center;
+  gap: 5px;
+  box-sizing: border-box;
+  animation: fadeIn 0.16s ease;
+}
+#home-view.is-stage-home .hub-pl-play-popover .hub-pl-pill-icon {
+  min-width: 0;
+  height: 36px;
+  border-radius: 11px;
+  box-sizing: border-box;
+  flex-shrink: 0;
+}
+#home-view.is-stage-home .hub-pl-play-popover .hub-pl-pill-icon svg {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+#home-view.is-stage-home .hub-pl-play-popover .hub-pl-pill-label {
+  display: inline;
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: -0.01em;
+  line-height: 1;
+  white-space: nowrap;
+}
+#home-view.is-stage-home .hub-pl-play-popover [data-mini-seq-pl],
+#home-view.is-stage-home .hub-pl-play-popover [data-mini-shuf-pl] {
+  width: auto;
+  padding: 0 10px;
+  gap: 5px;
+  white-space: nowrap;
+}
+#home-view.is-stage-home .hub-pl-play-popover [data-mini-seq-pl] {
+  background: #facc15;
+  border-color: #facc15;
+  color: #000000;
+}
+#home-view.is-stage-home .hub-pl-play-popover [data-mini-seq-pl]:hover {
+  background: #eab308;
+  border-color: #eab308;
+  color: #000000;
+}
+#home-view.is-stage-home .hub-pl-play-popover [data-mini-shuf-pl] {
+  background: #1d1d29;
+  border: 1.5px solid #facc15;
+  color: #ffffff;
+}
+#home-view.is-stage-home .hub-pl-play-popover [data-mini-shuf-pl] svg {
+  color: #facc15;
+}
+#home-view.is-stage-home .hub-pl-play-popover [data-mini-shuf-pl]:hover {
+  background: rgba(250, 204, 21, 0.18);
+  color: #ffffff;
+}
+#home-view.is-stage-home .hub-pl-play-popover [data-mini-cancel-pl] {
+  width: 36px;
+  padding: 0;
+  border: 1.5px solid #525268;
+  background: #0d0d13;
+  color: #c8c8d6;
+}
+#home-view.is-stage-home .hub-pl-play-popover [data-mini-cancel-pl]:hover {
+  border-color: #ef4444;
+  background: rgba(239, 68, 68, 0.16);
+  color: #ef4444;
+}
+@media (max-width: 420px) {
+  #home-view.is-stage-home .hub-pl-mini-summary {
+    padding: 0;
+    margin: 0;
+  }
+  #home-view.is-stage-home .hub-pl-play-popover {
+    grid-template-columns: auto auto 34px;
+    gap: 4px;
+  }
+  #home-view.is-stage-home .hub-pl-play-popover [data-mini-cancel-pl] {
+    width: 34px;
+  }
+  #home-view.is-stage-home .hub-pl-play-popover [data-mini-seq-pl] svg,
+  #home-view.is-stage-home .hub-pl-play-popover [data-mini-shuf-pl] svg {
+    display: none;
+  }
+  #home-view.is-stage-home .hub-pl-play-popover .hub-pl-pill-label {
+    font-size: 0.75rem;
+  }
+  #home-view.is-stage-home .hub-pl-play-popover [data-mini-seq-pl],
+  #home-view.is-stage-home .hub-pl-play-popover [data-mini-shuf-pl] {
+    padding: 0 5px;
+  }
+}
+#home-view.is-stage-home .playlists-hub-more-btn {
+  padding: 10px 14px 11px;
+  font-size: 0.86rem;
+  font-weight: 800;
+  color: #facc15;
+}
+
+/* Continuar tocando maior e alto contraste */
+#home-view.is-stage-home .resume-card {
+  border: 1.5px solid #facc15;
+  border-radius: 18px;
+  background: #111118;
+  box-shadow: 0 0 0 1px rgba(250, 204, 21, 0.16), 0 10px 26px rgba(0, 0, 0, 0.72);
+}
+#home-view.is-stage-home .resume-card-body {
+  padding: 12px 14px;
+  gap: 12px;
+}
+#home-view.is-stage-home .resume-card-title {
+  font-size: 1.16rem;
+  font-weight: 800;
+  color: #ffffff;
+}
+#home-view.is-stage-home .resume-card-artist {
+  font-size: 0.88rem;
+  color: #d4d4e0;
+  margin-top: 3px;
+}
+#home-view.is-stage-home .resume-card-pills {
+  margin-top: 10px;
+  gap: 7px;
+}
+#home-view.is-stage-home .resume-pill {
+  font-size: 0.78rem;
+  font-weight: 700;
+  padding: 4px 10px;
+  background: #1b1b26;
+  border: 1px solid #48485c;
+  color: #ffffff;
+}
+#home-view.is-stage-home .resume-pill-key {
+  color: #facc15;
+  border-color: rgba(250, 204, 21, 0.55);
+  font-weight: 800;
+}
+#home-view.is-stage-home .resume-arrow-cue {
+  width: 44px;
+  height: 44px;
+  border: 1.5px solid #facc15;
+  background: rgba(250, 204, 21, 0.16);
+  color: #facc15;
+}
+
+/* Últimas tocadas (da sessão de palco) maiores e alto contraste */
+#home-view.is-stage-home .recent-strip {
+  gap: 10px;
+}
+#home-view.is-stage-home .recent-card {
+  padding: 11px 12px;
+  border-radius: 14px;
+  border: 1.5px solid #48485c;
+  background: #14141c;
+  gap: 6px;
+}
+#home-view.is-stage-home .recent-card:hover {
+  border-color: #facc15;
+  background: #1b1b26;
+}
+#home-view.is-stage-home .recent-card-title {
+  font-size: 0.98rem;
+  font-weight: 800;
+  color: #ffffff;
+}
+#home-view.is-stage-home .recent-card-artist {
+  font-size: 0.82rem;
+  color: #d4d4e0;
+}
+#home-view.is-stage-home .recent-card-key {
+  font-size: 0.94rem;
+  font-weight: 800;
+  color: #facc15;
+}
+#home-view.is-stage-home .recent-toggle-btn {
+  font-size: 0.82rem;
+  font-weight: 700;
+  color: #facc15;
+}
+
+/* PÍLULA MODO PALCO AO LADO DO TÍTULO SETLISTS & BOTÕES OCULTAR / DESLIGAR */
+.stage-home-filter-btn {
+  height: 38px;
+  min-width: 38px;
+  padding: 0 11px;
+  border-radius: 999px;
+  border: 1.5px solid #3f3f52;
+  background: #14141c;
+  color: #e4e4ec;
+  font-size: 0.78rem;
+  font-weight: 800;
+  font-family: var(--mono);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  flex-shrink: 0;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease, transform 0.1s ease;
+}
+.stage-home-filter-btn svg {
+  width: 18px;
+  height: 18px;
+}
+#home-view.is-stage-home .hub-section-header.is-stage-actions-header {
+  justify-content: flex-end;
+  margin-bottom: 10px;
+}
+#home-view.is-stage-home .hub-section-header.is-stage-actions-header .hub-header-actions {
+  gap: 8px;
+}
+#home-view.is-stage-home .stage-hub-card-title {
+  padding: 12px 14px 4px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+#home-view.is-stage-home .stage-hub-card-title h2 {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 800;
+  color: #ffffff;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.stage-home-filter-btn:hover,
+.stage-home-filter-btn.is-open {
+  border-color: #facc15;
+  background: rgba(250, 204, 21, 0.14);
+  color: #facc15;
+}
+.stage-home-filter-btn.is-filtered {
+  border-color: rgba(250, 204, 21, 0.72);
+  background: rgba(250, 204, 21, 0.12);
+  color: #facc15;
+}
+.stage-home-filter-btn:active {
+  transform: scale(0.95);
+}
+.stage-home-gear-btn {
+  border-color: rgba(250, 204, 21, 0.55);
+  color: #facc15;
+}
+.stage-home-power-icon-btn {
+  border-color: rgba(239, 68, 68, 0.52);
+  background: rgba(239, 68, 68, 0.12);
+  color: #f87171;
+}
+.stage-home-power-icon-btn:hover {
+  border-color: #ef4444;
+  background: rgba(239, 68, 68, 0.28);
+  color: #ffffff;
+}
+
+/* Botões diretos nos cards do Modo Palco (Ocultar / Fixar sem menu) */
+#home-view.is-stage-home .hub-pl-mini-card.has-stage-quick-btn .hub-pl-mini-open {
+  grid-column: 1 / -1;
+  padding-right: 42px;
+}
+#home-view.is-stage-home .stage-card-quick-btn {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+  align-self: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  border: 1.5px solid #4c4c62;
+  background: #0b0b10;
+  color: #c8c8d6;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 2;
+  -webkit-tap-highlight-color: transparent;
+  animation: fadeIn 0.14s ease;
+  transition: border-color 0.14s ease, background 0.14s ease, color 0.14s ease, transform 0.1s ease;
+}
+#home-view.is-stage-home .stage-card-quick-btn:active {
+  transform: scale(0.92);
+}
+#home-view.is-stage-home .stage-card-quick-btn.is-hide-btn {
+  border-color: rgba(239, 68, 68, 0.5);
+  background: rgba(239, 68, 68, 0.12);
+  color: #f87171;
+}
+#home-view.is-stage-home .stage-card-quick-btn.is-hide-btn:hover {
+  border-color: #ef4444;
+  background: rgba(239, 68, 68, 0.26);
+  color: #ffffff;
+}
+#home-view.is-stage-home .stage-card-quick-btn.is-pin-btn.is-pinned {
+  border-color: #facc15;
+  background: rgba(250, 204, 21, 0.2);
+  color: #facc15;
+}
+#home-view.is-stage-home .stage-card-quick-btn.is-pin-btn:hover {
+  border-color: #facc15;
+  color: #facc15;
+}
+
+/* Pop-up rápido de setlists ocultos no Modo Palco */
+.stage-hidden-popup-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  animation: fadeIn 0.15s ease;
+}
+.stage-hidden-popup-card {
+  width: min(92vw, 390px);
+  max-height: 72vh;
+  background: #14141c;
+  border: 1.5px solid rgba(250, 204, 21, 0.45);
+  border-radius: 18px;
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.72);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.stage-hidden-popup-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 13px 14px;
+  border-bottom: 1px solid #2b2b3b;
+}
+.stage-hidden-popup-title-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #facc15;
+  font-size: 0.9rem;
+  font-weight: 800;
+}
+.stage-hidden-popup-close {
+  width: 30px;
+  height: 30px;
+  border-radius: 999px;
+  border: 1px solid #3c3c4f;
+  background: #1b1b26;
+  color: #c8c8d6;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.stage-hidden-popup-list {
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  overflow-y: auto;
+}
+.stage-hidden-popup-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: #1b1b26;
+  border: 1px solid #2f2f40;
+}
+.stage-hidden-popup-info {
+  min-width: 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.stage-hidden-popup-name {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.stage-hidden-popup-meta {
+  font-size: 0.74rem;
+  color: #a6a6bc;
+}
+.stage-hidden-restore-btn {
+  height: 32px;
+  padding: 0 12px;
+  border-radius: 9px;
+  border: 0;
+  background: #facc15;
+  color: #000000;
+  font-size: 0.76rem;
+  font-weight: 800;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.stage-hidden-restore-btn:active {
+  transform: scale(0.95);
+}
+.stage-hidden-popup-foot {
+  padding: 10px 12px 12px;
+  border-top: 1px solid #2b2b3b;
+  display: flex;
+  justify-content: flex-end;
+}
+.stage-hidden-restore-all-btn {
+  width: 100%;
+  height: 36px;
+  border-radius: 10px;
+  border: 1px solid rgba(250, 204, 21, 0.5);
+  background: rgba(250, 204, 21, 0.12);
+  color: #facc15;
+  font-size: 0.8rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.stage-filter-badge {
+  line-height: 1;
+}
+
+.stage-home-pill-group {
+  display: inline-flex;
+  align-items: center;
+  height: 32px;
+  border-radius: 999px;
+  border: 1.5px solid #facc15;
+  background: rgba(250, 204, 21, 0.14);
+  overflow: hidden;
+  flex-shrink: 0;
+}
+.stage-home-pill-btn {
+  height: 100%;
+  padding: 0 10px 0 11px;
+  border-radius: 0;
+  border: 0;
+  background: transparent;
+  color: #facc15;
+  font-size: 0.76rem;
+  font-weight: 800;
+  letter-spacing: 0.01em;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  flex-shrink: 0;
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+.stage-home-pill-btn .stage-status-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #facc15;
+  flex-shrink: 0;
+}
+.stage-home-pill-btn:hover {
+  background: rgba(250, 204, 21, 0.22);
+  color: #facc15;
+}
+.stage-home-pill-btn:active {
+  transform: scale(0.96);
+}
+.stage-home-power-btn {
+  height: 100%;
+  width: 34px;
+  padding: 0;
+  border: 0;
+  border-left: 1px solid rgba(250, 204, 21, 0.42);
+  border-radius: 0;
+  background: rgba(239, 68, 68, 0.14);
+  color: #f87171;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background 0.15s ease, color 0.15s ease, transform 0.1s ease;
+}
+.stage-home-power-btn:hover {
+  background: rgba(239, 68, 68, 0.30);
+  color: #ffffff;
+}
+.stage-home-power-btn:active {
+  transform: scale(0.94);
+}
+
+/* Painel rápido de seleção de setlists visíveis no Modo Palco */
+.stage-pl-filter-panel {
+  margin-bottom: 10px;
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: #14141c;
+  border: 1.5px solid rgba(250, 204, 21, 0.45);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  animation: fadeIn 0.15s ease;
+}
+.stage-pl-filter-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.stage-pl-filter-title {
+  font-size: 0.78rem;
+  font-weight: 800;
+  color: #facc15;
+}
+.stage-pl-filter-head-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+.stage-pl-filter-action {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 8px;
+  border: 1px solid rgba(250, 204, 21, 0.45);
+  background: rgba(250, 204, 21, 0.10);
+  color: #facc15;
+  font-size: 0.73rem;
+  font-weight: 700;
+}
+.stage-pl-filter-done {
+  height: 28px;
+  padding: 0 12px;
+  border-radius: 8px;
+  border: 0;
+  background: #facc15;
+  color: #000000;
+  font-size: 0.74rem;
+  font-weight: 800;
+}
+.stage-pl-filter-list {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  max-height: 220px;
+  overflow-y: auto;
+}
+.stage-pl-filter-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 7px 9px;
+  border-radius: 10px;
+  background: #1b1b26;
+  border: 1px solid #2b2b3b;
+  cursor: pointer;
+  transition: opacity 0.15s ease, border-color 0.15s ease;
+}
+.stage-pl-filter-row.is-hidden-pl {
+  opacity: 0.56;
+}
+.hub-pl-pin-ico {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--accent);
+  flex-shrink: 0;
+  margin-right: 5px;
+}
+.hub-pl-pin-ico svg {
+  width: 13px;
+  height: 13px;
+}
+#home-view.is-stage-home .hub-pl-pin-ico {
+  color: #facc15;
+}
+#home-view.is-stage-home .pl-pin-panel .stage-pl-filter-row.is-pinned-row {
+  border-color: rgba(250, 204, 21, 0.55);
+}
+
+/* ==========================================================================
+/* ==========================================================================
+   CARDS SEPARADOS DE SETLIST NA TELA INICIAL (FORA DO MODO PALCO)
+   Sem card envolvente externo, alinhado aos demais cards, 2 linhas de info
+   (quantidade + tempo sem pílula) e botões mais altos que não cobrem os textos.
+   ========================================================================== */
+#home-view:not(.is-stage-home) .playlists-hub-card {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+#home-view:not(.is-stage-home) .playlists-hub-main {
+  padding: 0;
+}
+#home-view:not(.is-stage-home) .hub-pl-cards {
+  gap: 10px;
+}
+@media (min-width: 720px) {
+  #home-view:not(.is-stage-home) .hub-pl-cards {
+    grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  }
+}
+#home-view:not(.is-stage-home) .hub-pl-extra-collapse.is-open {
+  margin-top: 10px;
+}
+#home-view:not(.is-stage-home) .playlists-hub-footer {
+  margin-top: 10px;
+}
+#home-view:not(.is-stage-home) .playlists-hub-more-btn {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+}
+#home-view:not(.is-stage-home) .playlists-hub-more-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card {
+  position: relative;
+  padding: 13px 14px 14px;
+  border-radius: 14px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  display: grid;
+  grid-template-columns: minmax(76px, 1fr) auto;
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: 10px;
+  row-gap: 12px;
+  overflow: visible;
+  transition: border-color 0.16s ease, background 0.16s ease;
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card:hover,
+#home-view:not(.is-stage-home) .hub-pl-mini-card.has-play-open,
+#home-view:not(.is-stage-home) .hub-pl-mini-card.has-menu-open {
+  border-color: var(--accent);
+}
+#home-view:not(.is-stage-home) .hub-pl-title-row {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  width: 100%;
+  min-width: 0;
+  padding: 0 38px 0 0;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-open {
+  flex: 0 1 auto;
+  width: auto;
+  max-width: 100%;
+  min-width: 0;
+  padding: 0;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+#home-view:not(.is-stage-home) .hub-pl-rename-btn {
+  width: 26px;
+  height: 26px;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-muted);
+  opacity: 0.78;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: background 0.14s ease, color 0.14s ease, opacity 0.14s ease, transform 0.1s ease;
+}
+#home-view:not(.is-stage-home) .hub-pl-rename-btn svg {
+  width: 13px;
+  height: 13px;
+}
+#home-view:not(.is-stage-home) .hub-pl-rename-btn:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+  opacity: 1;
+}
+#home-view:not(.is-stage-home) .hub-pl-rename-btn:active {
+  transform: scale(0.9);
+}
+#home-view:not(.is-stage-home) .hub-pl-pin-ico {
+  margin-right: 0;
+  flex-shrink: 0;
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-name {
+  flex: 0 1 auto;
+  max-width: 100%;
+  font-size: 0.98rem;
+  font-weight: 700;
+  line-height: 1.25;
+}
+#home-view:not(.is-stage-home) .hub-pl-more-btn {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+  position: relative;
+  z-index: 2;
+  width: 38px;
+  height: 38px;
+  margin: -4px -6px -4px 0;
+  padding: 0;
+  border-radius: 999px;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background 0.14s ease, color 0.14s ease, transform 0.1s ease;
+}
+#home-view:not(.is-stage-home) .hub-pl-more-btn .song-menu-ico {
+  width: 20px;
+  height: 20px;
+}
+#home-view:not(.is-stage-home) .hub-pl-more-btn:hover,
+#home-view:not(.is-stage-home) .hub-pl-mini-card.has-menu-open .hub-pl-more-btn {
+  background: var(--accent-soft);
+  color: var(--text);
+}
+#home-view:not(.is-stage-home) .hub-pl-more-btn:active {
+  transform: scale(0.9);
+}
+/* Estilos e transição GPU de .hub-pl-more-menu centralizados em css/home-sections.css */
+#home-view:not(.is-stage-home) .hub-pl-mini-actions,
+#home-view:not(.is-stage-home) .hub-pl-mini-card.has-play-open > .hub-pl-mini-actions {
+  display: contents;
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-summary {
+  grid-column: 1;
+  grid-row: 2;
+  justify-self: start;
+  align-self: center;
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  overflow: hidden;
+  white-space: nowrap;
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-summary .stage-summary-count {
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.2;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-summary .stage-summary-dur {
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  line-height: 1.2;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#home-view:not(.is-stage-home) .hub-pl-play-btns {
+  grid-column: 2;
+  grid-row: 2;
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+#home-view:not(.is-stage-home) .hub-pl-queue-btn,
+#home-view:not(.is-stage-home) .hub-pl-pill-icon[data-mini-play-toggle] {
+  width: auto;
+  height: 38px;
+  padding: 0 12px;
+  border-radius: 11px;
+  background: var(--bg-elev);
+  gap: 5px;
+}
+#home-view:not(.is-stage-home) .hub-pl-pill-icon[data-mini-play-toggle] {
+  min-width: 84px;
+}
+#home-view:not(.is-stage-home) .hub-pl-queue-btn {
+  min-width: 70px;
+}
+#home-view:not(.is-stage-home) .hub-pl-queue-btn svg,
+#home-view:not(.is-stage-home) .hub-pl-pill-icon[data-mini-play-toggle] svg {
+  width: 14px;
+  height: 14px;
+}
+#home-view:not(.is-stage-home) .hub-pl-queue-btn .hub-pl-pill-label,
+#home-view:not(.is-stage-home) .hub-pl-pill-icon[data-mini-play-toggle] .hub-pl-pill-label {
+  display: inline;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card.has-play-open .hub-pl-play-btns,
+#home-view:not(.is-stage-home) .hub-pl-mini-card.has-play-open [data-mini-play-toggle] {
+  display: none;
+}
+
+/* CARD COMPACTO DA FILA DE REPRODUÇÃO NA TELA INICIAL */
+#home-view:not(.is-stage-home) .queue-home-card {
+  border-color: var(--border);
+}
+#home-view:not(.is-stage-home) .queue-home-card .hub-pl-resume-group {
+  grid-column: 2;
+  grid-row: 2;
+  justify-self: end;
+}
+#home-view:not(.is-stage-home) .hub-pl-play-popover {
+  grid-column: 2;
+  grid-row: 2;
+  justify-self: end;
+  width: auto;
+  max-width: 100%;
+  display: grid;
+  grid-template-columns: auto auto 36px;
+  align-items: center;
+  gap: 5px;
+  box-sizing: border-box;
+  animation: fadeIn 0.14s ease;
+}
+#home-view:not(.is-stage-home) .hub-pl-play-popover .hub-pl-pill-icon {
+  height: 38px;
+  min-width: 0;
+  width: auto;
+  border-radius: 11px;
+  background: var(--bg-elev);
+  padding: 0 10px;
+  gap: 5px;
+  white-space: nowrap;
+}
+#home-view:not(.is-stage-home) .hub-pl-play-popover [data-mini-seq-pl] {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-fg);
+}
+#home-view:not(.is-stage-home) .hub-pl-play-popover [data-mini-seq-pl]:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+  color: var(--accent-fg);
+}
+#home-view:not(.is-stage-home) .hub-pl-play-popover [data-mini-cancel-pl] {
+  width: 36px;
+  padding: 0;
+}
+#home-view:not(.is-stage-home) .hub-pl-play-popover .hub-pl-pill-label {
+  display: inline;
+  font-size: 0.76rem;
+  font-weight: 700;
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card.has-play-open .hub-pl-mini-summary {
+  display: flex;
+}
+@media (max-width: 440px) {
+  #home-view:not(.is-stage-home) .hub-pl-play-popover {
+    grid-template-columns: auto auto 32px;
+    gap: 4px;
+  }
+  #home-view:not(.is-stage-home) .hub-pl-play-popover [data-mini-seq-pl] svg,
+  #home-view:not(.is-stage-home) .hub-pl-play-popover [data-mini-shuf-pl] svg {
+    display: none;
+  }
+  #home-view:not(.is-stage-home) .hub-pl-play-popover [data-mini-seq-pl],
+  #home-view:not(.is-stage-home) .hub-pl-play-popover [data-mini-shuf-pl] {
+    padding: 0 9px;
+  }
+  #home-view:not(.is-stage-home) .hub-pl-play-popover [data-mini-cancel-pl] {
+    width: 32px;
+  }
+  #home-view:not(.is-stage-home) .hub-pl-play-popover .hub-pl-pill-label {
+    font-size: 0.73rem;
+  }
+}
+#home-view:not(.is-stage-home) .hub-pl-resume-group {
+  grid-column: 2;
+  grid-row: 2;
+  justify-self: end;
+}
+#home-view:not(.is-stage-home) .hub-pl-resume-btn {
+  height: 38px;
+  padding: 0 13px !important;
+  border-radius: 11px;
+}
+#home-view:not(.is-stage-home) .hub-pl-stop-btn {
+  width: 38px;
+  height: 38px;
+  border-radius: 11px;
+}
+.stage-pl-filter-info {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  flex: 1;
+}
+.stage-pl-filter-name {
+  font-size: 0.84rem;
+  font-weight: 700;
+  color: #f4f4f8;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.stage-pl-filter-meta {
+  font-size: 0.7rem;
+  color: #9e9eb2;
+}
+.stage-pl-filter-empty {
+  font-size: 0.8rem;
+  color: #9e9eb2;
+  padding: 6px 2px;
+}
+.stage-pl-all-hidden {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 16px 10px !important;
+}
+
+/* Destaque do card com sessão ativa (Continuar) na Tela Inicial */
+#home-view:not(.is-stage-home) .hub-pl-mini-card.has-active-session {
+  border-color: var(--accent);
+}
+.hub-pl-resume-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.hub-pl-resume-btn {
+  width: auto !important;
+  height: 32px;
+  padding: 0 12px !important;
+  gap: 5px;
+  background: var(--accent) !important;
+  border-color: var(--accent) !important;
+  color: var(--accent-fg) !important;
+}
+.hub-pl-resume-btn svg {
+  width: 13px !important;
+  height: 13px !important;
+  flex-shrink: 0;
+}
+.hub-pl-resume-label {
+  font-size: 0.76rem;
+  font-weight: 800;
+  line-height: 1;
+  white-space: nowrap;
+}
+.hub-pl-stop-btn {
+  width: 32px;
+  height: 32px;
+}
+
+/* Grupo Continuar + Cancelar no Modo Palco (Linha 2 ao lado da pílula de tempo) */
+#home-view.is-stage-home .hub-pl-mini-card.has-active-session {
+  border-color: #facc15;
+  background: #181822;
+}
+#home-view.is-stage-home .hub-pl-resume-group {
+  grid-column: 2;
+  grid-row: 2;
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+}
+#home-view.is-stage-home .hub-pl-resume-btn {
+  height: 36px;
+  padding: 0 13px !important;
+  border-radius: 11px;
+  background: #facc15 !important;
+  border: 1.5px solid #facc15 !important;
+  color: #000000 !important;
+}
+#home-view.is-stage-home .hub-pl-resume-btn:hover {
+  background: #eab308 !important;
+  border-color: #eab308 !important;
+}
+#home-view.is-stage-home .hub-pl-resume-btn .hub-pl-resume-label {
+  font-size: 0.84rem;
+}
+#home-view.is-stage-home .hub-pl-stop-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 11px;
+  border: 1.5px solid #525268;
+  background: #0d0d13;
+  color: #c8c8d6;
+}
+#home-view.is-stage-home .hub-pl-stop-btn:hover {
+  border-color: #ef4444;
+  background: rgba(239, 68, 68, 0.16);
+  color: #ef4444;
+}
+#home-view.is-stage-home .recent-clear-btn,
+#home-view.is-stage-home .recent-card-remove {
+  color: #c8c8d6;
+}
+#home-view.is-stage-home .recent-clear-btn:hover,
+#home-view.is-stage-home .recent-card-remove:hover {
+  background: rgba(239, 68, 68, 0.2);
+  color: #ef4444;
+}
+
+
+/* ==========================================================================
+   LAYOUT HOME OLED + ÂMBAR (FIEL À REFERÊNCIA — SEM CARDS NO TOPO, BUSCA NO DOCK)
+   ========================================================================== */
+#home-view:not(.is-stage-home) {
+  --home-amber: var(--accent);
+  --home-amber-hover: var(--accent-hover);
+  --home-amber-fg: var(--accent-fg);
+  --home-amber-soft: var(--accent-soft);
+  --home-amber-border: var(--accent-border);
+  --home-oled-bg: var(--bg);
+  --home-oled-card: var(--bg-card);
+  --home-oled-elev: var(--bg-elev);
+  --home-oled-border: var(--border);
+  --home-oled-divider: var(--divider, var(--border));
+  background: var(--home-oled-bg);
+}
+
+/* Cabeçalho limpo: onda sonora âmbar + CifraMaster | Tema + Conta com anel âmbar */
+#home-view:not(.is-stage-home) .home-header {
+  background: color-mix(in srgb, var(--home-oled-bg) 94%, transparent);
+  border-bottom: 0;
+  padding: calc(14px + env(safe-area-inset-top)) 16px 8px;
+}
+#home-view:not(.is-stage-home) .header-brand-row .brand {
+  gap: 10px;
+  font-size: 1.32rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  color: var(--text);
+}
+.brand-wave-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--home-amber, #f59e0b);
+  flex-shrink: 0;
+}
+#home-view:not(.is-stage-home) .header-right-actions {
+  gap: 10px;
+}
+#home-view:not(.is-stage-home) .btn-header-theme {
+  width: 40px;
+  height: 40px;
+  border-radius: 999px;
+  background: var(--home-oled-card);
+  border: 1px solid var(--home-oled-border);
+  color: var(--text-muted);
+}
+#home-view:not(.is-stage-home) .btn-header-theme:hover {
+  border-color: var(--home-amber-border);
+  background: var(--home-oled-elev);
+  color: var(--text);
+}
+.btn-header-account {
+  width: 40px;
+  height: 40px;
+  padding: 0;
+  border-radius: 999px;
+  background: var(--home-amber-soft, rgba(245, 158, 11, 0.14));
+  border: 1.5px solid var(--home-amber-border, rgba(245, 158, 11, 0.5));
+  color: var(--home-amber, #f59e0b);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: border-color 0.15s ease, background 0.15s ease, transform 0.12s ease;
+}
+.btn-header-account:hover {
+  border-color: var(--home-amber, #f59e0b);
+  background: color-mix(in srgb, var(--accent) 22%, transparent);
+}
+.btn-header-account:active {
+  transform: scale(0.95);
+}
+.btn-header-account .home-dock-avatar-slot {
+  width: 24px;
+  height: 24px;
+}
+.btn-header-account .home-dock-avatar {
+  width: 34px;
+  height: 34px;
+  border: 0;
+}
+.btn-header-account .ico-svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* Mantém a busca oculta no topo — abre em tela cheia ao clicar em "Buscar" no dock */
+#home-view:not(.is-stage-home):not(.is-repertoire-searching) .search-dual-wrap {
+  display: none;
+}
+
+/* Abas de filtro discretas e integradas ao tema escuro/âmbar */
+#home-view:not(.is-stage-home) .tabs-bar {
+  margin-top: 10px;
+  padding-bottom: 2px;
+  gap: 7px;
+}
+#home-view:not(.is-stage-home) .tab-pill {
+  padding: 6px 13px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  background: var(--home-oled-card);
+  border: 1px solid var(--home-oled-border);
+  color: var(--text-muted);
+}
+#home-view:not(.is-stage-home) .tab-pill.active {
+  background: var(--home-amber-soft);
+  border-color: var(--home-amber-border);
+  color: var(--home-amber);
+  font-weight: 700;
+}
+
+#home-view:not(.is-stage-home) .home-main {
+  padding: 14px 16px calc(88px + env(safe-area-inset-bottom));
+}
+
+/* Botão "+ Novo" em âmbar à direita de MEUS SETLISTS */
+.hub-new-amber-btn {
+  height: 30px;
+  padding: 0 6px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--home-amber, #f59e0b);
+  font-size: 0.9rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+  transition: color 0.14s ease, background 0.14s ease, transform 0.1s ease;
+}
+.hub-new-amber-btn .ico-svg {
+  width: 16px;
+  height: 16px;
+  stroke-width: 2.4;
+}
+.hub-new-amber-btn:hover {
+  border-color: transparent;
+  background: var(--home-amber-soft, rgba(245, 158, 11, 0.14));
+  color: var(--home-amber-hover, #fbbf24);
+}
+.hub-new-amber-btn:active {
+  transform: scale(0.95);
+}
+
+/* MEUS SETLISTS — GRADE 2 COLUNAS LADO A LADO (IDÊNTICA À IMAGEM) */
+#home-view:not(.is-stage-home) .hub-pl-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (min-width: 720px) {
+  #home-view:not(.is-stage-home) .hub-pl-cards {
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 14px;
+  }
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) {
+  position: relative;
+  padding: 15px 14px 14px;
+  min-height: 146px;
+  border-radius: 18px;
+  border: 1px solid var(--home-oled-border);
+  background:
+    radial-gradient(circle at 86% 84%, var(--accent-glow) 0%, color-mix(in srgb, var(--accent) 4%, transparent) 44%, transparent 72%),
+    var(--home-oled-card);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto 1fr;
+  align-items: start;
+  column-gap: 6px;
+  row-gap: 4px;
+  overflow: visible;
+}
+[data-theme="light"] #home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) {
+  background:
+    radial-gradient(circle at 86% 84%, var(--accent-glow) 0%, color-mix(in srgb, var(--accent) 2%, transparent) 44%, transparent 72%),
+    var(--home-oled-card);
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card.has-active-session {
+  border-color: var(--home-amber);
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-title-row {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  padding: 0 26px 0 0;
+  gap: 4px;
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-mini-name {
+  font-size: 1.06rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+  color: var(--text);
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-more-btn {
+  grid-column: 2;
+  grid-row: 1;
+  width: 30px;
+  height: 30px;
+  margin: -4px -6px 0 0;
+  opacity: 0.62;
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-more-btn:hover,
+#home-view:not(.is-stage-home) .hub-pl-mini-card.has-menu-open .hub-pl-more-btn {
+  opacity: 1;
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-mini-summary {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  align-self: start;
+  display: block;
+  width: 100%;
+  margin-top: 2px;
+}
+.hub-pl-meta-inline {
+  display: block;
+  font-family: var(--sans);
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#home-view:not(.is-stage-home) .hub-pl-deco {
+  grid-column: 1;
+  grid-row: 3;
+  align-self: end;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-muted);
+  opacity: 0.56;
+  padding-bottom: 6px;
+  pointer-events: none;
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card.has-play-open .hub-pl-deco,
+#home-view:not(.is-stage-home) .hub-pl-mini-card.has-active-session .hub-pl-deco {
+  display: none;
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-play-btns {
+  grid-column: 2;
+  grid-row: 3;
+  align-self: end;
+  justify-self: end;
+  padding-top: 14px;
+}
+#home-view:not(.is-stage-home) .hub-pl-circle-play {
+  width: 42px !important;
+  height: 42px !important;
+  min-width: 42px !important;
+  padding: 0 !important;
+  border-radius: 50% !important;
+  border: 0 !important;
+  background: var(--home-amber) !important;
+  color: var(--home-amber-fg) !important;
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--accent) 32%, transparent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+#home-view:not(.is-stage-home) .hub-pl-circle-play svg {
+  width: 18px !important;
+  height: 18px !important;
+  fill: currentColor !important;
+  stroke: none !important;
+  margin-left: 1px;
+}
+#home-view:not(.is-stage-home) .hub-pl-circle-play:hover {
+  background: var(--home-amber-hover) !important;
+  color: var(--home-amber-fg) !important;
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-resume-group {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  align-self: end;
+  justify-self: stretch;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-top: 14px;
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-resume-btn {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  padding: 0 10px !important;
+  border-radius: 999px;
+  background: var(--home-amber) !important;
+  border-color: var(--home-amber) !important;
+  color: var(--home-amber-fg) !important;
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-stop-btn {
+  width: 34px;
+  height: 36px;
+  border-radius: 999px;
+  background: var(--home-oled-elev);
+  border-color: var(--home-oled-border);
+  flex-shrink: 0;
+}
+/* Popover Sequência / Aleatório compacto dentro do card 2 colunas */
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-play-popover {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  align-self: end;
+  justify-self: stretch;
+  width: 100%;
+  padding-top: 14px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) 30px;
+  gap: 5px;
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-play-popover .hub-pl-pill-icon {
+  height: 34px;
+  padding: 0 6px;
+  border-radius: 10px;
+  background: var(--home-oled-elev);
+  border-color: var(--home-oled-border);
+  gap: 3px;
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-play-popover .hub-pl-pill-icon svg {
+  display: none;
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-play-popover [data-mini-cancel-pl] svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-play-popover [data-mini-cancel-pl] {
+  width: 30px;
+  padding: 0;
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-play-popover [data-mini-seq-pl] {
+  background: var(--home-amber);
+  border-color: var(--home-amber);
+  color: var(--home-amber-fg);
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-play-popover .hub-pl-pill-label {
+  font-size: 0.72rem;
+  font-weight: 800;
+}
+
+/* Botão Ver mais (Setlists) + Repertório sem setlist + Fila no mesmo tema */
+#home-view:not(.is-stage-home) .playlists-hub-more-btn {
+  background: var(--home-oled-card);
+  border-color: var(--home-oled-border);
+  border-radius: 14px;
+}
+#home-view:not(.is-stage-home) .playlists-hub-more-btn:hover {
+  color: var(--home-amber);
+}
+#home-view:not(.is-stage-home) .queue-home-card {
+  background: var(--home-oled-card);
+  border-color: var(--home-oled-border);
+  border-radius: 18px;
+}
+#home-view:not(.is-stage-home) .queue-home-card .hub-pl-pill-icon[data-mini-play-toggle] {
+  background: var(--home-amber);
+  border-color: var(--home-amber);
+  color: var(--home-amber-fg);
+}
+#home-view:not(.is-stage-home) .loose-hub-card {
+  background: var(--home-oled-card);
+  border-color: var(--home-oled-border);
+  border-radius: 18px;
+}
+#home-view:not(.is-stage-home) .loose-hub-card .song-card {
+  background: var(--home-oled-elev);
+  border-color: var(--home-oled-border);
+}
+#home-view:not(.is-stage-home) .song-card .key-badge {
+  min-width: 32px;
+  height: 30px;
+  padding: 0 8px;
+  border-radius: 8px;
+  background: var(--home-amber);
+  border: 0;
+  color: var(--home-amber-fg);
+  font-weight: 800;
+  font-size: 0.84rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* DOCK INFERIOR FULL-WIDTH (IDÊNTICO À REFERÊNCIA, COM BUSCAR NO DOCK) */
+#home-view:not(.is-stage-home) #home-dock-wrap {
+  left: 0;
+  right: 0;
+  bottom: 0;
+  transform: none;
+  width: 100%;
+  background: color-mix(in srgb, var(--home-oled-card) 96%, transparent);
+  border-top: 1px solid var(--home-oled-border);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  pointer-events: auto;
+}
+#home-view:not(.is-stage-home) .home-dock {
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  backdrop-filter: none;
+  padding: 9px 8px calc(10px + env(safe-area-inset-bottom));
+}
+#home-view:not(.is-stage-home) .home-dock .dock-item {
+  color: var(--text-muted);
+  border-radius: 12px;
+  padding: 4px 2px;
+  gap: 5px;
+}
+#home-view:not(.is-stage-home) .home-dock .dock-item svg {
+  width: 22px;
+  height: 22px;
+  stroke-width: 1.85;
+}
+#home-view:not(.is-stage-home) .home-dock .dock-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+#home-view:not(.is-stage-home) .home-dock .dock-item:hover,
+#home-view:not(.is-stage-home) .home-dock .dock-item.active {
+  background: transparent;
+  color: var(--home-amber);
+}
+#home-view:not(.is-stage-home) .home-metro-live-dot {
+  background: var(--home-amber);
+  border-color: var(--home-oled-card);
+  box-shadow: 0 0 8px var(--home-amber);
+}
+
+
+/* ==========================================================================
+   ETAPA 2: MENU DE BUSCA ONLINE NA HOME (TELA CHEIA — OLED + ÂMBAR)
+   ========================================================================== */
+#home-view:not(.is-stage-home) #home-search-backdrop {
+  background: var(--home-oled-bg);
+}
+#home-view:not(.is-stage-home).is-repertoire-searching .home-header {
+  background: var(--home-oled-bg);
+  border-bottom: 1px solid var(--home-oled-border);
+  padding-bottom: 10px;
+}
+#home-view:not(.is-stage-home).is-repertoire-searching .search-box input {
+  background: var(--home-oled-card);
+  border: 1px solid var(--home-amber-border);
+  color: var(--text);
+  height: 42px;
+}
+#home-view:not(.is-stage-home).is-repertoire-searching .search-ico-svg {
+  color: var(--home-amber);
+}
+#home-view:not(.is-stage-home) .home-search-cancel,
+#home-view:not(.is-stage-home) .home-search-cancel:hover {
+  color: var(--text) !important;
+}
+#home-search-wrap .search-wrap:focus-within {
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+#home-search-wrap .search-wrap svg,
+#home-search-wrap .search-icon,
+#home-search-popup .rep-popup-toggle-btn,
+#home-search-popup .rep-popup-toggle-btn:hover {
+  color: var(--text) !important;
+}
+#home-search-popup .rep-popup-toggle-btn,
+#home-search-popup .rep-popup-toggle-btn:hover {
+  background: var(--bg-elev) !important;
+  border-color: transparent !important;
+}
+#home-view:not(.is-stage-home) .repertoire-search-popup {
+  background: var(--home-oled-bg);
+}
+#home-view:not(.is-stage-home) .rep-popup-section-title {
+  color: var(--text-muted);
+}
+#home-view:not(.is-stage-home) .rep-popup-item:hover,
+#home-view:not(.is-stage-home) .rep-popup-item.is-active,
+#home-view:not(.is-stage-home) .rep-popup-item:active {
+  background: var(--home-amber-soft);
+}
+#home-view:not(.is-stage-home) .rep-popup-rank {
+  color: var(--home-amber);
+}
+#home-view:not(.is-stage-home) .rep-popup-main mark {
+  color: var(--home-amber);
+}
+#home-view:not(.is-stage-home) .rep-popup-source {
+  background: var(--home-oled-card);
+  border-color: var(--home-oled-border);
+  color: var(--text-muted);
+}
+#home-view:not(.is-stage-home) .rep-popup-item .key-badge {
+  min-width: 28px;
+  height: 26px;
+  padding: 0 7px;
+  border-radius: 8px;
+  background: var(--home-amber);
+  color: var(--home-amber-fg);
+  font-weight: 800;
+  font-size: 0.78rem;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+#home-view:not(.is-stage-home) .rep-popup-save-btn {
+  background: var(--home-oled-card);
+  border-color: var(--home-oled-border);
+  color: var(--text);
+}
+#home-view:not(.is-stage-home) .rep-popup-save-btn:hover {
+  background: var(--home-amber);
+  border-color: var(--home-amber);
+  color: var(--home-amber-fg);
+}
+#home-view:not(.is-stage-home) .rep-popup-toggle-btn {
+  background: var(--home-oled-card);
+  border-color: var(--home-oled-border);
+  color: var(--text);
+}
+#home-view:not(.is-stage-home) .rep-popup-toggle-btn:hover,
+#home-view:not(.is-stage-home) .rep-popup-toggle-btn.is-expanded {
+  border-color: var(--home-amber-border);
+  background: var(--home-amber-soft);
+  color: var(--home-amber);
+}
+#home-view:not(.is-stage-home) .rep-popup-styles-section {
+  border-top-color: var(--home-oled-divider);
+}
+#home-view:not(.is-stage-home) .rep-style-card {
+  background:
+    radial-gradient(circle at 92% 88%, var(--home-amber-soft) 0%, transparent 65%),
+    var(--home-oled-card);
+  border-color: var(--home-oled-border);
+  border-radius: 15px;
+}
+#home-view:not(.is-stage-home) .rep-style-card:hover {
+  border-color: var(--home-amber-border);
+  background: var(--home-oled-elev);
+}
+#home-view:not(.is-stage-home) .rep-style-card-ico {
+  background: var(--home-amber-soft);
+  border-color: var(--home-amber-border);
+  color: var(--home-amber);
+}
+#home-view:not(.is-stage-home) .rep-style-view-head {
+  border-bottom-color: var(--home-oled-divider);
+}
+#home-view:not(.is-stage-home) .rep-style-back-btn {
+  background: var(--home-oled-card);
+  border-color: var(--home-oled-border);
+  color: var(--text);
+}
+#home-view:not(.is-stage-home) .rep-style-back-btn:hover {
+  border-color: var(--home-amber-border);
+  background: var(--home-amber-soft);
+  color: var(--home-amber);
+}
+#home-view:not(.is-stage-home) .rep-style-mode-bar {
+  margin: 4px var(--pad) 10px;
+  background: var(--home-oled-card);
+  border-color: var(--home-oled-border);
+}
+#home-view:not(.is-stage-home) .rep-style-mode-pill {
+  background: var(--accent-fill, var(--accent-soft));
+}
+#home-view:not(.is-stage-home) .rep-style-mode-btn.active {
+  color: var(--accent);
+}
+
+
+/* ==========================================================================
+   ETAPA 3: SETLISTS 1 POR LINHA COMPACTOS, PLAY COM ÍCONE+TEXTO E VER MAIS LIMPO
+   ========================================================================== */
+#home-view:not(.is-stage-home) .hub-pl-cards {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 10px;
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) {
+  padding: 11px 14px;
+  min-height: 0;
+  border-radius: 16px;
+  background:
+    radial-gradient(ellipse 68% 120% at 94% 92%, var(--accent-glow) 0%, color-mix(in srgb, var(--accent) 3%, transparent) 48%, transparent 74%),
+    var(--home-oled-card);
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: 10px;
+  row-gap: 8px;
+}
+[data-theme="light"] #home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) {
+  background:
+    radial-gradient(ellipse 68% 120% at 94% 92%, var(--accent-glow) 0%, color-mix(in srgb, var(--accent) 2%, transparent) 48%, transparent 74%),
+    var(--home-oled-card);
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-title-row {
+  grid-column: 1;
+  grid-row: 1;
+  padding: 0;
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-mini-name {
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1.2;
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-more-btn {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+  align-self: center;
+  width: 30px;
+  height: 30px;
+  margin: -3px -6px -3px 0;
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-mini-summary {
+  grid-column: 1;
+  grid-row: 2;
+  align-self: center;
+  justify-self: start;
+  margin-top: 0;
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-deco {
+  display: none;
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-play-btns {
+  grid-column: 2;
+  grid-row: 2;
+  align-self: end;
+  justify-self: end;
+  padding-top: 0;
+}
+#home-view:not(.is-stage-home) .hub-pl-circle-play {
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+}
+#home-view:not(.is-stage-home) .hub-pl-circle-play svg {
+  width: 15px !important;
+  height: 15px !important;
+}
+
+/* Sessão ativa (Continuar + X) compacta na linha 2 */
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-resume-group {
+  grid-column: 2;
+  grid-row: 2;
+  align-self: end;
+  justify-self: end;
+  width: auto;
+  padding-top: 0;
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-resume-btn {
+  flex: 0 0 auto;
+  height: 34px;
+  padding: 0 12px !important;
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-stop-btn {
+  width: 34px;
+  height: 34px;
+}
+
+/* Ao clicar em Play: abre Sequência e Aleatório inteiros com ícone SVG antes, no mesmo card */
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card).has-play-open .hub-pl-mini-summary {
+  display: none;
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-play-popover {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  align-self: end;
+  justify-self: end;
+  width: auto;
+  max-width: 100%;
+  padding-top: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-play-popover .hub-pl-pill-icon {
+  height: 36px;
+  padding: 0 12px;
+  border-radius: 11px;
+  background: var(--home-oled-elev);
+  border: 1px solid var(--home-oled-border);
+  gap: 6px;
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-play-popover .hub-pl-pill-icon svg {
+  display: block;
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-play-popover [data-mini-seq-pl] {
+  background: var(--home-amber);
+  border-color: var(--home-amber);
+  color: var(--home-amber-fg);
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-play-popover [data-mini-seq-pl]:hover {
+  background: var(--home-amber-hover);
+  border-color: var(--home-amber-hover);
+  color: var(--home-amber-fg);
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-play-popover [data-mini-shuf-pl] {
+  color: var(--text);
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-play-popover [data-mini-shuf-pl]:hover {
+  border-color: var(--home-amber-border);
+  background: var(--home-amber-soft);
+  color: var(--home-amber);
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-play-popover [data-mini-cancel-pl] {
+  width: 36px;
+  padding: 0;
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-play-popover .hub-pl-pill-label {
+  display: inline;
+  font-size: 0.78rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+@media (max-width: 360px) {
+  #home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-play-popover .hub-pl-pill-icon {
+    padding: 0 9px;
+    gap: 5px;
+  }
+  #home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-play-popover .hub-pl-pill-label {
+    font-size: 0.74rem;
+  }
+}
+
+/* Remove a pílula ao redor do "Ver mais" em Setlists — somente escrita + seta */
+#home-view:not(.is-stage-home) .playlists-hub-card .playlists-hub-footer {
+  margin-top: 4px;
+}
+#home-view:not(.is-stage-home) .playlists-hub-card .playlists-hub-more-btn {
+  width: auto;
+  padding: 6px 10px 2px;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+#home-view:not(.is-stage-home) .playlists-hub-card .playlists-hub-more-btn:hover,
+#home-view:not(.is-stage-home) .playlists-hub-card .playlists-hub-more-btn:active {
+  background: transparent !important;
+  border: 0 !important;
+  color: var(--home-amber);
+}
+
+/* Expansão "Ver mais estilos" no menu de busca */
+.rep-styles-extra-collapse {
+  display: grid;
+  grid-template-rows: 0fr;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    grid-template-rows 0.34s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.22s ease;
+}
+.rep-styles-extra-collapse.is-open {
+  grid-template-rows: 1fr;
+  opacity: 1;
+  pointer-events: auto;
+}
+.rep-styles-extra-inner {
+  overflow: hidden;
+  min-height: 0;
+}
+.rep-style-all-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+  padding: 0 var(--pad) 10px;
+}
+@media (min-width: 640px) {
+  .rep-style-all-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.rep-style-chip-card {
+  width: 100%;
+  min-height: 40px;
+  padding: 8px 11px;
+  border-radius: 12px;
+  background: var(--home-oled-card, var(--bg-card));
+  border: 1px solid var(--home-oled-border, var(--border));
+  color: var(--text);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  text-align: left;
+  transition: border-color 0.14s ease, background 0.14s ease, transform 0.1s ease;
+}
+.rep-style-chip-card:hover {
+  border-color: var(--home-amber-border, var(--accent));
+  background: var(--home-amber-soft, var(--accent-soft));
+}
+.rep-style-chip-card:active {
+  transform: scale(0.975);
+}
+.rep-style-chip-name {
+  font-size: 0.82rem;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+
+/* ==========================================================================
+   ETAPA 4: CARD DE SETLIST COM BOTÃO FILA + PLAY MAIOR CENTRALIZADOS
+   Centralizados horizontalmente entre o texto de quantidade e os 3 pontinhos.
+   ========================================================================== */
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) {
+  padding: 11px 12px 11px 14px;
+  grid-template-columns: minmax(0, auto) minmax(0, 1fr) 28px;
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: 8px;
+  row-gap: 7px;
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-title-row {
+  grid-column: 1 / 3;
+  grid-row: 1;
+  padding: 0;
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-more-btn {
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: end;
+  align-self: center;
+  width: 30px;
+  height: 30px;
+  margin: -3px -4px -3px 0;
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-mini-summary {
+  grid-column: 1;
+  grid-row: 2;
+  align-self: center;
+  justify-self: start;
+  max-width: 152px;
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-play-btns {
+  grid-column: 2;
+  grid-row: 2;
+  align-self: center;
+  justify-self: center;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding-top: 0;
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-queue-btn {
+  height: 38px;
+  min-width: 72px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--home-oled-elev);
+  border: 1px solid var(--home-oled-border);
+  color: var(--text);
+  gap: 6px;
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-queue-btn svg {
+  width: 16px;
+  height: 16px;
+  color: var(--home-amber);
+  flex-shrink: 0;
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-queue-btn .hub-pl-pill-label {
+  display: inline;
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-queue-btn:hover {
+  border-color: var(--home-amber-border);
+  background: var(--home-amber-soft);
+  color: var(--home-amber);
+}
+#home-view:not(.is-stage-home) .hub-pl-circle-play {
+  width: 42px !important;
+  height: 42px !important;
+  min-width: 42px !important;
+}
+#home-view:not(.is-stage-home) .hub-pl-circle-play svg {
+  width: 18px !important;
+  height: 18px !important;
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-resume-group {
+  grid-column: 2 / 4;
+  grid-row: 2;
+  align-self: center;
+  justify-self: end;
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-play-popover {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  align-self: center;
+  justify-self: center;
+}
+@media (max-width: 360px) {
+  #home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) {
+    column-gap: 6px;
+    padding: 10px 10px 10px 12px;
+  }
+  #home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-mini-summary {
+    max-width: 112px;
+  }
+  #home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-queue-btn {
+    height: 36px;
+    min-width: 64px;
+    padding: 0 10px;
+    gap: 5px;
+  }
+  #home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-queue-btn .hub-pl-pill-label {
+    font-size: 0.76rem;
+  }
+  #home-view:not(.is-stage-home) .hub-pl-circle-play {
+    width: 38px !important;
+    height: 38px !important;
+    min-width: 38px !important;
+  }
+  #home-view:not(.is-stage-home) .hub-pl-circle-play svg {
+    width: 16px !important;
+    height: 16px !important;
+  }
+}
+
+
+/* ==========================================================================
+   ETAPA 5: RENOMEAR DIRETO NO CARD + PLAY SEM SOBREPOR QTD/TEMPO EM BOTÕES REDONDOS
+   ========================================================================== */
+
+/* Renomeação inline direto no título do card */
+.hub-pl-inline-rename-wrap {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+.hub-pl-inline-rename-input {
+  flex: 1;
+  min-width: 0;
+  height: 32px;
+  padding: 0 10px;
+  border-radius: 10px;
+  background: var(--home-oled-bg, var(--bg));
+  border: 1.5px solid var(--home-amber, var(--accent));
+  color: var(--text);
+  font-size: 0.96rem;
+  font-weight: 700;
+  line-height: 1.2;
+  outline: none;
+  caret-color: var(--home-amber, var(--accent));
+}
+.hub-pl-inline-rename-ok {
+  width: 30px;
+  height: 30px;
+  padding: 0;
+  border-radius: 50%;
+  border: 0;
+  background: var(--home-amber, var(--accent));
+  color: var(--home-amber-fg, var(--accent-fg));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.hub-pl-inline-rename-ok:hover {
+  background: var(--home-amber-hover, var(--accent-hover));
+  border-color: transparent;
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card.is-renaming {
+  border-color: var(--home-amber-border, var(--accent));
+}
+
+/* Mantém total de músicas e minutos sempre visíveis ao clicar no Play (sem sobrepor) */
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card).has-play-open .hub-pl-mini-summary {
+  display: flex !important;
+  grid-column: 1;
+  grid-row: 2;
+  align-self: center;
+  justify-self: start;
+  max-width: none;
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card).has-play-open .hub-pl-meta-inline {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 1px;
+  line-height: 1.15;
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card).has-play-open .hub-pl-meta-sep {
+  display: none;
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card).has-play-open .hub-pl-meta-count {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: var(--text);
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card).has-play-open .hub-pl-meta-dur {
+  font-size: 0.71rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+
+/* Menu de Play no espaço disponível à direita: 2 pílulas arredondadas + X circular separado */
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-play-popover {
+  grid-column: 2 / 4;
+  grid-row: 2;
+  align-self: center;
+  justify-self: end;
+  width: auto;
+  max-width: 100%;
+  padding-top: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 6px;
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-play-popover .hub-pl-pill-icon {
+  height: 34px;
+  padding: 0 11px;
+  border-radius: 999px;
+  background: var(--home-oled-elev);
+  border: 1px solid var(--home-oled-border);
+  gap: 5px;
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-play-popover .hub-pl-pill-icon svg {
+  display: block;
+  width: 14px;
+  height: 14px;
+  flex-shrink: 0;
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-play-popover .hub-pl-pill-label {
+  font-size: 0.75rem;
+  font-weight: 700;
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-play-popover [data-mini-cancel-pl] {
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  padding: 0;
+  margin-left: 2px;
+  border-radius: 50%;
+  background: var(--home-oled-elev);
+  border: 1px solid var(--home-oled-border);
+  color: var(--text-muted);
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-play-popover [data-mini-cancel-pl]:hover {
+  border-color: var(--danger);
+  background: rgba(239, 68, 68, 0.14);
+  color: var(--danger);
+}
+@media (max-width: 400px) {
+  #home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-play-popover {
+    gap: 5px;
+  }
+  #home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-play-popover .hub-pl-pill-icon {
+    height: 33px;
+    padding: 0 9px;
+    gap: 4px;
+  }
+  #home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-play-popover .hub-pl-pill-icon svg {
+    width: 13px;
+    height: 13px;
+  }
+  #home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-play-popover .hub-pl-pill-label {
+    font-size: 0.72rem;
+  }
+  #home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-play-popover [data-mini-cancel-pl] {
+    width: 33px;
+    height: 33px;
+    min-width: 33px;
+    margin-left: 1px;
+  }
+}
+@media (max-width: 350px) {
+  #home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-play-popover .hub-pl-pill-icon {
+    padding: 0 7px;
+  }
+  #home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-play-popover .hub-pl-pill-label {
+    font-size: 0.68rem;
+  }
+}
+
+
+/* ==========================================================================
+   ETAPA 6: RETORNO AO LAYOUT EXATO 2 COLUNAS DOS SETLISTS (27066.jpg)
+   + 3 PONTINHOS, RENOMEAR DIRETO E VER MAIS LIMPO (PLAY ABRE EM POP-UP)
+   ========================================================================== */
+#home-view:not(.is-stage-home) .hub-pl-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+@media (min-width: 720px) {
+  #home-view:not(.is-stage-home) .hub-pl-cards {
+    grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+    gap: 14px;
+  }
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) {
+  position: relative;
+  padding: 15px 14px 14px;
+  min-height: 146px;
+  border-radius: 18px;
+  border: 1px solid var(--home-oled-border);
+  background:
+    radial-gradient(circle at 86% 84%, var(--accent-glow) 0%, color-mix(in srgb, var(--accent) 4%, transparent) 44%, transparent 72%),
+    var(--home-oled-card);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto 1fr;
+  align-items: start;
+  column-gap: 6px;
+  row-gap: 4px;
+  overflow: visible;
+}
+[data-theme="light"] #home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) {
+  background:
+    radial-gradient(circle at 86% 84%, var(--accent-glow) 0%, color-mix(in srgb, var(--accent) 2%, transparent) 44%, transparent 72%),
+    var(--home-oled-card);
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-title-row {
+  grid-column: 1 / -1;
+  grid-row: 1;
+  padding: 0 26px 0 0;
+  gap: 4px;
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card).is-renaming .hub-pl-title-row {
+  padding-right: 28px;
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-mini-name {
+  font-size: 1.06rem;
+  font-weight: 700;
+  letter-spacing: -0.015em;
+  line-height: 1.25;
+  color: var(--text);
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-more-btn {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+  align-self: start;
+  width: 30px;
+  height: 30px;
+  margin: -4px -6px 0 0;
+  opacity: 0.65;
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-more-btn:hover,
+#home-view:not(.is-stage-home) .hub-pl-mini-card.has-menu-open .hub-pl-more-btn {
+  opacity: 1;
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-mini-summary {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  align-self: start;
+  justify-self: start;
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  margin-top: 2px;
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-meta-inline {
+  display: block;
+  font-family: var(--sans);
+  font-size: 0.8rem;
+  font-weight: 500;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-deco {
+  grid-column: 1;
+  grid-row: 3;
+  align-self: end;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text-muted);
+  opacity: 0.56;
+  padding-bottom: 6px;
+  pointer-events: none;
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card).has-active-session .hub-pl-deco {
+  display: none;
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-play-btns {
+  grid-column: 2;
+  grid-row: 3;
+  align-self: end;
+  justify-self: end;
+  padding-top: 14px;
+}
+#home-view:not(.is-stage-home) .hub-pl-circle-play {
+  width: 42px !important;
+  height: 42px !important;
+  min-width: 42px !important;
+}
+#home-view:not(.is-stage-home) .hub-pl-circle-play svg {
+  width: 18px !important;
+  height: 18px !important;
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-resume-group {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  align-self: end;
+  justify-self: stretch;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding-top: 14px;
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-resume-btn {
+  flex: 1;
+  min-width: 0;
+  height: 36px;
+  padding: 0 10px !important;
+  border-radius: 999px;
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-stop-btn {
+  width: 34px;
+  height: 36px;
+  border-radius: 999px;
+}
+
+
+/* ==========================================================================
+   ETAPA 7: MINI CARD DE ARTE DOS CANTORES NO CARD DO SETLIST
+   Substitui o ícone de violão + ondas no canto inferior esquerdo do card.
+   ========================================================================== */
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-art-card {
+  grid-column: 1;
+  grid-row: 3;
+  align-self: end;
+  justify-self: start;
+  height: 40px;
+  border-radius: 11px;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: stretch;
+  background: var(--home-oled-elev, var(--bg-elev));
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.42);
+  position: relative;
+  pointer-events: none;
+}
+[data-theme="light"] #home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-art-card {
+  border-color: var(--border);
+  box-shadow: 0 3px 10px rgba(15, 23, 42, 0.12);
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-art-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.06) 0%, rgba(0, 0, 0, 0.22) 100%);
+  pointer-events: none;
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-art-card.is-single {
+  width: 42px;
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-art-card.is-double {
+  width: 66px;
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-art-card.is-triple {
+  width: 82px;
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-art-tile {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 100%;
+  overflow: hidden;
+  display: block;
+  position: relative;
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-art-tile + .hub-pl-art-tile {
+  border-left: 1px solid rgba(9, 9, 11, 0.72);
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-art-tile img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 20%;
+  display: block;
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card).has-active-session .hub-pl-art-card {
+  display: none;
+}
+@media (max-width: 360px) {
+  #home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-art-card {
+    height: 36px;
+  }
+  #home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-art-card.is-triple {
+    width: 72px;
+  }
+  #home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-art-card.is-double {
+    width: 58px;
+  }
+}
+
+
+/* ==========================================================================
+   ETAPA 8: COVER VERTICAL MAIS ALTO E ESTREITO COM TROCA SUAVE (3,5s)
+   Uma capa por vez com folga confortável até o botão Play.
+   ========================================================================== */
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) {
+  min-height: 158px;
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-art-card {
+  grid-column: 1;
+  grid-row: 3;
+  align-self: end;
+  justify-self: start;
+  width: 48px !important;
+  height: 58px !important;
+  margin-top: 8px;
+  border-radius: 11px;
+  overflow: hidden;
+  display: block;
+  background: var(--home-oled-elev, var(--bg-elev));
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.48);
+  position: relative;
+  pointer-events: none;
+}
+[data-theme="light"] #home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-art-card {
+  border-color: var(--border);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.14);
+}
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-art-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(0, 0, 0, 0.24) 100%);
+  pointer-events: none;
+  z-index: 2;
+}
+#home-view:not(.is-stage-home) .hub-pl-art-slide {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 0.55s ease;
+  z-index: 1;
+  display: block;
+}
+#home-view:not(.is-stage-home) .hub-pl-art-slide.is-active {
+  opacity: 1;
+}
+#home-view:not(.is-stage-home) .hub-pl-art-slide.is-broken {
+  display: none !important;
+}
+#home-view:not(.is-stage-home) .hub-pl-art-slide img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  display: block;
+}
+.hub-pl-art-fallback-ico {
+  position: absolute;
+  inset: 0;
+  display: none;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  opacity: 0.65;
+  z-index: 1;
+}
+.hub-pl-art-card.is-fallback .hub-pl-art-fallback-ico {
+  display: flex;
+}
+@media (max-width: 360px) {
+  #home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) {
+    min-height: 152px;
+  }
+  #home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-art-card {
+    width: 44px !important;
+    height: 54px !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #home-view:not(.is-stage-home) .hub-pl-art-slide {
+    transition: none;
+  }
+}
+
+
+/* ==========================================================================
+   ETAPA 9: COVER QUADRADO (58x58px) COM TRANSIÇÃO LATERAL SUAVE A CADA 5s
+   ========================================================================== */
+#home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-art-card {
+  width: 58px !important;
+  height: 58px !important;
+  border-radius: 12px;
+}
+#home-view:not(.is-stage-home) .hub-pl-art-slide {
+  position: absolute;
+  inset: 0;
+  transform: translate3d(100%, 0, 0);
+  opacity: 0;
+  transition: none;
+  z-index: 1;
+}
+#home-view:not(.is-stage-home) .hub-pl-art-slide.is-active {
+  transform: translate3d(0, 0, 0);
+  opacity: 1;
+  z-index: 2;
+}
+#home-view:not(.is-stage-home) .hub-pl-art-slide.is-leaving {
+  transform: translate3d(-100%, 0, 0);
+  opacity: 0.25;
+  z-index: 1;
+}
+#home-view:not(.is-stage-home) .hub-pl-art-slide.is-sliding {
+  will-change: transform, opacity;
+  transition:
+    transform 0.72s cubic-bezier(0.22, 1, 0.36, 1),
+    opacity 0.65s ease;
+}
+@media (max-width: 360px) {
+  #home-view:not(.is-stage-home) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-art-card {
+    width: 52px !important;
+    height: 52px !important;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  #home-view:not(.is-stage-home) .hub-pl-art-slide.is-sliding {
+    transition: none;
+  }
+}
+
+
+/* ==========================================================================
+   ETAPA 11: LAYOUTS ALTERNATIVOS DOS SETLISTS (LISTA 1/LINHA E COMPACTO)
+   - Lista: 1 por linha, cover 58x58 à esquerda, nome alinhado ao topo do cover
+     na mesma linha dos 3 pontinhos, qtd/tempo abaixo do nome, + Fila e Play
+     retangulares compactos para manter altura reduzida.
+   - Compacto: 1 por linha sem capa, máxima densidade na tela.
+   ========================================================================== */
+
+/* --- MODELO LISTA (1 POR LINHA COM COVER 58x58 À ESQUERDA) --- */
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-list .hub-pl-cards {
+  grid-template-columns: 1fr;
+  gap: 9px;
+}
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-list .hub-pl-mini-card:not(.queue-home-card) {
+  min-height: 0;
+  padding: 10px 12px 10px 10px;
+  border-radius: 16px;
+  background:
+    radial-gradient(ellipse 64% 125% at 96% 92%, var(--accent-glow) 0%, color-mix(in srgb, var(--accent) 3%, transparent) 48%, transparent 74%),
+    var(--home-oled-card);
+  grid-template-columns: 58px minmax(0, 1fr) auto;
+  grid-template-rows: auto 1fr;
+  align-items: start;
+  column-gap: 11px;
+  row-gap: 4px;
+}
+[data-theme="light"] #home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-list .hub-pl-mini-card:not(.queue-home-card) {
+  background:
+    radial-gradient(ellipse 64% 125% at 96% 92%, var(--accent-glow) 0%, color-mix(in srgb, var(--accent) 2%, transparent) 48%, transparent 74%),
+    var(--home-oled-card);
+}
+
+/* Cover quadrado 58x58 fixo no lado esquerdo ocupando as 2 linhas */
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-list .hub-pl-mini-card:not(.queue-home-card) .hub-pl-art-card {
+  grid-column: 1;
+  grid-row: 1 / 3;
+  align-self: center;
+  justify-self: start;
+  margin-top: 0;
+  width: 58px !important;
+  height: 58px !important;
+  border-radius: 12px;
+  display: block !important;
+}
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-list .hub-pl-mini-card:not(.queue-home-card).has-active-session .hub-pl-art-card {
+  display: block !important;
+}
+
+/* Linha 1: Nome alinhado com o topo do cover + 3 pontinhos na mesma linha */
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-list .hub-pl-mini-card:not(.queue-home-card) .hub-pl-title-row {
+  grid-column: 2 / 4;
+  grid-row: 1;
+  align-self: start;
+  padding: 0 28px 0 0;
+  margin: 0;
+}
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-list .hub-pl-mini-card:not(.queue-home-card) .hub-pl-mini-open {
+  padding: 0;
+}
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-list .hub-pl-mini-card:not(.queue-home-card) .hub-pl-mini-name {
+  font-size: 0.98rem;
+  font-weight: 700;
+  line-height: 1.22;
+}
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-list .hub-pl-mini-card:not(.queue-home-card) .hub-pl-more-btn {
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: end;
+  align-self: start;
+  width: 28px;
+  height: 28px;
+  margin: -4px -5px -4px 0;
+}
+
+/* Linha 2: Qtd/tempo logo abaixo do nome (esq) + botões retangulares + Fila e Play (dir) */
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-list .hub-pl-mini-card:not(.queue-home-card) .hub-pl-mini-summary {
+  grid-column: 2;
+  grid-row: 2;
+  align-self: center;
+  justify-self: start;
+  margin-top: 0;
+  width: 100%;
+  min-width: 0;
+}
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-list .hub-pl-mini-card:not(.queue-home-card) .hub-pl-meta-inline {
+  font-size: 0.77rem;
+  line-height: 1.25;
+}
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-list .hub-pl-mini-card:not(.queue-home-card) .hub-pl-play-btns {
+  grid-column: 3;
+  grid-row: 2;
+  align-self: end;
+  justify-self: end;
+  padding-top: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-list .hub-pl-mini-card:not(.queue-home-card) .hub-pl-resume-group {
+  grid-column: 3;
+  grid-row: 2;
+  align-self: end;
+  justify-self: end;
+  width: auto;
+  padding-top: 0;
+  gap: 5px;
+}
+
+/* Botões retangulares compactos (+ Fila e Play) — altura reduzida (30px) */
+#home-view:not(.is-stage-home) .hub-pl-rect-queue {
+  width: auto !important;
+  height: 30px !important;
+  min-width: 0 !important;
+  padding: 0 10px !important;
+  border-radius: 9px !important;
+  background: var(--home-oled-elev) !important;
+  border: 1px solid var(--home-oled-border) !important;
+  color: var(--text) !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+#home-view:not(.is-stage-home) .hub-pl-rect-queue svg {
+  width: 13px !important;
+  height: 13px !important;
+  color: var(--home-amber);
+  flex-shrink: 0;
+}
+#home-view:not(.is-stage-home) .hub-pl-rect-queue .hub-pl-pill-label {
+  display: inline;
+  font-size: 0.75rem;
+  font-weight: 700;
+  line-height: 1;
+  white-space: nowrap;
+}
+#home-view:not(.is-stage-home) .hub-pl-rect-queue:hover {
+  border-color: var(--home-amber-border) !important;
+  background: var(--home-amber-soft) !important;
+  color: var(--home-amber) !important;
+}
+
+#home-view:not(.is-stage-home) .hub-pl-rect-play {
+  width: 44px !important;
+  height: 30px !important;
+  min-width: 44px !important;
+  padding: 0 12px !important;
+  border-radius: 9px !important;
+  border: 0 !important;
+  background: var(--home-amber) !important;
+  color: var(--home-amber-fg) !important;
+  box-shadow: 0 3px 12px color-mix(in srgb, var(--accent) 28%, transparent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+#home-view:not(.is-stage-home) .hub-pl-rect-play svg {
+  width: 14px !important;
+  height: 14px !important;
+  fill: currentColor !important;
+  stroke: none !important;
+  margin-left: 1px;
+}
+#home-view:not(.is-stage-home) .hub-pl-rect-play:hover {
+  background: var(--home-amber-hover) !important;
+  color: var(--home-amber-fg) !important;
+}
+
+/* Botões Continuar / X retangulares compactos nos modos Lista e Compacto */
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-list .hub-pl-mini-card:not(.queue-home-card) .hub-pl-resume-btn,
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-compact .hub-pl-mini-card:not(.queue-home-card) .hub-pl-resume-btn {
+  flex: 0 0 auto;
+  height: 30px;
+  padding: 0 11px !important;
+  border-radius: 9px;
+}
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-list .hub-pl-mini-card:not(.queue-home-card) .hub-pl-stop-btn,
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-compact .hub-pl-mini-card:not(.queue-home-card) .hub-pl-stop-btn {
+  width: 30px;
+  height: 30px;
+  border-radius: 9px;
+}
+
+/* Lista quando capa é desligada + Modelo Compacto (1 por linha sem capa) */
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-list.pl-no-cover .hub-pl-mini-card:not(.queue-home-card),
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-compact .hub-pl-mini-card:not(.queue-home-card) {
+  min-height: 0;
+  padding: 10px 12px 10px 14px;
+  border-radius: 15px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: 10px;
+  row-gap: 6px;
+}
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-compact .hub-pl-cards {
+  grid-template-columns: 1fr;
+  gap: 8px;
+}
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-list.pl-no-cover .hub-pl-mini-card:not(.queue-home-card) .hub-pl-title-row,
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-compact .hub-pl-mini-card:not(.queue-home-card) .hub-pl-title-row {
+  grid-column: 1 / 3;
+  grid-row: 1;
+  padding: 0 28px 0 0;
+}
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-list.pl-no-cover .hub-pl-mini-card:not(.queue-home-card) .hub-pl-more-btn,
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-compact .hub-pl-mini-card:not(.queue-home-card) .hub-pl-more-btn {
+  grid-column: 2;
+  grid-row: 1;
+  justify-self: end;
+  align-self: center;
+  width: 28px;
+  height: 28px;
+  margin: -4px -5px -4px 0;
+}
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-list.pl-no-cover .hub-pl-mini-card:not(.queue-home-card) .hub-pl-mini-summary,
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-compact .hub-pl-mini-card:not(.queue-home-card) .hub-pl-mini-summary {
+  grid-column: 1;
+  grid-row: 2;
+  align-self: center;
+  justify-self: start;
+  margin-top: 0;
+}
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-list.pl-no-cover .hub-pl-mini-card:not(.queue-home-card) .hub-pl-play-btns,
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-compact .hub-pl-mini-card:not(.queue-home-card) .hub-pl-play-btns,
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-list.pl-no-cover .hub-pl-mini-card:not(.queue-home-card) .hub-pl-resume-group,
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-compact .hub-pl-mini-card:not(.queue-home-card) .hub-pl-resume-group {
+  grid-column: 2;
+  grid-row: 2;
+  align-self: center;
+  justify-self: end;
+  padding-top: 0;
+  width: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Responsivo para telas estreitas (<= 380px): empilha músicas e tempo sem cortar no modo Lista */
+@media (max-width: 380px) {
+  #home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-list .hub-pl-mini-card:not(.queue-home-card) {
+    grid-template-columns: 52px minmax(0, 1fr) auto;
+    column-gap: 9px;
+    padding: 9px 10px 9px 9px;
+  }
+  #home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-list .hub-pl-mini-card:not(.queue-home-card) .hub-pl-art-card {
+    width: 52px !important;
+    height: 52px !important;
+  }
+  #home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-list .hub-pl-mini-card:not(.queue-home-card) .hub-pl-meta-inline {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1px;
+    line-height: 1.15;
+    font-size: 0.72rem;
+  }
+  #home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-list .hub-pl-mini-card:not(.queue-home-card) .hub-pl-meta-sep {
+    display: none;
+  }
+  #home-view:not(.is-stage-home) .hub-pl-rect-queue {
+    height: 28px !important;
+    padding: 0 8px !important;
+  }
+  #home-view:not(.is-stage-home) .hub-pl-rect-play {
+    width: 40px !important;
+    min-width: 40px !important;
+    height: 28px !important;
+    padding: 0 10px !important;
+  }
+}
+
+
+/* ==========================================================================
+   ETAPA 12: CENTRALIZAÇÃO DE + FILA / PLAY E 3 PONTINHOS MAIORES (LISTA E COMPACTO)
+   Posiciona os botões centralizados entre o final do tempo das músicas e o ⋮.
+   ========================================================================== */
+
+/* --- MODELO LISTA (COM CAPA) --- */
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-list:not(.pl-no-cover) .hub-pl-mini-card:not(.queue-home-card) {
+  padding: 10px 10px 10px 10px;
+  grid-template-columns: 58px minmax(0, auto) minmax(max-content, 1fr) 34px;
+  grid-template-rows: auto 1fr;
+  align-items: center;
+  column-gap: 10px;
+  row-gap: 4px;
+}
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-list:not(.pl-no-cover) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-art-card {
+  grid-column: 1;
+  grid-row: 1 / 3;
+}
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-list:not(.pl-no-cover) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-title-row {
+  grid-column: 2 / 4;
+  grid-row: 1;
+  width: 0;
+  min-width: 100%;
+  padding: 0;
+  align-self: center;
+  overflow: hidden;
+}
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-list:not(.pl-no-cover) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-more-btn {
+  grid-column: 4;
+  grid-row: 1;
+  justify-self: end;
+  align-self: center;
+  width: 36px;
+  height: 36px;
+  margin: -5px -4px -5px 0;
+  opacity: 0.85;
+}
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-list:not(.pl-no-cover) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-mini-summary {
+  grid-column: 2;
+  grid-row: 2;
+  justify-self: start;
+  align-self: center;
+  width: auto;
+  max-width: 100%;
+}
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-list:not(.pl-no-cover) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-play-btns,
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-list:not(.pl-no-cover) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-resume-group {
+  grid-column: 3;
+  grid-row: 2;
+  justify-self: center;
+  align-self: end;
+  width: auto;
+}
+
+/* --- MODELO LISTA (SEM CAPA) E MODELO COMPACTO --- */
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-list.pl-no-cover .hub-pl-mini-card:not(.queue-home-card),
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-compact .hub-pl-mini-card:not(.queue-home-card) {
+  padding: 10px 10px 10px 14px;
+  grid-template-columns: minmax(0, auto) minmax(max-content, 1fr) 34px;
+  grid-template-rows: auto auto;
+  align-items: center;
+  column-gap: 10px;
+  row-gap: 6px;
+}
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-list.pl-no-cover .hub-pl-mini-card:not(.queue-home-card) .hub-pl-title-row,
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-compact .hub-pl-mini-card:not(.queue-home-card) .hub-pl-title-row {
+  grid-column: 1 / 3;
+  grid-row: 1;
+  width: 0;
+  min-width: 100%;
+  padding: 0;
+  align-self: center;
+  overflow: hidden;
+}
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-list.pl-no-cover .hub-pl-mini-card:not(.queue-home-card) .hub-pl-more-btn,
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-compact .hub-pl-mini-card:not(.queue-home-card) .hub-pl-more-btn {
+  grid-column: 3;
+  grid-row: 1;
+  justify-self: end;
+  align-self: center;
+  width: 36px;
+  height: 36px;
+  margin: -5px -4px -5px 0;
+  opacity: 0.85;
+}
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-list.pl-no-cover .hub-pl-mini-card:not(.queue-home-card) .hub-pl-mini-summary,
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-compact .hub-pl-mini-card:not(.queue-home-card) .hub-pl-mini-summary {
+  grid-column: 1;
+  grid-row: 2;
+  justify-self: start;
+  align-self: center;
+  width: auto;
+  max-width: 100%;
+}
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-list.pl-no-cover .hub-pl-mini-card:not(.queue-home-card) .hub-pl-play-btns,
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-compact .hub-pl-mini-card:not(.queue-home-card) .hub-pl-play-btns,
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-list.pl-no-cover .hub-pl-mini-card:not(.queue-home-card) .hub-pl-resume-group,
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-compact .hub-pl-mini-card:not(.queue-home-card) .hub-pl-resume-group {
+  grid-column: 2;
+  grid-row: 2;
+  justify-self: center;
+  align-self: center;
+  width: auto;
+}
+
+/* Ícone dos 3 pontinhos maior nos 2 modos (Lista e Compacto) */
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-list .hub-pl-mini-card:not(.queue-home-card) .hub-pl-more-btn .song-menu-ico,
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-compact .hub-pl-mini-card:not(.queue-home-card) .hub-pl-more-btn .song-menu-ico {
+  width: 24px;
+  height: 24px;
+}
+
+/* Responsivo para telas estreitas (<= 380px) */
+@media (max-width: 380px) {
+  #home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-list:not(.pl-no-cover) .hub-pl-mini-card:not(.queue-home-card) {
+    grid-template-columns: 52px minmax(0, auto) minmax(max-content, 1fr) 32px;
+    column-gap: 8px;
+    padding: 9px 9px 9px 9px;
+  }
+  #home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-list.pl-no-cover .hub-pl-mini-card:not(.queue-home-card),
+  #home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-compact .hub-pl-mini-card:not(.queue-home-card) {
+    grid-template-columns: minmax(0, auto) minmax(max-content, 1fr) 32px;
+    column-gap: 8px;
+  }
+}
+
+
+/* ==========================================================================
+   ETAPA 13: CARD LISTA MAIS ALTO, COVER PROPORCIONAL (72x72), FOLGA DO PLAY
+   E TEXTO DE MÚSICAS/TEMPO MAIOR (NOME MANTIDO NO MESMO TAMANHO)
+   ========================================================================== */
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-list:not(.pl-no-cover) .hub-pl-mini-card:not(.queue-home-card) {
+  padding: 12px 10px 12px 12px;
+  grid-template-columns: 72px minmax(0, auto) minmax(max-content, 1fr) 34px;
+  grid-template-rows: auto 1fr;
+  align-items: start;
+  column-gap: 12px;
+  row-gap: 12px;
+}
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-list:not(.pl-no-cover) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-art-card {
+  width: 72px !important;
+  height: 72px !important;
+  border-radius: 13px;
+}
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-list:not(.pl-no-cover) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-title-row {
+  align-self: start;
+  padding-top: 1px;
+}
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-list .hub-pl-mini-card:not(.queue-home-card) .hub-pl-mini-name {
+  font-size: 0.98rem;
+  line-height: 1.22;
+}
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-list:not(.pl-no-cover) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-more-btn {
+  align-self: start;
+  margin: -6px -4px 0 0;
+}
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-list .hub-pl-mini-card:not(.queue-home-card) .hub-pl-mini-summary {
+  align-self: end;
+  min-height: 30px;
+  display: inline-flex;
+  align-items: center;
+}
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-list .hub-pl-mini-card:not(.queue-home-card) .hub-pl-meta-inline {
+  font-size: 0.85rem;
+  font-weight: 500;
+  line-height: 1.25;
+}
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-list:not(.pl-no-cover) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-play-btns,
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-list:not(.pl-no-cover) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-resume-group {
+  align-self: end;
+}
+
+/* Lista sem capa: acompanha o mesmo respiro vertical e tamanho de texto */
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-list.pl-no-cover .hub-pl-mini-card:not(.queue-home-card) {
+  padding: 13px 10px 13px 14px;
+  row-gap: 12px;
+}
+
+/* Responsivo para telas estreitas (<= 380px) */
+@media (max-width: 380px) {
+  #home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-list:not(.pl-no-cover) .hub-pl-mini-card:not(.queue-home-card) {
+    grid-template-columns: 62px minmax(0, auto) minmax(max-content, 1fr) 32px;
+    column-gap: 10px;
+    row-gap: 10px;
+    padding: 11px 9px 11px 10px;
+  }
+  #home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-list:not(.pl-no-cover) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-art-card {
+    width: 62px !important;
+    height: 62px !important;
+  }
+  #home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-list .hub-pl-mini-card:not(.queue-home-card) .hub-pl-meta-inline {
+    font-size: 0.79rem;
+    line-height: 1.2;
+  }
+}
+
+
+/* ==========================================================================
+   ETAPA 14: COVER MAIOR COM BORDAS IGUAIS (CIMA/BAIXO/ESQUERDA),
+   TEXTO ALINHADO À BASE DO COVER E BOTÕES (+FILA / PLAY / CONTINUAR) À DIREITA
+   ========================================================================== */
+
+/* --- MODELO LISTA (COM CAPA): bordas uniformes 10px (cima, baixo, esquerda) e cover 82x82 --- */
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-list:not(.pl-no-cover) .hub-pl-mini-card:not(.queue-home-card) {
+  padding: 10px 10px 10px 10px;
+  grid-template-columns: 82px minmax(0, 1fr) auto 34px;
+  grid-template-rows: auto 1fr;
+  align-items: stretch;
+  column-gap: 12px;
+  row-gap: 8px;
+}
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-list:not(.pl-no-cover) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-art-card {
+  grid-column: 1;
+  grid-row: 1 / 3;
+  align-self: stretch;
+  justify-self: start;
+  width: 82px !important;
+  height: 82px !important;
+  margin: 0;
+  border-radius: 13px;
+}
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-list:not(.pl-no-cover) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-title-row {
+  grid-column: 2 / 4;
+  grid-row: 1;
+  align-self: start;
+  padding-top: 2px;
+}
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-list:not(.pl-no-cover) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-more-btn {
+  grid-column: 4;
+  grid-row: 1;
+  justify-self: end;
+  align-self: start;
+  margin: -4px -4px 0 0;
+}
+
+/* Texto de músicas e tempo alinhado exatamente com a parte de baixo do cover */
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-list:not(.pl-no-cover) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-mini-summary {
+  grid-column: 2;
+  grid-row: 2;
+  align-self: end;
+  justify-self: start;
+  min-height: 0;
+  width: 100%;
+  max-width: 100%;
+  padding-bottom: 1px;
+  display: block;
+}
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-list:not(.pl-no-cover) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-meta-inline {
+  line-height: 1.15;
+}
+
+/* + Fila, Play e Continuar alinhados à direita (sem centralizar), respeitando o texto de músicas/tempo */
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-list:not(.pl-no-cover) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-play-btns,
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-list:not(.pl-no-cover) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-resume-group {
+  grid-column: 3 / 5;
+  grid-row: 2;
+  justify-self: end;
+  align-self: end;
+  width: auto;
+  margin-right: 2px;
+}
+
+/* --- MODELO LISTA (SEM CAPA) E MODELO COMPACTO: botões sempre à direita, sem centralizar --- */
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-list.pl-no-cover .hub-pl-mini-card:not(.queue-home-card),
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-compact .hub-pl-mini-card:not(.queue-home-card) {
+  grid-template-columns: minmax(0, 1fr) auto 34px;
+  column-gap: 10px;
+}
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-list.pl-no-cover .hub-pl-mini-card:not(.queue-home-card) .hub-pl-mini-summary,
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-compact .hub-pl-mini-card:not(.queue-home-card) .hub-pl-mini-summary {
+  grid-column: 1;
+  grid-row: 2;
+  justify-self: start;
+  align-self: center;
+  width: 100%;
+  max-width: 100%;
+}
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-list.pl-no-cover .hub-pl-mini-card:not(.queue-home-card) .hub-pl-play-btns,
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-list.pl-no-cover .hub-pl-mini-card:not(.queue-home-card) .hub-pl-resume-group,
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-compact .hub-pl-mini-card:not(.queue-home-card) .hub-pl-play-btns,
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-compact .hub-pl-mini-card:not(.queue-home-card) .hub-pl-resume-group {
+  grid-column: 2 / 4;
+  grid-row: 2;
+  justify-self: end;
+  align-self: center;
+  width: auto;
+  margin-right: 2px;
+}
+
+/* Responsivo para telas estreitas (<= 380px) */
+@media (max-width: 380px) {
+  #home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-list:not(.pl-no-cover) .hub-pl-mini-card:not(.queue-home-card) {
+    padding: 9px 9px 9px 9px;
+    grid-template-columns: 70px minmax(0, 1fr) auto 32px;
+    column-gap: 10px;
+    row-gap: 6px;
+  }
+  #home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-list:not(.pl-no-cover) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-art-card {
+    width: 70px !important;
+    height: 70px !important;
+  }
+  #home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-list.pl-no-cover .hub-pl-mini-card:not(.queue-home-card),
+  #home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-compact .hub-pl-mini-card:not(.queue-home-card) {
+    grid-template-columns: minmax(0, 1fr) auto 32px;
+    column-gap: 8px;
+  }
+}
+
+
+/* ==========================================================================
+   ETAPA 17: ESPAÇAMENTO SIMÉTRICO ENTRE COVER, TÍTULO E 3 PONTINHOS NO CARD LISTA
+   Remove a sobra exagerada antes do ⋮ mantendo o mesmo respiro (12px) dos dois lados.
+   ========================================================================== */
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-list:not(.pl-no-cover) .hub-pl-mini-card:not(.queue-home-card) {
+  grid-template-columns: 82px minmax(0, 1fr) auto 24px;
+  column-gap: 12px;
+}
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-list:not(.pl-no-cover) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-title-row {
+  grid-column: 2 / 4;
+  width: 100%;
+  min-width: 0;
+  padding: 0;
+}
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-list:not(.pl-no-cover) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-mini-open {
+  width: 100%;
+  max-width: 100%;
+}
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-list:not(.pl-no-cover) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-mini-name.is-overflowing {
+  margin-left: 0;
+  width: 100%;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 8px, #000 calc(100% - 10px), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, #000 8px, #000 calc(100% - 10px), transparent 100%);
+}
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-list:not(.pl-no-cover) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-more-btn {
+  grid-column: 4;
+  width: 28px;
+  height: 32px;
+  margin: -4px -6px 0 0;
+}
+@media (max-width: 380px) {
+  #home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-list:not(.pl-no-cover) .hub-pl-mini-card:not(.queue-home-card) {
+    grid-template-columns: 70px minmax(0, 1fr) auto 22px;
+    column-gap: 10px;
+  }
+}
+
+
+/* ==========================================================================
+   ETAPA 18: AUMENTO DO TEXTO DE QUANTIDADE DE MÚSICAS E TEMPO NO CARD LISTA
+   ========================================================================== */
+#home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-list .hub-pl-mini-card:not(.queue-home-card) .hub-pl-meta-inline {
+  font-size: 0.94rem;
+  font-weight: 600;
+  line-height: 1.2;
+}
+@media (max-width: 380px) {
+  #home-view:not(.is-stage-home) .playlists-hub-card.pl-layout-list .hub-pl-mini-card:not(.queue-home-card) .hub-pl-meta-inline {
+    font-size: 0.85rem;
+    line-height: 1.2;
+  }
+}
+
+
+/* ==========================================================================
+   ETAPA 20: FAVORITAS + BOTÃO "+" COMPACTO E MARQUEE NAS ABAS DO TOPO
+   ========================================================================== */
+.home-fav-empty {
+  padding: 36px 20px;
+  border-radius: 18px;
+  background: var(--bg-card);
+  border: 1px dashed var(--border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 8px;
+}
+.home-fav-empty-ico {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  border: 1px solid var(--accent-border);
+  color: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 2px;
+}
+.home-fav-empty-title {
+  font-size: 1rem;
+  font-weight: 800;
+  color: var(--text);
+}
+.home-fav-empty-desc {
+  margin: 0;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  max-width: 270px;
+  line-height: 1.45;
+}
+.home-fav-section + .home-fav-section {
+  margin-top: 18px;
+}
+
+/* Botão "+" limpo sem fundo redondo nas abas de categoria (Tom, Artista, Afinação, Estilo) */
+.home-cat-addpl-btn.is-icon-only {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 0;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: var(--accent) !important;
+}
+.home-cat-addpl-btn.is-icon-only svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 2.2;
+}
+.song-quick-add-pl-btn {
+  width: 34px;
+  height: 34px;
+  padding: 0;
+  border-radius: 0;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  color: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: color 0.14s ease, transform 0.1s ease;
+}
+.song-quick-add-pl-btn svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 2.2;
+}
+.song-quick-add-pl-btn:hover {
+  background: transparent !important;
+  border-color: transparent !important;
+  color: var(--accent);
+}
+.song-quick-add-pl-btn:active {
+  transform: scale(0.92);
+}
+
+/* Marquee suave com fade nas bordas para nomes extensos em cards de músicas e categorias */
+.song-title,
+.home-cat-card-name:not(.is-tuning-name) {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.song-title.is-overflowing,
+.home-cat-card-name.is-overflowing {
+  text-overflow: clip;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 10px, #000 calc(100% - 12px), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, #000 10px, #000 calc(100% - 12px), transparent 100%);
+}
+.song-title.is-overflowing .hub-pl-mini-name-track,
+.home-cat-card-name.is-overflowing .hub-pl-mini-name-track {
+  display: inline-flex;
+  gap: 32px;
+  padding-left: 10px;
+  animation: pl-name-marquee var(--pl-marquee-dur, 12s) linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .song-title.is-overflowing .hub-pl-mini-name-track,
+  .home-cat-card-name.is-overflowing .hub-pl-mini-name-track {
+    animation: none;
+  }
+}
+
+/* Destaque de estrela favorita nos menus ⋮ */
+.song-card-menu-item.is-fav-active {
+  color: var(--accent);
+}
+.song-card-menu-item.is-fav-active .ico-svg {
+  color: var(--accent);
+  fill: var(--accent);
+}
+.hub-pl-more-menu.is-portal .hub-pl-more-item[data-pl-menu-fav].is-active .ico-svg {
+  fill: var(--accent);
+}
+
+
+/* ==========================================================================
+   ETAPA 22: MENU NO CABEÇALHO ANTES DO NOME DO APP + HOME NA DOCK
+   ========================================================================== */
+.header-left-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+.btn-header-menu {
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border-radius: 12px;
+  background: var(--home-oled-card, var(--bg-card));
+  border: 1px solid var(--home-oled-border, var(--border));
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: border-color 0.15s ease, background 0.15s ease, color 0.15s ease, transform 0.1s ease;
+}
+.btn-header-menu .ico-svg {
+  width: 19px;
+  height: 19px;
+}
+.btn-header-menu:hover {
+  border-color: var(--home-amber-border, var(--accent));
+  background: var(--home-oled-elev, var(--bg-elev));
+  color: var(--home-amber, var(--accent));
+}
+.btn-header-menu:active {
+  transform: scale(0.94);
+}
+@media (hover: none), (pointer: coarse) {
+  .btn-header-menu:hover {
+    border-color: var(--home-oled-border, var(--border)) !important;
+    background: var(--home-oled-card, var(--bg-card)) !important;
+    color: var(--text) !important;
+  }
+}
+
+
+/* ==========================================================================
+   ETAPA 25: DOCK MANTIDO NA PESQUISA ONLINE + ABAS COM "VER MAIS" EXPANSÍVEL
+   ========================================================================== */
+
+/* Mantém a dock inferior visível e clicável ao abrir a pesquisa online */
+#home-view:not(.is-stage-home).is-repertoire-searching #home-dock-wrap {
+  z-index: 135;
+}
+#home-view:not(.is-stage-home).is-repertoire-searching #home-search-backdrop {
+  z-index: 110;
+}
+#home-view:not(.is-stage-home).is-repertoire-searching .repertoire-search-popup {
+  z-index: 125;
+  padding-bottom: calc(92px + env(safe-area-inset-bottom));
+}
+
+/* Abas da Home: trilho horizontal inteligente (1 linha limpa + fade lateral + botão "+" fixo) */
+#home-view:not(.is-stage-home) .tabs-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0;
+  overflow: visible;
+  padding-bottom: 2px;
+}
+#home-view:not(.is-stage-home) .tabs-smart-shell {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+  width: 100%;
+}
+#home-view:not(.is-stage-home) .tabs-scroll-wrap {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+}
+#home-view:not(.is-stage-home) .tabs-scroll-wrap.has-scroll-right:not(.has-scroll-left) {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 26px), transparent 100%);
+  mask-image: linear-gradient(to right, #000 calc(100% - 26px), transparent 100%);
+}
+#home-view:not(.is-stage-home) .tabs-scroll-wrap.has-scroll-left:not(.has-scroll-right) {
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 22px, #000 100%);
+  mask-image: linear-gradient(to right, transparent 0%, #000 22px, #000 100%);
+}
+#home-view:not(.is-stage-home) .tabs-scroll-wrap.has-scroll-left.has-scroll-right {
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 22px, #000 calc(100% - 26px), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, #000 22px, #000 calc(100% - 26px), transparent 100%);
+}
+#home-view:not(.is-stage-home) .tabs-primary-row,
+#home-view:not(.is-stage-home) .tabs-smart-rail {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding: 2px 6px 2px 0;
+}
+#home-view:not(.is-stage-home) .tabs-primary-row::-webkit-scrollbar,
+#home-view:not(.is-stage-home) .tabs-smart-rail::-webkit-scrollbar {
+  display: none;
+}
+#home-view:not(.is-stage-home) .tabs-smart-rail .tab-pill {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+#home-view:not(.is-stage-home) .tabs-smart-rail .tab-pill.is-custom-tab::before,
+#home-view:not(.is-stage-home) .tabs-smart-rail .tab-pill.is-custom-tab.active::before {
+  content: none !important;
+  display: none !important;
+}
+#home-view:not(.is-stage-home) .tabs-rail-trailing {
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  padding-left: 8px;
+  border-left: 1px solid var(--home-oled-border);
+}
+@media (hover: none), (pointer: coarse) {
+  #home-view:not(.is-stage-home) .tab-pill:not(.active):hover {
+    border-color: var(--home-oled-border) !important;
+    color: var(--text-muted) !important;
+  }
+}
+
+/* Botão "+" fixo à direita para adicionar pílula custom */
+#home-view:not(.is-stage-home) .tab-pill-add-custom {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  border: 0;
+  color: var(--home-amber, var(--accent));
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: color 0.14s ease, transform 0.1s ease;
+}
+#home-view:not(.is-stage-home) .tab-pill-add-custom:hover {
+  background: transparent;
+  border-color: transparent;
+}
+#home-view:not(.is-stage-home) .tab-pill-add-custom:active {
+  transform: scale(0.92);
+}
+
+/* Segurar e arrastar para reordenar pílulas */
+#home-view:not(.is-stage-home) .tab-pill[data-tab] {
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-x;
+}
+#home-view:not(.is-stage-home) .tab-pill.is-holding {
+  transform: scale(0.95);
+  border-color: var(--home-amber-border);
+}
+#home-view:not(.is-stage-home) .tab-pill.is-dragging {
+  box-sizing: border-box;
+  border-color: var(--home-amber) !important;
+  background: var(--home-oled-elev) !important;
+  color: var(--home-amber) !important;
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.55);
+  opacity: 0.96;
+  transition: none !important;
+  will-change: transform;
+}
+.tab-pill-placeholder {
+  display: inline-block;
+  box-sizing: border-box;
+  border-radius: 999px;
+  border: 1.5px dashed var(--home-amber, var(--accent));
+  background: var(--home-amber-soft, var(--accent-soft));
+  opacity: 0.6;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+/* Cabeçalho da visualização de pílula personalizada */
+.home-custom-tab-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 14px;
+}
+.home-custom-tab-titles {
+  min-width: 0;
+  flex: 1;
+}
+.home-custom-tab-titles h2 {
+  font-size: 1.02rem;
+  font-weight: 800;
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.home-custom-tab-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+.home-custom-tab-act-btn {
+  height: 32px;
+  padding: 0 11px;
+  border-radius: 999px;
+  background: var(--home-oled-card);
+  border: 1px solid var(--home-oled-border);
+  color: var(--text);
+  font-size: 0.76rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+.home-custom-tab-act-btn:hover {
+  border-color: var(--home-amber-border);
+  background: var(--home-amber-soft);
+  color: var(--home-amber);
+}
+.home-custom-tab-act-btn.is-danger {
+  width: 32px;
+  padding: 0;
+  color: var(--danger);
+  border-color: rgba(239, 68, 68, 0.3);
+}
+.home-custom-tab-act-btn.is-danger:hover {
+  background: rgba(239, 68, 68, 0.14);
+  border-color: var(--danger);
+  color: var(--danger);
+}
+.home-custom-tab-empty-btn {
+  margin-top: 6px;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 999px;
+  font-size: 0.82rem;
+}
+
+@media (hover: none), (pointer: coarse) {
+  #home-view:not(.is-stage-home) .tab-pill-add-custom:hover {
+    background: var(--home-oled-card) !important;
+    border-color: var(--home-amber-border) !important;
+  }
+}
+
+
+/* ==========================================================================
+   ETAPA 27: REORDENAÇÃO VISUAL DAS PÍLULAS ("TODAS" FIXA) + RESPIRO ACIMA DA DOCK
+   ========================================================================== */
+
+/* Garante folga extra no fim da página para blocos expandidos ficarem acima da dock */
+#home-view:not(.is-stage-home) .home-main {
+  padding-bottom: calc(108px + env(safe-area-inset-bottom));
+}
+
+/* Impede seleção de texto nativa e cancelamento de toque nas pílulas */
+#home-view:not(.is-stage-home) #style-tabs,
+#home-view:not(.is-stage-home) #style-tabs * {
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+#home-view:not(.is-stage-home) #style-tabs.is-reordering-tabs .tab-pill.is-tab-movable {
+  touch-action: none;
+}
+#home-view:not(.is-stage-home) #style-tabs.is-reordering-tabs {
+  touch-action: none;
+}
+body.is-dragging-home-tab {
+  overflow: hidden;
+  touch-action: none;
+}
+
+@keyframes cmTabPillWiggle {
+  0%, 100% { transform: rotate(-1.1deg); }
+  50% { transform: rotate(1.1deg); }
+}
+
+/* Ao segurar: expande em grade completa para ver todas as pílulas enquanto move */
+#home-view:not(.is-stage-home) #style-tabs.is-reordering-tabs .tabs-smart-shell {
+  flex-direction: column;
+  align-items: stretch;
+  gap: 8px;
+  padding: 10px 10px 8px;
+  border-radius: 16px;
+  background: var(--home-oled-card);
+  border: 1px solid var(--home-amber-border);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.36);
+}
+#home-view:not(.is-stage-home) #style-tabs.is-reordering-tabs .tabs-scroll-wrap {
+  overflow: visible;
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+}
+#home-view:not(.is-stage-home) #style-tabs.is-reordering-tabs .tabs-smart-rail {
+  position: relative;
+  flex-wrap: wrap;
+  overflow: visible;
+  padding: 0;
+  gap: 7px;
+}
+#home-view:not(.is-stage-home) #style-tabs.is-reordering-tabs .tabs-rail-trailing {
+  width: 100%;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 7px 0 0;
+  border-left: 0;
+  border-top: 1px solid var(--home-oled-border);
+}
+#home-view:not(.is-stage-home) #style-tabs.is-reordering-tabs .tabs-reorder-hint {
+  margin: 0;
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#home-view:not(.is-stage-home) #style-tabs.is-reordering-tabs .tab-pill.is-tab-movable {
+  border: 1.5px dashed var(--home-amber, var(--accent)) !important;
+  background: var(--home-amber-soft, var(--accent-soft)) !important;
+  color: var(--home-amber, var(--accent)) !important;
+  cursor: grab;
+  animation: none;
+}
+#home-view:not(.is-stage-home) #style-tabs.is-reordering-tabs .tab-pill.is-tab-locked {
+  opacity: 0.55;
+  border-style: solid;
+  cursor: not-allowed;
+  animation: none;
+}
+#home-view:not(.is-stage-home) #style-tabs .tab-pill.is-drag-source {
+  opacity: 0.28 !important;
+  animation: none !important;
+  border: 1.5px dashed var(--home-amber, var(--accent)) !important;
+  background: transparent !important;
+  color: transparent !important;
+}
+#home-view:not(.is-stage-home) #style-tabs.is-reordering-tabs .tab-pill-add-custom {
+  opacity: 0.4;
+}
+
+/* Clone flutuante anexado ao <body> durante o arraste */
+.tab-pill-drag-ghost {
+  position: fixed;
+  z-index: 100060;
+  pointer-events: none;
+  margin: 0;
+  padding: 6px 13px;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--accent-fg);
+  border: 1.5px solid var(--accent);
+  font-family: var(--sans);
+  font-size: 0.78rem;
+  font-weight: 800;
+  line-height: 1.2;
+  white-space: nowrap;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.52);
+  will-change: transform;
+}
+
+/* Botão "Concluir" no lugar de "Ver menos" durante a reordenação das pílulas */
+#home-view:not(.is-stage-home) .tab-reorder-done-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 5px 10px;
+  margin-left: 2px;
+  border-radius: 999px;
+  border: 1px solid var(--home-amber, var(--accent));
+  background: var(--home-amber, var(--accent));
+  color: var(--home-amber-fg, var(--accent-fg));
+  font-size: 0.74rem;
+  font-weight: 800;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+#home-view:not(.is-stage-home) .tab-reorder-done-btn .ico-svg {
+  width: 13px;
+  height: 13px;
+  stroke-width: 2.6;
+}
+.tabs-reorder-hint {
+  margin-top: 7px;
+  font-size: 0.71rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  letter-spacing: 0.01em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #home-view:not(.is-stage-home) #style-tabs.is-reordering-tabs .tab-pill.is-tab-movable {
+    animation: none;
+  }
+}
+
+/* Botão '?' no header e modal full-screen de ajuda */
+.btn-header-help {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text);
+  font-size: 0.95rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: border-color 0.15s, background 0.15s, color 0.15s;
+}
+.btn-header-help:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+  background: var(--accent-soft);
+}
+.home-help-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 950;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  padding: env(safe-area-inset-top) 0 env(safe-area-inset-bottom);
+  animation: fadeIn 0.16s ease;
+}
+.home-help-modal.view-hidden {
+  display: none !important;
+}
+.home-help-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 14px 18px 10px;
+  border-bottom: 1px solid var(--border);
+}
+.home-help-title-wrap {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.home-help-title-wrap h2 {
+  margin: 0;
+  font-size: 1.12rem;
+  font-weight: 800;
+}
+.home-help-badge {
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.home-help-tabs {
+  display: flex;
+  gap: 8px;
+  padding: 12px 18px;
+  overflow-x: auto;
+  border-bottom: 1px solid var(--border);
+}
+.home-help-tab {
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  font-weight: 700;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+.home-help-tab.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.home-help-body {
+  flex: 1;
+  overflow-y: auto;
+  padding: 20px 18px;
+}
+.home-help-panel {
+  display: none;
+  flex-direction: column;
+  gap: 18px;
+  max-width: 540px;
+  margin: 0 auto;
+}
+.home-help-panel.active {
+  display: flex;
+}
+.home-help-hero {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  padding: 20px;
+  text-align: center;
+}
+.home-help-ico {
+  width: 48px;
+  height: 48px;
+  margin: 0 auto 12px;
+  border-radius: 14px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.home-help-hero h3 {
+  margin: 0 0 8px;
+  font-size: 1.08rem;
+  font-weight: 800;
+}
+.home-help-hero p {
+  margin: 0;
+  font-size: 0.9rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+.home-help-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.home-help-step-item {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 13px 15px;
+  font-size: 0.88rem;
+  line-height: 1.45;
+}
+.home-help-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 18px;
+  border-top: 1px solid var(--border);
+  background: var(--bg);
+}
+.home-help-dots {
+  display: flex;
+  gap: 6px;
+}
+.home-help-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--border);
+  transition: all 0.15s ease;
+}
+.home-help-dot.active {
+  width: 18px;
+  border-radius: 999px;
+  background: var(--accent);
+}
+.home-help-nav-btn {
+  min-width: 92px;
+  padding: 9px 16px;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 0.88rem;
+}
+
+/* Onboarding Nativo Profissional (full-height, editorial, sem cara de template) */
+.onboarding-login-modal {
+  position: fixed;
+  inset: 0;
+  z-index: 980;
+  background: var(--bg);
+  display: flex;
+  flex-direction: column;
+  padding: calc(24px + env(safe-area-inset-top)) 24px calc(22px + env(safe-area-inset-bottom));
+  animation: fadeIn 0.2s ease;
+}
+.onboarding-login-modal.view-hidden {
+  display: none !important;
+}
+.onboarding-login-inner {
+  width: 100%;
+  max-width: 420px;
+  height: 100%;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+}
+.onboarding-step {
+  display: none;
+  flex-direction: column;
+  justify-content: space-between;
+  flex: 1;
+  min-height: 0;
+  gap: 20px;
+}
+.onboarding-step.active {
+  display: flex;
+  animation: fadeIn 0.22s ease;
+}
+.onb-top-area {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding-top: 18px;
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.onb-app-icon {
+  width: 54px;
+  height: 54px;
+  border-radius: 14px;
+  margin-bottom: 18px;
+  display: block;
+}
+.onb-headline {
+  margin: 0;
+  font-size: 1.85rem;
+  font-weight: 800;
+  letter-spacing: -0.03em;
+  line-height: 1.1;
+  color: var(--text);
+}
+.onb-title {
+  margin: 0;
+  font-size: 1.48rem;
+  font-weight: 800;
+  letter-spacing: -0.025em;
+  line-height: 1.15;
+  color: var(--text);
+}
+.onb-lead {
+  margin: 8px 0 0;
+  font-size: 0.94rem;
+  line-height: 1.45;
+  color: var(--text-muted);
+}
+.onb-highlights {
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-top: 30px;
+}
+.onb-hl-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 14px;
+}
+.onb-hl-ico {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--accent-soft);
+  color: var(--accent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.onb-hl-txt {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.onb-hl-txt strong {
+  font-size: 0.92rem;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.25;
+}
+.onb-hl-txt span {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  line-height: 1.35;
+}
+.onb-step-bars {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 6px;
+  width: 100%;
+  margin-bottom: 22px;
+}
+.onb-step-bars span {
+  height: 3px;
+  border-radius: 999px;
+  background: var(--border);
+}
+.onb-step-bars span.is-filled {
+  background: var(--accent);
+}
+.onb-grouped-list {
+  width: 100%;
+  margin-top: 20px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+}
+.onb-list-row {
+  padding: 13px 15px;
+}
+.onb-list-row + .onb-list-row {
+  border-top: 1px solid var(--divider);
+}
+.onb-list-row strong {
+  display: block;
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 2px;
+}
+.onb-list-row p {
+  margin: 0;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+}
+.onb-perm-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 15px;
+}
+.onb-perm-row + .onb-perm-row {
+  border-top: 1px solid var(--divider);
+}
+.onb-perm-ico {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: var(--bg-elev);
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.onb-perm-txt {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.onb-perm-txt strong {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text);
+}
+.onb-perm-txt span {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+}
+.onboarding-perm-btn {
+  padding: 7px 14px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-elev);
+  color: var(--text);
+  font-size: 0.78rem;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+.onboarding-perm-btn.is-granted {
+  border-color: var(--accent-container);
+  background: var(--accent-container);
+  color: var(--accent);
+}
+.onb-bottom-dock {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  width: 100%;
+  flex-shrink: 0;
+  padding-top: 8px;
+}
+.onb-btn-google {
+  width: 100%;
+  height: 50px;
+  border-radius: 14px;
+  border: 0;
+  background: #ffffff;
+  color: #111114;
+  font-size: 0.95rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  cursor: pointer;
+}
+[data-theme="light"] .onb-btn-google {
+  border: 1px solid var(--border);
+}
+.onb-btn-primary {
+  width: 100%;
+  height: 50px;
+  border-radius: 14px;
+  border: 0;
+  background: var(--accent);
+  color: var(--accent-fg);
+  font-size: 0.95rem;
+  font-weight: 800;
+  cursor: pointer;
+}
+.onb-btn-primary:disabled {
+  opacity: 0.38;
+}
+.onb-btn-ghost {
+  width: 100%;
+  height: 44px;
+  border-radius: 12px;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.onb-terms-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  line-height: 1.4;
+  padding: 2px 2px 4px;
+  cursor: pointer;
+}
+.onb-terms-check input {
+  width: 18px;
+  height: 18px;
+  margin-top: 1px;
+  accent-color: var(--accent);
+  flex-shrink: 0;
+}
+.onb-terms-check a {
+  color: var(--text);
+  text-decoration: underline;
+}
+.onboarding-legal-footer {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 5px;
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  opacity: 0.85;
+  padding-top: 2px;
+}
+.onboarding-legal-footer a {
+  color: var(--text);
+  text-decoration: underline;
+}
+.onb-prep-center {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  gap: 10px;
+}
+.onb-app-icon.is-prep {
+  width: 60px;
+  height: 60px;
+  margin-bottom: 6px;
+}
+.onb-prep-title {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text);
+}
+.onb-prep-sub {
+  margin: 0;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+  min-height: 1.3em;
+}
+.onboarding-progress-track {
+  width: 100%;
+  max-width: 220px;
+  height: 3px;
+  border-radius: 999px;
+  background: var(--border);
+  overflow: hidden;
+  margin-top: 12px;
+}
+.onboarding-progress-fill {
+  width: 0%;
+  height: 100%;
+  background: var(--accent);
+  border-radius: 999px;
+  transition: width 5s linear;
+}
+
+/* Pílulas do topo maiores + contador circular + estado vazio inicial */
+#style-tabs .tab-pill {
+  padding: 7px 13px !important;
+  font-size: 0.84rem !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+}
+.tab-pill-count {
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  border-radius: 999px;
+  font-size: 0.7rem;
+  font-weight: 800;
+  background: var(--bg-elev);
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.tab-pill.active .tab-pill-count {
+  background: var(--accent);
+  color: #09090b;
+}
+.hub-pl-empty-first {
+  background: var(--bg-card);
+  border: 1px dashed var(--border);
+  border-radius: 16px;
+  padding: 22px 16px;
+  text-align: center;
+  color: var(--text-muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.hub-pl-empty-first p {
+  margin: 0;
+  font-size: 0.88rem;
+  line-height: 1.4;
+}
+.new-item-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--accent);
+  display: inline-block;
+  flex-shrink: 0;
+  box-shadow: 0 0 0 2px var(--bg-card);
+}
+
+/* Arquitetura nativa de scroll isolado na Home (60/120fps reais + dock 100% imóvel + transição suave de pílulas) */
+#home-tabs-primary-row {
+  animation: none !important;
+}
+#style-tabs .tab-pill {
+  transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease !important;
+}
+@keyframes homePageSlideNext {
+  0% { opacity: 0; transform: translate3d(52px, 0, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+@keyframes homePageSlidePrev {
+  0% { opacity: 0; transform: translate3d(-52px, 0, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+#home-view #home-content.no-entry-anim.is-slide-next > *,
+#home-view #home-content.is-slide-next > * {
+  animation: homePageSlideNext 0.28s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+#home-view #home-content.no-entry-anim.is-slide-prev > *,
+#home-view #home-content.is-slide-prev > * {
+  animation: homePageSlidePrev 0.28s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+/* Shell nativo: cabeçalho fixo em cima, #home-content com scroll nativo isolado no meio, dock fixo embaixo (nunca pisca!) */
+#home-view:not(.is-stage-home) {
+  position: fixed !important;
+  inset: 0 !important;
+  width: 100% !important;
+  height: 100dvh !important;
+  max-height: 100dvh !important;
+  display: flex !important;
+  flex-direction: column !important;
+  overflow: hidden !important;
+  background: var(--bg) !important;
+}
+#home-view:not(.is-stage-home) .home-header {
+  position: relative !important;
+  top: auto !important;
+  flex-shrink: 0 !important;
+  background: var(--bg) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  z-index: 40 !important;
+}
+#home-view.is-repertoire-searching .home-header {
+  z-index: 125 !important;
+}
+#home-view:not(.is-stage-home) #home-content {
+  flex: 1 1 auto !important;
+  min-height: 0 !important;
+  width: 100% !important;
+  overflow-y: auto !important;
+  overflow-x: hidden !important;
+  -webkit-overflow-scrolling: touch !important;
+  overscroll-behavior-y: contain !important;
+  scroll-behavior: auto !important;
+  touch-action: pan-y !important;
+  padding-bottom: 76px !important;
+}
+#home-view:not(.is-stage-home) #home-dock-wrap {
+  position: relative !important;
+  left: auto !important;
+  right: auto !important;
+  bottom: auto !important;
+  transform: none !important;
+  flex-shrink: 0 !important;
+  width: 100% !important;
+  background: var(--home-oled-card, var(--bg-elev)) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  z-index: 45 !important;
+}
+#home-view:not(.is-stage-home) .home-dock,
+#home-view .playlists-hub-card,
+#home-view .hub-pl-mini-card,
+#home-view .song-card,
+#home-view .recent-card {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+#home-content .hub-pl-mini-card,
+#home-content .song-card,
+#home-content .recent-card,
+#home-content .home-hub-section {
+  will-change: auto !important;
+  contain: layout style;
+}
+/* Abertura instantânea e leve do "Ver mais" (sem reflow de grid-template-rows frame a frame) */
+@keyframes homeExtraReveal {
+  0% { opacity: 0; transform: translate3d(0, -6px, 0); }
+  100% { opacity: 1; transform: translate3d(0, 0, 0); }
+}
+.hub-pl-extra-collapse,
+.loose-extra-collapse,
+.rep-top-extra-collapse,
+.rep-styles-extra-collapse {
+  display: none !important;
+  transition: none !important;
+}
+.hub-pl-extra-collapse.is-open,
+.loose-extra-collapse.is-open,
+.rep-top-extra-collapse.is-open,
+.rep-styles-extra-collapse.is-open {
+  display: block !important;
+  opacity: 1 !important;
+  animation: homeExtraReveal 0.16s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+.hub-pl-extra-collapse .hub-pl-mini-card,
+.loose-extra-collapse .loose-song-extra,
+.rep-top-extra-collapse .rep-popup-item {
+  opacity: 1 !important;
+  transform: none !important;
+  transition: none !important;
+  transition-delay: 0s !important;
+}
+
+/* Termos no onboarding + crédito Deezer */
+.drawer-deezer-credit {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  opacity: 0.78;
+  margin-top: 2px;
+}
+.onboarding-terms-box {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px;
+  max-height: 36vh;
+  overflow-y: auto;
+  font-size: 0.83rem;
+  line-height: 1.5;
+  color: var(--text-muted);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.onboarding-terms-box p {
+  margin: 0;
+}
+.onboarding-terms-box strong {
+  color: var(--text);
+}
+.onboarding-terms-check {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  font-size: 0.84rem;
+  color: var(--text);
+  cursor: pointer;
+  line-height: 1.4;
+}
+.onboarding-terms-check input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  margin-top: 2px;
+  accent-color: var(--accent);
+  flex-shrink: 0;
+}
+.onboarding-terms-check a {
+  color: var(--accent);
+  text-decoration: underline;
+}
+.onboarding-continue-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.legal-doc-content {
+  max-width: 560px;
+  margin: 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  font-size: 0.88rem;
+  line-height: 1.55;
+  color: var(--text-muted);
+}
+.legal-doc-content h3 {
+  margin: 8px 0 0;
+  font-size: 0.98rem;
+  color: var(--text);
+}
+.legal-doc-content p {
+  margin: 0;
+}
+
+/* ==========================================================================
+   ESTILO EDITORIAL (SETLIST MAIS TOCADO NO TOPO) — Alternável no menu lateral
+   ========================================================================== */
+#home-view.home-style-editorial #style-tabs .tabs-smart-shell {
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 65%, transparent);
+  padding-bottom: 0;
+}
+#home-view.home-style-editorial #style-tabs .tab-pill {
+  background: transparent !important;
+  border: 0 !important;
+  border-bottom: 2.5px solid transparent !important;
+  border-radius: 0 !important;
+  padding: 9px 10px 11px !important;
+  color: var(--text-muted) !important;
+  font-size: 0.9rem !important;
+  font-weight: 700 !important;
+}
+#home-view.home-style-editorial #style-tabs .tab-pill.active {
+  color: var(--text) !important;
+  border-bottom-color: var(--accent) !important;
+}
+#home-view.home-style-editorial #style-tabs .tab-pill-count {
+  display: none !important;
+}
+.ed-hero-section {
+  margin: 8px 0 22px;
+}
+.ed-eyebrow {
+  font-size: 0.72rem;
+  font-weight: 800;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  margin: 0 0 10px 2px;
+}
+.ed-hero-card {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 16px;
+  border-radius: 20px;
+  background: linear-gradient(145deg, color-mix(in srgb, var(--bg-elev) 90%, var(--accent) 10%), var(--bg-card));
+  border: 1px solid color-mix(in srgb, var(--border) 85%, var(--accent) 15%);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.34);
+  cursor: pointer;
+}
+.ed-hero-cover {
+  width: 84px;
+  height: 84px;
+  border-radius: 14px;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: var(--bg-elev);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.ed-hero-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.ed-hero-body {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+.ed-hero-title {
+  margin: 0;
+  font-size: 1.2rem;
+  font-weight: 800;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ed-hero-meta {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  margin-bottom: 6px;
+}
+.ed-hero-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.ed-btn-play {
+  height: 36px;
+  padding: 0 18px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--accent);
+  color: #09090b;
+  font-size: 0.86rem;
+  font-weight: 800;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  cursor: pointer;
+}
+.ed-btn-queue {
+  width: 36px;
+  height: 36px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-elev);
+  color: var(--text);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+.ed-list-hdr {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 4px 2px 10px;
+}
+.ed-list-hdr h3 {
+  margin: 0;
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: var(--text-muted);
+}
+.ed-list-wrap {
+  display: flex;
+  flex-direction: column;
+}
+.ed-pl-row {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 2px;
+  border-bottom: 1px solid color-mix(in srgb, var(--border) 50%, transparent);
+  cursor: pointer;
+}
+.ed-pl-row:last-child {
+  border-bottom: 0;
+}
+.ed-pl-cover {
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+  overflow: hidden;
+  flex-shrink: 0;
+  background: var(--bg-elev);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.ed-pl-cover img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.ed-pl-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.ed-pl-name {
+  font-size: 0.98rem;
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.ed-pl-meta {
+  font-size: 0.8rem;
+  color: var(--text-muted);
+}
+.ed-pl-play-mini {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 0;
+  background: transparent;
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+#home-view.home-style-editorial .home-bottom-dock {
+  background: color-mix(in srgb, var(--bg-elev) 88%, transparent) !important;
+  backdrop-filter: blur(16px) !important;
+  -webkit-backdrop-filter: blur(16px) !important;
+}
+
+/* Otimização de fluidez e velocidade das animações na Home e menus */
+#side-drawer,
+#settings-modal {
+  transition: transform 0.16s cubic-bezier(0.2, 0.8, 0.2, 1) !important;
+  will-change: transform;
+}
+.modal-overlay,
+.home-help-modal {
+  animation-duration: 0.12s !important;
+}
+
+/* Acabamento nativo limpo na Busca Online (sem cards ao redor, apenas separadores finos) */
+#home-view.is-repertoire-searching #home-search {
+  background: var(--bg-elev) !important;
+  border-color: transparent !important;
+}
+.repertoire-search-popup .rep-song-cards-list {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  padding: 0 var(--pad) !important;
+}
+.repertoire-search-popup .rep-song-cards-list > .rep-popup-item,
+.repertoire-search-popup .rep-song-cards-list > .rep-song-card {
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  padding: 10px 2px !important;
+  border-bottom: 1px solid var(--divider) !important;
+}
+.repertoire-search-popup .rep-song-cards-list > :last-child {
+  border-bottom: 0 !important;
+}
+.repertoire-search-popup .rep-style-grid {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0 !important;
+  padding: 0 var(--pad) 14px !important;
+}
+.repertoire-search-popup .rep-style-card {
+  border: 0 !important;
+  border-bottom: 1px solid var(--divider) !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  padding: 10px 2px !important;
+}
+.repertoire-search-popup .rep-style-grid > .rep-style-card:last-child {
+  border-bottom: 0 !important;
+}
+.repertoire-search-popup .rep-style-card-name {
+  font-size: 0.98rem !important;
+  font-weight: 700 !important;
+  letter-spacing: -0.015em;
+}
+.repertoire-search-popup .rep-style-card-sub {
+  font-size: 0.78rem !important;
+}
+.repertoire-search-popup .rep-style-card-ico {
+  border-color: transparent !important;
+  background: var(--bg-elev) !important;
+}
+.repertoire-search-popup .rep-popup-source {
+  border-color: transparent !important;
+  background: var(--bg-elev) !important;
+}
+.repertoire-search-popup .rep-popup-toggle-btn,
+.repertoire-search-popup .rep-style-back-btn {
+  border-color: transparent !important;
+  background: var(--bg-elev) !important;
+}

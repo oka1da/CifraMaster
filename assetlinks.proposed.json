@@ -1,0 +1,16 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.onrender.cifras_app2.twa",
+      "sha256_cert_fingerprints": [
+        "38:59:C9:59:84:50:2B:B3:BF:57:73:BB:35:AC:E4:DF:B8:F4:43:12:18:B6:4A:4F:65:BF:52:5C:C4:08:8A:53",
+        "B6:69:6B:80:11:B3:06:2F:B8:D0:8D:9B:25:E2:EC:86:64:89:49:34:BA:B9:99:5C:AE:D2:96:CA:D1:F9:59:5C",
+        "F4:E1:6A:E4:05:84:5A:34:A9:CD:04:20:A1:25:E1:54:D4:13:97:92:F2:7E:46:B9:A8:A8:D3:ED:56:84:11:CA"
+      ]
+    }
+  }
+]

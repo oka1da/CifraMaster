@@ -1,0 +1,1509 @@
+    /* GUITARTUNA-STYLE TUNER CARD (OVERLAY ABOVE VISIBLE HOME DOCK) */
+    @keyframes tunerCardPopUp {
+      from {
+        opacity: 0;
+        transform: translateY(14px) scale(0.97);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+    #tuner-view {
+      position: fixed;
+      inset: 0;
+      z-index: 42;
+      background: rgba(0, 0, 0, 0.58);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      padding: calc(12px + env(safe-area-inset-top)) 12px calc(92px + env(safe-area-inset-bottom));
+      user-select: none;
+      -webkit-user-select: none;
+    }
+    .tuner-card {
+      position: relative;
+      width: 100%;
+      max-width: 390px;
+      max-height: 100%;
+      background: var(--bg-elev);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      animation: tunerCardPopUp 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    .tuner-header {
+      padding: 10px 14px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      background: var(--bg-elev);
+      border-bottom: 1px solid var(--border);
+      flex-shrink: 0;
+    }
+    .tuner-header-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-height: 30px;
+    }
+    .tuner-header-actions {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+    .tuner-header-actions .btn-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 9px;
+    }
+    .tuner-header-subbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 6px 10px;
+      border-radius: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+    }
+    .tuner-brand-title {
+      font-size: 1rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: var(--text);
+      line-height: 1.15;
+    }
+    .tuner-tuning-trigger {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      padding: 0;
+      border: 0;
+      background: transparent;
+      color: var(--text);
+      text-align: left;
+      min-width: 0;
+      flex: 1;
+      cursor: pointer;
+    }
+    .tuner-tuning-trigger-main {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      line-height: 1.15;
+      color: var(--text);
+      max-width: 100%;
+    }
+    .tuner-tuning-trigger:hover .tuner-tuning-trigger-main {
+      color: var(--accent);
+    }
+    .tuner-tuning-sub {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      font-weight: 600;
+      font-family: var(--mono);
+      line-height: 1.15;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+    .tuner-auto-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+      cursor: pointer;
+      padding-left: 8px;
+      border-left: 1px solid var(--border);
+    }
+    .tuner-auto-label {
+      font-size: 0.64rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+    .tuner-tuning-menu {
+      position: absolute;
+      top: 96px;
+      left: 12px;
+      right: 12px;
+      z-index: 20;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      box-shadow: var(--shadow);
+      padding: 6px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .tuner-tuning-opt {
+      width: 100%;
+      justify-content: space-between;
+      padding: 9px 11px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      text-align: left;
+      font-size: 0.8rem;
+      font-weight: 600;
+    }
+    .tuner-tuning-opt:hover {
+      background: var(--accent-soft);
+      border-color: transparent;
+    }
+    .tuner-tuning-opt.active {
+      background: var(--bg-card);
+      border-color: var(--accent);
+    }
+    .tuner-tuning-opt-sub {
+      font-size: 0.68rem;
+      font-family: var(--mono);
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    /* UPPER GRID & PITCH METER */
+    .tuner-meter-stage {
+      position: relative;
+      flex: 0 0 162px;
+      width: 100%;
+      overflow: hidden;
+      background-color: var(--bg);
+      border-bottom: 1px solid var(--border);
+    }
+    .tuner-meter-stage::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 2;
+      background: linear-gradient(
+        to bottom,
+        var(--bg) 0%,
+        transparent 16%,
+        transparent 74%,
+        var(--bg) 100%
+      );
+      opacity: 0.55;
+    }
+    .tuner-center-line {
+      position: absolute;
+      top: 0;
+      bottom: 0;
+      left: 50%;
+      width: 1.5px;
+      transform: translateX(-50%);
+      background: linear-gradient(to bottom, var(--border), rgba(148, 148, 156, 0.35), transparent);
+      pointer-events: none;
+      z-index: 3;
+      transition: background 0.24s ease, box-shadow 0.24s ease;
+    }
+    .tuner-center-line.is-tuned {
+      background: linear-gradient(to bottom, var(--accent), rgba(34, 197, 94, 0.18), transparent);
+      box-shadow: 0 0 10px rgba(34, 197, 94, 0.18);
+    }
+    #tuner-graph-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .tuner-accidental {
+      position: absolute;
+      top: 12px;
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      opacity: 0.8;
+      pointer-events: none;
+      z-index: 3;
+      line-height: 1;
+    }
+    .tuner-accidental.flat { left: 14px; }
+    .tuner-accidental.sharp { right: 14px; }
+
+    .tuner-pin-track {
+      position: absolute;
+      top: 12px;
+      left: 24px;
+      right: 24px;
+      height: 46px;
+      pointer-events: none;
+      z-index: 5;
+    }
+    .tuner-pin-anchor {
+      position: absolute;
+      top: 0;
+      left: 50%;
+      transform: translate3d(-50%, 0, 0);
+      transition: none;
+      will-change: left, transform;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .tuner-pin {
+      position: relative;
+      width: 38px;
+      height: 38px;
+      border-radius: 999px;
+      border: 2.5px solid var(--text);
+      background: var(--bg);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 800;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.32);
+      transition: border-color 0.22s ease, background 0.22s ease, color 0.22s ease, box-shadow 0.22s ease;
+    }
+    .tuner-pin::after {
+      content: "";
+      position: absolute;
+      bottom: -6px;
+      left: 50%;
+      width: 9px;
+      height: 9px;
+      background: inherit;
+      border-right: 2.5px solid;
+      border-bottom: 2.5px solid;
+      border-color: inherit;
+      transform: translateX(-50%) rotate(45deg);
+    }
+    .tuner-pin.state-tuned {
+      border-color: var(--accent);
+      background: var(--accent);
+      color: #ffffff;
+      box-shadow: 0 0 16px rgba(34, 197, 94, 0.18);
+    }
+    .tuner-pin.state-close {
+      border-color: #f59e0b;
+      color: #f59e0b;
+      box-shadow: 0 0 12px rgba(245, 158, 11, 0.35);
+    }
+    .tuner-pin.state-far {
+      border-color: #ef4444;
+      color: #ef4444;
+      box-shadow: 0 0 12px rgba(239, 68, 68, 0.35);
+    }
+    .tuner-hint-pill {
+      position: absolute;
+      top: 50%;
+      transform: translateY(-50%);
+      white-space: nowrap;
+      padding: 4px 9px;
+      border-radius: 999px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-size: 0.7rem;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transition: opacity 0.15s ease;
+    }
+    .tuner-hint-pill.visible { opacity: 1; }
+    .tuner-hint-pill.side-right { left: calc(100% + 8px); }
+    .tuner-hint-pill.side-left { right: calc(100% + 8px); }
+    .tuner-hint-pill.is-tuned {
+      background: rgba(34, 197, 94, 0.18);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .tuner-note-center {
+      position: absolute;
+      left: 50%;
+      bottom: 10px;
+      transform: translateX(-50%);
+      z-index: 4;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+    }
+    .tuner-note-circle {
+      width: 40px;
+      height: 40px;
+      border-radius: 999px;
+      background: var(--bg-card);
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.08rem;
+      font-weight: 800;
+      box-shadow: var(--shadow);
+      transition: border-color 0.15s, color 0.15s, background 0.15s;
+    }
+    .tuner-note-circle.is-tuned {
+      border-color: var(--accent);
+      color: var(--accent);
+      box-shadow: 0 0 14px rgba(34, 197, 94, 0.18);
+    }
+    .tuner-freq-label {
+      font-family: var(--mono);
+      font-size: 0.66rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      min-height: 12px;
+    }
+    .tuner-mic-pill {
+      position: absolute;
+      left: 50%;
+      top: 58px;
+      transform: translateX(-50%);
+      z-index: 6;
+      height: 28px;
+      padding: 0 11px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      color: var(--text);
+      box-shadow: var(--shadow);
+    }
+
+    /* LOWER HEADSTOCK & STRING PEGS (COMPACT) */
+    .tuner-headstock-stage {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      padding: 10px 14px 4px;
+      background: var(--bg);
+      display: grid;
+      grid-template-columns: 48px 1fr 48px;
+      align-items: center;
+      gap: 4px;
+    }
+    .tuner-pegs-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 14px;
+      z-index: 3;
+    }
+    .tuner-string-btn {
+      position: relative;
+      width: 40px;
+      height: 40px;
+      padding: 0;
+      border-radius: 999px;
+      background: var(--bg-elev);
+      border: 1.5px solid var(--border);
+      color: var(--text);
+      font-size: 0.88rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.24);
+      transition: background 0.15s, border-color 0.15s, color 0.15s, transform 0.1s, box-shadow 0.15s;
+    }
+    .tuner-string-btn:hover {
+      border-color: var(--accent);
+    }
+    .tuner-string-btn:active {
+      transform: scale(0.93);
+    }
+    .tuner-string-btn.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: var(--accent-fg);
+      box-shadow: 0 0 16px var(--accent-soft);
+    }
+    .tuner-string-btn.is-tuned {
+      border-color: var(--accent);
+      box-shadow: 0 0 12px rgba(34, 197, 94, 0.18);
+    }
+    .tuner-string-btn.is-tuned::after {
+      content: "✓";
+      position: absolute;
+      top: -4px;
+      right: -4px;
+      width: 16px;
+      height: 16px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 0.6rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .tuner-headstock-svg-wrap {
+      width: 100%;
+      height: 100%;
+      max-height: 224px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      overflow: hidden;
+    }
+    .tuner-headstock-svg {
+      width: 100%;
+      max-width: 196px;
+      height: 100%;
+      max-height: 220px;
+      display: block;
+    }
+    .tuner-svg-string {
+      fill: none;
+      stroke: #e4e4e7;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      transition: stroke 0.15s ease, stroke-width 0.15s ease, opacity 0.15s ease;
+    }
+    .tuner-svg-string.active {
+      stroke: var(--accent);
+      filter: drop-shadow(0 0 4px var(--accent));
+    }
+    .tuner-svg-string.is-tuned {
+      stroke: var(--accent);
+      filter: drop-shadow(0 0 5px rgba(34, 197, 94, 0.18));
+    }
+    .tuner-footer-tip {
+      text-align: center;
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      background: var(--bg);
+      padding: 4px 12px 10px;
+      flex-shrink: 0;
+    }
+
+    .section-block { margin-bottom: 26px; }
+    .section-title {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .section-title h2 {
+      font-size: 0.96rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .count-badge {
+      font-size: 0.72rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-weight: 700;
+      font-family: var(--mono);
+    }
+
+    .songs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(265px, 1fr));
+      gap: 10px;
+    }
+
+    .song-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 13px 14px;
+      cursor: pointer;
+      transition: border-color 0.15s, background 0.15s, transform 0.15s;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .song-card:hover {
+      border-color: var(--accent);
+      background: var(--bg-elev);
+      transform: translateY(-1px);
+    }
+    .song-card-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .song-card-info {
+      min-width: 0;
+      flex: 1;
+    }
+    .song-title {
+      font-weight: 700;
+      font-size: 0.96rem;
+      line-height: 1.3;
+      color: var(--text);
+    }
+    .song-artist {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .song-badges-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    .capo-pill {
+      padding: 3px 8px;
+      border-radius: 999px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 600;
+    }
+    .song-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+    .song-tags-left {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      min-width: 0;
+      overflow: hidden;
+    }
+    .song-pl-tag {
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      font-size: 0.71rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 140px;
+    }
+    .song-meta-right {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+    .song-action-pill {
+      height: 30px;
+      width: 30px;
+      padding: 0;
+      border-radius: 999px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .song-action-pill:hover {
+      border-color: var(--accent);
+      color: var(--text);
+      background: var(--accent-soft);
+    }
+    .song-action-pill.btn-danger:hover {
+      border-color: var(--danger);
+      color: var(--danger);
+      background: rgba(239, 68, 68, 0.12);
+    }
+    .key-badge {
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--bg-elev);
+      border: 1px solid var(--border);
+      color: var(--text);
+      font-weight: 700;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+    }
+
+
+
+/* BALÃO COMPACTO DE AFINAÇÃO CONCLUÍDA (NO MEIO DO BRAÇO DO VIOLÃO) */
+.tuner-done-overlay {
+  position: absolute;
+  left: 12px;
+  right: 12px;
+  bottom: 78px;
+  z-index: 30;
+  background: transparent;
+  pointer-events: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  animation: modalFadeIn 0.2s ease both;
+}
+.tuner-done-overlay.view-hidden {
+  display: none !important;
+}
+.tuner-done-box {
+  pointer-events: auto;
+  width: auto;
+  min-width: 192px;
+  max-width: 232px;
+  padding: 10px 12px;
+  border-radius: 16px;
+  background: var(--bg-elev);
+  border: 1.5px solid rgba(34, 197, 94, 0.18);
+  box-shadow: 0 10px 26px rgba(0, 0, 0, 0.44);
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  animation: modalBoxIn 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.tuner-done-head {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+.tuner-done-badge {
+  width: 24px;
+  height: 24px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: rgba(34, 197, 94, 0.18);
+  border: 1.5px solid rgba(34, 197, 94, 0.18);
+  color: var(--accent);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.tuner-done-title {
+  margin: 0;
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: var(--text);
+  white-space: nowrap;
+}
+.tuner-done-actions {
+  width: 100%;
+  display: flex;
+  flex-direction: row;
+  gap: 6px;
+  margin-top: 0;
+}
+.tuner-done-actions button {
+  flex: 1;
+  height: 30px;
+  padding: 0 10px;
+  border-radius: 9px;
+  font-size: 0.74rem;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+/* AFINADOR: ANIMAÇÃO DE SAÍDA E SOBREPOSIÇÃO ACIMA DO LEITOR */
+@keyframes tunerCardPopOut {
+  from {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(14px) scale(0.96);
+  }
+}
+#tuner-view.is-above-reader {
+  z-index: 100035;
+  padding-bottom: calc(20px + env(safe-area-inset-bottom));
+}
+#tuner-view.is-closing {
+  animation: modalBackdropOut 0.17s ease forwards !important;
+  pointer-events: none;
+}
+#tuner-view.is-closing .tuner-card {
+  animation: tunerCardPopOut 0.17s cubic-bezier(0.4, 0, 1, 1) forwards !important;
+}
+
+/* CARDS DE CIFRAS ENXUTOS COM MENU DISCRETO ⋮ */
+.song-card {
+  position: relative;
+  padding: 11px 12px;
+  gap: 0;
+}
+.home-block.has-song-menu-open,
+.section-block.has-song-menu-open {
+  position: relative;
+  z-index: 60;
+}
+.song-card.has-menu-open {
+  z-index: 60;
+  border-color: var(--accent);
+}
+.song-card-top {
+  align-items: center;
+  gap: 8px;
+}
+.song-card-subline {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 2px;
+  min-width: 0;
+}
+.song-card-subline .song-artist {
+  margin-top: 0;
+}
+.song-card-tuning-dot {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: var(--accent);
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+.song-menu-btn {
+  width: 40px;
+  height: 40px;
+  margin: -5px -8px -5px 0;
+  padding: 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  transition: background 0.14s ease, color 0.14s ease, transform 0.1s ease;
+}
+.song-menu-btn .song-menu-ico {
+  width: 20px;
+  height: 20px;
+}
+.song-menu-btn:hover,
+.song-card.has-menu-open .song-menu-btn {
+  background: var(--accent-soft);
+  color: var(--text);
+}
+.song-menu-btn:active {
+  transform: scale(0.9);
+}
+@keyframes songMenuPopIn {
+  from { opacity: 0; transform: translateY(-4px) scale(0.95); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes songMenuPopUp {
+  from { opacity: 0; transform: translateY(4px) scale(0.95); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.song-card-menu {
+  position: absolute;
+  top: calc(100% + 4px);
+  right: 8px;
+  min-width: 178px;
+  z-index: 65;
+  padding: 5px;
+  border-radius: 14px;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  transform-origin: top right;
+  animation: songMenuPopIn 0.16s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.song-card-menu.open-up {
+  top: auto;
+  bottom: calc(100% + 4px);
+  transform-origin: bottom right;
+  animation: songMenuPopUp 0.16s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.song-card-menu-item {
+  width: 100%;
+  padding: 8px 10px;
+  border: 0;
+  border-radius: 9px;
+  background: transparent;
+  color: var(--text);
+  font-size: 0.8rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 8px;
+  text-align: left;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+.song-card-menu-item:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.song-card-menu-item.danger {
+  color: var(--danger);
+}
+.song-card-menu-item.danger:hover {
+  background: rgba(239, 68, 68, 0.14);
+  color: var(--danger);
+}
+
+/* METRÔNOMO CARD OVERLAY (MESMO PADRÃO DO AFINADOR) */
+#metronome-view {
+  position: fixed;
+  inset: 0;
+  z-index: 42;
+  background: rgba(0, 0, 0, 0.58);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: calc(12px + env(safe-area-inset-top)) 12px calc(92px + env(safe-area-inset-bottom));
+  user-select: none;
+  -webkit-user-select: none;
+}
+#metronome-view.is-above-reader {
+  z-index: 100035;
+  padding-bottom: calc(20px + env(safe-area-inset-bottom));
+}
+#metronome-view.is-closing {
+  animation: modalBackdropOut 0.17s ease forwards !important;
+  pointer-events: none;
+}
+#metronome-view.is-closing .metro-card {
+  animation: tunerCardPopOut 0.17s cubic-bezier(0.4, 0, 1, 1) forwards !important;
+}
+.metro-card {
+  position: relative;
+  width: 100%;
+  max-width: 390px;
+  max-height: 100%;
+  background: var(--bg-elev);
+  color: var(--text);
+  border: 1.5px solid var(--border);
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  animation: tunerCardPopUp 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+  transition: border-color 0.08s ease, box-shadow 0.08s ease;
+}
+.metro-card.is-pulse-accent {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft), var(--shadow);
+}
+.metro-card.is-pulse-beat {
+  border-color: var(--text-muted);
+}
+.metro-header {
+  padding: 12px 14px 10px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.metro-head-titles {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.metro-head-title {
+  font-size: 0.98rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  line-height: 1.15;
+}
+.metro-head-sub {
+  font-size: 0.7rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.metro-body {
+  padding: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  overflow-y: auto;
+  background: var(--bg);
+}
+.metro-stage {
+  padding: 14px 12px 12px;
+  border-radius: 16px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  transition: background 0.08s ease, border-color 0.08s ease;
+}
+.metro-card.is-silent.is-pulse-accent .metro-stage {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+.metro-bpm-readout {
+  display: flex;
+  align-items: baseline;
+  justify-content: center;
+  gap: 6px;
+}
+.metro-bpm-num {
+  font-family: var(--mono);
+  font-size: 2.75rem;
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -0.04em;
+  color: var(--text);
+}
+.metro-bpm-unit {
+  font-size: 0.74rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+.metro-tempo-name {
+  font-size: 0.72rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  margin-top: -4px;
+}
+.metro-beats-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  min-height: 22px;
+}
+.metro-beat-dot {
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: var(--bg-elev);
+  border: 1.5px solid var(--border);
+  transition: transform 0.07s ease, background 0.07s ease, border-color 0.07s ease, box-shadow 0.07s ease;
+}
+.metro-beat-dot.is-first {
+  width: 14px;
+  height: 14px;
+}
+.metro-beat-dot.is-active {
+  background: var(--text);
+  border-color: var(--text);
+  transform: scale(1.25);
+}
+.metro-beat-dot.is-first.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 0 12px var(--accent-soft);
+  transform: scale(1.32);
+}
+.metro-slider-row {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.metro-step-btn {
+  width: 34px;
+  height: 32px;
+  padding: 0;
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: 0.78rem;
+  font-weight: 700;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  color: var(--text);
+  flex-shrink: 0;
+}
+.metro-step-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.metro-slider {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--accent);
+  height: 4px;
+  cursor: pointer;
+}
+.metro-main-actions {
+  display: grid;
+  grid-template-columns: 1fr 1.25fr 1fr;
+  gap: 8px;
+}
+.metro-action-btn {
+  height: 42px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+}
+.metro-play-btn {
+  height: 42px;
+  border-radius: 999px;
+  font-size: 0.86rem;
+  font-weight: 800;
+}
+.metro-action-btn.is-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.metro-opts-card {
+  padding: 10px 12px;
+  border-radius: 14px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.metro-opt-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.metro-opt-lbl {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+.metro-seg-pills {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+.metro-seg-pill {
+  height: 28px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-family: var(--mono);
+  font-size: 0.74rem;
+  font-weight: 700;
+  background: var(--bg-elev);
+  border: 1px solid var(--border);
+  color: var(--text-muted);
+}
+.metro-seg-pill.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-fg);
+}
+.metro-song-bar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+.metro-song-btn {
+  height: 36px;
+  padding: 0 10px;
+  border-radius: 999px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  color: var(--text);
+}
+.metro-song-btn:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.metro-head-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+
+
+/* ==========================================================================
+   PALETA DO AFINADOR E METRÔNOMO ALINHADA À TELA INICIAL (OLED + ÂMBAR)
+   Apenas cores, superfícies, bordas e destaques — sem alterar layout/config.
+   ========================================================================== */
+#tuner-view,
+#metronome-view {
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+
+/* Modo Claro: backdrop suave (demais cores e superfícies herdam do tema global) */
+[data-theme="light"] #tuner-view,
+[data-theme="light"] #metronome-view {
+  background: rgba(9, 9, 11, 0.42);
+}
+
+/* --- AFINADOR (#tuner-view) --- */
+#tuner-view .tuner-card {
+  background: var(--bg-card);
+  border-color: var(--border);
+  box-shadow: var(--shadow);
+}
+#tuner-view .tuner-header {
+  background: var(--bg-card);
+  border-bottom-color: var(--border);
+}
+#tuner-view .tuner-header-actions .btn-icon {
+  color: var(--text-muted);
+}
+#tuner-view .tuner-header-actions .btn-icon:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+#tuner-view .tuner-header-subbar {
+  background: var(--bg-elev);
+  border-color: var(--border);
+}
+#tuner-view .tuner-tuning-trigger-main svg {
+  color: var(--accent);
+}
+#tuner-view .tuner-tuning-menu {
+  background: var(--bg-card);
+  border-color: var(--border);
+}
+#tuner-view .tuner-tuning-opt.active {
+  background: var(--bg-elev);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+#tuner-view .tuner-meter-stage {
+  background-color: var(--bg);
+  border-bottom-color: var(--border);
+}
+#tuner-view .tuner-pin {
+  background: var(--bg);
+  border-color: var(--accent);
+  color: var(--text);
+}
+#tuner-view .tuner-pin.state-tuned {
+  border-color: var(--accent);
+  background: var(--accent);
+  color: #ffffff;
+  box-shadow: 0 0 16px rgba(34, 197, 94, 0.18);
+}
+#tuner-view .tuner-pin.state-close {
+  border-color: #f59e0b;
+  background: var(--bg);
+  color: #f59e0b;
+  box-shadow: 0 0 12px rgba(245, 158, 11, 0.35);
+}
+#tuner-view .tuner-pin.state-far {
+  border-color: #ef4444;
+  background: var(--bg);
+  color: #ef4444;
+  box-shadow: 0 0 12px rgba(239, 68, 68, 0.35);
+}
+#tuner-view .tuner-note-circle {
+  background: var(--bg-card);
+  border-color: color-mix(in srgb, var(--accent) 42%, var(--border));
+  color: var(--text);
+}
+#tuner-view .tuner-note-circle.is-tuned {
+  border-color: var(--accent);
+  color: var(--accent);
+  box-shadow: 0 0 14px rgba(34, 197, 94, 0.18);
+}
+#tuner-view .tuner-hint-pill {
+  background: var(--bg-elev);
+  border-color: var(--border);
+  color: var(--text);
+}
+#tuner-view .tuner-mic-pill {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+#tuner-view .tuner-string-btn {
+  background: var(--bg-card);
+  border-color: var(--border);
+  color: var(--text);
+}
+#tuner-view .tuner-string-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+#tuner-view .tuner-string-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-fg);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--accent) 34%, transparent);
+}
+#tuner-view .tuner-string-btn.is-tuned {
+  border-color: var(--accent);
+  box-shadow: 0 0 12px rgba(34, 197, 94, 0.18);
+}
+#tuner-view .tuner-done-box {
+  background: var(--bg-card);
+}
+
+/* --- METRÔNOMO (#metronome-view) --- */
+#metronome-view .metro-card {
+  background: var(--bg-card);
+  border-color: var(--border);
+  box-shadow: var(--shadow);
+}
+#metronome-view .metro-card.is-pulse-accent {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 2px var(--accent-soft), var(--shadow);
+}
+#metronome-view .metro-card.is-pulse-beat {
+  border-color: rgba(255, 255, 255, 0.24);
+}
+[data-theme="light"] #metronome-view .metro-card.is-pulse-beat {
+  border-color: var(--text-muted);
+}
+#metronome-view .metro-header {
+  background: var(--bg-card);
+  border-bottom-color: var(--border);
+}
+#metronome-view .metro-head-actions .btn-icon {
+  color: var(--text-muted);
+}
+#metronome-view .metro-head-actions .btn-icon:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+#metronome-view .metro-body {
+  background: var(--bg);
+}
+#metronome-view .metro-stage {
+  background: var(--bg-card);
+  border-color: var(--border);
+}
+#metronome-view .metro-card.is-silent.is-pulse-accent .metro-stage {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+}
+#metronome-view .metro-bpm-unit {
+  color: var(--accent);
+}
+#metronome-view .metro-beat-dot {
+  background: var(--bg-elev);
+  border-color: var(--border);
+}
+#metronome-view .metro-beat-dot.is-active {
+  background: var(--text);
+  border-color: var(--text);
+}
+#metronome-view .metro-beat-dot.is-first.is-active {
+  background: var(--accent);
+  border-color: var(--accent);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 45%, transparent);
+}
+#metronome-view .metro-step-btn {
+  background: var(--bg-elev);
+  border-color: var(--border);
+  color: var(--text);
+}
+#metronome-view .metro-step-btn:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+#metronome-view .metro-action-btn {
+  background: var(--bg-card);
+  border-color: var(--border);
+  color: var(--text);
+}
+#metronome-view .metro-action-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+#metronome-view .metro-action-btn.is-active {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+#metronome-view .metro-play-btn {
+  background: var(--accent-fill, var(--accent-soft));
+  border-color: var(--accent-border, var(--accent));
+  color: var(--accent);
+  box-shadow: 0 4px 16px color-mix(in srgb, var(--accent) 18%, transparent);
+}
+#metronome-view .metro-play-btn:hover {
+  background: var(--accent-fill, var(--accent-soft));
+  border-color: var(--accent);
+  color: var(--accent);
+}
+#metronome-view .metro-opts-card {
+  background: var(--bg-card);
+  border-color: var(--border);
+}
+#metronome-view .metro-seg-pill {
+  background: var(--bg-elev);
+  border-color: var(--border);
+  color: var(--text-muted);
+}
+#metronome-view .metro-seg-pill:hover {
+  border-color: var(--accent);
+  color: var(--text);
+}
+#metronome-view .metro-seg-pill.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: var(--accent-fg);
+}
+#metronome-view .metro-song-btn {
+  background: var(--bg-card);
+  border-color: var(--border);
+  color: var(--text);
+}
+#metronome-view .metro-song-btn:hover {
+  border-color: var(--accent);
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+/* Acabamento nativo limpo no Afinador e Metrônomo (sem excesso de bordas/brilhos) */
+#tuner-view .tuner-card,
+#metronome-view .metro-card {
+  border-color: color-mix(in srgb, var(--border) 55%, transparent) !important;
+  box-shadow: 0 18px 44px rgba(0, 0, 0, 0.48) !important;
+}
+#tuner-view .tuner-header,
+#metronome-view .metro-header {
+  border-bottom: 1px solid var(--divider) !important;
+}
+#tuner-view .tuner-string-btn,
+#tuner-view .tuner-mode-pill,
+#metronome-view .metro-seg-pill,
+#metronome-view .metro-bpm-btn,
+#metronome-view .metro-tap-btn,
+#metronome-view .metro-song-btn {
+  border-color: transparent !important;
+  background: var(--bg-elev) !important;
+}
+#tuner-view .tuner-string-btn.active,
+#tuner-view .tuner-mode-pill.active,
+#metronome-view .metro-seg-pill.active {
+  background: var(--accent-fill, var(--accent-soft)) !important;
+  border-color: var(--accent-border, var(--accent)) !important;
+  color: var(--accent) !important;
+}
+
+/* Afinador e Metrônomo abrem ACIMA da dock da Home (mantendo a dock visível com espaço seguro) */
+#tuner-view,
+#metronome-view {
+  bottom: calc(64px + env(safe-area-inset-bottom)) !important;
+  padding: calc(12px + env(safe-area-inset-top)) 12px 14px !important;
+}
+body:has(#reader-view:not(.view-hidden)) #tuner-view,
+body:has(#reader-view:not(.view-hidden)) #metronome-view {
+  bottom: 0 !important;
+  padding: calc(12px + env(safe-area-inset-top)) 12px calc(16px + env(safe-area-inset-bottom)) !important;
+}
+
+
+/* Afinador limpo: sem bordas em botões, barras e containers */
+#tuner-view .tuner-header,
+#tuner-view .tuner-topbar,
+#tuner-view .tuner-stage,
+#tuner-view .tuner-card,
+#tuner-view .tuner-controls,
+#tuner-view .tuner-footer,
+#tuner-view .tuner-strings-bar,
+#tuner-view .tuner-strings-row,
+#tuner-view .tuner-tuning-menu,
+#tuner-view .tuner-tuning-opt,
+#tuner-view button,
+#tuner-view .tuner-btn,
+#tuner-view .tuner-string-btn,
+#tuner-view .tuner-mode-btn,
+#tuner-view .tuner-pill,
+#tuner-view .tuner-ref-btn,
+#tuner-view .tuner-tuning-btn,
+#tuner-view .tuner-mic-btn,
+#tuner-view .tuner-auto-btn,
+#tuner-view .tuner-head-btn,
+#tuner-view .tuner-done-card,
+#tuner-view .tuner-auto-wrap,
+#tuner-view .tuner-note-circle,
+#tuner-view .tuner-note-center {
+  border: 0 !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+/* Chaves seletoras (Afinador e Metrônomo): borda mantida quando desativada, sem borda quando ativada */
+#tuner-view .cfg-switch-slider,
+#metro-card .cfg-switch-slider {
+  background: var(--bg-elev) !important;
+  border: 1px solid var(--border) !important;
+  box-shadow: none !important;
+}
+
+#tuner-view .cfg-switch input:checked + .cfg-switch-slider,
+#metro-card .cfg-switch input:checked + .cfg-switch-slider {
+  background: var(--accent-fill, var(--accent-soft)) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+#tuner-view .cfg-switch-slider::after,
+#metro-card .cfg-switch-slider::after {
+  top: 50% !important;
+  left: 3px !important;
+  transform: translateY(-50%) !important;
+}
+
+#tuner-view .cfg-switch input:checked + .cfg-switch-slider::after,
+#metro-card .cfg-switch input:checked + .cfg-switch-slider::after {
+  transform: translate(19px, -50%) !important;
+}
+
+/* Metrônomo: remover bordas dos cards de Compasso e Subdivisão */
+#metro-card #metro-sig-group,
+#metro-card #metro-subdiv-group,
+#metro-card #metro-sig-group .metro-seg-pill,
+#metro-card #metro-subdiv-group .metro-seg-pill {
+  border: 0 !important;
+  border-color: transparent !important;
+  box-shadow: none !important;
+}
+
+
+/* Metrônomo e Afinador: sem degradês de destaque, mantendo o fundo original do afinador */

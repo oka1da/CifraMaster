@@ -1,0 +1,15 @@
+{
+  "appId": "com.onrender.cifras_app2.twa",
+  "appName": "CifraMaster",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https",
+    "hostname": "localhost",
+    "cleartext": false
+  },
+  "plugins": {
+    "CapacitorHttp": {
+      "enabled": true
+    }
+  }
+}
