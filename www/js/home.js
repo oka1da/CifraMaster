@@ -904,7 +904,9 @@
           const durTxt = (plShowDuration && cnt > 0 && typeof formatPlaylistTotalDuration === 'function') ? formatPlaylistTotalDuration(plSongs) : '';
           const durClean = durTxt ? durTxt.replace(/^~\s*/, '') : '';
           const songsWord = cnt === 1 ? 'música' : 'músicas';
-          const summaryTxt = cnt > 0 ? (durClean ? `${cnt} ${songsWord} • ${durClean}` : `${cnt} ${songsWord}`) : '0 músicas';
+          const summaryTxt = isStageHome || !showAllPlaylistsTab
+            ? (cnt > 0 ? (durClean ? `${cnt} ${songsWord} • ${durClean}` : `${cnt} ${songsWord}`) : '0 músicas')
+            : durClean;
           const isActivePl = !!(activePlSession && activePlSession.playlistId === pl.id);
           const isPinnedPl = pinnedSet.has(pl.id);
           const offlineMetaHtml = '';
@@ -974,7 +976,9 @@
                 <span class="hub-pl-mini-summary" title="${escapeHtml(summaryTxt)}">
                   ${isStageHome
                     ? `<span class="stage-summary-count stage-summary-marquee" data-pl-name-marquee="${escapeHtml(`${cnt} ${songsWord}`)}">${cnt} ${songsWord}</span>${durTxt ? `<span class="stage-summary-dur stage-summary-marquee" data-pl-name-marquee="${escapeHtml(durTxt)}">${escapeHtml(durTxt)}</span>` : ''}`
-                    : `<span class="hub-pl-meta-inline"><span class="hub-pl-meta-count">${cnt} ${songsWord}</span>${durClean ? `<span class="hub-pl-meta-sep" aria-hidden="true"> · </span><span class="hub-pl-meta-dur">${escapeHtml(durClean)}</span>` : ''}${offlineMetaHtml}</span>`
+                    : (showAllPlaylistsTab
+                        ? (durClean ? `<span class="hub-pl-meta-inline"><span class="hub-pl-meta-dur">${escapeHtml(durClean)}</span>${offlineMetaHtml}</span>` : '')
+                        : `<span class="hub-pl-meta-inline"><span class="hub-pl-meta-count">${cnt} ${songsWord}</span>${durClean ? `<span class="hub-pl-meta-sep" aria-hidden="true"> · </span><span class="hub-pl-meta-dur">${escapeHtml(durClean)}</span>` : ''}${offlineMetaHtml}</span>`)
                   }
                 </span>
                 ${!isStageHome
@@ -1053,7 +1057,7 @@
               </div>
             ` : ''}
             <div class="hub-section-header ${isStageHome ? 'is-stage-actions-header' : ''}">
-              ${!isStageHome && (state.playlists.length > 0 || showAllPlaylistsTab) ? `<h2>Meus setlists <span class="count-badge">${filteredPls.length}</span></h2>` : ''}
+              ${!isStageHome && (state.playlists.length > 0 || showAllPlaylistsTab) ? `<h2>Meus setlists${showAllPlaylistsTab ? '' : ` <span class="count-badge">${filteredPls.length}</span>`}</h2>` : ''}
               <div class="hub-header-actions">
                 ${isStageHome ? `
                   <button type="button" class="stage-home-filter-btn ${stageHideMode ? 'is-open' : ''}" id="btn-stage-filter-playlists" title="${stageHideMode ? 'Concluir ocultação' : 'Ocultar setlists nos cards'}" aria-label="Ocultar setlists nos cards" aria-pressed="${stageHideMode ? 'true' : 'false'}">
@@ -1307,7 +1311,7 @@
             if (customAllSongIds.length > 0) html += `
               <div class="home-custom-tab-head">
                 <div class="home-custom-tab-titles">
-                  <h2>${escapeHtml(activeCustomTab.name)} <span class="count-badge">${totalC}</span></h2>
+                  <h2>${escapeHtml(activeCustomTab.name)}</h2>
                 </div>
                 <div class="home-custom-tab-actions">
                   <div class="home-col-plus-wrap">
@@ -1373,8 +1377,7 @@
                   const cnt = plSongs.length;
                   const durTxt = (plShowDurC && cnt > 0 && typeof formatPlaylistTotalDuration === 'function') ? formatPlaylistTotalDuration(plSongs) : '';
                   const durClean = durTxt ? durTxt.replace(/^~\s*/, '') : '';
-                  const songsWord = cnt === 1 ? 'música' : 'músicas';
-                  const summaryTxt = cnt > 0 ? (durClean ? `${cnt} ${songsWord} • ${durClean}` : `${cnt} ${songsWord}`) : '0 músicas';
+                  const summaryTxt = durClean;
                   const isActivePl = !!(activePlSesC && activePlSesC.playlistId === pl.id);
                   const isPinnedPl = pinnedSetC.has(pl.id);
                   const isFavPl = typeof isFavoritePlaylist === 'function' ? isFavoritePlaylist(pl.id) : false;
@@ -1408,7 +1411,7 @@
                       </div>
                       <div class="hub-pl-mini-actions">
                         <span class="hub-pl-mini-summary" title="${escapeHtml(summaryTxt)}">
-                          <span class="hub-pl-meta-inline"><span class="hub-pl-meta-count">${cnt} ${songsWord}</span>${durClean ? `<span class="hub-pl-meta-sep" aria-hidden="true"> • </span><span class="hub-pl-meta-dur">${escapeHtml(durClean)}</span>` : ''}</span>
+                          ${durClean ? `<span class="hub-pl-meta-inline"><span class="hub-pl-meta-dur">${escapeHtml(durClean)}</span></span>` : ''}
                         </span>
                         ${plShowCoverC
                           ? (typeof renderSetlistArtThumbHtml === 'function' ? renderSetlistArtThumbHtml(pl, plLayoutC === 'list' ? listFallbackC : decoCSvg) : decoCSvg)
@@ -1443,7 +1446,7 @@
                 html += `
                   <section class="home-hub-section home-fav-section" aria-label="Setlists">
                     <div class="hub-section-header">
-                      <h2>Setlists <span class="count-badge">${cPls.length}</span></h2>
+                      <h2>Setlists</h2>
                     </div>
                     <div class="playlists-hub-card can-cols-2 pl-layout-${plLayoutC} ${isPillsGrid2 ? 'pl-cols-2' : ''} ${!plShowCoverC ? 'pl-no-cover' : ''}">
                       <div class="playlists-hub-main">
@@ -1517,8 +1520,7 @@
                 const cnt = plSongs.length;
                 const durTxt = (plShowDurFav && cnt > 0 && typeof formatPlaylistTotalDuration === 'function') ? formatPlaylistTotalDuration(plSongs) : '';
                 const durClean = durTxt ? durTxt.replace(/^~\s*/, '') : '';
-                const songsWord = cnt === 1 ? 'música' : 'músicas';
-                const summaryTxt = cnt > 0 ? (durClean ? `${cnt} ${songsWord} • ${durClean}` : `${cnt} ${songsWord}`) : '0 músicas';
+                const summaryTxt = durClean;
                 const isActivePl = !!(activePlSesFav && activePlSesFav.playlistId === pl.id);
                 const isPinnedPl = pinnedSetFav.has(pl.id);
                 return `
@@ -1551,7 +1553,7 @@
                     </div>
                     <div class="hub-pl-mini-actions">
                       <span class="hub-pl-mini-summary" title="${escapeHtml(summaryTxt)}">
-                        <span class="hub-pl-meta-inline"><span class="hub-pl-meta-count">${cnt} ${songsWord}</span>${durClean ? `<span class="hub-pl-meta-sep" aria-hidden="true"> • </span><span class="hub-pl-meta-dur">${escapeHtml(durClean)}</span>` : ''}</span>
+                        ${durClean ? `<span class="hub-pl-meta-inline"><span class="hub-pl-meta-dur">${escapeHtml(durClean)}</span></span>` : ''}
                       </span>
                       ${plShowCoverFav
                         ? (typeof renderSetlistArtThumbHtml === 'function' ? renderSetlistArtThumbHtml(pl, plLayoutFav === 'list' ? listFallbackFav : decoFavSvg) : decoFavSvg)
@@ -1586,7 +1588,7 @@
               html += `
                 <section class="home-hub-section home-fav-section" aria-label="Setlists favoritos">
                   <div class="hub-section-header">
-                    <h2>Setlists favoritos <span class="count-badge">${favPls.length}</span></h2>
+                    <h2>Setlists favoritos</h2>
                   </div>
                   <div class="playlists-hub-card can-cols-2 pl-layout-${plLayoutFav} ${isPillsGrid2 ? 'pl-cols-2' : ''} ${!plShowCoverFav ? 'pl-no-cover' : ''}">
                     <div class="playlists-hub-main">
@@ -1601,11 +1603,9 @@
             if (favQueues.length > 0) {
               const favQueueIcon = `<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h12"/><path d="M4 12h12"/><path d="M4 18h7"/><path d="M16 15v6"/><path d="M13 18h6"/></svg>`;
               const favQueuesHtml = favQueues.map(({ queue: qObj, songs: qSongs }) => {
-                const cnt = qSongs.length;
-                const songsWord = cnt === 1 ? 'música' : 'músicas';
                 const durTxt = (typeof formatPlaylistTotalDuration === 'function') ? formatPlaylistTotalDuration(qSongs) : '';
                 const durClean = durTxt ? durTxt.replace(/^~\s*/, '') : '';
-                const metaSub = [`${cnt} ${songsWord}`, durClean].filter(Boolean).join(' • ');
+                const metaSub = durClean;
                 return `
                   <article class="recent-card is-recent-queue" data-open-fav-queue="${escapeHtml(qObj.id)}">
                     <span class="recent-row-ico is-recent-q-ico" aria-hidden="true">${favQueueIcon}</span>
@@ -1635,7 +1635,7 @@
               html += `
                 <section class="home-hub-section home-fav-section" aria-label="Filas favoritas">
                   <div class="hub-section-header">
-                    <h2>Filas favoritas <span class="count-badge">${favQueues.length}</span></h2>
+                    <h2>Filas favoritas</h2>
                   </div>
                   <div class="recent-list-card can-cols-2 ${isPillsGrid2 ? 'pl-cols-2' : ''}">
                     <div class="recent-strip">${favQueuesHtml}</div>
@@ -1648,7 +1648,7 @@
               html += `
                 <section class="home-hub-section home-fav-section" aria-label="Músicas favoritas">
                   <div class="hub-section-header">
-                    <h2>Músicas favoritas <span class="count-badge">${favSongs.length}</span></h2>
+                    <h2>Músicas favoritas</h2>
                     <div class="hub-header-actions">
                       <div class="home-col-plus-wrap">
                         <button type="button" class="home-col-plus-btn" data-col-plus-toggle="fav-songs" title="Criar setlist ou fila" aria-label="Criar setlist ou fila com músicas favoritas" aria-haspopup="menu" aria-expanded="false">
@@ -1813,7 +1813,7 @@
                   </div>
                 </div>
                 <div class="section-title" style="margin-top:4px;">
-                  <h2>${escapeHtml(selTitle)} <span class="count-badge">${selSongs.length}</span></h2>
+                  <h2>${escapeHtml(selTitle)}</h2>
                 </div>
                 <div class="songs-grid can-cols-2 ${isPillsGrid2 ? 'pl-cols-2' : ''}">${selSongs.map(s => renderSongCardItem(s, undefined, { showQuickPlus: true })).join('')}</div>
               </section>`;
@@ -1837,7 +1837,7 @@
                   ${renderGroupListCoverHtml(list, `${state.activeTab}:${grp}`)}
                   <div class="home-cat-card-main">
                     ${titleHtml}
-                    <span class="home-cat-card-sub">${list.length} ${list.length === 1 ? 'cifra' : 'cifras'}${durTxt ? ' · ' + escapeHtml(durTxt) : ''}</span>
+                    ${durTxt ? `<span class="home-cat-card-sub">${escapeHtml(durTxt)}</span>` : ''}
                   </div>
                   ${renderSongsG2CoversHtml(list)}
                   <div class="home-cat-actions">
@@ -1880,7 +1880,7 @@
                   <div class="hub-header-actions">${renderPillsLayoutToggleBtn()}</div>
                 </div>
                 <div class="hub-section-header">
-                  <h2>${escapeHtml(getTabLabel(state.activeTab))} <span class="count-badge">${categorySearchQuery ? categoryResultSongs.length : groupNames.length}</span></h2>
+                  <h2>${escapeHtml(getTabLabel(state.activeTab))}</h2>
                 </div>
                 ${searchResultsHtml}
               </section>`;
