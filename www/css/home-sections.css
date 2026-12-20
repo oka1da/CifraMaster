@@ -8596,7 +8596,15 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
 
 /* Remove o card agrupador das músicas na pílula personalizada criada pelo usuário */
 #home-view:not(.is-stage-home) #home-content .section-block.home-custom-tab-toolbar-sec {
-  margin-bottom: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+#home-view:not(.is-stage-home) #home-content .section-block.home-custom-tab-toolbar-sec + .home-fav-section {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+}
+#home-view:not(.is-stage-home) #home-content .section-block.home-custom-tab-toolbar-sec + .home-fav-section:has(.pl-cols-2) {
+  margin-top: 10px !important;
 }
 :root:not([data-theme="light"]) #home-view:not(.is-stage-home) #home-content .songs-grid.can-cols-2.home-custom-tab-songs:not(.pl-cols-2),
 #home-view:not(.is-stage-home) #home-content .songs-grid.can-cols-2.home-custom-tab-songs:not(.pl-cols-2) {
