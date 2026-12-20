@@ -8543,9 +8543,14 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
 }
 
 /* Coluna dedicada de Capo e Tom à direita, alinhada à linha do artista, sem nunca ser invadida pelo título */
+#home-view:not(.is-stage-home) #home-content .cm-song-row {
+  --cm-song-meta-gap: 8px;
+}
 #home-view:not(.is-stage-home) #home-content .cm-song-row > .cm-song-body {
   flex: 1 1 0 !important;
   min-width: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
 }
 .cm-song-meta-col {
   flex: 0 0 auto !important;
@@ -8555,8 +8560,8 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   justify-content: flex-end !important;
   align-items: flex-end !important;
   white-space: nowrap !important;
-  margin-left: 4px !important;
-  padding-bottom: 1px !important;
+  margin-left: calc(var(--cm-song-meta-gap, 8px) - 14px) !important;
+  padding: 0 0 1px 0 !important;
 }
 .cm-song-sub {
   display: flex !important;
@@ -8635,15 +8640,17 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   border-bottom: 0 !important;
 }
 
-/* Estrela ao lado do título de músicas favoritadas (80% do tamanho do título, laranja do tom) */
+/* Estrela ao lado do título de músicas favoritadas (mesmo gap entre título->estrela e estrela->capo/tom) */
 .cm-song-title-row {
   display: flex !important;
   align-items: center !important;
   justify-content: flex-start !important;
-  gap: 5px !important;
+  gap: var(--cm-song-meta-gap, 8px) !important;
   min-width: 0 !important;
   max-width: 100% !important;
   width: 100% !important;
+  padding: 0 !important;
+  margin: 0 !important;
 }
 #home-view:not(.is-stage-home) #home-content .cm-song-title-row > .cm-song-title,
 .cm-song-title-row > .cm-song-title {
@@ -8653,6 +8660,8 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   white-space: nowrap !important;
   overflow: hidden !important;
   text-overflow: ellipsis !important;
+  padding: 0 !important;
+  margin: 0 !important;
 }
 .cm-song-fav-star {
   display: inline-block !important;
@@ -8661,7 +8670,7 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   color: var(--chord-color, #f59e0b) !important;
   fill: var(--chord-color, #f59e0b) !important;
   opacity: 1 !important;
-  flex-shrink: 0 !important;
+  flex: 0 0 auto !important;
   transform: translateY(0.5px);
 }
 
