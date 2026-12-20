@@ -21,26 +21,31 @@
        em todos os temas para NUNCA alterar cifras, acordes, intro ou solo. */
     :root,
     [data-theme="dark"],
+    [data-theme="dark"][data-theme-variant="tema3"],
     [data-theme="dark"][data-theme-variant="obsidian"] {
-      --background-color: #121212;
-      --surface-color: #212121;
-      --surface-pressed: #2B2B2B;
+      --background-color: #080809;
+      --surface-color: #1B1B1F;
+      --surface-pressed: #25252B;
+      --dock-bg: #111114;
+      --action-bg: #34343A;
+      --action-fg: #FFFFFF;
       --bg: var(--background-color);
       --home-oled-bg: var(--background-color);
       --bg-card: var(--surface-color);
       --home-oled-card: var(--surface-color);
       --bg-elev: var(--surface-color);
       --home-oled-elev: var(--surface-color);
-      --border: #FFFFFF1F;
-      --divider: #FFFFFF1F;
+      --border: rgba(255, 255, 255, 0.09);
+      --divider: rgba(255, 255, 255, 0.08);
       --text: #FFFFFF;
-      --text-muted: #B3B3B3;
-      --accent: #f59e0b;
-      --accent-hover: #fbbf24;
-      --accent-fg: #09090b;
-      --accent-soft: rgba(245, 158, 11, 0.14);
-      --accent-border: rgba(245, 158, 11, 0.46);
-      --accent-glow: rgba(245, 158, 11, 0.17);
+      --text-muted: #9A9AA2;
+      --accent: #FFFFFF;
+      --accent-hover: #E4E4E7;
+      --accent-fg: #09090B;
+      --accent-fill: var(--action-bg);
+      --accent-soft: rgba(255, 255, 255, 0.12);
+      --accent-border: rgba(255, 255, 255, 0.22);
+      --accent-glow: rgba(255, 255, 255, 0.08);
       --danger: #ef4444;
       --success: #22c55e;
       --chord-color: #f59e0b;
@@ -95,20 +100,31 @@
 
     /* === MODO CLARO (3 MODELOS LIMPOS BASEADOS NO NOVO VISUAL) === */
     [data-theme="light"],
+    [data-theme="light"][data-theme-variant="tema4"],
     [data-theme="light"][data-theme-variant="claro"] {
-      --bg: #f5f5f7;
-      --bg-card: #ffffff;
-      --bg-elev: #ebebef;
+      --background-color: #E8E8ED;
+      --surface-color: #FFFFFF;
+      --surface-pressed: #DFE0E6;
+      --dock-bg: #FFFFFF;
+      --action-bg: #111111;
+      --action-fg: #FFFFFF;
+      --bg: var(--background-color);
+      --home-oled-bg: var(--background-color);
+      --bg-card: var(--surface-color);
+      --home-oled-card: var(--surface-color);
+      --bg-elev: var(--surface-color);
+      --home-oled-elev: var(--surface-color);
       --border: rgba(15, 23, 42, 0.10);
       --divider: rgba(15, 23, 42, 0.08);
-      --text: #14151a;
-      --text-muted: #5b606e;
-      --accent: #d97706;
-      --accent-hover: #b45309;
-      --accent-fg: #ffffff;
-      --accent-soft: rgba(217, 119, 6, 0.12);
-      --accent-border: rgba(217, 119, 6, 0.42);
-      --accent-glow: rgba(217, 119, 6, 0.12);
+      --text: #09090B;
+      --text-muted: #5E5E66;
+      --accent: #111111;
+      --accent-hover: #000000;
+      --accent-fg: #FFFFFF;
+      --accent-fill: var(--action-bg);
+      --accent-soft: rgba(17, 17, 17, 0.10);
+      --accent-border: rgba(17, 17, 17, 0.22);
+      --accent-glow: rgba(17, 17, 17, 0.08);
       --chord-color: #d97706;
       --lyrics-color: #2c2e36;
       --hover-tint: rgba(15, 23, 42, 0.06);
@@ -204,21 +220,21 @@
     button:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
 
     .btn-primary {
-      background: var(--accent-fill, var(--accent-soft));
-      color: var(--accent);
-      border-color: color-mix(in srgb, var(--accent) 42%, var(--border));
+      background: var(--action-bg, var(--accent-fill, var(--accent-soft)));
+      color: var(--action-fg, var(--accent));
+      border-color: transparent;
       font-weight: 700;
       box-shadow: none;
     }
     .btn-primary:hover {
-      background: var(--accent-fill, var(--accent-soft));
-      border-color: var(--accent);
-      color: var(--accent);
+      background: var(--action-bg, var(--accent-fill, var(--accent-soft)));
+      border-color: transparent;
+      color: var(--action-fg, var(--accent));
     }
     [data-theme="light"] .btn-primary {
-      background: var(--accent-fill, var(--accent-soft));
-      border-color: color-mix(in srgb, var(--accent) 38%, var(--border));
-      color: var(--accent);
+      background: var(--action-bg, #111111);
+      border-color: transparent;
+      color: var(--action-fg, #FFFFFF);
     }
     .btn-danger { color: var(--danger); border-color: rgba(239, 68, 68, 0.35); }
     .btn-danger:hover { background: rgba(239, 68, 68, 0.12); border-color: var(--danger); }

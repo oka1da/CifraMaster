@@ -1519,15 +1519,20 @@
 }
 
 
-/* Menu lateral e Configurações: usam surfaceColor no modo escuro */
+/* Menu lateral e Configurações: respeitam o contraste de camadas (fundo vs cards) */
 :root:not([data-theme="light"]) #settings-modal,
 :root:not([data-theme="light"]) #settings-modal .cfg-header,
 :root:not([data-theme="light"]) #settings-modal .cfg-body,
 :root:not([data-theme="light"]) #side-drawer,
 :root:not([data-theme="light"]) .side-drawer,
 :root:not([data-theme="light"]) .drawer-subview-header {
-  background: var(--surface-color) !important;
+  background: var(--bg) !important;
   background-image: none !important;
+  box-shadow: none !important;
+}
+#settings-modal .cfg-group {
+  background: var(--bg-card) !important;
+  border: 0 !important;
   box-shadow: none !important;
 }
 
@@ -1688,4 +1693,268 @@
 
 .drawer-subview-close {
   flex-shrink: 0;
+}
+
+/* ==========================================================================
+   ESTÚDIO DE TEMA MONOCROMÁTICO SEM BORDAS (TEMA 3 ESCURO + TEMA 4 CLARO)
+   ========================================================================== */
+.cfg-theme-live-preview {
+  background: var(--bg);
+  border-radius: 16px;
+  padding: 12px 12px 0;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.cfg-tp-topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 2px;
+}
+.cfg-tp-brand {
+  font-size: 0.92rem;
+  font-weight: 800;
+  color: var(--text);
+  letter-spacing: -0.02em;
+}
+.cfg-tp-novo {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--accent);
+}
+.cfg-tp-cards {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px;
+}
+.cfg-tp-card {
+  background: var(--bg-card);
+  border-radius: 12px;
+  padding: 9px 10px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  border: 0;
+}
+.cfg-tp-title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cfg-tp-sub {
+  font-size: 0.68rem;
+  font-weight: 500;
+  color: var(--text-muted);
+}
+.cfg-tp-card-foot {
+  margin-top: 7px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.cfg-tp-covers {
+  display: inline-flex;
+  align-items: center;
+}
+.cfg-tp-covers span {
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--text-muted);
+  opacity: 0.45;
+  border: 1.5px solid var(--bg-card);
+}
+.cfg-tp-covers span + span {
+  margin-left: -5px;
+}
+.cfg-tp-play {
+  width: 28px;
+  height: 28px;
+  border-radius: 9px;
+  background: var(--action-bg);
+  color: var(--action-fg);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.cfg-tp-play svg {
+  transform: translateX(1px);
+}
+.cfg-tp-recent-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 2px 2px 4px;
+}
+.cfg-tp-recent-info {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
+.cfg-tp-recent-title {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--text);
+}
+.cfg-tp-recent-sub {
+  font-size: 0.68rem;
+  color: var(--text-muted);
+}
+.cfg-tp-continue {
+  height: 25px;
+  padding: 0 10px;
+  border-radius: 999px;
+  background: var(--action-bg);
+  color: var(--action-fg);
+  font-size: 0.7rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  flex-shrink: 0;
+}
+.cfg-tp-dock {
+  margin: 2px -12px 0;
+  padding: 8px 12px;
+  background: var(--dock-bg, var(--bg-card));
+  border-top: 1px solid var(--divider);
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  text-align: center;
+  font-size: 0.66rem;
+  font-weight: 600;
+  color: var(--text-muted);
+}
+.cfg-tp-dock .is-active {
+  color: var(--accent);
+  font-weight: 700;
+}
+
+.cfg-theme-active-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 13px;
+  border-radius: 12px;
+  background: var(--bg);
+}
+.cfg-theme-active-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.cfg-theme-active-name {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text);
+}
+.cfg-theme-active-sub {
+  font-size: 0.74rem;
+  color: var(--text-muted);
+  line-height: 1.3;
+}
+.cfg-theme-swatches {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+.cfg-theme-swatch {
+  width: 18px;
+  height: 18px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  display: inline-block;
+}
+
+#cfg-theme-mode-seg {
+  background: var(--bg) !important;
+  border: 0 !important;
+}
+#cfg-theme-mode-seg .cfg-mode-btn.is-active {
+  background: var(--action-bg) !important;
+  color: var(--action-fg) !important;
+  border-color: transparent !important;
+}
+
+.cfg-ft-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+}
+.cfg-ft-item {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+.cfg-ft-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text);
+}
+.cfg-ft-head label {
+  cursor: pointer;
+}
+.cfg-ft-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
+}
+.cfg-ft-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  display: inline-block;
+  flex-shrink: 0;
+}
+.cfg-ft-range {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 10px;
+  border-radius: 999px;
+  background: var(--ft-range-bg, var(--bg));
+  border: 1px solid var(--border);
+  outline: none;
+  cursor: pointer;
+  margin: 0;
+}
+.cfg-ft-range::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--ft-thumb-color, var(--action-bg));
+  border: 2px solid var(--text);
+  box-shadow: none;
+  cursor: pointer;
+}
+.cfg-ft-range::-moz-range-thumb {
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--ft-thumb-color, var(--action-bg));
+  border: 2px solid var(--text);
+  box-shadow: none;
+  cursor: pointer;
 }

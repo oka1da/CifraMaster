@@ -7643,3 +7643,83 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   outline: none !important;
   box-shadow: none !important;
 }
+
+/* ==========================================================================
+   SISTEMA MONOCROMÁTICO SEM BORDAS (TEMA 3 ESCURO + TEMA 4 CLARO)
+   Fundo (--bg) -> Cards (--bg-card) -> Botões (--action-bg / --action-fg) -> Dock (--dock-bg)
+   ========================================================================== */
+#home-view:not(.is-stage-home),
+#home-view:not(.is-stage-home) #home-content,
+#home-view:not(.is-stage-home) .home-header,
+#home-view:not(.is-stage-home) .home-qq-bar {
+  background: var(--bg) !important;
+  background-image: none !important;
+}
+
+#home-view:not(.is-stage-home) #home-dock,
+#home-view:not(.is-stage-home) .home-dock,
+#home-view:not(.is-stage-home) .home-dock-bar {
+  background: var(--dock-bg, var(--bg-card)) !important;
+  background-image: none !important;
+  border-top: 1px solid var(--divider) !important;
+}
+
+#home-view:not(.is-stage-home) #home-content .hub-pl-mini-card,
+#home-view:not(.is-stage-home) #home-content .home-cat-card,
+#home-view:not(.is-stage-home) #home-content .queue-home-card,
+#home-view:not(.is-stage-home) #home-content .resume-card,
+#home-view:not(.is-stage-home) #home-content .songs-grid > .song-card:not(.loose-hub-card .song-card),
+#home-view:not(.is-stage-home) #home-content .home-pill-song-search,
+#home-view:not(.is-stage-home) .home-qq-toggle-btn:not(.is-active),
+#home-view:not(.is-stage-home) .search-box {
+  background: var(--bg-card) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+/* Mantém pílulas em modo lista sem fundo de card (apenas separador limpo) */
+#home-view:not(.is-stage-home) #home-content .home-cat-grid:not(.pl-cols-2) .home-cat-card,
+#home-view:not(.is-stage-home) #home-content .songs-grid.can-cols-2:not(.pl-cols-2) > .song-card,
+#home-view:not(.is-stage-home) #home-content .home-pager-slide:not([data-pager-tab="Todas"]) .playlists-hub-card.pl-layout-list:not(.pl-cols-2) .hub-pl-mini-card {
+  background: transparent !important;
+}
+
+/* Botões Play e Continuar na 3ª camada sólida (--action-bg / --action-fg) — alto contraste sem bordas */
+#home-view:not(.is-stage-home) #home-content .playlists-hub-card.pl-layout-list .hub-pl-rect-play,
+#home-view:not(.is-stage-home) #home-content .playlists-hub-card.pl-layout-list:not(.pl-no-cover) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-rect-play,
+#home-view:not(.is-stage-home) #home-content .playlists-hub-card.pl-layout-list.pl-cols-2 .hub-pl-mini-card:not(.queue-home-card) .hub-pl-rect-play,
+#home-view:not(.is-stage-home) .home-col-play-btn,
+#home-view:not(.is-stage-home) #home-content .home-cat-grid.pl-cols-2 .home-col-play-btn,
+#home-view:not(.is-stage-home) #home-content .playlists-hub-card.pl-layout-list.pl-cols-2 .hub-pl-resume-btn,
+#home-view:not(.is-stage-home) #home-content .hub-pl-resume-btn,
+#home-view:not(.is-stage-home) #home-content .recent-resume-btn {
+  background: var(--action-bg) !important;
+  color: var(--action-fg) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+#home-view:not(.is-stage-home) #home-content .playlists-hub-card.pl-layout-list .hub-pl-rect-play svg,
+#home-view:not(.is-stage-home) #home-content .playlists-hub-card.pl-layout-list.pl-cols-2 .hub-pl-mini-card:not(.queue-home-card) .hub-pl-rect-play svg,
+#home-view:not(.is-stage-home) .home-col-play-btn svg,
+#home-view:not(.is-stage-home) #home-content .home-cat-grid.pl-cols-2 .home-col-play-btn svg,
+#home-view:not(.is-stage-home) #home-content .hub-pl-resume-btn svg,
+#home-view:not(.is-stage-home) #home-content .recent-resume-btn svg {
+  fill: var(--action-fg) !important;
+  color: var(--action-fg) !important;
+}
+
+/* Indicador deslizante das pílulas do topo harmonizado com o tema monocromático */
+#home-view:not(.is-stage-home) #home-tabs-sliding-indicator {
+  background: var(--bg-card) !important;
+}
+:root[data-theme="light"] #home-view:not(.is-stage-home) #home-tabs-sliding-indicator {
+  background: var(--bg-card) !important;
+}
+
+/* Botões + Novo, + e aba ativa da Dock seguem --accent monocromático */
+#home-view:not(.is-stage-home) .hub-new-amber-btn,
+#home-view:not(.is-stage-home) .home-dock .dock-item.active,
+#home-view:not(.is-stage-home) #style-tabs .tab-pill-add-custom,
+#home-view:not(.is-stage-home) .home-col-plus-btn {
+  color: var(--accent) !important;
+}
