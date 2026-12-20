@@ -2668,20 +2668,9 @@
       }
 
       const reorderSvg = '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 7 4-4 4 4"/><line x1="6" y1="12" x2="18" y2="12"/><path d="m8 17 4 4 4-4"/></svg>';
-      const QUEUE_COLLAPSE_LIMIT = 7;
-      if (queueSongs.length <= QUEUE_COLLAPSE_LIMIT) {
-        queueDraftState.expanded = false;
-      }
-      const isExpanded = !!queueDraftState.expanded && queueSongs.length > QUEUE_COLLAPSE_LIMIT;
-      const visibleQueueSongs = isExpanded ? queueSongs : queueSongs.slice(0, QUEUE_COLLAPSE_LIMIT);
-      const hiddenQueueCount = Math.max(0, queueSongs.length - visibleQueueSongs.length);
-
-      if (moreWrap && moreBtn) {
-        moreWrap.classList.toggle('view-hidden', queueSongs.length <= QUEUE_COLLAPSE_LIMIT);
-        moreWrap.classList.toggle('is-expanded', isExpanded);
-        moreBtn.setAttribute('aria-expanded', isExpanded ? 'true' : 'false');
-        const lbl = moreBtn.querySelector('span');
-        if (lbl) lbl.textContent = isExpanded ? 'Ver menos' : `Ver mais (${hiddenQueueCount})`;
+      const visibleQueueSongs = queueSongs;
+      if (moreWrap) {
+        moreWrap.classList.add('view-hidden');
       }
 
       const selWrap = $('queue-selected-wrap');

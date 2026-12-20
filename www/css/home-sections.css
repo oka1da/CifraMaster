@@ -8755,3 +8755,22 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   font-size: 0.82rem !important;
   gap: 5px !important;
 }
+
+/* Rodapé do modal de músicas adicionadas: os 3 botões sempre em uma única linha */
+.pl-editor-footer.queue-modal-footer.queue-v2-footer {
+  display: flex !important;
+  flex-wrap: nowrap !important;
+  align-items: center !important;
+  gap: 6px !important;
+}
+.pl-editor-footer.queue-modal-footer.queue-v2-footer > button:not(.view-hidden) {
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+  height: 38px !important;
+  min-height: 38px !important;
+  padding: 0 8px !important;
+  font-size: 0.78rem !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
