@@ -7595,7 +7595,18 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   gap: 8px;
   width: 100%;
   min-width: 0;
-  margin: 4px 0 10px;
+  margin: 0 0 8px !important;
+  padding: 4px 0 6px !important;
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 12 !important;
+  background: var(--bg) !important;
+}
+#home-view:not(.is-stage-home) #home-content .section-block.home-custom-tab-toolbar-sec {
+  position: sticky !important;
+  top: 0 !important;
+  z-index: 12 !important;
+  background: var(--bg) !important;
 }
 
 #home-view:not(.is-stage-home) #home-content .home-pill-toolbar h2 {
