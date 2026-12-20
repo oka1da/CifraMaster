@@ -1120,6 +1120,7 @@
                 </div>
               </div>
             ` : ''}
+            ${(isStageHome || !showAllPlaylistsTab) ? `
             <div class="hub-section-header ${isStageHome ? 'is-stage-actions-header' : ''}">
               ${!isStageHome ? `<h2>Meus setlists <span class="count-badge">${filteredPls.length}</span></h2>` : ''}
               <div class="hub-header-actions">
@@ -1154,6 +1155,7 @@
                 `}
               </div>
             </div>
+            ` : ''}
             ${stageHiddenPopupOpen ? `
               <div class="stage-hidden-popup-backdrop" id="stage-hidden-popup-backdrop" role="dialog" aria-modal="true" aria-label="Setlists ocultos no Modo Palco">
                 <div class="stage-hidden-popup-card">

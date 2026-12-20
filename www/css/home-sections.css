@@ -8423,3 +8423,12 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   height: auto !important;
   overflow: visible !important;
 }
+
+/* Mais respiro entre a barra de pesquisa das pílulas e os cards na visualização 2 por linha */
+#home-view:not(.is-stage-home) #home-content .home-pill-toolbar + .pl-cols-2,
+#home-view:not(.is-stage-home) #home-content .home-pill-toolbar + .playlists-hub-card.pl-cols-2,
+#home-view:not(.is-stage-home) #home-content .home-pill-toolbar + .recent-list-card.pl-cols-2,
+#home-view:not(.is-stage-home) #home-content .home-pill-toolbar + .songs-grid.pl-cols-2,
+#home-view:not(.is-stage-home) #home-content .home-pill-toolbar + .home-cat-grid.pl-cols-2 {
+  margin-top: 18px !important;
+}
