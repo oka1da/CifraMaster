@@ -7729,6 +7729,11 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
 }
 
 /* Indicador deslizante das pílulas do topo com alto destaque (quase branco + texto preto progressivo no foco) */
+@property --pill-cover-alpha {
+  syntax: '<number>';
+  inherits: false;
+  initial-value: 1;
+}
 #home-view:not(.is-stage-home) #home-tabs-sliding-indicator {
   background: #EDEDEF !important;
 }
@@ -7755,6 +7760,7 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   -webkit-text-fill-color: transparent !important;
   color: transparent !important;
   font-weight: 600 !important;
+  transition: --pill-cover-alpha 110ms ease !important;
 }
 #home-view:not(.is-stage-home) #style-tabs .tab-pill[data-tab].active {
   --pill-cover-start: 0%;
@@ -7808,6 +7814,7 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
 #home-view:not(.is-stage-home) .home-dock #btn-home-dock-home svg,
 #home-view:not(.is-stage-home) .home-dock #btn-home-dock-home span {
   color: color-mix(in srgb, #0E0E10 calc(var(--dock-text-alpha, var(--dock-pill-alpha, 0)) * 100%), var(--text-muted)) !important;
+  transition: color 110ms ease !important;
 }
 
 /* ==========================================================================
