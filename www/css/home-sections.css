@@ -8627,6 +8627,9 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
 #home-view:not(.is-stage-home) #home-content .section-block.home-custom-tab-toolbar-sec + .home-fav-section:has(.pl-cols-2) {
   margin-top: 10px !important;
 }
+#home-view:not(.is-stage-home) #home-content .home-fav-section + .home-fav-section {
+  margin-top: 28px !important;
+}
 :root:not([data-theme="light"]) #home-view:not(.is-stage-home) #home-content .songs-grid.can-cols-2.home-custom-tab-songs:not(.pl-cols-2),
 #home-view:not(.is-stage-home) #home-content .songs-grid.can-cols-2.home-custom-tab-songs:not(.pl-cols-2) {
   background: transparent !important;
