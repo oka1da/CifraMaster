@@ -1842,7 +1842,7 @@
                 <div class="section-title" style="margin-top:4px;">
                   <h2>${escapeHtml(selTitle)}</h2>
                 </div>
-                <div class="songs-grid can-cols-2 ${isPillsGrid2 ? 'pl-cols-2' : ''}">${selSongs.map(s => renderSongCardItem(s)).join('')}</div>
+                <div class="songs-grid can-cols-2 home-cat-detail-songs ${isPillsGrid2 ? 'pl-cols-2' : ''}">${selSongs.map(s => renderSongCardItem(s)).join('')}</div>
               </section>`;
           } else {
             const isTuningTab = state.activeTab === 'Afinação';

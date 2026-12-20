@@ -8354,3 +8354,51 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
 #home-view:not(.is-stage-home) #home-content .home-block > section + section {
   margin-top: 32px !important;
 }
+
+/* Song lists inside category subgroups should not be clipped by card backgrounds. */
+#home-view:not(.is-stage-home) #home-content .songs-grid.can-cols-2.home-cat-detail-songs:not(.pl-cols-2),
+:root:not([data-theme="light"]) #home-view:not(.is-stage-home) #home-content .songs-grid.can-cols-2.home-cat-detail-songs:not(.pl-cols-2),
+#home-view:not(.is-stage-home) #home-content .songs-grid.can-cols-2.home-cat-detail-songs.pl-cols-2 {
+  width: 100% !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+
+#home-view:not(.is-stage-home) #home-content .songs-grid.can-cols-2.home-cat-detail-songs:not(.pl-cols-2) {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) !important;
+  gap: 0 !important;
+}
+
+#home-view:not(.is-stage-home) #home-content .songs-grid.can-cols-2.home-cat-detail-songs.pl-cols-2 {
+  display: grid !important;
+  grid-template-columns: repeat(2, minmax(0, 1fr)) !important;
+  gap: 8px !important;
+}
+
+#home-view:not(.is-stage-home) #home-content .songs-grid.can-cols-2.home-cat-detail-songs:not(.pl-cols-2) > .song-card.cm-song-row,
+#home-view:not(.is-stage-home) #home-content .songs-grid.can-cols-2.home-cat-detail-songs.pl-cols-2 > .song-card.cm-song-row {
+  height: auto !important;
+  max-height: none !important;
+  overflow: visible !important;
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+}
+
+#home-view:not(.is-stage-home) #home-content .songs-grid.can-cols-2.home-cat-detail-songs.pl-cols-2 > .song-card.cm-song-row {
+  min-height: 0 !important;
+}
+
+#home-view:not(.is-stage-home) #home-content .songs-grid.can-cols-2.home-cat-detail-songs.pl-cols-2 > .song-card.cm-song-row > .song-card-top {
+  height: auto !important;
+  overflow: visible !important;
+}
