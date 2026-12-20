@@ -8677,6 +8677,11 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   transform: translateY(0.5px);
 }
 
+/* Evita flash/salto vertical do botão flutuante antes de ser movido para o portal fixo no rodapé */
+#home-content .home-custom-tab-empty-actions:not(.home-custom-tab-fab-portal) {
+  display: none !important;
+}
+
 /* Botão flutuante de 3 pontinhos na pílula personalizada: sempre branco com 3 pontinhos pretos (independente do tema) */
 #home-view .home-custom-tab-empty-actions .home-custom-tab-fab-add,
 .home-custom-tab-empty-actions .home-custom-tab-fab-add,

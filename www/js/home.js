@@ -965,7 +965,7 @@
         `;
         const plPrefs = state.playlistPrefs || (typeof loadPlaylistPrefs === 'function' ? loadPlaylistPrefs() : {});
         const plLayout = isStageHome ? 'grid' : 'list';
-        const isPlGrid2 = !isStageHome && hp.playlistsCardStyle === 'grid2';
+        const isPlGrid2 = !isStageHome && !showAllPlaylistsTab && hp.playlistsCardStyle === 'grid2';
         const plShowCover = !isStageHome && plLayout !== 'compact' && plPrefs.showCover !== false;
         const plShowDuration = isStageHome || plPrefs.showDuration !== false;
         const plShowQueueOnCard = !isStageHome && plPrefs.showQueueBtn !== false;
