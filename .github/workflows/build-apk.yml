@@ -44,7 +44,7 @@ jobs:
 
       - name: Verify debug keystore SHA-1
         env:
-          EXPECTED_DEBUG_SHA1: ${{ vars.CIFRAMASTER_DEBUG_SHA1 }}
+          EXPECTED_DEBUG_SHA1: ${{ secrets.CIFRAMASTER_DEBUG_SHA1 }}
         run: |
           actual_sha1="$(keytool -list -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias AndroidDebugKey | awk -F': ' '/SHA1:/{print toupper($2); exit}')"
           if [ -z "$EXPECTED_DEBUG_SHA1" ]; then

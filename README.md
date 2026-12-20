@@ -11,7 +11,7 @@ with Google on future builds.
 The GitHub Actions debug APK workflow runs on a fresh machine each time. To
 make its SHA-1 stable, create a debug keystore once if you do not already have
 one, then add its Base64-encoded contents as the repository Actions secret
-`CIFRAMASTER_DEBUG_KEYSTORE_BASE64` and its SHA-1 as the Actions variable
+`CIFRAMASTER_DEBUG_KEYSTORE_BASE64` and its SHA-1 as the Actions secret
 `CIFRAMASTER_DEBUG_SHA1`. Do not commit the keystore to the repository.
 
 On Linux or macOS, create a new key and check its SHA-1 with:
