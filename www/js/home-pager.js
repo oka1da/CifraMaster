@@ -203,13 +203,12 @@
       indicatorElRef.style.width = `${indWidth.toFixed(2)}px`;
     }
 
-    // 1b. Sincroniza o fade da pílula do botão "Início" na Dock com a primeira pílula do topo
+    // 1b. Sincroniza o fade da pílula e da cor do botão "Início" na Dock com a primeira pílula do topo
     const dockHomeBtn = document.getElementById('btn-home-dock-home');
     if (dockHomeBtn) {
       const dockHomeAlpha = pillPos <= -1 ? 1 : (pillPos < 0 ? Math.max(0, Math.min(1, -pillPos)) : 0);
       dockHomeBtn.style.setProperty('--dock-pill-alpha', dockHomeAlpha.toFixed(3));
-      dockHomeBtn.classList.toggle('is-dock-pill-lit', dockHomeAlpha > 0.5);
-      dockHomeBtn.classList.toggle('is-dock-pill-dim', dockHomeAlpha <= 0.5);
+      dockHomeBtn.classList.remove('is-dock-pill-lit', 'is-dock-pill-dim');
     }
 
     // 2. Cor do texto por partes conforme o indicador deslizante avança sobre cada pílula
@@ -222,7 +221,8 @@
       const m = pillMetrics[i];
       if (el.style.color) el.style.color = '';
       el.classList.toggle('is-indicator-covered', weight > 0.5);
-      if (indVis > 0.05 && m && m.width > 0) {
+      el.style.setProperty('--pill-cover-alpha', indVis.toFixed(3));
+      if (indVis > 0.001 && m && m.width > 0) {
         const ovStart = Math.max(0, Math.min(m.width, indLeft - m.left));
         const ovEnd = Math.max(0, Math.min(m.width, indRight - m.left));
         if (ovEnd > ovStart) {
