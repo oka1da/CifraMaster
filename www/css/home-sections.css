@@ -8246,3 +8246,53 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   padding: 10px 12px !important;
   gap: 8px !important;
 }
+
+/* ==========================================================================
+   AJUSTE V15: DIVISORES ALINHADOS AO INÍCIO DO COVER COM MARGENS SIMÉTRICAS
+   + BORDA EXATA DO COVER (40x40px, RAIO 9px) QUANDO A MÚSICA NÃO TEM COVER
+   ========================================================================== */
+
+/* 1) Padding horizontal simétrico (10px esq / 10px dir) mantendo o cover alinhado aos Setlists */
+#home-view:not(.is-stage-home) #home-content .cm-song-row,
+#home-view:not(.is-stage-home) #home-content .loose-hub-card .song-card.is-loose-song-card.cm-song-row,
+#home-view:not(.is-stage-home) #home-content .recent-section.recent-layout-list .recent-list-card:not(.can-cols-2) .recent-card.is-recent-song.cm-song-row,
+#home-view:not(.is-stage-home) #home-content .recent-section.recent-layout-list .recent-list-card:not(.can-cols-2) .recent-card:not(.cm-song-row),
+#home-view:not(.is-stage-home) #home-content .songs-grid.can-cols-2:not(.pl-cols-2) > .song-card.cm-song-row {
+  padding: 8px 10px !important;
+}
+
+/* Linha divisória inicia exatamente no alinhamento do cover (10px) e termina com a mesma margem (10px) */
+#home-view:not(.is-stage-home) #home-content .loose-hub-card .song-card.cm-song-row::after,
+#home-view:not(.is-stage-home) #home-content .recent-section.recent-layout-list .recent-list-card:not(.can-cols-2) .recent-card::after,
+#home-view:not(.is-stage-home) #home-content .songs-grid.can-cols-2:not(.pl-cols-2) > .song-card.cm-song-row::after {
+  left: 10px !important;
+  right: 10px !important;
+}
+
+/* Preserva o modo 2 colunas (.pl-cols-2) */
+#home-view:not(.is-stage-home) #home-content .songs-grid.can-cols-2.pl-cols-2 > .song-card.cm-song-row {
+  padding: 10px 12px !important;
+}
+
+/* 2) Quando a música não tiver cover: exibe a borda exata do cover (40x40px, raio 9px) com o ícone de música */
+#home-view:not(.is-stage-home) #home-content .cm-song-row .cm-song-thumb.is-fallback,
+#home-view:not(.is-stage-home) #home-content .loose-hub-card .song-card.is-loose-song-card .cm-song-thumb.is-fallback,
+#home-view:not(.is-stage-home) #home-content .recent-section.recent-layout-list .recent-card.is-recent-song .cm-song-thumb.is-fallback,
+#home-view:not(.is-stage-home) #home-content .recent-section.recent-layout-list .recent-card .hub-pl-art-card.recent-art-card.is-fallback {
+  box-sizing: border-box !important;
+  border: 1px solid rgba(255, 255, 255, 0.14) !important;
+  border-radius: 9px !important;
+  background: color-mix(in srgb, var(--text) 4%, var(--bg)) !important;
+  box-shadow: none !important;
+}
+[data-theme="light"] #home-view:not(.is-stage-home) #home-content .cm-song-row .cm-song-thumb.is-fallback,
+[data-theme="light"] #home-view:not(.is-stage-home) #home-content .loose-hub-card .song-card.is-loose-song-card .cm-song-thumb.is-fallback,
+[data-theme="light"] #home-view:not(.is-stage-home) #home-content .recent-section.recent-layout-list .recent-card.is-recent-song .cm-song-thumb.is-fallback,
+[data-theme="light"] #home-view:not(.is-stage-home) #home-content .recent-section.recent-layout-list .recent-card .hub-pl-art-card.recent-art-card.is-fallback {
+  border: 1px solid rgba(15, 23, 42, 0.14) !important;
+  background: color-mix(in srgb, var(--text) 3%, var(--bg)) !important;
+}
+#home-view:not(.is-stage-home) #home-content .cm-song-row .cm-song-thumb.is-fallback .cm-song-thumb-fallback,
+#home-view:not(.is-stage-home) #home-content .recent-section.recent-layout-list .recent-card .hub-pl-art-card.recent-art-card.is-fallback .hub-pl-art-fallback-ico {
+  opacity: 0.52 !important;
+}
