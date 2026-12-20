@@ -7807,7 +7807,7 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
 #home-view:not(.is-stage-home) .home-dock #btn-home-dock-home,
 #home-view:not(.is-stage-home) .home-dock #btn-home-dock-home svg,
 #home-view:not(.is-stage-home) .home-dock #btn-home-dock-home span {
-  color: color-mix(in srgb, #0E0E10 calc(var(--dock-pill-alpha, 0) * 100%), var(--text-muted)) !important;
+  color: color-mix(in srgb, #0E0E10 calc(var(--dock-text-alpha, var(--dock-pill-alpha, 0)) * 100%), var(--text-muted)) !important;
 }
 
 /* ==========================================================================

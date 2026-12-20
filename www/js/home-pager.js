@@ -181,16 +181,24 @@
     const indHeight = pillMetrics[0].height > 0 ? pillMetrics[0].height : 36;
     indicatorElRef.style.top = `${indTop}px`;
     indicatorElRef.style.height = `${indHeight}px`;
+    let indVis = 0;
+    let dockHomeAlpha = 0;
     if (pillPos <= -1) {
+      indVis = 0;
+      dockHomeAlpha = 1;
       indicatorElRef.style.opacity = '0';
       indicatorElRef.style.transform = `translate3d(${indLeft}px, 0, 0)`;
       indicatorElRef.style.width = `${indWidth}px`;
     } else if (pillPos < 0) {
-      const t = 1 + pillPos; // 0 -> 1 entrando na primeira pílula
-      indicatorElRef.style.opacity = t.toFixed(3);
+      const t = 1 + pillPos; // 0 -> 1 saindo de Início para a primeira pílula
+      dockHomeAlpha = Math.max(0, Math.min(1, 1 - (t / 0.52)));
+      indVis = Math.max(0, Math.min(1, (t - 0.48) / 0.52));
+      indicatorElRef.style.opacity = indVis.toFixed(3);
       indicatorElRef.style.transform = `translate3d(${indLeft}px, 0, 0)`;
       indicatorElRef.style.width = `${indWidth}px`;
     } else {
+      indVis = 1;
+      dockHomeAlpha = 0;
       const i0 = Math.max(0, Math.min(maxPillIdx, Math.floor(pillPos)));
       const i1 = Math.max(0, Math.min(maxPillIdx, Math.ceil(pillPos)));
       const frac = pillPos - i0;
@@ -206,14 +214,15 @@
     // 1b. Sincroniza o fade da pílula e da cor do botão "Início" na Dock com a primeira pílula do topo
     const dockHomeBtn = document.getElementById('btn-home-dock-home');
     if (dockHomeBtn) {
-      const dockHomeAlpha = pillPos <= -1 ? 1 : (pillPos < 0 ? Math.max(0, Math.min(1, -pillPos)) : 0);
+      const dockTextAlpha = Math.pow(dockHomeAlpha, 0.65);
       dockHomeBtn.style.setProperty('--dock-pill-alpha', dockHomeAlpha.toFixed(3));
+      dockHomeBtn.style.setProperty('--dock-text-alpha', dockTextAlpha.toFixed(3));
       dockHomeBtn.classList.remove('is-dock-pill-lit', 'is-dock-pill-dim');
     }
 
     // 2. Cor do texto por partes conforme o indicador deslizante avança sobre cada pílula
     const indRight = indLeft + indWidth;
-    const indVis = pillPos <= -1 ? 0 : (pillPos < 0 ? (1 + pillPos) : 1);
+    const pillTextAlpha = Math.pow(indVis, 0.65);
     for (let i = 0; i < pillEls.length; i++) {
       const dist = Math.abs(pillPos - i);
       const weight = Math.max(0, 1 - dist);
@@ -221,7 +230,7 @@
       const m = pillMetrics[i];
       if (el.style.color) el.style.color = '';
       el.classList.toggle('is-indicator-covered', weight > 0.5);
-      el.style.setProperty('--pill-cover-alpha', indVis.toFixed(3));
+      el.style.setProperty('--pill-cover-alpha', pillTextAlpha.toFixed(3));
       if (indVis > 0.001 && m && m.width > 0) {
         const ovStart = Math.max(0, Math.min(m.width, indLeft - m.left));
         const ovEnd = Math.max(0, Math.min(m.width, indRight - m.left));
