@@ -463,6 +463,38 @@
         state.searchQuery = '';
       }
 
+      const UNIFIED_SONG_PLACEHOLDER_SVG = `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>`;
+      const renderUnifiedSongThumbHtml = (song) => {
+        const url = typeof _lookupCachedSongCoverUrl === 'function' ? _lookupCachedSongCoverUrl(song) : '';
+        if (url) {
+          return `<div class="cm-song-thumb song-card-cover" aria-hidden="true"><img src="${escapeHtml(url)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('is-fallback');this.remove()" /><span class="cm-song-thumb-fallback">${UNIFIED_SONG_PLACEHOLDER_SVG}</span></div>`;
+        }
+        return `<div class="cm-song-thumb song-card-cover is-fallback" aria-hidden="true"><span class="cm-song-thumb-fallback">${UNIFIED_SONG_PLACEHOLDER_SVG}</span></div>`;
+      };
+      const renderUnifiedSongRowInnerHtml = (s, opts) => {
+        const o = opts || {};
+        const showCapo = o.showCapo !== false && !!s.capo;
+        const tunMeta = o.showTuning && s.tuning && typeof getSongTuningMeta === 'function' ? getSongTuningMeta(s.tuning) : null;
+        const newDot = o.showNewDot && typeof isNewItem === 'function' && isNewItem('song', s.id)
+          ? '<span class="new-item-dot" aria-label="Novo"></span> '
+          : '';
+        return `
+          ${renderUnifiedSongThumbHtml(s)}
+          <div class="cm-song-body">
+            <div class="cm-song-title ${o.titleClass || 'song-title'}" data-pl-name-marquee="${escapeHtml(s.title)}">${newDot}${escapeHtml(s.title)}</div>
+            <div class="cm-song-sub">
+              <span class="cm-song-artist ${o.artistClass || 'song-artist'}">${escapeHtml(s.artist || 'Artista')}</span>
+              ${showCapo ? `<span class="cm-song-capo-chip" aria-label="Capotraste casa ${s.capo}">C${s.capo}</span>` : ''}
+              ${tunMeta ? `<span class="cm-song-capo-chip">${escapeHtml(tunMeta.shortLabel)}</span>` : ''}
+            </div>
+          </div>
+          <div class="cm-song-right ${o.rightClass || ''}">
+            <span class="cm-song-key ${o.keyClass || ''}" aria-label="Tom ${escapeHtml(s.key || 'C')}">${escapeHtml(s.key || 'C')}</span>
+            ${o.extraActionsHtml || ''}
+          </div>
+        `;
+      };
+
       // 1. ÚLTIMAS TOCADAS — Histórico unificado (Cifras, Setlists e Filas)
       if (((isStageHome && !state.stageHideRecent) || (!isStageHome && hp.showRecent)) && state.activeTab === 'Todas' && !q) {
         const rawRecDef = Number(hp.recentDefaultCount);
@@ -693,35 +725,7 @@
                 <span class="hub-pl-pill-label">Fila</span>
               </button>
             `;
-            const leftVisualHtml = isStageHome
-              ? ''
-              : (useRecentCovers && typeof renderRecentItemArtHtml === 'function'
-                  ? renderRecentItemArtHtml(item, songIconSvg)
-                  : `<span class="recent-row-ico" aria-hidden="true">${songIconSvg}</span>`);
-            return `
-              <article class="recent-card is-recent-song ${isExtra ? 'recent-card-extra' : ''}" ${isExtra ? `style="--stagger-i:${staggerIdx}"` : ''} data-open-recent="${escapeHtml(s.id)}">
-                ${leftVisualHtml}
-                <div class="recent-card-body">
-                  <div class="recent-card-top-row">
-                    <div class="recent-card-title-wrap"><span class="recent-card-title" data-pl-name-marquee="${escapeHtml(s.title)}">${escapeHtml(s.title)}</span></div>
-                    ${isStageHome ? `
-                      <button type="button" class="recent-card-remove" data-remove-recent="${escapeHtml(item.key)}" title="Remover de Últimas tocadas" aria-label="Remover ${escapeHtml(s.title)}">
-                        <svg class="ico-svg ico-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-                      </button>
-                    ` : ''}
-                  </div>
-                  <div class="recent-card-bottom">
-                    <div class="recent-card-artist-wrap"><span class="recent-card-artist"><span class="recent-card-artist-name">${escapeHtml(s.artist || 'Artista')}</span>${!isStageHome ? `<span class="recent-inline-key-sep" aria-hidden="true">·</span><span class="recent-inline-key">${escapeHtml(s.key || 'C')}</span>` : ''}${(recentShowMeta && s.capo) ? `<span class="recent-inline-key-sep" aria-hidden="true">·</span><span class="recent-card-capo">C${s.capo}</span>` : ''}</span></div>
-                    ${isStageHome ? `<span class="recent-card-key">${escapeHtml(s.key || 'C')}</span>` : (isRecentCompact ? recQueueBtnHtml('is-compact-q') : '')}
-                  </div>
-                </div>
-                ${!isStageHome && !isRecentCompact ? `
-                  <div class="recent-card-right-group">
-                    <span class="recent-song-key-end" aria-label="Tom ${escapeHtml(s.key || 'C')}">${escapeHtml(s.key || 'C')}</span>
-                    ${recQueueBtnHtml('')}
-                  </div>
-                ` : ''}
-                ${!isStageHome ? `
+            const recentLpMenuHtml = !isStageHome ? `
                   <div class="song-card-menu recent-card-lp-menu view-hidden" data-recent-lp-menu="${escapeHtml(item.key)}" role="menu">
                     <button type="button" class="song-card-menu-item ${isFavRecSong ? 'is-fav-active' : ''}" data-fav-song="${escapeHtml(s.id)}" role="menuitem">
                       <svg class="ico-svg ico-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
@@ -740,7 +744,53 @@
                       <span>Remover de Últimas tocadas</span>
                     </button>
                   </div>
+                ` : '';
+            if (!isStageHome && isRecentList) {
+              return `
+                <article class="recent-card is-recent-song cm-song-row ${isExtra ? 'recent-card-extra' : ''}" ${isExtra ? `style="--stagger-i:${staggerIdx}"` : ''} data-open-recent="${escapeHtml(s.id)}">
+                  ${renderUnifiedSongRowInnerHtml(s, {
+                    titleClass: 'recent-card-title',
+                    artistClass: 'recent-card-artist-name',
+                    rightClass: 'recent-card-right-group',
+                    keyClass: 'recent-song-key-end',
+                    showCapo: recentShowMeta,
+                    showTuning: false,
+                    showNewDot: false,
+                    extraActionsHtml: recQueueBtnHtml('')
+                  })}
+                  ${recentLpMenuHtml}
+                </article>
+              `;
+            }
+            const leftVisualHtml = isStageHome
+              ? ''
+              : (useRecentCovers && typeof renderRecentItemArtHtml === 'function'
+                  ? renderRecentItemArtHtml(item, songIconSvg)
+                  : `<span class="recent-row-ico" aria-hidden="true">${songIconSvg}</span>`);
+            return `
+              <article class="recent-card is-recent-song ${isExtra ? 'recent-card-extra' : ''}" ${isExtra ? `style="--stagger-i:${staggerIdx}"` : ''} data-open-recent="${escapeHtml(s.id)}">
+                ${leftVisualHtml}
+                <div class="recent-card-body">
+                  <div class="recent-card-top-row">
+                    <div class="recent-card-title-wrap"><span class="recent-card-title" data-pl-name-marquee="${escapeHtml(s.title)}">${escapeHtml(s.title)}</span></div>
+                    ${isStageHome ? `
+                      <button type="button" class="recent-card-remove" data-remove-recent="${escapeHtml(item.key)}" title="Remover de Últimas tocadas" aria-label="Remover ${escapeHtml(s.title)}">
+                        <svg class="ico-svg ico-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                      </button>
+                    ` : ''}
+                  </div>
+                  <div class="recent-card-bottom">
+                    <div class="recent-card-artist-wrap"><span class="recent-card-artist"><span class="recent-card-artist-name">${escapeHtml(s.artist || 'Artista')}</span>${!isStageHome ? `<span class="recent-inline-key-sep" aria-hidden="true">·</span><span class="recent-inline-key">${escapeHtml(s.key || 'C')}</span>` : ''}${(recentShowMeta && s.capo) ? `<span class="cm-song-capo-chip">C${s.capo}</span>` : ''}</span></div>
+                    ${isStageHome ? `<span class="recent-card-key">${escapeHtml(s.key || 'C')}</span>` : (isRecentCompact ? recQueueBtnHtml('is-compact-q') : '')}
+                  </div>
+                </div>
+                ${!isStageHome && !isRecentCompact ? `
+                  <div class="recent-card-right-group">
+                    <span class="recent-song-key-end" aria-label="Tom ${escapeHtml(s.key || 'C')}">${escapeHtml(s.key || 'C')}</span>
+                    ${recQueueBtnHtml('')}
+                  </div>
                 ` : ''}
+                ${recentLpMenuHtml}
               </article>
             `;
           };
@@ -1071,7 +1121,7 @@
               </div>
             ` : ''}
             <div class="hub-section-header ${isStageHome ? 'is-stage-actions-header' : ''}">
-              ${!isStageHome && (state.playlists.length > 0 || showAllPlaylistsTab) ? `<h2>Meus setlists${showAllPlaylistsTab ? '' : ` <span class="count-badge">${filteredPls.length}</span>`}</h2>` : ''}
+              ${!isStageHome ? `<h2>Meus setlists <span class="count-badge">${filteredPls.length}</span></h2>` : ''}
               <div class="hub-header-actions">
                 ${isStageHome ? `
                   <button type="button" class="stage-home-filter-btn ${stageHideMode ? 'is-open' : ''}" id="btn-stage-filter-playlists" title="${stageHideMode ? 'Concluir ocultação' : 'Ocultar setlists nos cards'}" aria-label="Ocultar setlists nos cards" aria-pressed="${stageHideMode ? 'true' : 'false'}">
@@ -1177,72 +1227,36 @@
       html = '';
       if (!isStageHome && state.activeTab !== 'Setlists') {
         const renderSongCardItem = (s, extraIdx, cardOpts) => {
-          const tunMeta = s.tuning && typeof getSongTuningMeta === 'function' ? getSongTuningMeta(s.tuning) : null;
           const extraCls = typeof extraIdx === 'number' ? ' loose-song-extra' : '';
           const extraStyle = typeof extraIdx === 'number' ? ` style="--stagger-i:${extraIdx}"` : '';
           const showQuickPlus = !!(cardOpts && cardOpts.showQuickPlus);
           const isLooseSection = !!(cardOpts && cardOpts.isLooseSection);
           const isInQuickQueue = typeof isSongInFloatingQuickQueue === 'function' ? isSongInFloatingQuickQueue(s.id) : false;
           const isFavSong = typeof isFavoriteSong === 'function' ? isFavoriteSong(s.id) : false;
-          const songCoverUrl = typeof _lookupCachedSongCoverUrl === 'function' ? _lookupCachedSongCoverUrl(s) : '';
-          const songNoteFallback = `<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/></svg>`;
-          const songCoverHtml = songCoverUrl
-            ? `<div class="song-card-cover" aria-hidden="true"><img src="${escapeHtml(songCoverUrl)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('is-fallback');this.remove()" /><span class="song-card-cover-fallback">${songNoteFallback}</span></div>`
-            : `<div class="song-card-cover is-fallback" aria-hidden="true"><span class="song-card-cover-fallback">${songNoteFallback}</span></div>`;
-          const songOfflineBadge = '';
+          const queueBtnHtml = `
+            <button type="button" class="hub-pl-pill-icon hub-pl-rect-queue ${isLooseSection ? 'loose-song-queue-btn' : 'song-card-queue-btn'} ${isInQuickQueue ? 'is-in-queue' : ''}" data-loose-add-queue="${escapeHtml(s.id)}" title="${isInQuickQueue ? 'Remover da fila rápida' : 'Adicionar à fila'}" aria-label="${isInQuickQueue ? 'Remover' : 'Adicionar'} ${escapeHtml(s.title)} na fila" aria-pressed="${isInQuickQueue ? 'true' : 'false'}">
+              ${isInQuickQueue
+                ? `<svg viewBox="0 0 24 24" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>`
+                : `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h12"/><path d="M4 12h12"/><path d="M4 18h7"/><path d="M16 15v6"/><path d="M13 18h6"/></svg>`
+              }
+              <span class="hub-pl-pill-label">Fila</span>
+            </button>`;
+          const quickPlusHtml = showQuickPlus ? `
+            <button type="button" class="song-quick-add-pl-btn" data-move-song-pl="${escapeHtml(s.id)}" title="Adicionar ao setlist" aria-label="Adicionar ${escapeHtml(s.title)} ao setlist">
+              <svg class="ico-svg ico-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+            </button>` : '';
           return `
-            <article class="song-card${extraCls}${isLooseSection ? ' is-loose-song-card' : ''}"${extraStyle} data-open-song="${escapeHtml(s.id)}">
-              ${isLooseSection ? `
-                <div class="song-card-top is-loose-top">
-                  ${songCoverHtml}
-                  <div class="loose-song-info">
-                    <div class="song-title" data-pl-name-marquee="${escapeHtml(s.title)}">${typeof isNewItem === 'function' && isNewItem('song', s.id) ? '<span class="new-item-dot" aria-label="Novo"></span> ' : ''}${escapeHtml(s.title)}</div>
-                    <div class="song-card-subline">
-                      <span class="song-artist">${escapeHtml(s.artist)}</span>
-                      ${s.capo ? `<span class="song-card-tuning-dot">· C${s.capo}</span>` : ''}
-                      ${tunMeta && s.tuning ? `<span class="song-card-tuning-dot">· ${escapeHtml(tunMeta.shortLabel)}</span>` : ''}
-                      ${songOfflineBadge}
-                    </div>
-                  </div>
-                  <span class="loose-song-key-end" aria-label="Tom ${escapeHtml(s.key || 'C')}">${escapeHtml(s.key || 'C')}</span>
-                  <button type="button" class="hub-pl-pill-icon hub-pl-rect-queue loose-song-queue-btn ${isInQuickQueue ? 'is-in-queue' : ''}" data-loose-add-queue="${escapeHtml(s.id)}" title="${isInQuickQueue ? 'Remover da fila rápida' : 'Adicionar à fila'}" aria-label="${isInQuickQueue ? 'Remover' : 'Adicionar'} ${escapeHtml(s.title)} na fila" aria-pressed="${isInQuickQueue ? 'true' : 'false'}">
-                    ${isInQuickQueue
-                      ? `<svg viewBox="0 0 24 24" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>`
-                      : `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h12"/><path d="M4 12h12"/><path d="M4 18h7"/><path d="M16 15v6"/><path d="M13 18h6"/></svg>`
-                    }
-                    <span class="hub-pl-pill-label">Fila</span>
-                  </button>
-                </div>
-              ` : `
-                <div class="song-card-top">
-                  ${songCoverHtml}
-                  <div class="song-card-info">
-                    <div class="song-title" data-pl-name-marquee="${escapeHtml(s.title)}">${typeof isNewItem === 'function' && isNewItem('song', s.id) ? '<span class="new-item-dot" aria-label="Novo"></span> ' : ''}${escapeHtml(s.title)}</div>
-                    <div class="song-card-subline">
-                      <span class="song-artist">${escapeHtml(s.artist)}</span>
-                      <span class="song-inline-key-sep" aria-hidden="true">·</span>
-                      <span class="song-inline-key">${escapeHtml(s.key || 'C')}</span>
-                      ${s.capo ? `<span class="song-card-tuning-dot">· C${s.capo}</span>` : ''}
-                      ${tunMeta && s.tuning ? `<span class="song-card-tuning-dot">· ${escapeHtml(tunMeta.shortLabel)}</span>` : ''}
-                      ${songOfflineBadge}
-                    </div>
-                  </div>
-                  <div class="song-badges-right">
-                    <button type="button" class="hub-pl-pill-icon hub-pl-rect-queue song-card-queue-btn ${isInQuickQueue ? 'is-in-queue' : ''}" data-loose-add-queue="${escapeHtml(s.id)}" title="${isInQuickQueue ? 'Remover da fila' : 'Adicionar à fila'}" aria-label="${isInQuickQueue ? 'Remover' : 'Adicionar'} ${escapeHtml(s.title)} na fila" aria-pressed="${isInQuickQueue ? 'true' : 'false'}">
-                      ${isInQuickQueue
-                        ? `<svg viewBox="0 0 24 24" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>`
-                        : `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h12"/><path d="M4 12h12"/><path d="M4 18h7"/><path d="M16 15v6"/><path d="M13 18h6"/></svg>`
-                      }
-                      <span class="hub-pl-pill-label">Fila</span>
-                    </button>
-                    ${showQuickPlus ? `
-                      <button type="button" class="song-quick-add-pl-btn" data-move-song-pl="${escapeHtml(s.id)}" title="Adicionar ao setlist" aria-label="Adicionar ${escapeHtml(s.title)} ao setlist">
-                        <svg class="ico-svg ico-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
-                      </button>
-                    ` : ''}
-                  </div>
-                </div>
-              `}
+            <article class="song-card cm-song-row${extraCls}${isLooseSection ? ' is-loose-song-card' : ''}"${extraStyle} data-open-song="${escapeHtml(s.id)}">
+              ${renderUnifiedSongRowInnerHtml(s, {
+                titleClass: 'song-title',
+                artistClass: 'song-artist',
+                rightClass: isLooseSection ? '' : 'song-badges-right',
+                keyClass: isLooseSection ? 'loose-song-key-end' : '',
+                showCapo: true,
+                showTuning: true,
+                showNewDot: true,
+                extraActionsHtml: queueBtnHtml + quickPlusHtml
+              })}
               <div class="song-card-menu view-hidden" data-song-menu="${escapeHtml(s.id)}" role="menu">
                 <button type="button" class="song-card-menu-item ${isFavSong ? 'is-fav-active' : ''}" data-fav-song="${escapeHtml(s.id)}" role="menuitem">
                   <svg class="ico-svg ico-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
@@ -2990,7 +3004,7 @@
               || document.querySelector(`body > .song-card-menu[data-song-menu="${CSS.escape(sid)}"]`);
             if (!menu) return;
             const s = (state.songs || []).find(x => x.id === sid);
-            const coverEl = card.querySelector('.song-cover, .recent-cover, .hub-song-cover');
+            const coverEl = card.querySelector('.cm-song-thumb, .song-cover, .recent-cover, .hub-song-cover');
             if (typeof openContextSheetFromMenu === 'function') {
               openContextSheetFromMenu(menu, {
                 title: s ? s.title : 'Música',
@@ -3014,8 +3028,8 @@
               : (card.querySelector(`[data-recent-lp-menu="${CSS.escape(rKey)}"]`) || document.querySelector(`body > .song-card-menu[data-recent-lp-menu="${CSS.escape(rKey)}"]`));
             if (!menu) return;
             const titleEl = card.querySelector('.recent-card-title, .song-title');
-            const subEl = card.querySelector('.recent-card-sub, .song-artist');
-            const coverEl = card.querySelector('.recent-cover, .song-cover, .hub-pl-mini-cover');
+            const subEl = card.querySelector('.cm-song-artist, .recent-card-sub, .recent-card-artist-name, .song-artist');
+            const coverEl = card.querySelector('.cm-song-thumb, .recent-art-card, .recent-cover, .song-cover, .hub-pl-mini-cover');
             if (typeof openContextSheetFromMenu === 'function') {
               openContextSheetFromMenu(menu, {
                 title: titleEl ? titleEl.textContent.trim() : 'Opções',
