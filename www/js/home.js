@@ -482,8 +482,9 @@
         const newDot = o.showNewDot && typeof isNewItem === 'function' && isNewItem('song', s.id)
           ? '<span class="new-item-dot" aria-label="Novo"></span> '
           : '';
-        const favSongIds = (state.favorites && Array.isArray(state.favorites.songIds)) ? state.favorites.songIds : [];
-        const favStarHtml = (s && s.id && favSongIds.includes(s.id))
+        const favObjRow = state.favorites || (typeof loadFavorites === 'function' ? loadFavorites() : null);
+        const favSongIds = (favObjRow && Array.isArray(favObjRow.songIds)) ? favObjRow.songIds : [];
+        const favStarHtml = (s && s.id != null && favSongIds.some(id => String(id) === String(s.id)))
           ? '<svg class="cm-song-fav-star" viewBox="0 0 24 24" width="12" height="12" fill="currentColor" stroke="none" aria-hidden="true"><path d="M12 2.5l2.92 5.91 6.53.95-4.72 4.6 1.11 6.5L12 17.38 6.16 20.46l1.11-6.5-4.72-4.6 6.53-.95L12 2.5z"/></svg>'
           : '';
         const keyLabel = escapeHtml(s.key || 'C');
@@ -1339,6 +1340,10 @@
                         <span>Adicionar itens</span>
                       </button>
                       ${customIdsCsv ? `
+                        <button type="button" class="recent-kebab-item" data-col-play-ids="${escapeHtml(customIdsCsv)}" data-col-play-label="${escapeHtml(activeCustomTab.name)}" role="menuitem">
+                          <svg class="ico-svg ico-svg-sm" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M5.5 5.8c0-1.15 1.25-1.86 2.24-1.28l10.2 6.2c.98.59.98 1.97 0 2.56l-10.2 6.2c-.99.58-2.24-.13-2.24-1.28V5.8z"/></svg>
+                          <span>Tocar</span>
+                        </button>
                         <button type="button" class="recent-kebab-item" data-col-create-setlist="${escapeHtml(customIdsCsv)}" data-col-label="${escapeHtml(activeCustomTab.name)}" role="menuitem">
                           <svg class="ico-svg ico-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15V6"/><path d="M18.5 18a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z"/><path d="M12 12H3"/><path d="M16 6H3"/><path d="M12 18H3"/></svg>
                           <span>Criar setlist</span>
@@ -1365,11 +1370,6 @@
                 <div class="hub-section-header home-pill-toolbar">
                   ${renderPillSearchField('Buscar músicas ou setlists', 'Buscar músicas ou setlists')}
                   <div class="hub-header-actions">
-                  ${customIdsCsv ? `
-                    <button type="button" class="hub-pl-pill-icon hub-pl-rect-play home-col-play-btn" data-col-play-ids="${escapeHtml(customIdsCsv)}" data-col-play-label="${escapeHtml(activeCustomTab.name)}" title="Tocar ${escapeHtml(activeCustomTab.name)}" aria-label="Tocar ${escapeHtml(activeCustomTab.name)}">
-                      <svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M5.5 5.8c0-1.15 1.25-1.86 2.24-1.28l10.2 6.2c.98.59.98 1.97 0 2.56l-10.2 6.2c-.99.58-2.24-.13-2.24-1.28V5.8z"/></svg>
-                    </button>
-                  ` : ''}
                   ${renderPillsLayoutToggleBtn()}
                 </div>
               </section>`;
