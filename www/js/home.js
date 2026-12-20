@@ -467,9 +467,9 @@
       const renderUnifiedSongThumbHtml = (song) => {
         const url = typeof _lookupCachedSongCoverUrl === 'function' ? _lookupCachedSongCoverUrl(song) : '';
         if (url) {
-          return `<div class="cm-song-thumb song-card-cover" aria-hidden="true"><img src="${escapeHtml(url)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('is-fallback');this.remove()" /><span class="cm-song-thumb-fallback">${UNIFIED_SONG_PLACEHOLDER_SVG}</span></div>`;
+          return `<div class="cm-song-thumb" aria-hidden="true"><img src="${escapeHtml(url)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('is-fallback');this.remove()" /><span class="cm-song-thumb-fallback">${UNIFIED_SONG_PLACEHOLDER_SVG}</span></div>`;
         }
-        return `<div class="cm-song-thumb song-card-cover is-fallback" aria-hidden="true"><span class="cm-song-thumb-fallback">${UNIFIED_SONG_PLACEHOLDER_SVG}</span></div>`;
+        return `<div class="cm-song-thumb is-fallback" aria-hidden="true"><span class="cm-song-thumb-fallback">${UNIFIED_SONG_PLACEHOLDER_SVG}</span></div>`;
       };
       const renderUnifiedSongRowInnerHtml = (s, opts) => {
         const o = opts || {};
@@ -982,7 +982,7 @@
               ${!isStageHome ? `
                 <div class="hub-pl-title-row">
                   <button type="button" class="hub-pl-mini-open" data-open-hub-pl="${escapeHtml(pl.id)}" title="Abrir setlist${durClean ? ' · ' + durClean : ''}">
-                    <span class="hub-pl-mini-name" data-pl-name-marquee="${escapeHtml(pl.name)}">${escapeHtml(pl.name)}</span>
+                    <span class="hub-pl-mini-name">${escapeHtml(pl.name)}</span>
                     ${isPinnedPl ? `<span class="hub-pl-pin-ico" title="Setlist fixada no topo" aria-hidden="true">${pinSvgIcon}</span>` : ''}
                   </button>
                 </div>
@@ -1406,7 +1406,7 @@
                     <div class="hub-pl-mini-card ${isActivePl ? 'has-active-session' : ''} ${isPinnedPl ? 'is-pinned-pl' : ''}" data-mini-pl-card="${escapeHtml(pl.id)}">
                       <div class="hub-pl-title-row">
                         <button type="button" class="hub-pl-mini-open" data-open-hub-pl="${escapeHtml(pl.id)}" title="Abrir setlist">
-                          <span class="hub-pl-mini-name" data-pl-name-marquee="${escapeHtml(pl.name)}">${escapeHtml(pl.name)}</span>
+                          <span class="hub-pl-mini-name">${escapeHtml(pl.name)}</span>
                           ${isPinnedPl ? `<span class="hub-pl-pin-ico" aria-hidden="true">${pinSvgC}</span>` : ''}
                         </button>
                       </div>
@@ -1551,7 +1551,7 @@
                   <div class="hub-pl-mini-card ${isActivePl ? 'has-active-session' : ''} ${isPinnedPl ? 'is-pinned-pl' : ''}" data-mini-pl-card="${escapeHtml(pl.id)}">
                     <div class="hub-pl-title-row">
                       <button type="button" class="hub-pl-mini-open" data-open-hub-pl="${escapeHtml(pl.id)}" title="Abrir setlist">
-                        <span class="hub-pl-mini-name" data-pl-name-marquee="${escapeHtml(pl.name)}">${escapeHtml(pl.name)}</span>
+                        <span class="hub-pl-mini-name">${escapeHtml(pl.name)}</span>
                         ${isPinnedPl ? `<span class="hub-pl-pin-ico" aria-hidden="true">${pinSvgFav}</span>` : ''}
                       </button>
                     </div>
