@@ -478,20 +478,19 @@
         const newDot = o.showNewDot && typeof isNewItem === 'function' && isNewItem('song', s.id)
           ? '<span class="new-item-dot" aria-label="Novo"></span> '
           : '';
+        const keyLabel = escapeHtml(s.key || 'C');
         return `
           ${renderUnifiedSongThumbHtml(s)}
           <div class="cm-song-body">
             <div class="cm-song-title ${o.titleClass || 'song-title'}" data-pl-name-marquee="${escapeHtml(s.title)}">${newDot}${escapeHtml(s.title)}</div>
             <div class="cm-song-sub">
               <span class="cm-song-artist ${o.artistClass || 'song-artist'}">${escapeHtml(s.artist || 'Artista')}</span>
-              ${showCapo ? `<span class="cm-song-capo-chip" aria-label="Capotraste casa ${s.capo}">C${s.capo}</span>` : ''}
-              ${tunMeta ? `<span class="cm-song-capo-chip">${escapeHtml(tunMeta.shortLabel)}</span>` : ''}
+              ${showCapo ? `<span class="cm-song-sub-sep" aria-hidden="true">•</span><span class="cm-song-capo-inline" aria-label="Capotraste casa ${s.capo}">Capo ${s.capo}°</span>` : ''}
+              ${tunMeta ? `<span class="cm-song-sub-sep" aria-hidden="true">•</span><span class="cm-song-capo-inline">${escapeHtml(tunMeta.shortLabel)}</span>` : ''}
+              <span class="cm-song-sub-sep" aria-hidden="true">•</span><span class="cm-song-key-inline ${o.keyClass || ''}" aria-label="Tom ${keyLabel}">${keyLabel}</span>
             </div>
           </div>
-          <div class="cm-song-right ${o.rightClass || ''}">
-            <span class="cm-song-key ${o.keyClass || ''}" aria-label="Tom ${escapeHtml(s.key || 'C')}">${escapeHtml(s.key || 'C')}</span>
-            ${o.extraActionsHtml || ''}
-          </div>
+          ${o.extraActionsHtml ? `<div class="cm-song-right ${o.rightClass || ''}">${o.extraActionsHtml}</div>` : ''}
         `;
       };
 
