@@ -7820,7 +7820,7 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   content: "";
   position: absolute;
   inset: 0;
-  border-radius: 999px;
+  border-radius: 12px;
   background: #EDEDEF;
   opacity: var(--dock-pill-alpha, 0);
   z-index: -1;
