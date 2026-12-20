@@ -8563,3 +8563,16 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   flex-shrink: 0 !important;
   white-space: nowrap !important;
 }
+
+/* Remove o card agrupador das músicas na pílula personalizada criada pelo usuário */
+:root:not([data-theme="light"]) #home-view:not(.is-stage-home) #home-content .songs-grid.can-cols-2.home-custom-tab-songs:not(.pl-cols-2),
+#home-view:not(.is-stage-home) #home-content .songs-grid.can-cols-2.home-custom-tab-songs:not(.pl-cols-2) {
+  background: transparent !important;
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  overflow: visible !important;
+}
+#home-view:not(.is-stage-home) #home-content .songs-grid.can-cols-2.home-custom-tab-songs:not(.pl-cols-2) > .song-card.cm-song-row {
+  padding-left: 0 !important;
+  padding-right: 0 !important;
+}

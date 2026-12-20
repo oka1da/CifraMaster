@@ -1486,7 +1486,7 @@
               if (cSongs.length > 0) {
                 html += `
                   <section class="home-hub-section home-fav-section" aria-label="Músicas">
-                    <div class="songs-grid can-cols-2 ${isPillsGrid2 ? 'pl-cols-2' : ''}">${cSongs.map(s => renderSongCardItem(s)).join('')}</div>
+                    <div class="songs-grid can-cols-2 home-custom-tab-songs ${isPillsGrid2 ? 'pl-cols-2' : ''}">${cSongs.map(s => renderSongCardItem(s)).join('')}</div>
                   </section>`;
               }
               html += customTabFabHtml;
