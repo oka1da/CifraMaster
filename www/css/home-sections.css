@@ -5918,7 +5918,7 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   border-bottom: 0 !important;
 }
 #home-view:not(.is-stage-home) #home-content .loose-hub-card.open .loose-hub-body > .songs-grid > .song-card.is-loose-song-card:last-child {
-  border-bottom: 1px solid var(--divider) !important;
+  border-bottom: 0 !important;
 }
 #home-view:not(.is-stage-home) .recent-header,
 #home-view:not(.is-stage-home) .hub-section-header {
