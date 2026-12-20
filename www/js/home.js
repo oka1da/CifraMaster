@@ -1860,10 +1860,6 @@
                       <svg class="ico-svg ico-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h12"/><path d="M4 12h12"/><path d="M4 18h7"/><path d="M16 15v6"/><path d="M13 18h6"/></svg>
                       <span>Fila rápida</span>
                     </button>
-                    <button type="button" class="recent-kebab-item" data-pills-layout-toggle="1" role="menuitem">
-                      <svg class="ico-svg ico-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
-                      <span>${isPillsGrid2 ? 'Modo lista' : 'Modo 2 por linha'}</span>
-                    </button>
                   </div>
                 </div>
               </div>`;
