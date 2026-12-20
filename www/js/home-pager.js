@@ -203,6 +203,15 @@
       indicatorElRef.style.width = `${indWidth.toFixed(2)}px`;
     }
 
+    // 1b. Sincroniza o fade da pílula do botão "Início" na Dock com a primeira pílula do topo
+    const dockHomeBtn = document.getElementById('btn-home-dock-home');
+    if (dockHomeBtn) {
+      const dockHomeAlpha = pillPos <= -1 ? 1 : (pillPos < 0 ? Math.max(0, Math.min(1, -pillPos)) : 0);
+      dockHomeBtn.style.setProperty('--dock-pill-alpha', dockHomeAlpha.toFixed(3));
+      dockHomeBtn.classList.toggle('is-dock-pill-lit', dockHomeAlpha > 0.5);
+      dockHomeBtn.classList.toggle('is-dock-pill-dim', dockHomeAlpha <= 0.5);
+    }
+
     // 2. Cor do texto por partes conforme o indicador deslizante avança sobre cada pílula
     const indRight = indLeft + indWidth;
     const indVis = pillPos <= -1 ? 0 : (pillPos < 0 ? (1 + pillPos) : 1);

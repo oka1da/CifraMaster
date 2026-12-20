@@ -7766,24 +7766,49 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   color: var(--accent) !important;
 }
 
-/* Item ativo da Dock (Início, Buscar, Afinador, Metrônomo): fundo quase branco sem borda + texto e ícone pretos */
+/* Item ativo da Dock (Início, Buscar, Afinador, Metrônomo): pílula mais estreita na horizontal, sem borda, com fade sincronizado no Início */
+#home-view:not(.is-stage-home) .home-dock .dock-item,
+.home-dock .dock-item {
+  position: relative;
+  z-index: 1;
+  --dock-pill-alpha: 0;
+}
+#home-view:not(.is-stage-home) .home-dock .dock-item::before,
+.home-dock .dock-item::before {
+  content: "";
+  position: absolute;
+  inset: 2px 8px;
+  border-radius: 999px;
+  background: #EDEDEF;
+  opacity: var(--dock-pill-alpha, 0);
+  z-index: -1;
+  pointer-events: none;
+}
+:root[data-theme="light"] #home-view:not(.is-stage-home) .home-dock .dock-item::before,
+:root[data-theme="light"] .home-dock .dock-item::before {
+  background: #E2E2E8;
+}
 #home-view:not(.is-stage-home) .home-dock .dock-item.active,
 .home-dock .dock-item.active {
-  background: #EDEDEF !important;
+  --dock-pill-alpha: 1;
+  background: transparent !important;
   border: 0 !important;
   box-shadow: none !important;
-  border-radius: 999px !important;
   color: #0E0E10 !important;
-}
-:root[data-theme="light"] #home-view:not(.is-stage-home) .home-dock .dock-item.active,
-:root[data-theme="light"] .home-dock .dock-item.active {
-  background: #E2E2E8 !important;
 }
 #home-view:not(.is-stage-home) .home-dock .dock-item.active svg,
 #home-view:not(.is-stage-home) .home-dock .dock-item.active span,
 .home-dock .dock-item.active svg,
-.home-dock .dock-item.active span {
+.home-dock .dock-item.active span,
+#home-view:not(.is-stage-home) .home-dock .dock-item.is-dock-pill-lit,
+#home-view:not(.is-stage-home) .home-dock .dock-item.is-dock-pill-lit svg,
+#home-view:not(.is-stage-home) .home-dock .dock-item.is-dock-pill-lit span {
   color: #0E0E10 !important;
+}
+#home-view:not(.is-stage-home) .home-dock .dock-item.is-dock-pill-dim,
+#home-view:not(.is-stage-home) .home-dock .dock-item.is-dock-pill-dim svg,
+#home-view:not(.is-stage-home) .home-dock .dock-item.is-dock-pill-dim span {
+  color: var(--text-muted) !important;
 }
 
 /* ==========================================================================
