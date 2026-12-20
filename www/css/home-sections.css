@@ -6763,27 +6763,36 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   margin-left: -10px;
 }
 
+.hub-pl-g2-ava:nth-child(1) {
+  position: relative;
+  z-index: 1;
+}
+
+.hub-pl-g2-ava:nth-child(2) {
+  position: relative;
+  z-index: 2;
+  transition-delay: 45ms;
+}
+
+.hub-pl-g2-ava:nth-child(3) {
+  position: relative;
+  z-index: 3;
+  transition-delay: 90ms;
+}
+
 .hub-pl-g2-ava.is-fallback {
   background: color-mix(in srgb, var(--bg-card) 88%, var(--text) 12%);
 }
 
 .hub-pl-g2-ava.is-ghost {
-  background: color-mix(in srgb, var(--bg-card) 97%, #ffffff 3%);
-  border: 1px dashed rgba(255, 255, 255, 0.18);
+  background: color-mix(in srgb, var(--bg-card) 97%, #ffffff 3%) !important;
+  border: 1px solid color-mix(in srgb, var(--bg-card) 88%, #ffffff 12%) !important;
   pointer-events: none;
 }
 
 :root[data-theme="light"] .hub-pl-g2-ava.is-ghost {
-  background: color-mix(in srgb, var(--bg-card) 96%, #000000 4%);
-  border: 1px dashed rgba(0, 0, 0, 0.18);
-}
-
-.hub-pl-g2-ava:nth-child(2) {
-  transition-delay: 45ms;
-}
-
-.hub-pl-g2-ava:nth-child(3) {
-  transition-delay: 90ms;
+  background: color-mix(in srgb, var(--bg-card) 96%, #000000 4%) !important;
+  border: 1px solid color-mix(in srgb, var(--bg-card) 88%, #000000 12%) !important;
 }
 
 .hub-pl-g2-ava img {
