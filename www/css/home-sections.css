@@ -8619,25 +8619,30 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   border-bottom: 0 !important;
 }
 
-/* Estrela discreta ao lado do título de músicas favoritadas (mesma cor do título) */
+/* Estrela ao lado do título de músicas favoritadas (80% do tamanho do título, laranja do tom) */
 .cm-song-title-row {
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  min-width: 0;
-  max-width: 100%;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-start !important;
+  gap: 5px !important;
+  min-width: 0 !important;
+  max-width: 100% !important;
+  width: 100% !important;
 }
+#home-view:not(.is-stage-home) #home-content .cm-song-title-row > .cm-song-title,
 .cm-song-title-row > .cm-song-title {
-  min-width: 0;
-  flex: 0 1 auto;
+  width: auto !important;
+  min-width: 0 !important;
+  flex: 0 1 auto !important;
 }
 .cm-song-fav-star {
-  display: inline-block;
-  width: 12px;
-  height: 12px;
-  color: var(--text);
-  opacity: 0.45;
-  flex-shrink: 0;
+  display: inline-block !important;
+  width: 0.8em !important;
+  height: 0.8em !important;
+  color: var(--chord-color, #f59e0b) !important;
+  fill: var(--chord-color, #f59e0b) !important;
+  opacity: 1 !important;
+  flex-shrink: 0 !important;
 }
 
 /* Botão flutuante de 3 pontinhos na pílula personalizada: sempre branco com 3 pontinhos pretos (independente do tema) */
