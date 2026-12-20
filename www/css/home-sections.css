@@ -8620,15 +8620,45 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
 }
 
 /* Estrela discreta ao lado do título de músicas favoritadas (mesma cor do título) */
+.cm-song-title-row {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  min-width: 0;
+  max-width: 100%;
+}
+.cm-song-title-row > .cm-song-title {
+  min-width: 0;
+  flex: 0 1 auto;
+}
 .cm-song-fav-star {
   display: inline-block;
-  vertical-align: -1px;
-  margin-left: 5px;
   width: 12px;
   height: 12px;
-  color: inherit;
-  opacity: 0.42;
+  color: var(--text);
+  opacity: 0.45;
   flex-shrink: 0;
+}
+
+/* Botão flutuante de 3 pontinhos na pílula personalizada: branco com 3 pontinhos pretos e menor */
+.home-custom-tab-empty-actions .home-custom-tab-fab-add {
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
+  background: #EDEDEF !important;
+  color: #0E0E10 !important;
+  border: 0 !important;
+}
+:root[data-theme="light"] .home-custom-tab-empty-actions .home-custom-tab-fab-add {
+  background: #E2E2E8 !important;
+  color: #0E0E10 !important;
+}
+.home-custom-tab-empty-actions .home-custom-tab-fab-add svg {
+  width: 20px !important;
+  height: 20px !important;
+  color: #0E0E10 !important;
+  fill: #0E0E10 !important;
 }
 
 /* Menu do botão flutuante de 3 pontinhos na pílula personalizada abrindo para cima */
