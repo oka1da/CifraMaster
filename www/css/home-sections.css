@@ -8549,10 +8549,17 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   flex-shrink: 0;
   white-space: nowrap;
 }
+#home-view:not(.is-stage-home) .cm-song-sub-meta .cm-song-key-inline,
 .cm-song-key-inline {
   color: var(--chord-color, #f59e0b) !important;
   font-weight: 700 !important;
   font-size: inherit !important;
-  flex-shrink: 0;
-  white-space: nowrap;
+  width: auto !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  flex-shrink: 0 !important;
+  white-space: nowrap !important;
 }
