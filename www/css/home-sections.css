@@ -6756,11 +6756,7 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
 }
 
 .hub-pl-g2-more {
-  font-size: 11px;
-  font-weight: 600;
-  color: var(--text-muted);
-  margin-left: 5px;
-  white-space: nowrap;
+  display: none !important;
 }
 
 #home-view:not(.is-stage-home) #home-content .playlists-hub-card.pl-layout-list.pl-cols-2 .hub-pl-mini-card:not(.queue-home-card) .hub-pl-play-btns,
