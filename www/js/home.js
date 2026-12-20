@@ -1131,7 +1131,7 @@
                 ${renderPillSearchField('Buscar setlist ou música', 'Buscar setlist ou música')}
                 <div class="hub-header-actions">
                   <button type="button" class="home-pill-add-pl-btn" id="btn-hub-new-playlist" title="Novo setlist" aria-label="Novo setlist">
-                    <svg class="ico-svg" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+                    <svg class="ico-svg" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
                   </button>
                 </div>
               </div>
