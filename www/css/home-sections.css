@@ -929,17 +929,18 @@
       position: fixed;
       top: 0;
       left: 0;
+      right: 0;
       bottom: 0;
-      width: 295px;
-      max-width: 85vw;
-      background: var(--bg-elev);
-      border-right: 1px solid var(--border);
+      width: 100%;
+      max-width: 100%;
+      background: var(--bg);
+      border-right: 0;
       z-index: 100;
       transform: translateX(-100%);
       transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1);
       display: flex;
       flex-direction: column;
-      box-shadow: var(--shadow);
+      box-shadow: none;
     }
     #side-drawer.open { transform: translateX(0); }
 
@@ -1751,13 +1752,11 @@ body.pl-menu-active .hub-pl-mini-name-track {
 }
 #side-drawer {
   background: var(--bg);
-  border-right: 1px solid var(--border);
-  box-shadow: var(--shadow);
+  border-right: 0;
+  box-shadow: none;
 }
 #side-drawer .drawer-header {
-  background:
-    radial-gradient(ellipse 90% 120% at 92% 0%, var(--accent-soft) 0%, transparent 66%),
-    transparent;
+  background: var(--bg);
   border-bottom-color: var(--border);
 }
 #side-drawer .brand-icon {
