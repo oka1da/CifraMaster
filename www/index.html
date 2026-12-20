@@ -2758,83 +2758,147 @@
       </div>
 
       <div id="cfg-view-theme" class="cfg-subview-stack view-hidden">
-        <div class="cfg-group">
-          <div class="cfg-row cfg-theme-block">
-            <div class="cfg-row-text">
-              <div class="cfg-row-title">Cor de destaque</div>
-              <div class="cfg-row-sub">Toque ou arraste no quadro para escolher a cor</div>
-            </div>
-            <div class="cfg-hsv-picker" id="cfg-hsv-picker">
-              <div class="cfg-hsv-main">
-                <div class="cfg-hsv-preview" id="cfg-accent-preview">
-                  <span class="cfg-hsv-preview-name" id="cfg-accent-preview-name">Menta</span>
-                </div>
-                <div class="cfg-hsv-sv-pad" id="cfg-accent-wheel" role="slider" aria-label="Seletor de cor de destaque" tabindex="0">
-                  <div class="cfg-hsv-sv-white"></div>
-                  <div class="cfg-hsv-sv-black"></div>
-                  <span class="cfg-hsv-sv-thumb" id="cfg-accent-wheel-thumb"></span>
-                </div>
-              </div>
-              <div class="cfg-hsv-hue-wrap">
-                <input type="range" id="cfg-accent-hue" class="cfg-hsv-hue-slider" min="0" max="359" value="163" aria-label="Matiz da cor de destaque" />
+        <!-- Prévia em tempo real do tema -->
+        <div class="cfg-theme-live-preview" id="cfg-theme-live-preview" aria-label="Prévia do tema">
+          <div class="cfg-tp-topbar">
+            <span class="cfg-tp-brand">CifraMaster</span>
+            <span class="cfg-tp-novo">+ Novo</span>
+          </div>
+          <div class="cfg-tp-cards">
+            <div class="cfg-tp-card">
+              <div class="cfg-tp-title">Sertanejo</div>
+              <div class="cfg-tp-sub">8 músicas • 35 min</div>
+              <div class="cfg-tp-card-foot">
+                <div class="cfg-tp-covers"><span></span><span></span><span></span></div>
+                <span class="cfg-tp-play" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M5.5 5.8c0-1.15 1.25-1.86 2.24-1.28l10.2 6.2c.98.59.98 1.97 0 2.56l-10.2 6.2c-.99.58-2.24-.13-2.24-1.28V5.8z"/></svg>
+                </span>
               </div>
             </div>
-            <div class="cfg-intensity-wrap">
-              <div class="cfg-intensity-head">Intensidade do fundo de botões</div>
-              <input type="range" id="cfg-accent-intensity" class="cfg-intensity-range" min="0" max="100" value="25" aria-label="Intensidade do fundo de botões" />
+            <div class="cfg-tp-card">
+              <div class="cfg-tp-title">Rock nacional</div>
+              <div class="cfg-tp-sub">1 música • 3 min</div>
+              <div class="cfg-tp-card-foot">
+                <div class="cfg-tp-covers"><span></span></div>
+                <span class="cfg-tp-play" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M5.5 5.8c0-1.15 1.25-1.86 2.24-1.28l10.2 6.2c.98.59.98 1.97 0 2.56l-10.2 6.2c-.99.58-2.24-.13-2.24-1.28V5.8z"/></svg>
+                </span>
+              </div>
             </div>
-            <div class="cfg-intensity-wrap">
-              <div class="cfg-intensity-head">Intensidade do destaque</div>
-              <input type="range" id="cfg-accent-fg-intensity" class="cfg-intensity-range" min="0" max="100" value="100" aria-label="Intensidade do destaque" />
+          </div>
+          <div class="cfg-tp-recent-row">
+            <div class="cfg-tp-recent-info">
+              <span class="cfg-tp-recent-title">Sertanejo</span>
+              <span class="cfg-tp-recent-sub">8 músicas • 35 min</span>
             </div>
-            <div class="cfg-accent-shortcuts" id="cfg-accent-shortcuts" role="group" aria-label="Atalhos de cor de destaque">
-              <button type="button" class="cfg-color-dot" data-hsl="40,90,61" style="--dot-color:hsl(40 90% 61%);" title="Âmbar" aria-label="Âmbar"></button>
-              <button type="button" class="cfg-color-dot" data-hsl="17,100,63" style="--dot-color:hsl(17 100% 63%);" title="Tangerina" aria-label="Tangerina"></button>
-              <button type="button" class="cfg-color-dot" data-hsl="354,100,68" style="--dot-color:hsl(354 100% 68%);" title="Coral" aria-label="Coral"></button>
-              <button type="button" class="cfg-color-dot" data-hsl="329,85,70" style="--dot-color:hsl(329 85% 70%);" title="Rosa" aria-label="Rosa"></button>
-              <button type="button" class="cfg-color-dot" data-hsl="248,100,77" style="--dot-color:hsl(248 100% 77%);" title="Violeta" aria-label="Violeta"></button>
-              <button type="button" class="cfg-color-dot" data-hsl="218,100,65" style="--dot-color:hsl(218 100% 65%);" title="Azul" aria-label="Azul"></button>
-              <button type="button" class="cfg-color-dot" data-hsl="191,80,52" style="--dot-color:hsl(191 80% 52%);" title="Ciano" aria-label="Ciano"></button>
-              <button type="button" class="cfg-color-dot" data-hsl="163,66,50" style="--dot-color:hsl(163 66% 50%);" title="Menta" aria-label="Menta"></button>
-              <button type="button" class="cfg-color-dot" data-hsl="0,0,97" style="--dot-color:hsl(0 0% 97%);" title="Branco" aria-label="Branco"></button>
-            </div>
+            <span class="cfg-tp-continue">
+              <svg viewBox="0 0 24 24" width="10" height="10" fill="currentColor" aria-hidden="true"><polygon points="7 5 19 12 7 19 7 5"/></svg>
+              <span>Continuar</span>
+            </span>
+          </div>
+          <div class="cfg-tp-dock" aria-hidden="true">
+            <span class="is-active">Início</span>
+            <span>Buscar</span>
+            <span>Afinador</span>
+            <span>Metrônomo</span>
           </div>
         </div>
 
+        <!-- Modo (Escuro / Claro) + Tema ativo exclusivo de cada modo -->
         <div class="cfg-group">
           <div class="cfg-row cfg-theme-block">
             <div class="cfg-bg-head">
-              <div class="cfg-row-title" id="cfg-bg-section-title">Cor do fundo</div>
+              <div class="cfg-row-title">Modo e tema</div>
               <div class="cfg-mode-seg" id="cfg-theme-mode-seg" role="group" aria-label="Modo de tema">
                 <button type="button" class="cfg-mode-btn" data-theme-mode="dark">Escuro</button>
                 <button type="button" class="cfg-mode-btn" data-theme-mode="light">Claro</button>
               </div>
             </div>
-            <div class="cfg-bg-dots" id="cfg-bg-grid" role="group" aria-label="Opções de cor do fundo"></div>
-            <div class="cfg-surf-slider-wrap" id="cfg-dark-bg-slider-wrap">
-              <input type="range" id="cfg-dark-bg-lightness" class="cfg-surf-range" min="0" max="18" step="0.2" value="7" aria-label="Cor do fundo" />
+
+            <!-- Tema 3 (exibido somente no modo escuro) -->
+            <div class="cfg-theme-active-card" id="cfg-theme-active-dark" data-mode-only="dark">
+              <div class="cfg-theme-active-info">
+                <div class="cfg-theme-active-name">3 Camadas de Cinza</div>
+                <div class="cfg-theme-active-sub">Monocromático sem bordas · Alto contraste por níveis</div>
+              </div>
+              <div class="cfg-theme-swatches" aria-hidden="true">
+                <span class="cfg-theme-swatch" id="cfg-sw-dark-bg" title="Fundo"></span>
+                <span class="cfg-theme-swatch" id="cfg-sw-dark-card" title="Cards"></span>
+                <span class="cfg-theme-swatch" id="cfg-sw-dark-action" title="Botões"></span>
+                <span class="cfg-theme-swatch" id="cfg-sw-dark-dock" title="Dock"></span>
+              </div>
+            </div>
+
+            <!-- Tema 4 (exibido somente quando o usuário está no modo claro) -->
+            <div class="cfg-theme-active-card view-hidden" id="cfg-theme-active-light" data-mode-only="light">
+              <div class="cfg-theme-active-info">
+                <div class="cfg-theme-active-name">Claro Monocromático</div>
+                <div class="cfg-theme-active-sub">Sem bordas · Fundo cinza suave, cards brancos e ações pretas</div>
+              </div>
+              <div class="cfg-theme-swatches" aria-hidden="true">
+                <span class="cfg-theme-swatch" id="cfg-sw-light-bg" title="Fundo"></span>
+                <span class="cfg-theme-swatch" id="cfg-sw-light-card" title="Cards"></span>
+                <span class="cfg-theme-swatch" id="cfg-sw-light-action" title="Botões"></span>
+                <span class="cfg-theme-swatch" id="cfg-sw-light-dock" title="Dock"></span>
+              </div>
             </div>
           </div>
         </div>
 
-        <div class="cfg-group" id="cfg-dark-surf-group">
+        <!-- Ajuste fino entre cores (salvo separadamente para Escuro e Claro) -->
+        <div class="cfg-group">
           <div class="cfg-row cfg-theme-block">
             <div class="cfg-row-text">
-              <div class="cfg-row-title">Cor dos cards e menus</div>
+              <div class="cfg-row-title">Ajuste fino entre cores</div>
+              <div class="cfg-row-sub" id="cfg-ft-subtitle">Calibre o contraste entre fundo, cards e botões</div>
             </div>
-            <div class="cfg-bg-dots" id="cfg-surf-grid" role="group" aria-label="Opções de cor dos cards e menus"></div>
-            <div class="cfg-surf-slider-wrap">
-              <div class="cfg-surf-slider-head">
-                <span>Luminosidade dos cards e menus</span>
-                <span class="cfg-surf-preview-chip"><span class="cfg-surf-preview-dot" id="cfg-dark-surf-preview-dot"></span><span id="cfg-dark-surf-l-val">13%</span></span>
+
+            <div class="cfg-ft-list">
+              <div class="cfg-ft-item">
+                <div class="cfg-ft-head">
+                  <label for="cfg-ft-bg">Fundo da tela</label>
+                  <span class="cfg-ft-chip"><span class="cfg-ft-dot" id="cfg-ft-bg-dot"></span><span id="cfg-ft-bg-val">3%</span></span>
+                </div>
+                <input type="range" id="cfg-ft-bg" class="cfg-ft-range" min="0" max="10" step="0.5" value="3" aria-label="Fundo da tela" />
               </div>
-              <input type="range" id="cfg-dark-surf-lightness" class="cfg-surf-range" min="9" max="24" step="0.2" value="13" aria-label="Luminosidade dos cards e menus" />
+
+              <div class="cfg-ft-item">
+                <div class="cfg-ft-head">
+                  <label for="cfg-ft-card">Cards e menus</label>
+                  <span class="cfg-ft-chip"><span class="cfg-ft-dot" id="cfg-ft-card-dot"></span><span id="cfg-ft-card-val">11%</span></span>
+                </div>
+                <input type="range" id="cfg-ft-card" class="cfg-ft-range" min="6" max="22" step="0.5" value="11" aria-label="Cards e menus" />
+              </div>
+
+              <div class="cfg-ft-item">
+                <div class="cfg-ft-head">
+                  <label for="cfg-ft-action">Botões (Play e Continuar)</label>
+                  <span class="cfg-ft-chip"><span class="cfg-ft-dot" id="cfg-ft-action-dot"></span><span id="cfg-ft-action-val">22%</span></span>
+                </div>
+                <input type="range" id="cfg-ft-action" class="cfg-ft-range" min="14" max="100" step="1" value="22" aria-label="Botões Play e Continuar" />
+              </div>
+
+              <div class="cfg-ft-item">
+                <div class="cfg-ft-head">
+                  <label for="cfg-ft-dock">Barra inferior (Dock)</label>
+                  <span class="cfg-ft-chip"><span class="cfg-ft-dot" id="cfg-ft-dock-dot"></span><span id="cfg-ft-dock-val">7%</span></span>
+                </div>
+                <input type="range" id="cfg-ft-dock" class="cfg-ft-range" min="0" max="18" step="0.5" value="7" aria-label="Barra inferior Dock" />
+              </div>
+
+              <div class="cfg-ft-item">
+                <div class="cfg-ft-head">
+                  <label for="cfg-ft-muted">Textos secundários</label>
+                  <span class="cfg-ft-chip"><span class="cfg-ft-dot" id="cfg-ft-muted-dot"></span><span id="cfg-ft-muted-val">62%</span></span>
+                </div>
+                <input type="range" id="cfg-ft-muted" class="cfg-ft-range" min="44" max="82" step="1" value="62" aria-label="Textos secundários" />
+              </div>
             </div>
           </div>
         </div>
 
         <div class="cfg-reset-row">
-          <button type="button" class="btn-sm btn-ghost" id="btn-cfg-theme-reset">Restaurar padrão</button>
+          <button type="button" class="btn-sm btn-ghost" id="btn-cfg-theme-reset">Restaurar padrão do tema</button>
         </div>
       </div>
 
