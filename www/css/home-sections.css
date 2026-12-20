@@ -6628,7 +6628,7 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   grid-template-columns: minmax(0, 1fr) auto !important;
   grid-template-rows: auto auto 1fr !important;
   height: 100% !important;
-  min-height: 92px !important;
+  min-height: 82px !important;
   max-height: none !important;
   padding: 10px 12px !important;
   column-gap: 8px !important;
@@ -6729,8 +6729,8 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   justify-self: start !important;
   display: flex !important;
   align-items: center !important;
-  min-height: 36px !important;
-  margin: 8px 0 0 0 !important;
+  min-height: 32px !important;
+  margin: 4px 0 0 0 !important;
   padding: 0 !important;
   min-width: 0 !important;
   perspective: 420px;
@@ -6802,22 +6802,23 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   grid-row: 3 !important;
   align-self: end !important;
   justify-self: end !important;
-  margin-top: 8px !important;
+  margin-top: 4px !important;
 }
 
-#home-view:not(.is-stage-home) #home-content .playlists-hub-card.pl-layout-list.pl-cols-2 .hub-pl-mini-card:not(.queue-home-card) .hub-pl-rect-play {
+#home-view:not(.is-stage-home) #home-content .playlists-hub-card.pl-layout-list.pl-cols-2 .hub-pl-mini-card:not(.queue-home-card) .hub-pl-rect-play,
+#home-view:not(.is-stage-home) #home-content .home-cat-grid.pl-cols-2 .home-col-play-btn {
   position: relative !important;
   overflow: visible !important;
-  width: 36px !important;
-  height: 36px !important;
-  min-width: 36px !important;
-  min-height: 36px !important;
+  width: 32px !important;
+  height: 32px !important;
+  min-width: 32px !important;
+  min-height: 32px !important;
   padding: 0 !important;
   margin: 0 !important;
   line-height: 0 !important;
   display: grid !important;
   place-items: center !important;
-  border-radius: 12px !important;
+  border-radius: 10px !important;
   border: 0 !important;
   box-shadow: none !important;
   color: var(--accent) !important;
@@ -6830,10 +6831,11 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   inset: -6px;
 }
 
-#home-view:not(.is-stage-home) #home-content .playlists-hub-card.pl-layout-list.pl-cols-2 .hub-pl-mini-card:not(.queue-home-card) .hub-pl-rect-play svg {
+#home-view:not(.is-stage-home) #home-content .playlists-hub-card.pl-layout-list.pl-cols-2 .hub-pl-mini-card:not(.queue-home-card) .hub-pl-rect-play svg,
+#home-view:not(.is-stage-home) #home-content .home-cat-grid.pl-cols-2 .home-col-play-btn svg {
   display: block !important;
-  width: 16px !important;
-  height: 16px !important;
+  width: 14px !important;
+  height: 14px !important;
   margin: 0 !important;
   padding: 0 !important;
   fill: currentColor !important;
@@ -7113,9 +7115,9 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   grid-template-columns: minmax(0, 1fr) auto !important;
   grid-template-rows: auto 1fr !important;
   height: 100% !important;
-  min-height: 92px !important;
+  min-height: 82px !important;
   padding: 10px 12px !important;
-  row-gap: 8px !important;
+  row-gap: 4px !important;
   column-gap: 8px !important;
   border-radius: 14px !important;
   overflow: hidden !important;
