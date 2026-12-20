@@ -7698,6 +7698,10 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   left: auto !important;
   min-width: 176px;
 }
+.recent-kebab-item.is-sort-active {
+  color: var(--chord-color, #f59e0b) !important;
+  font-weight: 700 !important;
+}
 
 @media (max-width: 360px) {
   #home-view:not(.is-stage-home) #home-content .home-pill-toolbar {
