@@ -93,6 +93,87 @@
         <button type="button" class="hub-pl-layout-toggle-btn" ${extraAttrs || ''} data-pills-layout-toggle="1" title="${isPillsGrid2 ? 'Exibir em lista' : 'Exibir em 2 colunas'}" aria-label="${isPillsGrid2 ? 'Exibir em lista' : 'Exibir em 2 colunas'}">
           ${getPillsLayoutIcon(isPillsGrid2)}
         </button>` : '');
+
+      const PILL_SORTS_STORAGE_KEY = 'ciframaster_pill_sorts_v1';
+      if (!state.pillSorts || typeof state.pillSorts !== 'object') {
+        try {
+          state.pillSorts = JSON.parse(localStorage.getItem(PILL_SORTS_STORAGE_KEY) || '{}') || {};
+        } catch (_) {
+          state.pillSorts = {};
+        }
+      }
+      const getPillSort = (pillKey, fallback) => String(state.pillSorts[pillKey] || fallback || 'az');
+      const CHROMATIC_KEY_ORDER = ['C', 'C#', 'DB', 'D', 'D#', 'EB', 'E', 'F', 'F#', 'GB', 'G', 'G#', 'AB', 'A', 'A#', 'BB', 'B'];
+      const getChromaticRank = (k) => {
+        const m = String(k || '').trim().toUpperCase().match(/^([A-G][#B]?)/);
+        if (!m) return 999;
+        const idx = CHROMATIC_KEY_ORDER.indexOf(m[1]);
+        return idx >= 0 ? idx : 999;
+      };
+      const _recentIdsForSort = (typeof loadRecentSongIds === 'function') ? loadRecentSongIds() : [];
+      const _recentRankForSort = new Map(_recentIdsForSort.map((id, i) => [String(id), i]));
+      const sortSongsByMode = (arr, mode) => [...arr].sort((a, b) => {
+        if (mode === 'freq') {
+          const fa = Number(a.playCount || a.views || 0);
+          const fb = Number(b.playCount || b.views || 0);
+          if (fb !== fa) return fb - fa;
+          const ra = _recentRankForSort.has(String(a.id)) ? _recentRankForSort.get(String(a.id)) : 99999;
+          const rb = _recentRankForSort.has(String(b.id)) ? _recentRankForSort.get(String(b.id)) : 99999;
+          if (ra !== rb) return ra - rb;
+        } else if (mode === 'recent') {
+          const ra = _recentRankForSort.has(String(a.id)) ? _recentRankForSort.get(String(a.id)) : 99999;
+          const rb = _recentRankForSort.has(String(b.id)) ? _recentRankForSort.get(String(b.id)) : 99999;
+          if (ra !== rb) return ra - rb;
+          const ta = Number(a.updatedAt || a.createdAt || 0);
+          const tb = Number(b.updatedAt || b.createdAt || 0);
+          if (tb !== ta) return tb - ta;
+        } else if (mode === 'artist') {
+          const cmp = (a.artist || 'ZZZ').localeCompare(b.artist || 'ZZZ', 'pt-BR');
+          if (cmp !== 0) return cmp;
+        } else if (mode === 'key') {
+          const ka = getChromaticRank(a.key);
+          const kb = getChromaticRank(b.key);
+          if (ka !== kb) return ka - kb;
+          const kc = String(a.key || '').localeCompare(String(b.key || ''), 'pt-BR');
+          if (kc !== 0) return kc;
+        } else if (mode === 'capo') {
+          const ca = Number(a.capo || 0);
+          const cb = Number(b.capo || 0);
+          if (ca !== cb) return ca - cb;
+        } else if (mode === 'za') {
+          return (b.title || '').localeCompare(a.title || '', 'pt-BR');
+        }
+        return (a.title || '').localeCompare(b.title || '', 'pt-BR');
+      });
+      const SONG_SORT_OPTIONS = [
+        { id: 'freq', label: 'Mais tocadas' },
+        { id: 'recent', label: 'Recentes' },
+        { id: 'az', label: 'A–Z (Título)' },
+        { id: 'artist', label: 'Artista (A–Z)' },
+        { id: 'key', label: 'Tom (C → B)' },
+        { id: 'capo', label: 'Capotraste' },
+        { id: 'za', label: 'Z–A (Título)' }
+      ];
+      const SETLIST_SORT_OPTIONS = [
+        { id: 'freq', label: 'Mais tocados' },
+        { id: 'recent', label: 'Recentes' },
+        { id: 'count', label: 'Mais músicas' },
+        { id: 'az', label: 'A–Z (Nome)' },
+        { id: 'za', label: 'Z–A (Nome)' }
+      ];
+      const renderPillSortControl = (pillKey, options, currentSort) => `
+        <div class="recent-menu-wrap custom-tab-menu-wrap custom-tab-top-menu-wrap">
+          <button type="button" class="home-pill-kebab-btn home-pill-sort-btn" data-pill-sort-toggle="${escapeHtml(pillKey)}" title="Ordenar" aria-label="Ordenar" aria-haspopup="menu" aria-expanded="false">
+            <svg class="ico-svg" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/><path d="m21 16-4 4-4-4"/><path d="M17 20V4"/></svg>
+          </button>
+          <div class="recent-kebab-menu custom-tab-top-menu view-hidden" data-pill-sort-menu="${escapeHtml(pillKey)}" role="menu">
+            ${options.map(opt => `
+              <button type="button" class="recent-kebab-item ${currentSort === opt.id ? 'is-sort-active' : ''}" data-pill-sort-key="${escapeHtml(pillKey)}" data-pill-sort-opt="${escapeHtml(opt.id)}" role="menuitemradio" aria-checked="${currentSort === opt.id ? 'true' : 'false'}">
+                <span>${escapeHtml(opt.label)}</span>
+              </button>
+            `).join('')}
+          </div>
+        </div>`;
       const renderSongsG2CoversHtml = (songsArr, plArtsFallback) => {
         const list = Array.isArray(songsArr) ? songsArr : [];
         const arts = Array.isArray(plArtsFallback) ? plArtsFallback : [];
@@ -966,6 +1047,25 @@
           </span>
         `;
         const plPrefs = state.playlistPrefs || (typeof loadPlaylistPrefs === 'function' ? loadPlaylistPrefs() : {});
+        if (showAllPlaylistsTab && Array.isArray(filteredPls) && filteredPls.length > 1) {
+          const slSortMode = getPillSort('Setlists', 'freq');
+          filteredPls.sort((a, b) => {
+            if (slSortMode === 'count') {
+              const ca = Array.isArray(a.songIds) ? a.songIds.length : 0;
+              const cb = Array.isArray(b.songIds) ? b.songIds.length : 0;
+              if (cb !== ca) return cb - ca;
+            } else if (slSortMode === 'recent') {
+              const ta = Number(a.updatedAt || a.createdAt || 0);
+              const tb = Number(b.updatedAt || b.createdAt || 0);
+              if (tb !== ta) return tb - ta;
+            } else if (slSortMode === 'za') {
+              return (b.name || '').localeCompare(a.name || '', 'pt-BR');
+            } else if (slSortMode === 'az') {
+              return (a.name || '').localeCompare(b.name || '', 'pt-BR');
+            }
+            return 0;
+          });
+        }
         const plLayout = isStageHome ? 'grid' : 'list';
         const isPlGrid2 = !isStageHome && !showAllPlaylistsTab && hp.playlistsCardStyle === 'grid2';
         const plShowCover = !isStageHome && plLayout !== 'compact' && plPrefs.showCover !== false;
@@ -1132,6 +1232,7 @@
               <div class="hub-section-header home-pill-toolbar">
                 ${renderPillSearchField('Buscar setlist ou música', 'Buscar setlist ou música')}
                 <div class="hub-header-actions">
+                  ${renderPillSortControl('Setlists', SETLIST_SORT_OPTIONS, getPillSort('Setlists', 'freq'))}
                   <button type="button" class="home-pill-add-pl-btn" id="btn-hub-new-playlist" title="Novo setlist" aria-label="Novo setlist">
                     <svg class="ico-svg" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
                   </button>
@@ -1372,11 +1473,15 @@
                 </div>
               </div>`;
 
+            const customSortKey = 'custom:' + activeCustomTab.id;
+            const customSortMode = getPillSort(customSortKey, 'az');
+            const cSongsSorted = sortSongsByMode(cSongs, customSortMode);
             html += `
               <section class="section-block home-custom-tab-toolbar-sec">
                 <div class="hub-section-header home-pill-toolbar">
                   ${renderPillSearchField('Buscar músicas ou setlists', 'Buscar músicas ou setlists')}
                   <div class="hub-header-actions">
+                    ${renderPillSortControl(customSortKey, SONG_SORT_OPTIONS, customSortMode)}
                     ${customTabKebabHtml}
                   </div>
                 </div>
@@ -1490,92 +1595,28 @@
                   </section>`;
               }
 
-              if (cSongs.length > 0) {
+              if (cSongsSorted.length > 0) {
                 html += `
                   <section class="home-hub-section home-fav-section" aria-label="Músicas">
-                    <div class="songs-grid can-cols-2 home-custom-tab-songs ${isPillsGrid2 ? 'pl-cols-2' : ''}">${cSongs.map(s => renderSongCardItem(s)).join('')}</div>
+                    <div class="songs-grid can-cols-2 home-custom-tab-songs ${isPillsGrid2 ? 'pl-cols-2' : ''}">${cSongsSorted.map(s => renderSongCardItem(s)).join('')}</div>
                   </section>`;
               }
               html += customTabFabHtml;
             }
           }
         } else if (state.activeTab === 'TodasMusicas') {
-          const ALL_SONGS_SORT_KEY = 'ciframaster_all_songs_sort';
-          if (!state.allSongsSort) {
-            try { state.allSongsSort = localStorage.getItem(ALL_SONGS_SORT_KEY) || 'az'; } catch (_) { state.allSongsSort = 'az'; }
-          }
-          const sortMode = state.allSongsSort || 'az';
-          const CHROMATIC_ORDER = ['C', 'C#', 'DB', 'D', 'D#', 'EB', 'E', 'F', 'F#', 'GB', 'G', 'G#', 'AB', 'A', 'A#', 'BB', 'B'];
-          const getKeyRank = (k) => {
-            const m = String(k || '').trim().toUpperCase().match(/^([A-G][#B]?)/);
-            if (!m) return 999;
-            const idx = CHROMATIC_ORDER.indexOf(m[1]);
-            return idx >= 0 ? idx : 999;
-          };
-          const recentListIds = (typeof loadRecentSongIds === 'function') ? loadRecentSongIds() : [];
-          const recentRankMap = new Map(recentListIds.map((id, i) => [String(id), i]));
-          const allSongsFiltered = [...state.songs]
-            .filter(s => !pillSearchQuery || normalizePillSearch(`${s.title || ''} ${s.artist || ''} ${s.key || ''} ${s.style || ''}`).includes(pillSearchQuery))
-            .sort((a, b) => {
-              if (sortMode === 'freq') {
-                const fa = Number(a.playCount || a.views || 0);
-                const fb = Number(b.playCount || b.views || 0);
-                if (fb !== fa) return fb - fa;
-                const ra = recentRankMap.has(String(a.id)) ? recentRankMap.get(String(a.id)) : 99999;
-                const rb = recentRankMap.has(String(b.id)) ? recentRankMap.get(String(b.id)) : 99999;
-                if (ra !== rb) return ra - rb;
-              } else if (sortMode === 'recent') {
-                const ra = recentRankMap.has(String(a.id)) ? recentRankMap.get(String(a.id)) : 99999;
-                const rb = recentRankMap.has(String(b.id)) ? recentRankMap.get(String(b.id)) : 99999;
-                if (ra !== rb) return ra - rb;
-                const ta = Number(a.updatedAt || a.createdAt || 0);
-                const tb = Number(b.updatedAt || b.createdAt || 0);
-                if (tb !== ta) return tb - ta;
-              } else if (sortMode === 'artist') {
-                const cmp = (a.artist || 'ZZZ').localeCompare(b.artist || 'ZZZ', 'pt-BR');
-                if (cmp !== 0) return cmp;
-              } else if (sortMode === 'key') {
-                const ka = getKeyRank(a.key);
-                const kb = getKeyRank(b.key);
-                if (ka !== kb) return ka - kb;
-                const kc = String(a.key || '').localeCompare(String(b.key || ''), 'pt-BR');
-                if (kc !== 0) return kc;
-              } else if (sortMode === 'capo') {
-                const ca = Number(a.capo || 0);
-                const cb = Number(b.capo || 0);
-                if (ca !== cb) return ca - cb;
-              } else if (sortMode === 'za') {
-                return (b.title || '').localeCompare(a.title || '', 'pt-BR');
-              }
-              return (a.title || '').localeCompare(b.title || '', 'pt-BR');
-            });
+          const sortMode = getPillSort('TodasMusicas', 'az');
+          const allSongsFiltered = sortSongsByMode(
+            state.songs.filter(s => !pillSearchQuery || normalizePillSearch(`${s.title || ''} ${s.artist || ''} ${s.key || ''} ${s.style || ''}`).includes(pillSearchQuery)),
+            sortMode
+          );
           const allSongsIdsCsv = allSongsFiltered.map(s => s.id).join(',');
-          const sortOptions = [
-            { id: 'freq', label: 'Mais tocadas' },
-            { id: 'recent', label: 'Recentes' },
-            { id: 'az', label: 'A–Z (Título)' },
-            { id: 'artist', label: 'Artista (A–Z)' },
-            { id: 'key', label: 'Tom (C → B)' },
-            { id: 'capo', label: 'Capotraste' },
-            { id: 'za', label: 'Z–A (Título)' }
-          ];
           html += `
             <section class="section-block home-custom-tab-toolbar-sec">
               <div class="hub-section-header home-pill-toolbar">
                 ${renderPillSearchField('Buscar músicas', 'Buscar músicas')}
                 <div class="hub-header-actions">
-                  <div class="recent-menu-wrap custom-tab-menu-wrap custom-tab-top-menu-wrap">
-                    <button type="button" class="home-pill-kebab-btn" id="btn-all-songs-sort" title="Ordenar músicas" aria-label="Ordenar músicas" aria-haspopup="menu" aria-expanded="false">
-                      <svg class="ico-svg" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/><path d="m21 16-4 4-4-4"/><path d="M17 20V4"/></svg>
-                    </button>
-                    <div class="recent-kebab-menu custom-tab-top-menu view-hidden" id="all-songs-sort-menu" role="menu">
-                      ${sortOptions.map(opt => `
-                        <button type="button" class="recent-kebab-item ${sortMode === opt.id ? 'is-sort-active' : ''}" data-all-songs-sort="${opt.id}" role="menuitemradio" aria-checked="${sortMode === opt.id ? 'true' : 'false'}">
-                          <span>${opt.label}</span>
-                        </button>
-                      `).join('')}
-                    </div>
-                  </div>
+                  ${renderPillSortControl('TodasMusicas', SONG_SORT_OPTIONS, sortMode)}
                   ${allSongsIdsCsv ? `
                     <div class="recent-menu-wrap custom-tab-menu-wrap custom-tab-top-menu-wrap">
                       <button type="button" class="home-pill-kebab-btn" id="btn-custom-tab-kebab" title="Opções de Todas" aria-label="Opções de Todas" aria-haspopup="menu" aria-expanded="false">
@@ -1626,13 +1667,16 @@
             .map(id => state.songs.find(s => s.id === id))
             .filter(s => s && matchesFavoriteSearch(`${s.title || ''} ${s.artist || ''}`));
 
-          const favSongIdsCsvTop = favSongs.map(s => s.id).join(',');
+          const favSortMode = getPillSort('Favoritas', 'az');
+          const favSongsSorted = sortSongsByMode(favSongs, favSortMode);
+          const favSongIdsCsvTop = favSongsSorted.map(s => s.id).join(',');
           html += `
             <section class="section-block home-custom-tab-toolbar-sec">
               <div class="hub-section-header home-pill-toolbar">
                 ${renderPillSearchField('Buscar nas favoritas', 'Buscar nas favoritas')}
                 <div class="hub-header-actions">
-                  ${favSongs.length > 0 ? `
+                  ${renderPillSortControl('Favoritas', SONG_SORT_OPTIONS, favSortMode)}
+                  ${favSongsSorted.length > 0 ? `
                     <div class="recent-menu-wrap custom-tab-menu-wrap custom-tab-top-menu-wrap">
                       <button type="button" class="home-pill-kebab-btn" id="btn-custom-tab-kebab" title="Opções das favoritas" aria-label="Opções das favoritas" aria-haspopup="menu" aria-expanded="false">
                         <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" stroke="none" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
@@ -1812,13 +1856,13 @@
                 </section>`;
             }
 
-            if (favSongs.length > 0) {
+            if (favSongsSorted.length > 0) {
               html += `
                 <section class="home-hub-section home-fav-section" aria-label="Músicas favoritas">
                   <div class="hub-section-header">
                     <h2>Músicas favoritas</h2>
                   </div>
-                  <div class="songs-grid can-cols-2 home-custom-tab-songs ${isPillsGrid2 ? 'pl-cols-2' : ''}">${favSongs.map(s => renderSongCardItem(s)).join('')}</div>
+                  <div class="songs-grid can-cols-2 home-custom-tab-songs ${isPillsGrid2 ? 'pl-cols-2' : ''}">${favSongsSorted.map(s => renderSongCardItem(s)).join('')}</div>
                 </section>`;
             }
           }
@@ -1886,14 +1930,24 @@
             songGroupNames.set(s.id, grpKey);
           }
 
+          const catSortMode = getPillSort(state.activeTab, 'count');
           const groupNames = Object.keys(grouped).sort((a, b) => {
+            if (catSortMode === 'count') {
+              const diff = grouped[b].length - grouped[a].length;
+              if (diff !== 0) return diff;
+              return a.localeCompare(b, 'pt-BR');
+            }
+            if (catSortMode === 'za') {
+              return b.localeCompare(a, 'pt-BR');
+            }
+            if (state.activeTab === 'Tom') {
+              const ka = getChromaticRank(a);
+              const kb = getChromaticRank(b);
+              if (ka !== kb) return ka - kb;
+            }
             if (state.activeTab === 'Afinação') {
               if (a.startsWith('Padrão')) return -1;
               if (b.startsWith('Padrão')) return 1;
-            }
-            if (hp.sortMode !== 'alpha') {
-              const diff = grouped[b].length - grouped[a].length;
-              if (diff !== 0) return diff;
             }
             return a.localeCompare(b, 'pt-BR');
           });
@@ -2022,7 +2076,7 @@
               <section class="section-block home-custom-tab-toolbar-sec">
                 <div class="hub-section-header home-pill-toolbar">
                   ${renderPillSearchField(`Buscar música ou ${getTabLabel(state.activeTab).toLocaleLowerCase('pt-BR')}`, `Filtrar músicas ou ${getTabLabel(state.activeTab).toLocaleLowerCase('pt-BR')} em ${getTabLabel(state.activeTab)}`)}
-                  <div class="hub-header-actions">${renderPillsLayoutToggleBtn()}</div>
+                  <div class="hub-header-actions">${renderPillSortControl(state.activeTab, state.activeTab === 'Tom' ? [{ id: 'count', label: 'Mais músicas' }, { id: 'az', label: 'Tom (C → B)' }, { id: 'za', label: 'Z–A' }] : [{ id: 'count', label: 'Mais músicas' }, { id: 'az', label: 'A–Z' }, { id: 'za', label: 'Z–A' }], getPillSort(state.activeTab, 'count'))}</div>
                 </div>
                 ${searchResultsHtml}
               </section>`;
@@ -2390,25 +2444,29 @@
 
       const btnCustomTabKebab = (contentEl && contentEl.querySelector('#btn-custom-tab-kebab')) || $('btn-custom-tab-kebab');
       const customTabKebabMenu = (contentEl && contentEl.querySelector('#custom-tab-kebab-menu')) || $('custom-tab-kebab-menu');
-      const btnAllSongsSort = contentEl && contentEl.querySelector('#btn-all-songs-sort');
-      const allSongsSortMenu = contentEl && contentEl.querySelector('#all-songs-sort-menu');
-      if (btnAllSongsSort && allSongsSortMenu) {
-        btnAllSongsSort.addEventListener('click', (e) => {
-          e.stopPropagation();
-          if (customTabKebabMenu) customTabKebabMenu.classList.add('view-hidden');
-          const willOpen = allSongsSortMenu.classList.contains('view-hidden');
-          allSongsSortMenu.classList.toggle('view-hidden', !willOpen);
-          btnAllSongsSort.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
-        });
-        allSongsSortMenu.querySelectorAll('[data-all-songs-sort]').forEach(item => {
-          item.addEventListener('click', (e) => {
+      if (contentEl) {
+        contentEl.querySelectorAll('[data-pill-sort-toggle]').forEach(sortBtn => {
+          const pKey = sortBtn.dataset.pillSortToggle;
+          const sortMenu = contentEl.querySelector(`[data-pill-sort-menu="${CSS.escape(pKey)}"]`);
+          if (!sortMenu) return;
+          sortBtn.addEventListener('click', (e) => {
             e.stopPropagation();
-            const nextSort = item.dataset.allSongsSort || 'az';
-            state.allSongsSort = nextSort;
-            try { localStorage.setItem('ciframaster_all_songs_sort', nextSort); } catch (_) {}
-            allSongsSortMenu.classList.add('view-hidden');
-            btnAllSongsSort.setAttribute('aria-expanded', 'false');
-            if (typeof renderHome === 'function') renderHome({ skipEntryAnim: true });
+            if (customTabKebabMenu) customTabKebabMenu.classList.add('view-hidden');
+            const willOpen = sortMenu.classList.contains('view-hidden');
+            sortMenu.classList.toggle('view-hidden', !willOpen);
+            sortBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+          });
+          sortMenu.querySelectorAll('[data-pill-sort-opt]').forEach(item => {
+            item.addEventListener('click', (e) => {
+              e.stopPropagation();
+              const nextSort = item.dataset.pillSortOpt || 'az';
+              if (!state.pillSorts || typeof state.pillSorts !== 'object') state.pillSorts = {};
+              state.pillSorts[pKey] = nextSort;
+              try { localStorage.setItem('ciframaster_pill_sorts_v1', JSON.stringify(state.pillSorts)); } catch (_) {}
+              sortMenu.classList.add('view-hidden');
+              sortBtn.setAttribute('aria-expanded', 'false');
+              if (typeof renderHome === 'function') renderHome({ skipEntryAnim: true });
+            });
           });
         });
       }
