@@ -1130,7 +1130,9 @@
               <div class="hub-section-header home-pill-toolbar">
                 ${renderPillSearchField('Buscar setlist ou música', 'Buscar setlist ou música')}
                 <div class="hub-header-actions">
-                  ${renderPillsLayoutToggleBtn('id="btn-hub-pl-layout-toggle"')}
+                  <button type="button" class="home-pill-add-pl-btn" id="btn-hub-new-playlist" title="Novo setlist" aria-label="Novo setlist">
+                    <svg class="ico-svg" viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+                  </button>
                 </div>
               </div>
             ` : ''}
@@ -1235,21 +1237,6 @@
             </div>
             `}
           </section>
-          ${showAllPlaylistsTab ? `
-            <div class="home-custom-tab-empty-actions">
-              <div class="recent-menu-wrap custom-tab-menu-wrap custom-tab-fab-menu-wrap">
-                <button type="button" class="home-custom-tab-fab-add" id="btn-custom-tab-kebab" title="Opções de setlists" aria-label="Opções de setlists" aria-haspopup="menu" aria-expanded="false">
-                  <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" stroke="none" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
-                </button>
-                <div class="recent-kebab-menu custom-tab-fab-menu view-hidden" id="custom-tab-kebab-menu" role="menu">
-                  <button type="button" class="recent-kebab-item" id="btn-hub-new-playlist" role="menuitem">
-                    <svg class="ico-svg ico-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
-                    <span>Novo setlist</span>
-                  </button>
-                </div>
-              </div>
-            </div>
-          ` : ''}
         `;
       }
 

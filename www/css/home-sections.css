@@ -7649,6 +7649,21 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
 #home-view:not(.is-stage-home) #home-content .home-pill-toolbar .hub-header-actions:not(:has(*)) {
   display: none !important;
 }
+#home-view:not(.is-stage-home) #home-content .home-pill-toolbar .home-pill-add-pl-btn {
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  border-radius: 10px;
+  background: var(--bg-card);
+  color: var(--text);
+  border: 0;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+}
 
 @media (max-width: 360px) {
   #home-view:not(.is-stage-home) #home-content .home-pill-toolbar {
