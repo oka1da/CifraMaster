@@ -118,14 +118,18 @@
           const artFallback = (typeof _lookupCachedArtistCoverUrl === 'function' ? _lookupCachedArtistCoverUrl(list[i] && list[i].artist) : '');
           if (artFallback) pushCoverUrl(artFallback);
         }
+        const filledSlots = Math.min(3, list.length);
         let avasHtml = '';
-        if (uniqueCovers.length > 0) {
-          const showCount = Math.min(3, uniqueCovers.length);
-          for (let i = 0; i < showCount; i++) {
-            avasHtml += `<span class="hub-pl-g2-ava"><img src="${escapeHtml(uniqueCovers[i])}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="window._cmOnG2CoverError&&window._cmOnG2CoverError(this)"></span>`;
+        for (let i = 0; i < 3; i++) {
+          if (i < filledSlots) {
+            if (uniqueCovers[i]) {
+              avasHtml += `<span class="hub-pl-g2-ava"><img src="${escapeHtml(uniqueCovers[i])}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="window._cmOnG2CoverError&&window._cmOnG2CoverError(this)"></span>`;
+            } else {
+              avasHtml += `<span class="hub-pl-g2-ava is-fallback" aria-hidden="true">${noteSvg}</span>`;
+            }
+          } else {
+            avasHtml += `<span class="hub-pl-g2-ava is-ghost" aria-hidden="true"></span>`;
           }
-        } else {
-          avasHtml = `<span class="hub-pl-g2-ava is-fallback">${noteSvg}</span>`;
         }
         const canRotate = uniqueCovers.length > 3;
         const rotAttr = canRotate

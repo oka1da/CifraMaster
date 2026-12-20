@@ -6763,6 +6763,21 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   margin-left: -10px;
 }
 
+.hub-pl-g2-ava.is-fallback {
+  background: color-mix(in srgb, var(--bg-card) 88%, var(--text) 12%);
+}
+
+.hub-pl-g2-ava.is-ghost {
+  background: color-mix(in srgb, var(--bg-card) 97%, #ffffff 3%);
+  border: 1px dashed rgba(255, 255, 255, 0.18);
+  pointer-events: none;
+}
+
+:root[data-theme="light"] .hub-pl-g2-ava.is-ghost {
+  background: color-mix(in srgb, var(--bg-card) 96%, #000000 4%);
+  border: 1px dashed rgba(0, 0, 0, 0.18);
+}
+
 .hub-pl-g2-ava:nth-child(2) {
   transition-delay: 45ms;
 }
