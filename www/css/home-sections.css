@@ -8640,25 +8640,26 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   flex-shrink: 0;
 }
 
-/* Botão flutuante de 3 pontinhos na pílula personalizada: branco com 3 pontinhos pretos e menor */
-.home-custom-tab-empty-actions .home-custom-tab-fab-add {
+/* Botão flutuante de 3 pontinhos na pílula personalizada: sempre branco com 3 pontinhos pretos (independente do tema) */
+#home-view .home-custom-tab-empty-actions .home-custom-tab-fab-add,
+.home-custom-tab-empty-actions .home-custom-tab-fab-add,
+:root[data-theme="light"] #home-view .home-custom-tab-empty-actions .home-custom-tab-fab-add,
+:root[data-theme="light"] .home-custom-tab-empty-actions .home-custom-tab-fab-add {
   width: 44px !important;
   height: 44px !important;
   min-width: 44px !important;
   min-height: 44px !important;
-  background: #EDEDEF !important;
-  color: #0E0E10 !important;
+  background: #FFFFFF !important;
+  background-color: #FFFFFF !important;
+  color: #000000 !important;
   border: 0 !important;
 }
-:root[data-theme="light"] .home-custom-tab-empty-actions .home-custom-tab-fab-add {
-  background: #E2E2E8 !important;
-  color: #0E0E10 !important;
-}
+#home-view .home-custom-tab-empty-actions .home-custom-tab-fab-add svg,
 .home-custom-tab-empty-actions .home-custom-tab-fab-add svg {
   width: 20px !important;
   height: 20px !important;
-  color: #0E0E10 !important;
-  fill: #0E0E10 !important;
+  color: #000000 !important;
+  fill: #000000 !important;
 }
 
 /* Menu do botão flutuante de 3 pontinhos na pílula personalizada abrindo para cima */
