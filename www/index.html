@@ -21,85 +21,70 @@
         var mode = localStorage.getItem('ciframaster_theme') === 'light' ? 'light' : 'dark';
         var docEl = document.documentElement;
         docEl.setAttribute('data-theme', mode);
-        var metaBg = '#121212';
-        if (mode === 'light') {
-          var lightBgs = {
-            papel: ['#f6f4ef', '#ffffff'],
-            nevoa: ['#eef1f5', '#ffffff'],
-            sepia: ['#efe6d5', '#f8f2e6']
-          };
-          var rawLV = localStorage.getItem('ciframaster_theme_light_variant') || 'papel';
-          var lVar = lightBgs[rawLV] ? rawLV : 'papel';
-          var lPair = lightBgs[lVar];
-          docEl.setAttribute('data-theme-variant', lVar);
-          docEl.style.setProperty('--bg', lPair[0]);
-          docEl.style.setProperty('--home-oled-bg', lPair[0]);
-          docEl.style.setProperty('--bg-card', '#FFFFFF');
-          docEl.style.setProperty('--home-oled-card', '#FFFFFF');
-          docEl.style.setProperty('--bg-elev', '#EEF0F4');
-          docEl.style.setProperty('--home-oled-elev', '#EEF0F4');
-          metaBg = lPair[0];
-        } else {
-          var darkPal = {
-            grafite: { h: 0, s: 0 }
-          };
-          var bgId = localStorage.getItem('ciframaster_dark_bg_id') || 'grafite';
-          if (!darkPal[bgId]) bgId = 'grafite';
-          var surfId = localStorage.getItem('ciframaster_dark_surf_id') || 'grafite';
-          if (!darkPal[surfId]) surfId = 'grafite';
-          var bgL = Number(localStorage.getItem('ciframaster_dark_bg_l'));
-          if (!Number.isFinite(bgL) || localStorage.getItem('ciframaster_dark_bg_l') === null) bgL = 7;
-          bgL = Math.max(0, Math.min(18, Math.round(bgL)));
-          var surfL = Number(localStorage.getItem('ciframaster_dark_surf_l'));
-          if (!Number.isFinite(surfL) || localStorage.getItem('ciframaster_dark_surf_l') === null) surfL = 13;
-          surfL = Math.max(9, Math.min(24, Math.round(surfL)));
-          if (surfL < bgL + 5) surfL = Math.min(24, bgL + 5);
-          var bgCol = (bgL === 0) ? '#000000' : ((bgL === 7) ? '#121212' : ('hsl(0 0% ' + bgL + '%)'));
-          var surfCol = (surfId === 'grafite' && surfL === 13) ? '#212121' : ('hsl(' + darkPal[surfId].h + ' ' + darkPal[surfId].s + '% ' + surfL + '%)');
-          var pressCol = (surfId === 'grafite' && surfL === 13) ? '#2B2B2B' : ('hsl(' + darkPal[surfId].h + ' ' + darkPal[surfId].s + '% ' + Math.min(30, surfL + 4) + '%)');
-          docEl.style.setProperty('--background-color', bgCol);
-          docEl.style.setProperty('--surface-color', surfCol);
-          docEl.style.setProperty('--surface-pressed', pressCol);
-          docEl.style.setProperty('--bg', bgCol);
-          docEl.style.setProperty('--home-oled-bg', bgCol);
-          docEl.style.setProperty('--bg-card', surfCol);
-          docEl.style.setProperty('--home-oled-card', surfCol);
-          docEl.style.setProperty('--bg-elev', surfCol);
-          docEl.style.setProperty('--home-oled-elev', surfCol);
-          metaBg = bgCol;
-        }
+        docEl.setAttribute('data-theme-variant', mode === 'light' ? 'tema4' : 'tema3');
 
-        var accH = Number(localStorage.getItem('ciframaster_accent_h'));
-        var accS = Number(localStorage.getItem('ciframaster_accent_s'));
-        var accL = Number(localStorage.getItem('ciframaster_accent_l'));
-        if (!Number.isFinite(accH) || !Number.isFinite(accS) || !Number.isFinite(accL) || localStorage.getItem('ciframaster_accent_h') === null) {
-          accH = 163; accS = 66; accL = 50;
-        }
-        var rawColor = 'hsl(' + Math.round(accH) + ' ' + Math.round(accS) + '% ' + Math.round(accL) + '%)';
-        var intensity = Number(localStorage.getItem('ciframaster_accent_intensity'));
-        if (!Number.isFinite(intensity) || localStorage.getItem('ciframaster_accent_intensity') === null) intensity = 25;
-        intensity = Math.max(0, Math.min(100, Math.round(intensity)));
-        var fgIntensity = Number(localStorage.getItem('ciframaster_accent_fg_intensity'));
-        if (!Number.isFinite(fgIntensity) || localStorage.getItem('ciframaster_accent_fg_intensity') === null) fgIntensity = 100;
-        fgIntensity = Math.max(0, Math.min(100, Math.round(fgIntensity)));
-        var sScaled = Math.round(accS * (0.15 + 0.85 * (fgIntensity / 100)));
-        var scaledColor = 'hsl(' + Math.round(accH) + ' ' + sScaled + '% ' + Math.round(accL) + '%)';
-        var p = +(4 + intensity * 0.26).toFixed(2);
-        var fgColor = mode === 'light' ? 'color-mix(in srgb, ' + scaledColor + ' 55%, #000)' : scaledColor;
-        var fillColor = 'color-mix(in srgb, ' + rawColor + ' ' + p + '%, transparent)';
-        var borderColor = 'color-mix(in srgb, ' + fgColor + ' 42%, transparent)';
-        var contrastFg = (mode === 'light' || accL < 56) ? '#ffffff' : '#09090b';
-        docEl.style.setProperty('--accent-raw', rawColor);
-        docEl.style.setProperty('--accent', fgColor);
-        docEl.style.setProperty('--accent-hover', fgColor);
-        docEl.style.setProperty('--accent-fill', fillColor);
-        docEl.style.setProperty('--accent-soft', fillColor);
-        docEl.style.setProperty('--accent-glow', fillColor);
-        docEl.style.setProperty('--accent-border', borderColor);
-        docEl.style.setProperty('--accent-fg', contrastFg);
+        var def = mode === 'light'
+          ? { bgL: 92, cardL: 100, actionL: 7, dockL: 100, mutedL: 39 }
+          : { bgL: 3,  cardL: 11,  actionL: 22, dockL: 7,  mutedL: 62 };
+        var rng = mode === 'light'
+          ? { bgL: [84, 96], cardL: [95, 100], actionL: [0, 36], dockL: [90, 100], mutedL: [24, 54] }
+          : { bgL: [0, 10],  cardL: [6, 22],   actionL: [14, 100], dockL: [0, 18], mutedL: [44, 82] };
+        var raw = localStorage.getItem(mode === 'light' ? 'ciframaster_theme_ft_light' : 'ciframaster_theme_ft_dark');
+        var saved = raw ? JSON.parse(raw) : {};
+        var pick = function (k) {
+          var v = Number(saved && saved[k]);
+          if (!Number.isFinite(v)) v = def[k];
+          return +Math.max(rng[k][0], Math.min(rng[k][1], v)).toFixed(1);
+        };
+        var mono = function (l, ex) {
+          if (ex && Object.prototype.hasOwnProperty.call(ex, l)) return ex[l];
+          if (l <= 0.1) return '#000000';
+          if (l >= 99.9) return '#FFFFFF';
+          var sat = (l <= 8 || l >= 96) ? 4 : 6;
+          return 'hsl(240 ' + sat + '% ' + l + '%)';
+        };
+        var bgL = pick('bgL'), cardL = pick('cardL'), actionL = pick('actionL'), dockL = pick('dockL'), mutedL = pick('mutedL');
+        var isLight = mode === 'light';
+        var bgCol = isLight ? mono(bgL, { 92: '#E8E8ED' }) : mono(bgL, { 3: '#080809' });
+        var cardCol = isLight ? mono(cardL, { 100: '#FFFFFF' }) : mono(cardL, { 11: '#1B1B1F' });
+        var pressCol = isLight ? mono(Math.max(82, cardL - 6)) : mono(Math.min(34, cardL + 4.5));
+        var dockCol = isLight ? mono(dockL, { 100: '#FFFFFF' }) : mono(dockL, { 7: '#111114' });
+        var actionCol = isLight ? mono(actionL, { 7: '#111111' }) : mono(actionL, { 22: '#34343A' });
+        var actionFg = actionL >= 58 ? '#09090B' : '#FFFFFF';
+        var mutedCol = isLight ? mono(mutedL, { 39: '#5E5E66' }) : mono(mutedL, { 62: '#9A9AA2' });
+        var accentCol = isLight ? '#111111' : '#FFFFFF';
+        var accentFg = isLight ? '#FFFFFF' : '#09090B';
+        var softCol = isLight ? 'rgba(17, 17, 17, 0.10)' : 'rgba(255, 255, 255, 0.12)';
+        var borderCol = isLight ? 'rgba(15, 23, 42, 0.10)' : 'rgba(255, 255, 255, 0.09)';
+        var dividerCol = isLight ? 'rgba(15, 23, 42, 0.08)' : 'rgba(255, 255, 255, 0.08)';
+
+        docEl.style.setProperty('--background-color', bgCol);
+        docEl.style.setProperty('--surface-color', cardCol);
+        docEl.style.setProperty('--surface-pressed', pressCol);
+        docEl.style.setProperty('--dock-bg', dockCol);
+        docEl.style.setProperty('--action-bg', actionCol);
+        docEl.style.setProperty('--action-fg', actionFg);
+        docEl.style.setProperty('--bg', bgCol);
+        docEl.style.setProperty('--home-oled-bg', bgCol);
+        docEl.style.setProperty('--bg-card', cardCol);
+        docEl.style.setProperty('--home-oled-card', cardCol);
+        docEl.style.setProperty('--bg-elev', cardCol);
+        docEl.style.setProperty('--home-oled-elev', cardCol);
+        docEl.style.setProperty('--text', isLight ? '#09090B' : '#FFFFFF');
+        docEl.style.setProperty('--text-muted', mutedCol);
+        docEl.style.setProperty('--border', borderCol);
+        docEl.style.setProperty('--divider', dividerCol);
+        docEl.style.setProperty('--accent-raw', accentCol);
+        docEl.style.setProperty('--accent', accentCol);
+        docEl.style.setProperty('--accent-hover', isLight ? '#000000' : '#E4E4E7');
+        docEl.style.setProperty('--accent-fg', accentFg);
+        docEl.style.setProperty('--accent-fill', actionCol);
+        docEl.style.setProperty('--accent-soft', softCol);
+        docEl.style.setProperty('--accent-glow', softCol);
+        docEl.style.setProperty('--accent-border', isLight ? 'rgba(17, 17, 17, 0.22)' : 'rgba(255, 255, 255, 0.22)');
 
         var meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.setAttribute('content', metaBg);
+        if (meta) meta.setAttribute('content', bgCol);
       } catch (e) {}
     })();
   </script>
@@ -2758,147 +2743,122 @@
       </div>
 
       <div id="cfg-view-theme" class="cfg-subview-stack view-hidden">
-        <!-- Prévia em tempo real do tema -->
-        <div class="cfg-theme-live-preview" id="cfg-theme-live-preview" aria-label="Prévia do tema">
-          <div class="cfg-tp-topbar">
-            <span class="cfg-tp-brand">CifraMaster</span>
-            <span class="cfg-tp-novo">+ Novo</span>
-          </div>
-          <div class="cfg-tp-cards">
-            <div class="cfg-tp-card">
-              <div class="cfg-tp-title">Sertanejo</div>
-              <div class="cfg-tp-sub">8 músicas • 35 min</div>
-              <div class="cfg-tp-card-foot">
-                <div class="cfg-tp-covers"><span></span><span></span><span></span></div>
-                <span class="cfg-tp-play" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M5.5 5.8c0-1.15 1.25-1.86 2.24-1.28l10.2 6.2c.98.59.98 1.97 0 2.56l-10.2 6.2c-.99.58-2.24-.13-2.24-1.28V5.8z"/></svg>
-                </span>
+        <!-- Prévia fixa no topo (não rola junto com as opções abaixo) -->
+        <div class="cfg-theme-preview-fixed">
+          <div class="cfg-theme-live-preview" id="cfg-theme-live-preview" aria-label="Prévia do tema">
+            <div class="cfg-tp-topbar">
+              <span class="cfg-tp-brand">CifraMaster</span>
+              <span class="cfg-tp-novo">+ Novo</span>
+            </div>
+            <div class="cfg-tp-cards">
+              <div class="cfg-tp-card">
+                <div class="cfg-tp-title">Sertanejo</div>
+                <div class="cfg-tp-sub">8 músicas • 35 min</div>
+                <div class="cfg-tp-card-foot">
+                  <div class="cfg-tp-covers"><span></span><span></span><span></span></div>
+                  <span class="cfg-tp-play" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><path d="M5.5 5.8c0-1.15 1.25-1.86 2.24-1.28l10.2 6.2c.98.59.98 1.97 0 2.56l-10.2 6.2c-.99.58-2.24-.13-2.24-1.28V5.8z"/></svg>
+                  </span>
+                </div>
+              </div>
+              <div class="cfg-tp-card">
+                <div class="cfg-tp-title">Rock nacional</div>
+                <div class="cfg-tp-sub">1 música • 3 min</div>
+                <div class="cfg-tp-card-foot">
+                  <div class="cfg-tp-covers"><span></span></div>
+                  <span class="cfg-tp-play" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><path d="M5.5 5.8c0-1.15 1.25-1.86 2.24-1.28l10.2 6.2c.98.59.98 1.97 0 2.56l-10.2 6.2c-.99.58-2.24-.13-2.24-1.28V5.8z"/></svg>
+                  </span>
+                </div>
               </div>
             </div>
-            <div class="cfg-tp-card">
-              <div class="cfg-tp-title">Rock nacional</div>
-              <div class="cfg-tp-sub">1 música • 3 min</div>
-              <div class="cfg-tp-card-foot">
-                <div class="cfg-tp-covers"><span></span></div>
-                <span class="cfg-tp-play" aria-hidden="true">
-                  <svg viewBox="0 0 24 24" width="13" height="13" fill="currentColor"><path d="M5.5 5.8c0-1.15 1.25-1.86 2.24-1.28l10.2 6.2c.98.59.98 1.97 0 2.56l-10.2 6.2c-.99.58-2.24-.13-2.24-1.28V5.8z"/></svg>
-                </span>
+            <div class="cfg-tp-recent-row">
+              <div class="cfg-tp-recent-info">
+                <span class="cfg-tp-recent-title">Sertanejo</span>
+                <span class="cfg-tp-recent-sub">8 músicas • 35 min</span>
               </div>
+              <span class="cfg-tp-continue">
+                <svg viewBox="0 0 24 24" width="9" height="9" fill="currentColor" aria-hidden="true"><polygon points="7 5 19 12 7 19 7 5"/></svg>
+                <span>Continuar</span>
+              </span>
             </div>
-          </div>
-          <div class="cfg-tp-recent-row">
-            <div class="cfg-tp-recent-info">
-              <span class="cfg-tp-recent-title">Sertanejo</span>
-              <span class="cfg-tp-recent-sub">8 músicas • 35 min</span>
-            </div>
-            <span class="cfg-tp-continue">
-              <svg viewBox="0 0 24 24" width="10" height="10" fill="currentColor" aria-hidden="true"><polygon points="7 5 19 12 7 19 7 5"/></svg>
-              <span>Continuar</span>
-            </span>
-          </div>
-          <div class="cfg-tp-dock" aria-hidden="true">
-            <span class="is-active">Início</span>
-            <span>Buscar</span>
-            <span>Afinador</span>
-            <span>Metrônomo</span>
-          </div>
-        </div>
-
-        <!-- Modo (Escuro / Claro) + Tema ativo exclusivo de cada modo -->
-        <div class="cfg-group">
-          <div class="cfg-row cfg-theme-block">
-            <div class="cfg-bg-head">
-              <div class="cfg-row-title">Modo e tema</div>
-              <div class="cfg-mode-seg" id="cfg-theme-mode-seg" role="group" aria-label="Modo de tema">
-                <button type="button" class="cfg-mode-btn" data-theme-mode="dark">Escuro</button>
-                <button type="button" class="cfg-mode-btn" data-theme-mode="light">Claro</button>
-              </div>
-            </div>
-
-            <!-- Tema 3 (exibido somente no modo escuro) -->
-            <div class="cfg-theme-active-card" id="cfg-theme-active-dark" data-mode-only="dark">
-              <div class="cfg-theme-active-info">
-                <div class="cfg-theme-active-name">3 Camadas de Cinza</div>
-                <div class="cfg-theme-active-sub">Monocromático sem bordas · Alto contraste por níveis</div>
-              </div>
-              <div class="cfg-theme-swatches" aria-hidden="true">
-                <span class="cfg-theme-swatch" id="cfg-sw-dark-bg" title="Fundo"></span>
-                <span class="cfg-theme-swatch" id="cfg-sw-dark-card" title="Cards"></span>
-                <span class="cfg-theme-swatch" id="cfg-sw-dark-action" title="Botões"></span>
-                <span class="cfg-theme-swatch" id="cfg-sw-dark-dock" title="Dock"></span>
-              </div>
-            </div>
-
-            <!-- Tema 4 (exibido somente quando o usuário está no modo claro) -->
-            <div class="cfg-theme-active-card view-hidden" id="cfg-theme-active-light" data-mode-only="light">
-              <div class="cfg-theme-active-info">
-                <div class="cfg-theme-active-name">Claro Monocromático</div>
-                <div class="cfg-theme-active-sub">Sem bordas · Fundo cinza suave, cards brancos e ações pretas</div>
-              </div>
-              <div class="cfg-theme-swatches" aria-hidden="true">
-                <span class="cfg-theme-swatch" id="cfg-sw-light-bg" title="Fundo"></span>
-                <span class="cfg-theme-swatch" id="cfg-sw-light-card" title="Cards"></span>
-                <span class="cfg-theme-swatch" id="cfg-sw-light-action" title="Botões"></span>
-                <span class="cfg-theme-swatch" id="cfg-sw-light-dock" title="Dock"></span>
-              </div>
+            <div class="cfg-tp-dock" aria-hidden="true">
+              <span class="is-active">Início</span>
+              <span>Buscar</span>
+              <span>Afinador</span>
+              <span>Metrônomo</span>
             </div>
           </div>
         </div>
 
-        <!-- Ajuste fino entre cores (salvo separadamente para Escuro e Claro) -->
-        <div class="cfg-group">
-          <div class="cfg-row cfg-theme-block">
-            <div class="cfg-row-text">
-              <div class="cfg-row-title">Ajuste fino entre cores</div>
-              <div class="cfg-row-sub" id="cfg-ft-subtitle">Calibre o contraste entre fundo, cards e botões</div>
+        <!-- Área rolável independente para presets e ajuste fino -->
+        <div class="cfg-theme-scroll-body" id="cfg-theme-scroll-body">
+          <!-- 5 presets em bolinhas pequenas (Padrão + 4 estilos equilibrados por modo) -->
+          <div class="cfg-group">
+            <div class="cfg-row cfg-theme-block cfg-presets-block">
+              <div class="cfg-bg-head">
+                <div class="cfg-row-title">Estilos</div>
+                <span class="cfg-preset-active-badge" id="cfg-theme-preset-active-name">Padrão</span>
+              </div>
+              <div class="cfg-preset-dots-grid" id="cfg-theme-presets-dots" role="radiogroup" aria-label="Estilos predefinidos do tema"></div>
             </div>
+          </div>
 
-            <div class="cfg-ft-list">
-              <div class="cfg-ft-item">
-                <div class="cfg-ft-head">
-                  <label for="cfg-ft-bg">Fundo da tela</label>
-                  <span class="cfg-ft-chip"><span class="cfg-ft-dot" id="cfg-ft-bg-dot"></span><span id="cfg-ft-bg-val">3%</span></span>
-                </div>
-                <input type="range" id="cfg-ft-bg" class="cfg-ft-range" min="0" max="10" step="0.5" value="3" aria-label="Fundo da tela" />
+          <!-- Ajuste fino entre cores (salvo separadamente para Escuro e Claro) -->
+          <div class="cfg-group">
+            <div class="cfg-row cfg-theme-block">
+              <div class="cfg-row-text">
+                <div class="cfg-row-title">Ajuste fino entre cores</div>
+                <div class="cfg-row-sub" id="cfg-ft-subtitle">Calibre o contraste entre fundo, cards e botões</div>
               </div>
 
-              <div class="cfg-ft-item">
-                <div class="cfg-ft-head">
-                  <label for="cfg-ft-card">Cards e menus</label>
-                  <span class="cfg-ft-chip"><span class="cfg-ft-dot" id="cfg-ft-card-dot"></span><span id="cfg-ft-card-val">11%</span></span>
+              <div class="cfg-ft-list">
+                <div class="cfg-ft-item">
+                  <div class="cfg-ft-head">
+                    <label for="cfg-ft-bg">Fundo da tela</label>
+                    <span class="cfg-ft-chip"><span class="cfg-ft-dot" id="cfg-ft-bg-dot"></span><span id="cfg-ft-bg-val">3%</span></span>
+                  </div>
+                  <input type="range" id="cfg-ft-bg" class="cfg-ft-range" min="0" max="10" step="0.5" value="3" aria-label="Fundo da tela" />
                 </div>
-                <input type="range" id="cfg-ft-card" class="cfg-ft-range" min="6" max="22" step="0.5" value="11" aria-label="Cards e menus" />
-              </div>
 
-              <div class="cfg-ft-item">
-                <div class="cfg-ft-head">
-                  <label for="cfg-ft-action">Botões (Play e Continuar)</label>
-                  <span class="cfg-ft-chip"><span class="cfg-ft-dot" id="cfg-ft-action-dot"></span><span id="cfg-ft-action-val">22%</span></span>
+                <div class="cfg-ft-item">
+                  <div class="cfg-ft-head">
+                    <label for="cfg-ft-card">Cards e menus</label>
+                    <span class="cfg-ft-chip"><span class="cfg-ft-dot" id="cfg-ft-card-dot"></span><span id="cfg-ft-card-val">11%</span></span>
+                  </div>
+                  <input type="range" id="cfg-ft-card" class="cfg-ft-range" min="6" max="22" step="0.5" value="11" aria-label="Cards e menus" />
                 </div>
-                <input type="range" id="cfg-ft-action" class="cfg-ft-range" min="14" max="100" step="1" value="22" aria-label="Botões Play e Continuar" />
-              </div>
 
-              <div class="cfg-ft-item">
-                <div class="cfg-ft-head">
-                  <label for="cfg-ft-dock">Barra inferior (Dock)</label>
-                  <span class="cfg-ft-chip"><span class="cfg-ft-dot" id="cfg-ft-dock-dot"></span><span id="cfg-ft-dock-val">7%</span></span>
+                <div class="cfg-ft-item">
+                  <div class="cfg-ft-head">
+                    <label for="cfg-ft-action">Botões (Play e Continuar)</label>
+                    <span class="cfg-ft-chip"><span class="cfg-ft-dot" id="cfg-ft-action-dot"></span><span id="cfg-ft-action-val">22%</span></span>
+                  </div>
+                  <input type="range" id="cfg-ft-action" class="cfg-ft-range" min="14" max="100" step="1" value="22" aria-label="Botões Play e Continuar" />
                 </div>
-                <input type="range" id="cfg-ft-dock" class="cfg-ft-range" min="0" max="18" step="0.5" value="7" aria-label="Barra inferior Dock" />
-              </div>
 
-              <div class="cfg-ft-item">
-                <div class="cfg-ft-head">
-                  <label for="cfg-ft-muted">Textos secundários</label>
-                  <span class="cfg-ft-chip"><span class="cfg-ft-dot" id="cfg-ft-muted-dot"></span><span id="cfg-ft-muted-val">62%</span></span>
+                <div class="cfg-ft-item">
+                  <div class="cfg-ft-head">
+                    <label for="cfg-ft-dock">Barra inferior (Dock)</label>
+                    <span class="cfg-ft-chip"><span class="cfg-ft-dot" id="cfg-ft-dock-dot"></span><span id="cfg-ft-dock-val">7%</span></span>
+                  </div>
+                  <input type="range" id="cfg-ft-dock" class="cfg-ft-range" min="0" max="18" step="0.5" value="7" aria-label="Barra inferior Dock" />
                 </div>
-                <input type="range" id="cfg-ft-muted" class="cfg-ft-range" min="44" max="82" step="1" value="62" aria-label="Textos secundários" />
+
+                <div class="cfg-ft-item">
+                  <div class="cfg-ft-head">
+                    <label for="cfg-ft-muted">Textos secundários</label>
+                    <span class="cfg-ft-chip"><span class="cfg-ft-dot" id="cfg-ft-muted-dot"></span><span id="cfg-ft-muted-val">62%</span></span>
+                  </div>
+                  <input type="range" id="cfg-ft-muted" class="cfg-ft-range" min="44" max="82" step="1" value="62" aria-label="Textos secundários" />
+                </div>
               </div>
             </div>
           </div>
-        </div>
 
-        <div class="cfg-reset-row">
-          <button type="button" class="btn-sm btn-ghost" id="btn-cfg-theme-reset">Restaurar padrão do tema</button>
+          <div class="cfg-reset-row">
+            <button type="button" class="btn-sm btn-ghost" id="btn-cfg-theme-reset">Restaurar padrão</button>
+          </div>
         </div>
       </div>
 
