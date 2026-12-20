@@ -96,14 +96,14 @@
       const renderSongsG2CoversHtml = (songsArr, plArtsFallback) => {
         const list = Array.isArray(songsArr) ? songsArr : [];
         const arts = Array.isArray(plArtsFallback) ? plArtsFallback : [];
-        const maxShow = Math.min(3, list.length);
-        if (maxShow === 0) return '';
+        if (list.length === 0 && arts.length === 0) return '';
         const noteSvg = `<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`;
         const seenArtUrls = new Set();
         const uniqueCovers = [];
         const pushCoverUrl = (u) => {
           const url = typeof u === 'string' ? u.trim() : '';
-          if (!url || seenArtUrls.has(url) || url.startsWith('data:image/svg+xml')) return;
+          if (!url || seenArtUrls.has(url)) return;
+          if (typeof _isValidArtUrl === 'function' ? !_isValidArtUrl(url) : url.startsWith('data:image/svg+xml')) return;
           seenArtUrls.add(url);
           uniqueCovers.push(url);
         };
@@ -114,20 +114,24 @@
         for (let i = 0; i < arts.length; i++) {
           if (arts[i] && arts[i].url) pushCoverUrl(arts[i].url);
         }
-        let avasHtml = '';
-        for (let i = 0; i < maxShow; i++) {
-          const artUrl = uniqueCovers[i] || '';
-          avasHtml += artUrl
-            ? `<span class="hub-pl-g2-ava"><img src="${escapeHtml(artUrl)}" alt="" loading="lazy" decoding="async" onerror="window._cmOnG2CoverError&&window._cmOnG2CoverError(this)"></span>`
-            : `<span class="hub-pl-g2-ava is-fallback">${noteSvg}</span>`;
+        for (let i = 0; i < list.length && uniqueCovers.length < 3; i++) {
+          const artFallback = (typeof _lookupCachedArtistCoverUrl === 'function' ? _lookupCachedArtistCoverUrl(list[i] && list[i].artist) : '');
+          if (artFallback) pushCoverUrl(artFallback);
         }
-        const extraCnt = list.length - 3;
-        const moreHtml = extraCnt > 0 ? `<span class="hub-pl-g2-more">+${extraCnt}</span>` : '';
-        const canRotate = maxShow === 3 && uniqueCovers.length > 3;
+        let avasHtml = '';
+        if (uniqueCovers.length > 0) {
+          const showCount = Math.min(3, uniqueCovers.length);
+          for (let i = 0; i < showCount; i++) {
+            avasHtml += `<span class="hub-pl-g2-ava"><img src="${escapeHtml(uniqueCovers[i])}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="window._cmOnG2CoverError&&window._cmOnG2CoverError(this)"></span>`;
+          }
+        } else {
+          avasHtml = `<span class="hub-pl-g2-ava is-fallback">${noteSvg}</span>`;
+        }
+        const canRotate = uniqueCovers.length > 3;
         const rotAttr = canRotate
           ? ` data-g2-covers="${escapeHtml(JSON.stringify(uniqueCovers))}" data-g2-offset="0"`
           : '';
-        return `<div class="hub-pl-g2-covers" aria-hidden="true"${rotAttr}>${avasHtml}${moreHtml}</div>`;
+        return `<div class="hub-pl-g2-covers" aria-hidden="true"${rotAttr}>${avasHtml}</div>`;
       };
       const renderGroupListCoverHtml = (songsArr, groupKey) => {
         const list = Array.isArray(songsArr) ? songsArr : [];
@@ -1420,6 +1424,7 @@
                           ? (typeof renderSetlistArtThumbHtml === 'function' ? renderSetlistArtThumbHtml(pl, plLayoutC === 'list' ? listFallbackC : decoCSvg) : decoCSvg)
                           : (plLayoutC === 'grid' ? decoCSvg : '')
                         }
+                        ${renderHubPlG2CoversHtml(pl)}
                         ${isActivePl ? `
                           <div class="hub-pl-resume-group" role="group">
                             <button type="button" class="hub-pl-pill-icon hub-pl-resume-btn" data-mini-resume-pl="${escapeHtml(pl.id)}" title="Continuar setlist">
@@ -1564,6 +1569,7 @@
                         ? (typeof renderSetlistArtThumbHtml === 'function' ? renderSetlistArtThumbHtml(pl, plLayoutFav === 'list' ? listFallbackFav : decoFavSvg) : decoFavSvg)
                         : (plLayoutFav === 'grid' ? decoFavSvg : '')
                       }
+                      ${renderHubPlG2CoversHtml(pl)}
                       ${isActivePl ? `
                         <div class="hub-pl-resume-group" role="group">
                           <button type="button" class="hub-pl-pill-icon hub-pl-resume-btn" data-mini-resume-pl="${escapeHtml(pl.id)}" title="Continuar setlist">
@@ -4356,7 +4362,7 @@
 
       const name = String(pl.name || '').trim();
       const songsSig = songList.map(x => `${_normArtStr(x.title)}:${_normArtStr(x.artist)}`).join(',');
-      const sig = `v2:${songsSig}|${_normArtStr(topStyle)}|${_normArtStr(name)}`;
+      const sig = `v3:${songsSig}|${_normArtStr(topStyle)}|${_normArtStr(name)}`;
       return { songs: songList, artists: topArtists, style: topStyle, name, sig };
     }
 
@@ -4371,55 +4377,55 @@
     async function _fetchSetlistArtClientFallback(meta) {
       const out = [];
       const seen = new Set();
+      const cacheMap = typeof _loadSongArtCacheMap === 'function' ? _loadSongArtCacheMap() : {};
+      let cacheDirty = false;
 
       if (Array.isArray(meta.songs) && meta.songs.length > 0) {
         await Promise.all(meta.songs.slice(0, 8).map(async (sg) => {
           try {
-            const term = sg.artist ? `${sg.artist} ${sg.title}` : sg.title;
-            const resp = await fetch(
-              `https://itunes.apple.com/search?term=${encodeURIComponent(term)}&entity=song&country=BR&limit=1`
-            );
-            if (!resp.ok) return;
-            const data = await resp.json();
-            const first = data && Array.isArray(data.results) ? data.results[0] : null;
-            const url = first && (first.artworkUrl100 || first.artworkUrl60);
-            if (url) {
-              const hiUrl = url.replace('100x100bb', '250x250bb').replace('60x60bb', '250x250bb');
-              if (!seen.has(hiUrl)) {
-                seen.add(hiUrl);
-                out.push({ name: sg.title, artist: sg.artist, url: hiUrl });
+            const url = await _resolveSingleSongCoverUrl({ title: sg.title, artist: sg.artist }, true);
+            if (url && _isValidArtUrl(url)) {
+              const sk = _getSongArtKey({ title: sg.title, artist: sg.artist });
+              if (sk) {
+                cacheMap[sk] = { url, ts: Date.now() };
+                cacheDirty = true;
+              }
+              if (!seen.has(url)) {
+                seen.add(url);
+                out.push({ name: sg.title, artist: sg.artist, url });
               }
             }
           } catch (err) {}
         }));
       }
 
-      if (!out.length) {
-        const targets = [...meta.artists];
-        if (targets.length < 3) {
-          for (const a of _pickFallbackClientArtists(meta.style, meta.name)) {
-            if (!targets.some(x => _normArtStr(x) === _normArtStr(a))) targets.push(a);
-            if (targets.length >= 3) break;
-          }
-        }
-        await Promise.all(targets.slice(0, 3).map(async (artistName) => {
+      if (out.length < 3 && Array.isArray(meta.artists) && meta.artists.length > 0) {
+        await Promise.all(meta.artists.slice(0, 4).map(async (artistName) => {
           try {
-            const resp = await fetch(
-              `https://itunes.apple.com/search?term=${encodeURIComponent(artistName)}&entity=album&country=BR&limit=1`
-            );
-            if (!resp.ok) return;
-            const data = await resp.json();
-            const first = data && Array.isArray(data.results) ? data.results[0] : null;
-            const url = first && (first.artworkUrl100 || first.artworkUrl60);
-            if (url) {
-              const hiUrl = url.replace('100x100bb', '250x250bb').replace('60x60bb', '250x250bb');
-              if (!seen.has(hiUrl)) {
-                seen.add(hiUrl);
-                out.push({ name: artistName, url: hiUrl });
-              }
+            const url = await _fetchOfficialArtistCoverUrl(artistName);
+            if (url && _isValidArtUrl(url) && !seen.has(url)) {
+              seen.add(url);
+              out.push({ name: artistName, artist: artistName, url });
             }
           } catch (err) {}
         }));
+      }
+
+      if (!out.length) {
+        const targets = _pickFallbackClientArtists(meta.style, meta.name);
+        await Promise.all(targets.slice(0, 3).map(async (artistName) => {
+          try {
+            const url = await _fetchOfficialArtistCoverUrl(artistName);
+            if (url && _isValidArtUrl(url) && !seen.has(url)) {
+              seen.add(url);
+              out.push({ name: artistName, artist: artistName, url });
+            }
+          } catch (err) {}
+        }));
+      }
+
+      if (cacheDirty && typeof _saveSongArtCacheMap === 'function') {
+        _saveSongArtCacheMap(cacheMap);
       }
       return out.slice(0, 8);
     }
@@ -4592,9 +4598,22 @@
       if (!arts.length && meta.sig) {
         const cached = _getCachedSetlistArtBySig(meta.sig);
         if (cached && cached.length > 0) {
-          arts = cached.filter(a => a && a.url).slice(0, 8);
+          arts = cached.filter(a => a && a.url && _isValidArtUrl(a.url)).slice(0, 8);
           pl.coverArts = arts;
           pl.coverArtsSig = meta.sig;
+        }
+      }
+      if (!arts.length && Array.isArray(pl.songIds) && pl.songIds.length > 0) {
+        const seenFallback = new Set();
+        for (const sid of pl.songIds) {
+          const sg = state.songs.find(s => s.id === sid);
+          if (!sg) continue;
+          const u = _lookupCachedSongCoverUrl(sg);
+          if (u && _isValidArtUrl(u) && !seenFallback.has(u)) {
+            seenFallback.add(u);
+            arts.push({ name: sg.title || '', artist: sg.artist || '', url: u });
+          }
+          if (arts.length >= 6) break;
         }
       }
       if (!arts.length) return fallbackHtml;
@@ -4654,17 +4673,99 @@
       return t ? `${t}::${a}` : '';
     }
 
+    const RECENT_ARTIST_ART_CACHE_KEY = 'ciframaster_artist_art_cache_v1';
+
+    function _isValidArtUrl(url) {
+      const u = String(url || '').trim();
+      if (!u || u.startsWith('data:image/svg+xml')) return false;
+      if (!/^https?:\/\//i.test(u) && !u.startsWith('data:image/')) return false;
+      if (u.includes('d41d8cd98f00b204e9800998ecf8427e')) return false;
+      if (/\/images\/(?:artist|cover)\/\//.test(u)) return false;
+      return true;
+    }
+
+    function _loadArtistArtCacheMap() {
+      try {
+        const raw = localStorage.getItem(RECENT_ARTIST_ART_CACHE_KEY);
+        if (!raw) return {};
+        const parsed = JSON.parse(raw);
+        return (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) ? parsed : {};
+      } catch (e) {
+        return {};
+      }
+    }
+
+    function _saveArtistArtCacheMap(map) {
+      try {
+        const keys = Object.keys(map);
+        if (keys.length > 150) {
+          keys.sort((a, b) => ((map[a] && map[a].ts) || 0) - ((map[b] && map[b].ts) || 0))
+            .slice(0, keys.length - 150)
+            .forEach(k => { delete map[k]; });
+        }
+        localStorage.setItem(RECENT_ARTIST_ART_CACHE_KEY, JSON.stringify(map));
+      } catch (e) {}
+    }
+
+    function _normalizeArtistCandidates(rawArtist) {
+      const genericA = new Set(['', 'artista', 'importado', 'online', 'desconhecido', 'sem artista', 'outros', 'dominio publico']);
+      const base = String(rawArtist || '').replace(/\s*[\(\[][^)\]]*[\)\]]\s*/g, ' ').replace(/\s+/g, ' ').trim();
+      if (!base || genericA.has(_normArtStr(base))) return [];
+      const out = [];
+      const add = (cand) => {
+        const c = String(cand || '').trim();
+        if (!c || c.length < 2) return;
+        const n = _normArtStr(c);
+        if (!n || genericA.has(n)) return;
+        if (!out.some(x => _normArtStr(x) === n)) out.push(c);
+      };
+      add(base);
+      const noFeat = base.split(/\s+(?:part\.?|feat\.?|ft\.?|participa[cç][aã]o|com)/i)[0];
+      add(noFeat);
+      const firstSplit = noFeat.split(/\s*(?:,|\/|;|\sx\s)\s*/i)[0];
+      add(firstSplit);
+      return out;
+    }
+
+    function _lookupCachedArtistCoverUrl(rawArtist) {
+      const cands = _normalizeArtistCandidates(rawArtist);
+      if (!cands.length) return '';
+      const map = _loadArtistArtCacheMap();
+      for (const c of cands) {
+        const k = _normArtStr(c);
+        if (_artistCoverMemCache.has(k)) {
+          const memU = _artistCoverMemCache.get(k);
+          if (_isValidArtUrl(memU)) return memU;
+        }
+        if (map[k] && _isValidArtUrl(map[k].url)) {
+          _artistCoverMemCache.set(k, map[k].url);
+          return map[k].url;
+        }
+      }
+      return '';
+    }
+
+    function _hasCachedExactSongCover(song) {
+      if (!song) return false;
+      const key = _getSongArtKey(song);
+      if (!key) return false;
+      const map = _loadSongArtCacheMap();
+      return !!(map[key] && _isValidArtUrl(map[key].url));
+    }
+
     function _lookupCachedSongCoverUrl(song) {
       if (!song) return '';
       const key = _getSongArtKey(song);
       if (key) {
         const map = _loadSongArtCacheMap();
-        if (map[key] && map[key].url) return map[key].url;
+        if (map[key] && _isValidArtUrl(map[key].url)) return map[key].url;
       }
       if (typeof _findSongCoverInPlaylist === 'function') {
         const fromPl = _findSongCoverInPlaylist(song, null);
-        if (fromPl) return fromPl;
+        if (_isValidArtUrl(fromPl)) return fromPl;
       }
+      const fromArtist = _lookupCachedArtistCoverUrl(song.artist);
+      if (_isValidArtUrl(fromArtist)) return fromArtist;
       return '';
     }
 
@@ -4672,11 +4773,14 @@
       if (!imgEl) return;
       const badSrc = imgEl.getAttribute('src') || '';
       const wrap = imgEl.closest('.hub-pl-g2-covers');
+      let replacementUrl = '';
       if (wrap && wrap.dataset.g2Covers && badSrc) {
         try {
           const arr = JSON.parse(wrap.dataset.g2Covers);
           if (Array.isArray(arr)) {
             const filtered = arr.filter(u => u && u !== badSrc);
+            const activeSrcs = new Set(Array.from(wrap.querySelectorAll('.hub-pl-g2-ava > img')).map(i => i.getAttribute('src') || ''));
+            replacementUrl = filtered.find(u => !activeSrcs.has(u)) || '';
             if (filtered.length > 3) {
               wrap.dataset.g2Covers = JSON.stringify(filtered);
             } else {
@@ -4685,7 +4789,18 @@
           }
         } catch (_) {}
       }
+      if (replacementUrl) {
+        imgEl.src = replacementUrl;
+        return;
+      }
       const ava = imgEl.parentNode;
+      if (wrap && ava) {
+        const remainingReal = wrap.querySelectorAll('.hub-pl-g2-ava:not(.is-fallback)').length;
+        if (remainingReal > 1) {
+          ava.remove();
+          return;
+        }
+      }
       if (ava && ava.classList) {
         ava.classList.add('is-fallback');
         ava.innerHTML = `<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>`;
@@ -4830,53 +4945,142 @@
         const results = data && Array.isArray(data.results) ? data.results : [];
         for (const item of results) {
           const u = item && (item.artworkUrl100 || item.artworkUrl60);
-          if (u) return u.replace('100x100bb', '250x250bb').replace('60x60bb', '250x250bb');
+          if (u) {
+            const hi = u.replace('100x100bb', '250x250bb').replace('60x60bb', '250x250bb');
+            if (_isValidArtUrl(hi)) return hi;
+          }
         }
       } catch (e) {}
       return '';
     }
 
-    async function _fetchDeezerFallbackArtwork(artistName, songTitle) {
+    async function _fetchDeezerTrackArtwork(artistName, songTitle) {
       if (!artistName && !songTitle) return '';
-      const q = artistName && songTitle ? `${artistName} ${songTitle}` : (artistName || songTitle);
+      const q = artistName && songTitle ? `${artistName} ${songTitle}` : (songTitle || artistName);
       try {
-        const resp = await fetch(`https://api.deezer.com/search/track?q=${encodeURIComponent(q)}&limit=3`);
+        const resp = await fetch(`https://api.deezer.com/search/track?q=${encodeURIComponent(q)}&limit=4`);
         if (resp.ok) {
           const data = await resp.json();
           const list = data && Array.isArray(data.data) ? data.data : [];
           for (const item of list) {
             const albumArt = item && item.album && (item.album.cover_medium || item.album.cover_big || item.album.cover);
-            if (albumArt) return albumArt;
+            if (_isValidArtUrl(albumArt)) return albumArt;
+          }
+          for (const item of list) {
             const artistArt = item && item.artist && (item.artist.picture_medium || item.artist.picture_big || item.artist.picture);
-            if (artistArt) return artistArt;
+            if (_isValidArtUrl(artistArt)) return artistArt;
           }
         }
       } catch (e) {}
-      if (artistName) {
-        try {
-          const resp = await fetch(`https://api.deezer.com/search/artist?q=${encodeURIComponent(artistName)}&limit=1`);
-          if (resp.ok) {
-            const data = await resp.json();
-            const first = data && Array.isArray(data.data) ? data.data[0] : null;
-            const pic = first && (first.picture_medium || first.picture_big || first.picture);
-            if (pic) return pic;
-          }
-        } catch (e) {}
-      }
       return '';
     }
 
-    async function _resolveSingleSongCoverUrl(song) {
+    const _artistCoverInFlight = new Map();
+
+    async function _fetchOfficialArtistCoverUrl(rawArtist) {
+      const cands = _normalizeArtistCandidates(rawArtist);
+      if (!cands.length) return '';
+      const primaryKey = _normArtStr(cands[0]);
+      const cached = _lookupCachedArtistCoverUrl(rawArtist);
+      if (cached) return cached;
+      if (_artistCoverMemCache.has(primaryKey)) {
+        return _artistCoverMemCache.get(primaryKey) || '';
+      }
+      if (_artistCoverInFlight.has(primaryKey)) {
+        return _artistCoverInFlight.get(primaryKey);
+      }
+
+      const promise = (async () => {
+        let artistUrl = '';
+        // 1) Foto oficial do artista na Deezer (tenta nome completo e artista principal)
+        for (const cand of cands) {
+          try {
+            const resp = await fetch(`https://api.deezer.com/search/artist?q=${encodeURIComponent(cand)}&limit=5`);
+            if (resp.ok) {
+              const data = await resp.json();
+              const list = data && Array.isArray(data.data) ? data.data : [];
+              const normCand = _normArtStr(cand);
+              const exact = list.find(a => a && _normArtStr(a.name) === normCand);
+              const ordered = exact ? [exact, ...list.filter(a => a !== exact)] : list;
+              for (const item of ordered) {
+                const pic = item && (item.picture_medium || item.picture_big || item.picture_xl || item.picture);
+                if (_isValidArtUrl(pic)) {
+                  artistUrl = pic;
+                  break;
+                }
+              }
+            }
+          } catch (e) {}
+          if (artistUrl) break;
+        }
+
+        // 2) Foto oficial do artista ou capa de álbum principal via busca de faixas na Deezer
+        if (!artistUrl) {
+          for (const cand of cands) {
+            try {
+              const resp = await fetch(`https://api.deezer.com/search/track?q=${encodeURIComponent('artist:"' + cand + '"')}&limit=4`);
+              if (resp.ok) {
+                const data = await resp.json();
+                const list = data && Array.isArray(data.data) ? data.data : [];
+                for (const item of list) {
+                  const pic = item && item.artist && (item.artist.picture_medium || item.artist.picture_big || item.artist.picture);
+                  if (_isValidArtUrl(pic)) { artistUrl = pic; break; }
+                }
+                if (!artistUrl) {
+                  for (const item of list) {
+                    const cov = item && item.album && (item.album.cover_medium || item.album.cover_big || item.album.cover);
+                    if (_isValidArtUrl(cov)) { artistUrl = cov; break; }
+                  }
+                }
+              }
+            } catch (e) {}
+            if (artistUrl) break;
+          }
+        }
+
+        // 3) Fallback iTunes oficial do artista (álbum / música)
+        if (!artistUrl) {
+          for (const cand of cands) {
+            artistUrl = await _fetchItunesArtwork(cand, 'album');
+            if (!artistUrl) artistUrl = await _fetchItunesArtwork(cand, 'song');
+            if (artistUrl) break;
+          }
+        }
+
+        if (_isValidArtUrl(artistUrl)) {
+          const map = _loadArtistArtCacheMap();
+          const nowTs = Date.now();
+          cands.forEach(c => {
+            const k = _normArtStr(c);
+            _artistCoverMemCache.set(k, artistUrl);
+            map[k] = { url: artistUrl, ts: nowTs };
+          });
+          _saveArtistArtCacheMap(map);
+          return artistUrl;
+        }
+        _artistCoverMemCache.set(primaryKey, '');
+        return '';
+      })();
+
+      _artistCoverInFlight.set(primaryKey, promise);
+      try {
+        return await promise;
+      } finally {
+        _artistCoverInFlight.delete(primaryKey);
+      }
+    }
+
+    async function _resolveSingleSongCoverUrl(song, skipSetlistApi) {
       if (!song) return '';
       const cleanT = _cleanSongTitleForArt(song.title);
       const strippedT = _stripSongTitleNoise(cleanT);
       const cleanA = String(song.artist || '').trim();
-      const genericA = new Set(['', 'artista', 'importado', 'online', 'desconhecido', 'sem artista', 'outros']);
-      const safeA = genericA.has(_normArtStr(cleanA)) ? '' : cleanA;
-      const artistCacheKey = safeA ? _normArtStr(safeA) : '';
+      const artistCands = _normalizeArtistCandidates(cleanA);
+      const safeA = artistCands[0] || '';
+      const primaryA = artistCands[artistCands.length - 1] || safeA;
       let foundUrl = '';
 
-      if (!_setlistArtApiUnavailable) {
+      if (!skipSetlistApi && !_setlistArtApiUnavailable) {
         try {
           const qs = new URLSearchParams({
             songs: `${cleanT}::${safeA}`,
@@ -4889,7 +5093,7 @@
           } else if (resp.ok) {
             const data = await resp.json();
             const first = data && Array.isArray(data.images) ? data.images[0] : null;
-            if (first && first.url) foundUrl = first.url;
+            if (first && _isValidArtUrl(first.url)) foundUrl = first.url;
           }
         } catch (e) {
           _setlistArtApiUnavailable = true;
@@ -4901,45 +5105,40 @@
         foundUrl = await _fetchItunesArtwork(safeA ? `${safeA} ${cleanT}` : cleanT, 'song');
       }
 
-      // 2) Título limpo (sem "(Ao Vivo)", "[Intro]", etc.) — música e depois álbum
+      // 2) Título limpo (sem "(Ao Vivo)", "[Intro]", etc.) no iTunes
       if (!foundUrl && strippedT && strippedT !== cleanT) {
         foundUrl = await _fetchItunesArtwork(safeA ? `${safeA} ${strippedT}` : strippedT, 'song');
       }
+
+      // 3) Capa da música/álbum na Deezer
+      if (!foundUrl && (strippedT || cleanT)) {
+        foundUrl = await _fetchDeezerTrackArtwork(safeA || primaryA, strippedT || cleanT);
+      }
+
+      // 4) Álbum no iTunes combinando artista + título
       if (!foundUrl && (strippedT || cleanT)) {
         foundUrl = await _fetchItunesArtwork(safeA ? `${safeA} ${strippedT || cleanT}` : (strippedT || cleanT), 'album');
       }
 
-      // 3) Fallback pela capa da música/álbum/foto do artista na Deezer
-      if (!foundUrl && (safeA || strippedT || cleanT)) {
-        foundUrl = await _fetchDeezerFallbackArtwork(safeA, strippedT || cleanT);
-      }
-
-      // 4) Fallback final: capa do álbum ou foto do cantor (com cache por artista)
+      // 5) Se a música não tiver cover próprio, busca o cover oficial do artista (Deezer / iTunes)
       if (!foundUrl && safeA) {
-        if (_artistCoverMemCache.has(artistCacheKey)) {
-          foundUrl = _artistCoverMemCache.get(artistCacheKey) || '';
-        } else {
-          let artistUrl = await _fetchItunesArtwork(safeA, 'album');
-          if (!artistUrl) artistUrl = await _fetchDeezerFallbackArtwork(safeA, '');
-          if (!artistUrl) artistUrl = await _fetchItunesArtwork(safeA, 'song');
-          _artistCoverMemCache.set(artistCacheKey, artistUrl || '');
-          foundUrl = artistUrl || '';
-        }
+        foundUrl = await _fetchOfficialArtistCoverUrl(cleanA);
       }
 
-      // 5) Último recurso se não houver artista válido: busca apenas pelo álbum/música sem artista
-      if (!foundUrl && !safeA && strippedT) {
-        foundUrl = await _fetchItunesArtwork(strippedT, 'album');
+      // 6) Último recurso se não houver artista válido: busca apenas pelo título
+      if (!foundUrl && !safeA && (strippedT || cleanT)) {
+        foundUrl = await _fetchDeezerTrackArtwork('', strippedT || cleanT);
+        if (!foundUrl) foundUrl = await _fetchItunesArtwork(strippedT || cleanT, 'album');
       }
 
-      return foundUrl;
+      return _isValidArtUrl(foundUrl) ? foundUrl : '';
     }
 
     async function fetchSingleSongCoverArt(song) {
       if (!song) return;
       if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
       const key = _getSongArtKey(song);
-      if (!key || _lookupCachedSongCoverUrl(song)) return;
+      if (!key || _hasCachedExactSongCover(song)) return;
       _recentSongArtTried.add(key);
       const url = await _resolveSingleSongCoverUrl(song);
       if (!url) return;
@@ -4967,7 +5166,7 @@
         if (!song || missingSongs.length >= BATCH_MAX) return;
         const key = _getSongArtKey(song);
         if (!key || seenKeys.has(key) || _recentSongArtTried.has(key)) return;
-        if (_lookupCachedSongCoverUrl(song)) return;
+        if (_hasCachedExactSongCover(song)) return;
         seenKeys.add(key);
         missingSongs.push({ song, key });
       };
@@ -5073,7 +5272,7 @@
           for (const s of state.songs) {
             if (!s) continue;
             const k = _getSongArtKey(s);
-            if (k && !_recentSongArtTried.has(k) && !_lookupCachedSongCoverUrl(s)) {
+            if (k && !_recentSongArtTried.has(k) && !_hasCachedExactSongCover(s)) {
               hasMoreMissing = true;
               break;
             }

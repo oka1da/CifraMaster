@@ -359,13 +359,123 @@
     });
   }
 
+  function isValidArtUrl(u) {
+    const s = String(u || '').trim();
+    if (!s || !/^https?:\/\//i.test(s)) return false;
+    if (s.includes('d41d8cd98f00b204e9800998ecf8427e')) return false;
+    if (/\/images\/(?:artist|cover)\/\//.test(s)) return false;
+    return true;
+  }
+
+  function getArtistCandidates(artist) {
+    const generic = new Set(['', 'artista', 'importado', 'online', 'desconhecido', 'sem artista', 'outros', 'dominio-publico']);
+    const base = String(artist || '').replace(/\s*[\(\[][^)\]]*[\)\]]\s*/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!base || generic.has(slugify(base))) return [];
+    const list = [];
+    const add = (v) => {
+      const clean = String(v || '').trim();
+      const sl = slugify(clean);
+      if (clean.length >= 2 && sl && !generic.has(sl) && !list.some(x => slugify(x) === sl)) list.push(clean);
+    };
+    add(base);
+    const noFeat = base.split(/\s+(?:part\.?|feat\.?|ft\.?|participa[cç][aã]o|com)/i)[0];
+    add(noFeat);
+    add(noFeat.split(/\s*(?:,|\/|;|\sx\s)\s*/i)[0]);
+    return list;
+  }
+
+  async function findOfficialArtistCover(artist) {
+    const cands = getArtistCandidates(artist);
+    for (const cand of cands) {
+      const ck = 'art-cov:' + slugify(cand);
+      if (memCache.has(ck)) {
+        const cached = memCache.get(ck);
+        if (isValidArtUrl(cached)) return cached;
+        continue;
+      }
+      let url = '';
+      const aData = await dzJson('https://api.deezer.com/search/artist?q=' + encodeURIComponent(cand) + '&limit=5');
+      const aList = aData && Array.isArray(aData.data) ? aData.data : [];
+      const targetSlug = slugify(cand);
+      const exact = aList.find(a => a && slugify(a.name) === targetSlug);
+      const ordered = exact ? [exact, ...aList.filter(a => a !== exact)] : aList;
+      for (const a of ordered) {
+        const pic = a && (a.picture_medium || a.picture_big || a.picture_xl || a.picture);
+        if (isValidArtUrl(pic)) { url = pic; break; }
+      }
+      if (!url) {
+        const tData = await dzJson('https://api.deezer.com/search/track?q=' + encodeURIComponent('artist:"' + cand + '"') + '&limit=3');
+        const tList = tData && Array.isArray(tData.data) ? tData.data : [];
+        for (const tr of tList) {
+          const pic = tr && tr.artist && (tr.artist.picture_medium || tr.artist.picture_big || tr.artist.picture);
+          if (isValidArtUrl(pic)) { url = pic; break; }
+        }
+        if (!url) {
+          for (const tr of tList) {
+            const cov = tr && tr.album && (tr.album.cover_medium || tr.album.cover_big || tr.album.cover);
+            if (isValidArtUrl(cov)) { url = cov; break; }
+          }
+        }
+      }
+      memCache.set(ck, url);
+      if (isValidArtUrl(url)) return url;
+    }
+    return '';
+  }
+
   async function handleCoverLookup(title, artist) {
-    const q = ((title || '') + ' ' + (artist || '')).trim();
-    if (!q) return '';
-    const data = await dzJson('https://api.deezer.com/search?q=' + encodeURIComponent(q) + '&limit=1');
-    const tr = data && Array.isArray(data.data) && data.data[0];
-    if (!tr) return '';
-    return (tr.album && (tr.album.cover_medium || tr.album.cover)) || (tr.artist && tr.artist.picture_medium) || '';
+    const cleanTitle = String(title || '').replace(/\s*[\(\[][^)\]]*[\)\]]\s*/g, ' ').replace(/\s+/g, ' ').trim();
+    const cleanArtist = String(artist || '').trim();
+    const q = (cleanArtist + ' ' + cleanTitle).trim();
+    if (q) {
+      const data = await dzJson('https://api.deezer.com/search/track?q=' + encodeURIComponent(q) + '&limit=3');
+      const list = data && Array.isArray(data.data) ? data.data : [];
+      for (const tr of list) {
+        const cov = tr && tr.album && (tr.album.cover_medium || tr.album.cover_big || tr.album.cover);
+        if (isValidArtUrl(cov)) return cov;
+      }
+      for (const tr of list) {
+        const pic = tr && tr.artist && (tr.artist.picture_medium || tr.artist.picture_big || tr.artist.picture);
+        if (isValidArtUrl(pic)) return pic;
+      }
+    }
+    if (cleanArtist) {
+      return await findOfficialArtistCover(cleanArtist);
+    }
+    return '';
+  }
+
+  async function handleSetlistArt(params) {
+    const rawSongs = (params.get('songs') || '').trim();
+    const rawArtists = (params.get('artists') || '').trim();
+    const songs = rawSongs
+      ? rawSongs.split('||').map(pair => {
+          const parts = pair.split('::');
+          return { title: (parts[0] || '').trim(), artist: (parts[1] || '').trim() };
+        }).filter(x => x.title || x.artist)
+      : [];
+    const artists = rawArtists ? rawArtists.split(',').map(a => a.trim()).filter(Boolean) : [];
+    const images = [];
+    const seen = new Set();
+
+    await Promise.all(songs.slice(0, 8).map(async (sg) => {
+      const url = await handleCoverLookup(sg.title, sg.artist);
+      if (isValidArtUrl(url) && !seen.has(url)) {
+        seen.add(url);
+        images.push({ name: sg.title || sg.artist, artist: sg.artist, url });
+      }
+    }));
+
+    if (images.length < 3 && artists.length) {
+      await Promise.all(artists.slice(0, 4).map(async (artName) => {
+        const url = await findOfficialArtistCover(artName);
+        if (isValidArtUrl(url) && !seen.has(url)) {
+          seen.add(url);
+          images.push({ name: artName, artist: artName, url });
+        }
+      }));
+    }
+    return jsonResponse({ images: images.slice(0, 8) });
   }
 
   async function handleSearchCovers(init) {
@@ -465,7 +575,7 @@
       if (p === '/api/artist-covers') return handleArtistCovers(init);
       if (p === '/api/style-covers') return handleStyleCovers(qs);
       if (p === '/api/setlist-art') {
-        return jsonResponse({ covers: {} });
+        return handleSetlistArt(qs);
       }
     }
 
