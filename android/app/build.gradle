@@ -23,6 +23,15 @@ android {
         }
     }
     signingConfigs {
+        debug {
+            def debugStoreFile = file("${System.getProperty('user.home')}/.android/debug.keystore")
+            if (debugStoreFile.exists()) {
+                storeFile debugStoreFile
+                storePassword System.getenv('CIFRAMASTER_DEBUG_KEYSTORE_PASSWORD') ?: 'android'
+                keyAlias System.getenv('CIFRAMASTER_DEBUG_KEY_ALIAS') ?: 'AndroidDebugKey'
+                keyPassword System.getenv('CIFRAMASTER_DEBUG_KEY_PASSWORD') ?: 'android'
+            }
+        }
         release {
             def storeFilePath = project.findProperty('CIFRAMASTER_STORE_FILE')
             if (storeFilePath) {
@@ -34,6 +43,12 @@ android {
         }
     }
     buildTypes {
+        debug {
+            def debugStoreFile = file("${System.getProperty('user.home')}/.android/debug.keystore")
+            if (debugStoreFile.exists()) {
+                signingConfig signingConfigs.debug
+            }
+        }
         release {
             minifyEnabled true
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'

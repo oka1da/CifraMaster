@@ -13,6 +13,10 @@ make its SHA-1 stable, create a debug keystore once if you do not already have
 one, then add its Base64-encoded contents as the repository Actions secret
 `CIFRAMASTER_DEBUG_KEYSTORE_BASE64` and its SHA-1 as the Actions secret
 `CIFRAMASTER_DEBUG_SHA1`. Do not commit the keystore to the repository.
+For a custom signing keystore, also set the Actions secrets
+`CIFRAMASTER_DEBUG_KEYSTORE_PASSWORD`, `CIFRAMASTER_DEBUG_KEY_ALIAS`, and
+`CIFRAMASTER_DEBUG_KEY_PASSWORD`. If omitted, the workflow uses the standard
+Android debug values (`android`, `AndroidDebugKey`, and `android`).
 
 On Linux or macOS, create a new key and check its SHA-1 with:
 
