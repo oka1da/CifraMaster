@@ -1444,7 +1444,7 @@
                               </button>
                             ` : ''}
                             <button type="button" class="hub-pl-pill-icon hub-pl-rect-play" data-mini-play-toggle="${escapeHtml(pl.id)}" title="Tocar setlist">
-                              <svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><polygon points="8 5 19 12 8 19 8 5"/></svg>
+                              <svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M5.5 5.8c0-1.15 1.25-1.86 2.24-1.28l10.2 6.2c.98.59.98 1.97 0 2.56l-10.2 6.2c-.99.58-2.24-.13-2.24-1.28V5.8z"/></svg>
                             </button>
                           </div>
                         `}
@@ -1589,7 +1589,7 @@
                             </button>
                           ` : ''}
                           <button type="button" class="hub-pl-pill-icon hub-pl-rect-play" data-mini-play-toggle="${escapeHtml(pl.id)}" title="Tocar setlist">
-                            <svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><polygon points="8 5 19 12 8 19 8 5"/></svg>
+                            <svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M5.5 5.8c0-1.15 1.25-1.86 2.24-1.28l10.2 6.2c.98.59.98 1.97 0 2.56l-10.2 6.2c-.99.58-2.24-.13-2.24-1.28V5.8z"/></svg>
                           </button>
                         </div>
                       `}
