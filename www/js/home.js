@@ -484,7 +484,7 @@
           : '';
         const favObjRow = state.favorites || (typeof loadFavorites === 'function' ? loadFavorites() : null);
         const favSongIds = (favObjRow && Array.isArray(favObjRow.songIds)) ? favObjRow.songIds : [];
-        const favStarHtml = (s && s.id != null && favSongIds.some(id => String(id) === String(s.id)))
+        const favStarHtml = (state.activeTab !== 'Favoritas' && s && s.id != null && favSongIds.some(id => String(id) === String(s.id)))
           ? '<svg class="cm-song-fav-star" viewBox="0 0 24 24" width="12" height="12" fill="currentColor" stroke="none" aria-hidden="true"><path d="M12 2.5l2.92 5.91 6.53.95-4.72 4.6 1.11 6.5L12 17.38 6.16 20.46l1.11-6.5-4.72-4.6 6.53-.95L12 2.5z"/></svg>'
           : '';
         const keyLabel = escapeHtml(s.key || 'C');
@@ -1515,7 +1515,7 @@
             .filter(s => s && matchesFavoriteSearch(`${s.title || ''} ${s.artist || ''}`));
 
           html += `
-            <section class="section-block">
+            <section class="section-block home-custom-tab-toolbar-sec">
               <div class="hub-section-header home-pill-toolbar">
                 ${renderPillSearchField('Buscar nas favoritas', 'Buscar nas favoritas')}
                 <div class="hub-header-actions">${renderPillsLayoutToggleBtn()}</div>
