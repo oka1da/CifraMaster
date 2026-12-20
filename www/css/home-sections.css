@@ -6725,11 +6725,11 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
 #home-view:not(.is-stage-home) #home-content .playlists-hub-card.pl-layout-list.pl-cols-2 .hub-pl-mini-card:not(.queue-home-card) .hub-pl-g2-covers {
   grid-column: 1 !important;
   grid-row: 3 !important;
-  align-self: end !important;
+  align-self: center !important;
   justify-self: start !important;
   display: flex !important;
   align-items: center !important;
-  min-height: 32px !important;
+  min-height: 34px !important;
   margin: 4px 0 0 0 !important;
   padding: 0 !important;
   min-width: 0 !important;
@@ -6800,7 +6800,7 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
 #home-view:not(.is-stage-home) #home-content .playlists-hub-card.pl-layout-list.pl-cols-2 .hub-pl-mini-card:not(.queue-home-card) .hub-pl-resume-group {
   grid-column: 2 !important;
   grid-row: 3 !important;
-  align-self: end !important;
+  align-self: center !important;
   justify-self: end !important;
   margin-top: 4px !important;
 }
@@ -7224,11 +7224,11 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
 #home-view:not(.is-stage-home) #home-content .home-cat-grid.pl-cols-2 .hub-pl-g2-covers {
   grid-column: 1 !important;
   grid-row: 2 !important;
-  align-self: end !important;
+  align-self: center !important;
   justify-self: start !important;
   display: flex !important;
   align-items: center !important;
-  min-height: 36px !important;
+  min-height: 34px !important;
   margin: 0 !important;
   padding: 0 !important;
   min-width: 0 !important;
@@ -7263,7 +7263,7 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
 #home-view:not(.is-stage-home) #home-content .home-cat-grid.pl-cols-2 .home-cat-actions {
   grid-column: 2 !important;
   grid-row: 2 !important;
-  align-self: end !important;
+  align-self: center !important;
   justify-self: end !important;
   display: inline-flex !important;
   align-items: center !important;
