@@ -480,7 +480,7 @@
           : '';
         const keyLabel = escapeHtml(s.key || 'C');
         const rightMetaParts = [];
-        if (showCapo) rightMetaParts.push(`<span class="cm-song-capo-inline" aria-label="Capotraste casa ${s.capo}">Capo ${s.capo}°</span>`);
+        if (showCapo) rightMetaParts.push(`<span class="cm-song-capo-inline" aria-label="Capotraste casa ${s.capo}">Capo ${s.capo}ª</span>`);
         if (tunMeta) rightMetaParts.push(`<span class="cm-song-capo-inline">${escapeHtml(tunMeta.shortLabel)}</span>`);
         rightMetaParts.push(`<span class="cm-song-key-inline ${o.keyClass || ''}" aria-label="Tom ${keyLabel}">${keyLabel}</span>`);
         return `
