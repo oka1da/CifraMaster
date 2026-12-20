@@ -1126,6 +1126,8 @@
             themeDarkVariant: getThemeVariant('dark'),
             themeLightVariant: getThemeVariant('light'),
             themeAccent: getThemeAccent(),
+            themeFineTuneDark: getSavedThemeFineTune('dark'),
+            themeFineTuneLight: getSavedThemeFineTune('light'),
             favorites: state.favorites || (typeof loadFavorites === 'function' ? loadFavorites() : { songIds: [], playlistIds: [], queues: [] }),
             customTabs: Array.isArray(state.customTabs) ? state.customTabs : (typeof loadCustomTabs === 'function' ? loadCustomTabs() : []),
             fontSize: state.fontSize,
@@ -1430,10 +1432,19 @@
             if (data.prefs.themeLightVariant && THEME_VARIANTS.light[data.prefs.themeLightVariant]) {
               try { localStorage.setItem(THEME_LIGHT_VARIANT_KEY, data.prefs.themeLightVariant); } catch (e) {}
             }
+            if (data.prefs.themeFineTuneDark && typeof data.prefs.themeFineTuneDark === 'object') {
+              applyThemeFineTune('dark', data.prefs.themeFineTuneDark, true);
+            }
+            if (data.prefs.themeFineTuneLight && typeof data.prefs.themeFineTuneLight === 'object') {
+              applyThemeFineTune('light', data.prefs.themeFineTuneLight, true);
+            }
             if (data.prefs.theme === 'dark' || data.prefs.theme === 'light') {
               const nextThemeVar = getThemeVariant(data.prefs.theme);
               if (data.prefs.theme !== curThemeMode || nextThemeVar !== curThemeVar) {
                 applyTheme(data.prefs.theme, nextThemeVar, true);
+              } else {
+                applyThemeFineTune(curThemeMode, getSavedThemeFineTune(curThemeMode), false);
+                if (typeof window.syncThemeStudioUI === 'function') window.syncThemeStudioUI();
               }
             }
             if (data.prefs.favorites && typeof data.prefs.favorites === 'object') {
@@ -2658,28 +2669,164 @@
     const THEME_DARK_VARIANT_KEY = 'ciframaster_theme_dark_variant';
     const THEME_LIGHT_VARIANT_KEY = 'ciframaster_theme_light_variant';
     const THEME_ACCENT_KEY = 'ciframaster_accent';
-    const THEME_ACCENTS = ['amber', 'amber-soft', 'amber-mist', 'sky', 'teal', 'rose', 'violet', 'slate', 'mono'];
+    const THEME_FT_DARK_KEY = 'ciframaster_theme_ft_dark';
+    const THEME_FT_LIGHT_KEY = 'ciframaster_theme_ft_light';
+    const THEME_ACCENTS = ['mono', 'amber', 'amber-soft', 'amber-mist', 'sky', 'teal', 'rose', 'violet', 'slate'];
     const THEME_LEGACY_ACCENTS = { cyan: 'sky', green: 'teal', coral: 'rose' };
-    const THEME_LEGACY_VARIANTS = {
-      dark: { grafite: 'obsidian', ardosia: 'noturno', carvao: 'suave', altocontraste: 'amoled' },
-      light: { classico: 'claro', papel: 'areia', suave: 'nuvem', gelo: 'nuvem' }
-    };
     const THEME_VARIANTS = {
       dark: {
-        preto:          { label: 'Preto',          bg: '#000000', card: '#141418' },
-        grafite_escuro: { label: 'Grafite escuro', bg: '#09090b', card: '#161618' },
-        grafite:        { label: 'Grafite',        bg: '#0f1013', card: '#1b1d22' },
-        carvao:         { label: 'Carvão',         bg: '#18181b', card: '#242429' }
+        tema3: { label: '3 Camadas de Cinza', bg: '#080809', card: '#1B1B1F' }
       },
       light: {
-        papel: { label: 'Papel', bg: '#f6f4ef', card: '#ffffff' },
-        nevoa: { label: 'Névoa', bg: '#eef1f5', card: '#ffffff' },
-        sepia: { label: 'Sépia', bg: '#efe6d5', card: '#f8f2e6' }
+        tema4: { label: 'Claro Monocromático', bg: '#E8E8ED', card: '#FFFFFF' }
       }
     };
 
+    const THEME_FINETUNE_DEFAULTS = {
+      dark:  { bgL: 3,  cardL: 11, actionL: 22, dockL: 7,   mutedL: 62 },
+      light: { bgL: 92, cardL: 100, actionL: 7,  dockL: 100, mutedL: 39 }
+    };
+    const THEME_FINETUNE_RANGES = {
+      dark: {
+        bgL:     { min: 0,  max: 10,  step: 0.5 },
+        cardL:   { min: 6,  max: 22,  step: 0.5 },
+        actionL: { min: 14, max: 100, step: 1   },
+        dockL:   { min: 0,  max: 18,  step: 0.5 },
+        mutedL:  { min: 44, max: 82,  step: 1   }
+      },
+      light: {
+        bgL:     { min: 84, max: 96,  step: 0.5 },
+        cardL:   { min: 95, max: 100, step: 0.5 },
+        actionL: { min: 0,  max: 36,  step: 1   },
+        dockL:   { min: 90, max: 100, step: 0.5 },
+        mutedL:  { min: 24, max: 54,  step: 1   }
+      }
+    };
+
+    function _clampThemeFt(mode, cfg) {
+      const m = mode === 'light' ? 'light' : 'dark';
+      const def = THEME_FINETUNE_DEFAULTS[m];
+      const rng = THEME_FINETUNE_RANGES[m];
+      const src = (cfg && typeof cfg === 'object') ? cfg : {};
+      const pick = (k) => {
+        const raw = Number(src[k]);
+        const v = Number.isFinite(raw) ? raw : def[k];
+        return +Math.max(rng[k].min, Math.min(rng[k].max, v)).toFixed(1);
+      };
+      return {
+        bgL: pick('bgL'),
+        cardL: pick('cardL'),
+        actionL: pick('actionL'),
+        dockL: pick('dockL'),
+        mutedL: pick('mutedL')
+      };
+    }
+
+    function _monoGrayColor(lVal, exactMap) {
+      const l = +Math.max(0, Math.min(100, Number(lVal) || 0)).toFixed(1);
+      if (exactMap && Object.prototype.hasOwnProperty.call(exactMap, l)) return exactMap[l];
+      if (l <= 0.1) return '#000000';
+      if (l >= 99.9) return '#FFFFFF';
+      const sat = (l <= 8 || l >= 96) ? 4 : 6;
+      return `hsl(240 ${sat}% ${l}%)`;
+    }
+
+    function getSavedThemeFineTune(mode) {
+      const m = mode === 'light' ? 'light' : 'dark';
+      const key = m === 'light' ? THEME_FT_LIGHT_KEY : THEME_FT_DARK_KEY;
+      try {
+        const raw = localStorage.getItem(key);
+        if (raw) return _clampThemeFt(m, JSON.parse(raw));
+      } catch (e) {}
+      return { ...THEME_FINETUNE_DEFAULTS[m] };
+    }
+
+    function computeThemeFineTuneTokens(mode, cfg) {
+      const m = mode === 'light' ? 'light' : 'dark';
+      const c = _clampThemeFt(m, cfg);
+      if (m === 'light') {
+        const bgCol = _monoGrayColor(c.bgL, { 92: '#E8E8ED' });
+        const cardCol = _monoGrayColor(c.cardL, { 100: '#FFFFFF' });
+        const pressCol = _monoGrayColor(Math.max(82, c.cardL - 6));
+        const dockCol = _monoGrayColor(c.dockL, { 100: '#FFFFFF' });
+        const actionCol = _monoGrayColor(c.actionL, { 7: '#111111' });
+        const actionFg = c.actionL >= 58 ? '#09090B' : '#FFFFFF';
+        const mutedCol = _monoGrayColor(c.mutedL, { 39: '#5E5E66' });
+        return {
+          cfg: c, bgCol, cardCol, pressCol, dockCol, actionCol, actionFg, mutedCol,
+          textCol: '#09090B',
+          accentCol: '#111111',
+          accentHover: '#000000',
+          accentFg: '#FFFFFF',
+          accentSoft: 'rgba(17, 17, 17, 0.10)',
+          accentBorder: 'rgba(17, 17, 17, 0.22)',
+          borderCol: 'rgba(15, 23, 42, 0.10)',
+          dividerCol: 'rgba(15, 23, 42, 0.08)'
+        };
+      }
+      const bgCol = _monoGrayColor(c.bgL, { 3: '#080809' });
+      const cardCol = _monoGrayColor(c.cardL, { 11: '#1B1B1F' });
+      const pressCol = _monoGrayColor(Math.min(34, c.cardL + 4.5));
+      const dockCol = _monoGrayColor(c.dockL, { 7: '#111114' });
+      const actionCol = _monoGrayColor(c.actionL, { 22: '#34343A' });
+      const actionFg = c.actionL >= 58 ? '#09090B' : '#FFFFFF';
+      const mutedCol = _monoGrayColor(c.mutedL, { 62: '#9A9AA2' });
+      return {
+        cfg: c, bgCol, cardCol, pressCol, dockCol, actionCol, actionFg, mutedCol,
+        textCol: '#FFFFFF',
+        accentCol: '#FFFFFF',
+        accentHover: '#E4E4E7',
+        accentFg: '#09090B',
+        accentSoft: 'rgba(255, 255, 255, 0.12)',
+        accentBorder: 'rgba(255, 255, 255, 0.22)',
+        borderCol: 'rgba(255, 255, 255, 0.09)',
+        dividerCol: 'rgba(255, 255, 255, 0.08)'
+      };
+    }
+
+    function applyThemeFineTune(mode, cfg, persist) {
+      const m = mode === 'light' ? 'light' : 'dark';
+      const t = computeThemeFineTuneTokens(m, cfg);
+      const docEl = document.documentElement;
+      const activeMode = docEl.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+      if (activeMode === m) {
+        docEl.style.setProperty('--background-color', t.bgCol);
+        docEl.style.setProperty('--surface-color', t.cardCol);
+        docEl.style.setProperty('--surface-pressed', t.pressCol);
+        docEl.style.setProperty('--dock-bg', t.dockCol);
+        docEl.style.setProperty('--action-bg', t.actionCol);
+        docEl.style.setProperty('--action-fg', t.actionFg);
+        docEl.style.setProperty('--bg', t.bgCol);
+        docEl.style.setProperty('--home-oled-bg', t.bgCol);
+        docEl.style.setProperty('--bg-card', t.cardCol);
+        docEl.style.setProperty('--home-oled-card', t.cardCol);
+        docEl.style.setProperty('--bg-elev', t.cardCol);
+        docEl.style.setProperty('--home-oled-elev', t.cardCol);
+        docEl.style.setProperty('--text', t.textCol);
+        docEl.style.setProperty('--text-muted', t.mutedCol);
+        docEl.style.setProperty('--border', t.borderCol);
+        docEl.style.setProperty('--divider', t.dividerCol);
+        docEl.style.setProperty('--accent-raw', t.accentCol);
+        docEl.style.setProperty('--accent', t.accentCol);
+        docEl.style.setProperty('--accent-hover', t.accentHover);
+        docEl.style.setProperty('--accent-fg', t.accentFg);
+        docEl.style.setProperty('--accent-fill', t.actionCol);
+        docEl.style.setProperty('--accent-soft', t.accentSoft);
+        docEl.style.setProperty('--accent-glow', t.accentSoft);
+        docEl.style.setProperty('--accent-border', t.accentBorder);
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.setAttribute('content', t.bgCol);
+      }
+      if (persist !== false) {
+        try {
+          localStorage.setItem(m === 'light' ? THEME_FT_LIGHT_KEY : THEME_FT_DARK_KEY, JSON.stringify(t.cfg));
+        } catch (e) {}
+      }
+      return t;
+    }
+
     function getDefaultThemeVariant(mode) {
-      return mode === 'light' ? 'papel' : 'preto';
+      return mode === 'light' ? 'tema4' : 'tema3';
     }
 
     function normalizeThemeVariant(mode, rawVariant) {
@@ -2689,7 +2836,7 @@
 
     function normalizeThemeAccent(rawAccent) {
       const mapped = THEME_LEGACY_ACCENTS[rawAccent] || rawAccent;
-      return THEME_ACCENTS.includes(mapped) ? mapped : 'amber';
+      return THEME_ACCENTS.includes(mapped) ? mapped : 'mono';
     }
 
     function getThemeVariant(mode) {
@@ -2702,10 +2849,9 @@
 
     function updateThemeColorMeta(theme, variant) {
       const m = theme === 'light' ? 'light' : 'dark';
-      const v = normalizeThemeVariant(m, variant || getThemeVariant(m));
-      const bg = (THEME_VARIANTS[m] && THEME_VARIANTS[m][v] && THEME_VARIANTS[m][v].bg) || (m === 'light' ? '#f5f5f7' : '#09090b');
+      const t = computeThemeFineTuneTokens(m, getSavedThemeFineTune(m));
       const meta = document.querySelector('meta[name="theme-color"]');
-      if (meta) meta.setAttribute('content', bg);
+      if (meta) meta.setAttribute('content', t.bgCol);
     }
 
     function syncThemeIcon(theme) {
@@ -2725,24 +2871,11 @@
 
     function applyTheme(mode, variant, silent) {
       const m = mode === 'light' ? 'light' : 'dark';
-      const v = variant ? normalizeThemeVariant(m, variant) : getThemeVariant(m);
-      const entry = (THEME_VARIANTS[m] && THEME_VARIANTS[m][v]) || THEME_VARIANTS[m][getDefaultThemeVariant(m)];
+      const v = variant ? normalizeThemeVariant(m, variant) : getDefaultThemeVariant(m);
       const docEl = document.documentElement;
       docEl.setAttribute('data-theme', m);
       docEl.setAttribute('data-theme-variant', v);
-      if (m === 'light' && entry) {
-        docEl.style.setProperty('--bg', entry.bg);
-        docEl.style.setProperty('--home-oled-bg', entry.bg);
-        docEl.style.setProperty('--bg-card', '#FFFFFF');
-        docEl.style.setProperty('--home-oled-card', '#FFFFFF');
-        docEl.style.setProperty('--bg-elev', '#EEF0F4');
-        docEl.style.setProperty('--home-oled-elev', '#EEF0F4');
-      } else if (m === 'dark') {
-        if (typeof window.applySavedDarkSurfaces === 'function') {
-          window.applySavedDarkSurfaces();
-        }
-      }
-      updateThemeColorMeta(m, v);
+      applyThemeFineTune(m, getSavedThemeFineTune(m), false);
       syncThemeIcon(m);
       try {
         localStorage.setItem(THEME_KEY, m);

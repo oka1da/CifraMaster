@@ -542,456 +542,119 @@ function initSettingsListeners() {
           syncSettingsModalUI();
         });
       }
-      const THEME_BG_PALETTES = {
-        dark: [
-          { id: 'preto',          label: 'Preto',          bg: '#000000', card: '#141418' },
-          { id: 'grafite_escuro', label: 'Grafite escuro', bg: '#09090b', card: '#161618' },
-          { id: 'grafite',        label: 'Grafite',        bg: '#0f1013', card: '#1b1d22' },
-          { id: 'carvao',         label: 'Carvão',         bg: '#18181b', card: '#242429' }
-        ],
-        light: [
-          { id: 'papel', label: 'Papel', bg: '#f6f4ef', card: '#ffffff' },
-          { id: 'nevoa', label: 'Névoa', bg: '#eef1f5', card: '#ffffff' },
-          { id: 'sepia', label: 'Sépia', bg: '#efe6d5', card: '#f8f2e6' }
-        ]
-      };
-      const DEFAULT_ACCENT_HSL = { h: 163, s: 66, l: 50 };
-      const DEFAULT_ACCENT_INTENSITY = 25;
-      const DEFAULT_ACCENT_FG_INTENSITY = 100;
-
-      const getSavedAccentHsl = () => {
-        try {
-          const rh = localStorage.getItem('ciframaster_accent_h');
-          const rs = localStorage.getItem('ciframaster_accent_s');
-          const rl = localStorage.getItem('ciframaster_accent_l');
-          if (rh !== null && rs !== null && rl !== null) {
-            const h = Number(rh), s = Number(rs), l = Number(rl);
-            if (Number.isFinite(h) && Number.isFinite(s) && Number.isFinite(l)) {
-              return {
-                h: ((Math.round(h) % 360) + 360) % 360,
-                s: Math.max(0, Math.min(100, Math.round(s))),
-                l: Math.max(0, Math.min(100, Math.round(l)))
-              };
-            }
-          }
-        } catch (err) {}
-        return { ...DEFAULT_ACCENT_HSL };
-      };
-
-      const getSavedIntensity = () => {
-        try {
-          const raw = localStorage.getItem('ciframaster_accent_intensity');
-          if (raw !== null) {
-            const n = Number(raw);
-            if (Number.isFinite(n)) return Math.max(0, Math.min(100, Math.round(n)));
-          }
-        } catch (err) {}
-        return DEFAULT_ACCENT_INTENSITY;
-      };
-
-      const getSavedFgIntensity = () => {
-        try {
-          const raw = localStorage.getItem('ciframaster_accent_fg_intensity');
-          if (raw !== null) {
-            const n = Number(raw);
-            if (Number.isFinite(n)) return Math.max(0, Math.min(100, Math.round(n)));
-          }
-        } catch (err) {}
-        return DEFAULT_ACCENT_FG_INTENSITY;
-      };
-
-      const applyAccentAndIntensity = (hsl, intensity, persist, fgIntensityOpt) => {
-        const docEl = document.documentElement;
-        const mode = docEl.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
-        const h = ((Math.round(hsl.h) % 360) + 360) % 360;
-        const s = Math.max(0, Math.min(100, Math.round(hsl.s)));
-        const l = Math.max(0, Math.min(100, Math.round(hsl.l)));
-        const inten = Number.isFinite(intensity) ? Math.max(0, Math.min(100, Math.round(intensity))) : getSavedIntensity();
-        const fgInten = Number.isFinite(fgIntensityOpt) ? Math.max(0, Math.min(100, Math.round(fgIntensityOpt))) : getSavedFgIntensity();
-
-        const rawColor = `hsl(${h} ${s}% ${l}%)`;
-        const sScaled = Math.round(s * (0.15 + 0.85 * (fgInten / 100)));
-        const scaledColor = `hsl(${h} ${sScaled}% ${l}%)`;
-        const p = +(4 + inten * 0.26).toFixed(2);
-        const fgColor = mode === 'light' ? `color-mix(in srgb, ${scaledColor} 55%, #000)` : scaledColor;
-        const fillColor = `color-mix(in srgb, ${rawColor} ${p}%, transparent)`;
-        const borderColor = `color-mix(in srgb, ${fgColor} 42%, transparent)`;
-        const contrastFg = (mode === 'light' || l < 56) ? '#ffffff' : '#09090b';
-
-        docEl.style.setProperty('--accent-raw', rawColor);
-        docEl.style.setProperty('--accent', fgColor);
-        docEl.style.setProperty('--accent-hover', fgColor);
-        docEl.style.setProperty('--accent-fill', fillColor);
-        docEl.style.setProperty('--accent-soft', fillColor);
-        docEl.style.setProperty('--accent-glow', fillColor);
-        docEl.style.setProperty('--accent-border', borderColor);
-        docEl.style.setProperty('--accent-fg', contrastFg);
-
-        if (persist !== false) {
-          try {
-            localStorage.setItem('ciframaster_accent_h', String(h));
-            localStorage.setItem('ciframaster_accent_s', String(s));
-            localStorage.setItem('ciframaster_accent_l', String(l));
-            localStorage.setItem('ciframaster_accent_intensity', String(inten));
-            localStorage.setItem('ciframaster_accent_fg_intensity', String(fgInten));
-          } catch (err) {}
-        }
-
-        const hslToHsv = (hh, ss, ll) => {
-          const sn = ss / 100;
-          const ln = ll / 100;
-          const v = ln + sn * Math.min(ln, 1 - ln);
-          const sv = v === 0 ? 0 : 2 * (1 - ln / v);
-          return { h: hh, s: sv, v };
-        };
-        const getColorLabelPt = (hh, ss, ll) => {
-          if (ll >= 92) return 'Branco';
-          if (ll <= 10) return 'Preto';
-          if (ss <= 10) return ll > 55 ? 'Cinza claro' : 'Cinza escuro';
-          const tone = ll < 32 ? ' escuro' : (ll > 74 ? ' claro' : '');
-          if (hh < 14 || hh >= 345) return 'Vermelho' + tone;
-          if (hh < 34) return 'Laranja' + tone;
-          if (hh < 56) return 'Amarelo' + tone;
-          if (hh < 82) return 'Lima' + tone;
-          if (hh < 152) return 'Verde' + tone;
-          if (hh < 178) return 'Menta' + tone;
-          if (hh < 205) return 'Ciano' + tone;
-          if (hh < 245) return 'Azul' + tone;
-          if (hh < 285) return 'Violeta' + tone;
-          if (hh < 322) return 'Roxo' + tone;
-          return 'Rosa' + tone;
-        };
-        const hsv = hslToHsv(h, s, l);
-        const pureHueColor = `hsl(${h} 100% 50%)`;
-
-        const wheelPad = $('cfg-accent-wheel');
-        if (wheelPad) {
-          wheelPad.style.background = pureHueColor;
-        }
-        const previewEl = $('cfg-accent-preview');
-        if (previewEl) {
-          previewEl.style.background = rawColor;
-        }
-        const previewNameEl = $('cfg-accent-preview-name');
-        if (previewNameEl) {
-          previewNameEl.textContent = getColorLabelPt(h, s, l);
-          previewNameEl.style.color = l > 64 ? '#111116' : '#ffffff';
-        }
-        const hueRangeEl = $('cfg-accent-hue');
-        if (hueRangeEl) {
-          if (Number(hueRangeEl.value) !== h) hueRangeEl.value = String(h);
-          hueRangeEl.style.setProperty('--hue-thumb-color', pureHueColor);
-        }
-        const thumb = $('cfg-accent-wheel-thumb');
-        if (thumb) {
-          thumb.style.left = `${Math.max(0, Math.min(100, hsv.s * 100))}%`;
-          thumb.style.top = `${Math.max(0, Math.min(100, (1 - hsv.v) * 100))}%`;
-        }
-        const rangeEl = $('cfg-accent-intensity');
-        if (rangeEl && Number(rangeEl.value) !== inten) {
-          rangeEl.value = String(inten);
-        }
-        const fgRangeEl = $('cfg-accent-fg-intensity');
-        if (fgRangeEl && Number(fgRangeEl.value) !== fgInten) {
-          fgRangeEl.value = String(fgInten);
-        }
-        document.querySelectorAll('#cfg-accent-shortcuts .cfg-color-dot').forEach(btn => {
-          const parts = (btn.dataset.hsl || '').split(',').map(Number);
-          const match = parts.length === 3 && Math.abs(parts[0] - h) <= 1 && Math.abs(parts[1] - s) <= 1 && Math.abs(parts[2] - l) <= 1;
-          btn.classList.toggle('is-active', match);
-        });
-      };
-
-      const DARK_BG_LEVELS = [0, 2, 3, 5, 7, 9, 11, 13, 15, 18];
-      const bgLToLevelIdx = (lVal) => {
-        let best = 4, bestDist = 999;
-        for (let i = 0; i < DARK_BG_LEVELS.length; i++) {
-          const d = Math.abs(DARK_BG_LEVELS[i] - lVal);
-          if (d < bestDist) { bestDist = d; best = i; }
-        }
-        return best;
-      };
-      const DARK_SURFACE_PALETTE = [
-        { id: 'grafite', label: 'Grafite', h: 0, s: 0 }
-      ];
-      const DARK_SURFACE_MAP = Object.fromEntries(DARK_SURFACE_PALETTE.map(p => [p.id, p]));
-      const DEFAULT_DARK_BG = { id: 'grafite', l: 7 };
-      const DEFAULT_DARK_SURF = { id: 'grafite', l: 13 };
-
-      const getSavedDarkSurfaces = () => {
-        let bgId = DEFAULT_DARK_BG.id;
-        let surfId = DEFAULT_DARK_SURF.id;
-        let bgL = DEFAULT_DARK_BG.l;
-        let surfL = DEFAULT_DARK_SURF.l;
-        try {
-          const rSurfId = localStorage.getItem('ciframaster_dark_surf_id');
-          if (rSurfId && DARK_SURFACE_MAP[rSurfId]) surfId = rSurfId;
-          const rBgL = localStorage.getItem('ciframaster_dark_bg_l');
-          if (rBgL !== null && Number.isFinite(Number(rBgL))) bgL = Math.max(0, Math.min(18, Number(rBgL)));
-          const rSurfL = localStorage.getItem('ciframaster_dark_surf_l');
-          if (rSurfL !== null && Number.isFinite(Number(rSurfL))) surfL = Math.max(9, Math.min(24, Number(rSurfL)));
-        } catch (err) {}
-        if (surfL < bgL + 5) surfL = Math.min(24, +(bgL + 5).toFixed(1));
-        return { bgId, bgL, surfId, surfL };
-      };
-
-      const computeDarkColor = (id, l, isBg) => {
-        const lFixed = +Number(l).toFixed(1);
-        if (isBg) {
-          if (lFixed <= 0) return '#000000';
-          if (Math.abs(lFixed - 7) < 0.05) return '#121212';
-          return `hsl(0 0% ${lFixed}%)`;
-        }
-        if (id === 'grafite' && Math.abs(lFixed - 13) < 0.05) return '#212121';
-        const p = DARK_SURFACE_MAP[id] || DARK_SURFACE_MAP.grafite;
-        return `hsl(${p.h} ${p.s}% ${lFixed}%)`;
-      };
-
-      const applyDarkSurfaces = (cfg, persist, source) => {
-        let bgL = Number.isFinite(Number(cfg.bgL)) ? Math.max(0, Math.min(18, +Number(cfg.bgL).toFixed(1))) : DEFAULT_DARK_BG.l;
-        let surfL = Number.isFinite(Number(cfg.surfL)) ? Math.max(9, Math.min(24, +Number(cfg.surfL).toFixed(1))) : DEFAULT_DARK_SURF.l;
-        let bgId = 'grafite';
-        let surfId = DARK_SURFACE_MAP[cfg.surfId] ? cfg.surfId : DEFAULT_DARK_SURF.id;
-
-        // Trava de contraste: surfaceL >= bgL + 5
-        if (surfL < bgL + 5) {
-          if (source === 'surf') {
-            bgL = Math.max(0, +(surfL - 5).toFixed(1));
-            if (surfL < bgL + 5) surfL = Math.min(24, +(bgL + 5).toFixed(1));
-          } else {
-            surfL = Math.min(24, +(bgL + 5).toFixed(1));
-            if (surfL < bgL + 5) bgL = Math.max(0, +(surfL - 5).toFixed(1));
-          }
-        }
-
-        const bgCol = computeDarkColor(bgId, bgL, true);
-        const surfCol = computeDarkColor(surfId, surfL, false);
-        const surfPal = DARK_SURFACE_MAP[surfId] || DARK_SURFACE_MAP.grafite;
-        const pressCol = (surfId === 'grafite' && Math.abs(surfL - 13) < 0.05)
-          ? '#2B2B2B'
-          : `hsl(${surfPal.h} ${surfPal.s}% ${Math.min(32, +(surfL + 4).toFixed(1))}%)`;
-
-        const docEl = document.documentElement;
-        if (docEl.getAttribute('data-theme') !== 'light') {
-          docEl.style.setProperty('--background-color', bgCol);
-          docEl.style.setProperty('--surface-color', surfCol);
-          docEl.style.setProperty('--surface-pressed', pressCol);
-          docEl.style.setProperty('--bg', bgCol);
-          docEl.style.setProperty('--home-oled-bg', bgCol);
-          docEl.style.setProperty('--bg-card', surfCol);
-          docEl.style.setProperty('--home-oled-card', surfCol);
-          docEl.style.setProperty('--bg-elev', surfCol);
-          docEl.style.setProperty('--home-oled-elev', surfCol);
-          const meta = document.querySelector('meta[name="theme-color"]');
-          if (meta) meta.setAttribute('content', bgCol);
-        }
-
-        if (persist !== false) {
-          try {
-            localStorage.setItem('ciframaster_dark_bg_id', bgId);
-            localStorage.setItem('ciframaster_dark_bg_l', String(bgL));
-            localStorage.setItem('ciframaster_dark_surf_id', surfId);
-            localStorage.setItem('ciframaster_dark_surf_l', String(surfL));
-          } catch (err) {}
-        }
-
-        const bgSlider = $('cfg-dark-bg-lightness');
-        const surfSlider = $('cfg-dark-surf-lightness');
-        if (bgSlider) {
-          bgSlider.value = String(bgL);
-          bgSlider.style.setProperty('--surf-range-bg', 'linear-gradient(90deg, #000000, #2E2E2E)');
-          bgSlider.style.setProperty('--surf-thumb-color', bgCol);
-        }
-        if (surfSlider) {
-          surfSlider.value = String(surfL);
-          surfSlider.style.setProperty('--surf-range-bg', `linear-gradient(90deg, hsl(${surfPal.h} ${surfPal.s}% 9%), hsl(${surfPal.h} ${surfPal.s}% 24%))`);
-          surfSlider.style.setProperty('--surf-thumb-color', surfCol);
-        }
-        const surfDot = $('cfg-dark-surf-preview-dot');
-        if (surfDot) surfDot.style.setProperty('--preview-color', surfCol);
-        const surfVal = $('cfg-dark-surf-l-val');
-        if (surfVal) surfVal.textContent = `${Math.round(surfL)}%`;
-
-        document.querySelectorAll('#cfg-surf-grid .cfg-color-dot[data-dark-surf-id]').forEach(b => {
-          b.classList.toggle('is-active', b.dataset.darkSurfId === surfId);
-        });
-      };
-      window.applySavedDarkSurfaces = () => applyDarkSurfaces(getSavedDarkSurfaces(), false);
-
-      const renderThemeBgGrid = () => {
-        const grid = $('cfg-bg-grid');
-        const surfGrid = $('cfg-surf-grid');
-        const bgSliderWrap = $('cfg-dark-bg-slider-wrap');
-        const surfGroup = $('cfg-dark-surf-group');
-        const bgTitle = $('cfg-bg-section-title');
-        if (!grid) return;
+      const syncThemeFineTuneUI = () => {
         const mode = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+        const isLight = mode === 'light';
 
         document.querySelectorAll('#cfg-theme-mode-seg .cfg-mode-btn').forEach(btn => {
           btn.classList.toggle('is-active', btn.dataset.themeMode === mode);
         });
 
-        if (mode === 'light') {
-          if (bgTitle) bgTitle.textContent = 'Fundo';
-          grid.classList.remove('view-hidden');
-          if (bgSliderWrap) bgSliderWrap.classList.add('view-hidden');
-          if (surfGroup) surfGroup.classList.add('view-hidden');
-          const activeVar = typeof getThemeVariant === 'function' ? getThemeVariant('light') : 'papel';
-          const list = THEME_BG_PALETTES.light;
-          grid.innerHTML = list.map(item => `
-            <button type="button" class="cfg-color-dot${item.id === activeVar ? ' is-active' : ''}" data-bg-id="${item.id}" style="--dot-color:${item.bg};" title="${item.label}" aria-label="${item.label}"></button>
-          `).join('');
-          grid.querySelectorAll('.cfg-color-dot').forEach(btn => {
-            btn.addEventListener('click', () => {
-              if (typeof applyTheme === 'function') applyTheme('light', btn.dataset.bgId, false);
-            });
-          });
-          return;
+        const darkCard = $('cfg-theme-active-dark');
+        const lightCard = $('cfg-theme-active-light');
+        if (darkCard) darkCard.classList.toggle('view-hidden', isLight);
+        if (lightCard) lightCard.classList.toggle('view-hidden', !isLight);
+
+        const subEl = $('cfg-ft-subtitle');
+        if (subEl) {
+          subEl.textContent = isLight
+            ? 'Ajuste fino exclusivo do modo claro (Tema 4)'
+            : 'Ajuste fino exclusivo do modo escuro (Tema 3)';
         }
 
-        if (bgTitle) bgTitle.textContent = 'Cor do fundo';
-        grid.classList.add('view-hidden');
-        grid.innerHTML = '';
-        if (bgSliderWrap) bgSliderWrap.classList.remove('view-hidden');
-        if (surfGroup) surfGroup.classList.remove('view-hidden');
-        const cur = getSavedDarkSurfaces();
+        if (typeof getSavedThemeFineTune !== 'function' || typeof applyThemeFineTune !== 'function') return;
+        const cur = getSavedThemeFineTune(mode);
+        const tokens = applyThemeFineTune(mode, cur, false);
+        const ranges = (typeof THEME_FINETUNE_RANGES !== 'undefined' && THEME_FINETUNE_RANGES[mode])
+          ? THEME_FINETUNE_RANGES[mode]
+          : {};
 
-        if (surfGrid) {
-          surfGrid.innerHTML = DARK_SURFACE_PALETTE.map(item => {
-            const previewCol = `hsl(${item.h} ${item.s}% ${item.s === 0 ? 22 : 28}%)`;
-            return `<button type="button" class="cfg-color-dot${item.id === cur.surfId ? ' is-active' : ''}" data-dark-surf-id="${item.id}" style="--dot-color:${previewCol};" title="${item.label}" aria-label="${item.label}"></button>`;
-          }).join('');
-          surfGrid.querySelectorAll('.cfg-color-dot').forEach(btn => {
-            btn.addEventListener('click', () => {
-              const latest = getSavedDarkSurfaces();
-              applyDarkSurfaces({ ...latest, surfId: btn.dataset.darkSurfId }, true, 'surf');
-            });
-          });
-        }
-        applyDarkSurfaces(cur, false);
+        const prefix = isLight ? 'light' : 'dark';
+        const swMap = {
+          bg: tokens.bgCol,
+          card: tokens.cardCol,
+          action: tokens.actionCol,
+          dock: tokens.dockCol
+        };
+        Object.keys(swMap).forEach(k => {
+          const el = $(`cfg-sw-${prefix}-${k}`);
+          if (el) el.style.background = swMap[k];
+        });
+
+        const gradFor = (minL, maxL) => {
+          const c0 = typeof _monoGrayColor === 'function' ? _monoGrayColor(minL) : `hsl(240 4% ${minL}%)`;
+          const c1 = typeof _monoGrayColor === 'function' ? _monoGrayColor(maxL) : `hsl(240 4% ${maxL}%)`;
+          return `linear-gradient(90deg, ${c0}, ${c1})`;
+        };
+
+        const fields = [
+          { key: 'bgL',     id: 'cfg-ft-bg',     col: tokens.bgCol },
+          { key: 'cardL',   id: 'cfg-ft-card',   col: tokens.cardCol },
+          { key: 'actionL', id: 'cfg-ft-action', col: tokens.actionCol },
+          { key: 'dockL',   id: 'cfg-ft-dock',   col: tokens.dockCol },
+          { key: 'mutedL',  id: 'cfg-ft-muted',  col: tokens.mutedCol }
+        ];
+        fields.forEach(({ key, id, col }) => {
+          const r = ranges[key] || { min: 0, max: 100, step: 1 };
+          const inp = $(id);
+          const valEl = $(id + '-val');
+          const dotEl = $(id + '-dot');
+          if (inp) {
+            inp.min = String(r.min);
+            inp.max = String(r.max);
+            inp.step = String(r.step);
+            inp.value = String(tokens.cfg[key]);
+            inp.style.setProperty('--ft-range-bg', gradFor(r.min, r.max));
+            inp.style.setProperty('--ft-thumb-color', col);
+          }
+          if (valEl) valEl.textContent = `${Math.round(tokens.cfg[key])}%`;
+          if (dotEl) dotEl.style.background = col;
+        });
       };
 
-      const darkBgSlider = $('cfg-dark-bg-lightness');
-      if (darkBgSlider) {
-        darkBgSlider.addEventListener('input', () => {
-          const latest = getSavedDarkSurfaces();
-          applyDarkSurfaces({ ...latest, bgL: Number(darkBgSlider.value) }, true, 'bg');
-        });
-      }
-      const darkSurfSlider = $('cfg-dark-surf-lightness');
-      if (darkSurfSlider) {
-        darkSurfSlider.addEventListener('input', () => {
-          const latest = getSavedDarkSurfaces();
-          applyDarkSurfaces({ ...latest, surfL: Number(darkSurfSlider.value) }, true, 'surf');
-        });
-      }
+      window.syncThemeStudioUI = syncThemeFineTuneUI;
+      syncThemeFineTuneUI();
 
-      const hsvToHsl = (hh, sHsv, vHsv) => {
-        const lNorm = vHsv * (1 - sHsv / 2);
-        const sNorm = (lNorm === 0 || lNorm === 1) ? 0 : (vHsv - lNorm) / Math.min(lNorm, 1 - lNorm);
-        return {
-          h: ((Math.round(hh) % 360) + 360) % 360,
-          s: Math.round(Math.max(0, Math.min(1, sNorm)) * 100),
-          l: Math.round(Math.max(0, Math.min(1, lNorm)) * 100)
-        };
-      };
-
-      window.syncThemeStudioUI = () => {
-        applyAccentAndIntensity(getSavedAccentHsl(), getSavedIntensity(), false);
-        renderThemeBgGrid();
-      };
-      window.syncThemeStudioUI();
-
-      const wheelEl = $('cfg-accent-wheel');
-      const hueSliderEl = $('cfg-accent-hue');
-      if (hueSliderEl) {
-        hueSliderEl.addEventListener('input', () => {
-          const cur = getSavedAccentHsl();
-          const sn = cur.s / 100;
-          const ln = cur.l / 100;
-          const v = ln + sn * Math.min(ln, 1 - ln);
-          const sv = v === 0 ? 0 : 2 * (1 - ln / v);
-          const nextHue = Math.max(0, Math.min(359, Number(hueSliderEl.value) || 0));
-          applyAccentAndIntensity(hsvToHsl(nextHue, sv, v), getSavedIntensity(), true);
+      [
+        { key: 'bgL',     id: 'cfg-ft-bg' },
+        { key: 'cardL',   id: 'cfg-ft-card' },
+        { key: 'actionL', id: 'cfg-ft-action' },
+        { key: 'dockL',   id: 'cfg-ft-dock' },
+        { key: 'mutedL',  id: 'cfg-ft-muted' }
+      ].forEach(({ key, id }) => {
+        const inp = $(id);
+        if (!inp) return;
+        inp.addEventListener('input', () => {
+          const mode = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+          if (typeof getSavedThemeFineTune !== 'function' || typeof applyThemeFineTune !== 'function') return;
+          const next = Object.assign({}, getSavedThemeFineTune(mode), { [key]: Number(inp.value) });
+          applyThemeFineTune(mode, next, true);
+          syncThemeFineTuneUI();
         });
-        hueSliderEl.addEventListener('change', () => {
-          if (typeof scheduleGoogleDriveSave === 'function') scheduleGoogleDriveSave();
-        });
-      }
-      if (wheelEl) {
-        const pickFromPointer = (clientX, clientY) => {
-          const rect = wheelEl.getBoundingClientRect();
-          const sHsv = Math.max(0, Math.min(1, (clientX - rect.left) / rect.width));
-          const vHsv = Math.max(0, Math.min(1, 1 - (clientY - rect.top) / rect.height));
-          const curHue = hueSliderEl ? (Number(hueSliderEl.value) || 0) : getSavedAccentHsl().h;
-          applyAccentAndIntensity(hsvToHsl(curHue, sHsv, vHsv), getSavedIntensity(), true);
-        };
-        let draggingWheel = false;
-        wheelEl.addEventListener('pointerdown', (e) => {
-          draggingWheel = true;
-          try { wheelEl.setPointerCapture(e.pointerId); } catch (err) {}
-          pickFromPointer(e.clientX, e.clientY);
-        });
-        wheelEl.addEventListener('pointermove', (e) => {
-          if (!draggingWheel) return;
-          pickFromPointer(e.clientX, e.clientY);
-        });
-        const endWheel = () => {
-          if (!draggingWheel) return;
-          draggingWheel = false;
-          if (typeof scheduleGoogleDriveSave === 'function') scheduleGoogleDriveSave();
-        };
-        wheelEl.addEventListener('pointerup', endWheel);
-        wheelEl.addEventListener('pointercancel', endWheel);
-      }
-
-      document.querySelectorAll('#cfg-accent-shortcuts .cfg-color-dot').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const [h, s, l] = (btn.dataset.hsl || '163,66,50').split(',').map(Number);
-          applyAccentAndIntensity({ h, s, l }, getSavedIntensity(), true);
+        inp.addEventListener('change', () => {
           if (typeof scheduleGoogleDriveSave === 'function') scheduleGoogleDriveSave();
         });
       });
-
-      const intensityRange = $('cfg-accent-intensity');
-      if (intensityRange) {
-        intensityRange.addEventListener('input', () => {
-          applyAccentAndIntensity(getSavedAccentHsl(), Number(intensityRange.value), true, getSavedFgIntensity());
-        });
-        intensityRange.addEventListener('change', () => {
-          if (typeof scheduleGoogleDriveSave === 'function') scheduleGoogleDriveSave();
-        });
-      }
-
-      const fgIntensityRange = $('cfg-accent-fg-intensity');
-      if (fgIntensityRange) {
-        fgIntensityRange.addEventListener('input', () => {
-          applyAccentAndIntensity(getSavedAccentHsl(), getSavedIntensity(), true, Number(fgIntensityRange.value));
-        });
-        fgIntensityRange.addEventListener('change', () => {
-          if (typeof scheduleGoogleDriveSave === 'function') scheduleGoogleDriveSave();
-        });
-      }
 
       document.querySelectorAll('#cfg-theme-mode-seg .cfg-mode-btn').forEach(btn => {
         btn.addEventListener('click', () => {
           const targetMode = btn.dataset.themeMode === 'light' ? 'light' : 'dark';
           if (typeof applyTheme === 'function') {
-            applyTheme(targetMode, typeof getThemeVariant === 'function' ? getThemeVariant(targetMode) : undefined, false);
+            applyTheme(targetMode, targetMode === 'light' ? 'tema4' : 'tema3', false);
           }
         });
       });
 
       if ($('btn-cfg-theme-reset')) {
         $('btn-cfg-theme-reset').addEventListener('click', () => {
-          try {
-            localStorage.setItem('ciframaster_theme_dark_variant', 'preto');
-            localStorage.setItem('ciframaster_theme_light_variant', 'papel');
-          } catch (err) {}
-          applyDarkSurfaces({ bgId: 'grafite', bgL: 7, surfId: 'grafite', surfL: 13 }, true, 'bg');
-          applyAccentAndIntensity(DEFAULT_ACCENT_HSL, DEFAULT_ACCENT_INTENSITY, true, DEFAULT_ACCENT_FG_INTENSITY);
-          if (typeof applyTheme === 'function') {
-            applyTheme('dark', 'preto', false);
+          const mode = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+          if (typeof THEME_FINETUNE_DEFAULTS !== 'undefined' && typeof applyThemeFineTune === 'function') {
+            applyThemeFineTune(mode, { ...THEME_FINETUNE_DEFAULTS[mode] }, true);
+          }
+          syncThemeFineTuneUI();
+          if (typeof scheduleGoogleDriveSave === 'function') scheduleGoogleDriveSave();
+          if (typeof showToast === 'function') {
+            showToast(mode === 'light' ? 'Tema Claro restaurado ao padrão!' : 'Tema 3 Camadas de Cinza restaurado ao padrão!', 'success');
           }
         });
       }
