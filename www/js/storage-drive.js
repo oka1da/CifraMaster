@@ -2764,7 +2764,7 @@
         const bgCol = _monoGrayColor(c.bgL, { 92: '#E8E8ED' });
         const cardCol = _monoGrayColor(c.cardL, { 100: '#FFFFFF' });
         const pressCol = _monoGrayColor(Math.max(82, c.cardL - 6));
-        const dockCol = _monoGrayColor(c.dockL, { 100: '#FFFFFF' });
+        const dockCol = cardCol;
         const actionCol = _monoGrayColor(c.actionL, { 7: '#111111' });
         const actionFg = c.actionL >= 58 ? '#09090B' : '#FFFFFF';
         const mutedCol = _monoGrayColor(c.mutedL, { 39: '#5E5E66' });
@@ -2783,7 +2783,7 @@
       const bgCol = _monoGrayColor(c.bgL, { 3: '#080809' });
       const cardCol = _monoGrayColor(c.cardL, { 11: '#1B1B1F' });
       const pressCol = _monoGrayColor(Math.min(34, c.cardL + 4.5));
-      const dockCol = _monoGrayColor(c.dockL, { 7: '#111114' });
+      const dockCol = cardCol;
       const actionCol = _monoGrayColor(c.actionL, { 22: '#34343A' });
       const actionFg = c.actionL >= 58 ? '#09090B' : '#FFFFFF';
       const mutedCol = _monoGrayColor(c.mutedL, { 62: '#9A9AA2' });
