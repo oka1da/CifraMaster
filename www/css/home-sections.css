@@ -8296,3 +8296,58 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
 #home-view:not(.is-stage-home) #home-content .recent-section.recent-layout-list .recent-card .hub-pl-art-card.recent-art-card.is-fallback .hub-pl-art-fallback-ico {
   opacity: 0.52 !important;
 }
+
+/* ==========================================================================
+   AJUSTE V16: ESPAÇO TÍTULO->CONTEÚDO 12PX, ALTURA DO TÍTULO <= 40PX
+   E ESPAÇAMENTO DE 32PX ENTRE SEÇÕES
+   ========================================================================== */
+
+/* 1) Altura da linha do título limitada a 40px (incluindo botões de grade e "+ Novo") e 12px até o conteúdo */
+#home-view:not(.is-stage-home) #home-content .recent-header,
+#home-view:not(.is-stage-home) #home-content .hub-section-header:not(.home-pill-toolbar),
+#home-view:not(.is-stage-home) #home-content .resume-header,
+#home-view:not(.is-stage-home) #home-content .section-header {
+  min-height: 0 !important;
+  height: auto !important;
+  max-height: 40px !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  margin-top: 0 !important;
+  margin-bottom: 12px !important;
+  align-items: center !important;
+}
+#home-view:not(.is-stage-home) #home-content .hub-section-header:not(.home-pill-toolbar) .hub-header-actions,
+#home-view:not(.is-stage-home) #home-content .recent-header .recent-header-actions {
+  max-height: 40px !important;
+  align-items: center !important;
+}
+#home-view:not(.is-stage-home) #home-content .hub-section-header:not(.home-pill-toolbar) .hub-pl-layout-toggle-btn,
+#home-view:not(.is-stage-home) #home-content .hub-section-header:not(.home-pill-toolbar) .hub-new-amber-btn,
+#home-view:not(.is-stage-home) #home-content .recent-header .recent-kebab-btn {
+  height: 34px !important;
+  min-height: 0 !important;
+  max-height: 36px !important;
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
+
+/* Remove folga vertical interna do container logo abaixo do título para garantir 12px exatos */
+#home-view:not(.is-stage-home) #home-content .playlists-hub-card,
+#home-view:not(.is-stage-home) #home-content .recent-list-card,
+#home-view:not(.is-stage-home) #home-content .loose-hub-card,
+#home-view:not(.is-stage-home) #home-content .loose-hub-body {
+  margin-top: 0 !important;
+  padding-top: 0 !important;
+}
+#home-view:not(.is-stage-home) #home-content .playlists-hub-card .playlists-hub-main {
+  padding-top: 0 !important;
+  padding-bottom: 0 !important;
+}
+
+/* 2) ~32px entre o fim de uma seção e o título da próxima */
+#home-view:not(.is-stage-home) #home-content .home-block + .home-block,
+#home-view:not(.is-stage-home) #home-content .home-block > section + section {
+  margin-top: 32px !important;
+}
