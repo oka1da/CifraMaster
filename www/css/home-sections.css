@@ -8180,3 +8180,69 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   display: none !important;
   content: none !important;
 }
+
+/* ==========================================================================
+   AJUSTE V14: COVER 40x40PX (MESMO TAMANHO DOS CARDS DE SETLISTS EM LISTA)
+   E ESPAÇAMENTO PROPORCIONAL EM ÚLTIMAS TOCADAS E SEM SETLIST
+   ========================================================================== */
+
+/* 1) Miniatura 40x40px e cantos 9px (idênticos ao cover dos cards de Setlists em lista) */
+#home-view:not(.is-stage-home) #home-content .cm-song-row .cm-song-thumb,
+#home-view:not(.is-stage-home) #home-content .loose-hub-card .song-card.is-loose-song-card .cm-song-thumb,
+#home-view:not(.is-stage-home) #home-content .recent-section.recent-layout-list .recent-card.is-recent-song .cm-song-thumb,
+#home-view:not(.is-stage-home) #home-content .recent-section.recent-layout-list .recent-card .hub-pl-art-card.recent-art-card {
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  min-height: 40px !important;
+  max-width: 40px !important;
+  max-height: 40px !important;
+  border-radius: 9px !important;
+  flex: 0 0 40px !important;
+}
+#home-view:not(.is-stage-home) #home-content .cm-song-row .cm-song-thumb .cm-song-thumb-fallback svg,
+#home-view:not(.is-stage-home) #home-content .recent-section.recent-layout-list .recent-card .hub-pl-art-card.recent-art-card .hub-pl-art-fallback-ico svg {
+  width: 18px !important;
+  height: 18px !important;
+}
+
+/* 2) Espaçamento e altura proporcionais ao cover 40x40px (alinhados aos cards de Setlists) */
+#home-view:not(.is-stage-home) #home-content .cm-song-row,
+#home-view:not(.is-stage-home) #home-content .loose-hub-card .song-card.is-loose-song-card.cm-song-row,
+#home-view:not(.is-stage-home) #home-content .recent-section.recent-layout-list .recent-list-card:not(.can-cols-2) .recent-card.is-recent-song.cm-song-row,
+#home-view:not(.is-stage-home) #home-content .recent-section.recent-layout-list .recent-list-card:not(.can-cols-2) .recent-card:not(.cm-song-row),
+#home-view:not(.is-stage-home) #home-content .songs-grid.can-cols-2:not(.pl-cols-2) > .song-card.cm-song-row {
+  padding: 8px 12px 8px 10px !important;
+  min-height: 56px !important;
+  height: 56px !important;
+  gap: 10px !important;
+}
+#home-view:not(.is-stage-home) #home-content .cm-song-body {
+  gap: 2px !important;
+}
+#home-view:not(.is-stage-home) #home-content .cm-song-title,
+#home-view:not(.is-stage-home) #home-content .cm-song-row .song-title,
+#home-view:not(.is-stage-home) #home-content .recent-section.recent-layout-list .recent-card .recent-card-title {
+  line-height: 1.2 !important;
+}
+#home-view:not(.is-stage-home) #home-content .cm-song-artist,
+#home-view:not(.is-stage-home) #home-content .cm-song-row .song-artist,
+#home-view:not(.is-stage-home) #home-content .recent-section.recent-layout-list .recent-card .recent-card-artist {
+  line-height: 1.2 !important;
+}
+
+/* 3) Divisor interno reposicionado exatamente no início do texto (10px + 40px + 10px = 60px) */
+#home-view:not(.is-stage-home) #home-content .loose-hub-card .song-card.cm-song-row::after,
+#home-view:not(.is-stage-home) #home-content .recent-section.recent-layout-list .recent-list-card:not(.can-cols-2) .recent-card::after,
+#home-view:not(.is-stage-home) #home-content .songs-grid.can-cols-2:not(.pl-cols-2) > .song-card.cm-song-row::after {
+  left: 60px !important;
+  right: 12px !important;
+}
+
+/* Preserva o modo 2 colunas (.pl-cols-2) sem altura fixa de linha única */
+#home-view:not(.is-stage-home) #home-content .songs-grid.can-cols-2.pl-cols-2 > .song-card.cm-song-row {
+  height: 100% !important;
+  min-height: 72px !important;
+  padding: 10px 12px !important;
+  gap: 8px !important;
+}
