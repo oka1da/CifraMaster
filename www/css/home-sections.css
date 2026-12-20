@@ -7575,3 +7575,24 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   background: transparent !important;
   opacity: 0.72;
 }
+
+/* Mantém a cor padrão nos botões "Ver mais" / "Ver menos" (aberto, fechado, hover, active e focus) */
+#home-view:not(.is-stage-home) .playlists-hub-card .playlists-hub-more-btn,
+#home-view:not(.is-stage-home) .playlists-hub-card .playlists-hub-more-btn:hover,
+#home-view:not(.is-stage-home) .playlists-hub-card .playlists-hub-more-btn:active,
+#home-view:not(.is-stage-home) .playlists-hub-card .playlists-hub-more-btn:focus,
+#home-view:not(.is-stage-home) .playlists-hub-card .playlists-hub-more-btn:focus-visible,
+#home-view:not(.is-stage-home) .playlists-hub-card .playlists-hub-more-btn[aria-expanded="true"],
+#home-view:not(.is-stage-home) .recent-more-btn,
+#home-view:not(.is-stage-home) .recent-more-btn:hover,
+#home-view:not(.is-stage-home) .recent-more-btn:active,
+#home-view:not(.is-stage-home) .recent-more-btn:focus,
+#home-view:not(.is-stage-home) .recent-more-btn:focus-visible,
+#home-view:not(.is-stage-home) .recent-more-btn.is-expanded,
+#home-view:not(.is-stage-home) .recent-more-btn[aria-expanded="true"] {
+  color: var(--text-muted) !important;
+  background: transparent !important;
+  border: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+}
