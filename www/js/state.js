@@ -1131,7 +1131,80 @@ Que a flor do campo é o alecrim`
     let ignoreNextPop = 0;
     let navPendingReplaceTag = null;
 
+    function hasAnyHomeExpanded() {
+      return !!(state.playlistsPanelOpen || state.recentSongsExpanded || state.looseSongsExpanded);
+    }
+
+    function collapseAllHomeExpanded(skipHistory) {
+      const hadAny = hasAnyHomeExpanded();
+      state.playlistsPanelOpen = false;
+      state.recentSongsExpanded = false;
+      state.looseSongsExpanded = false;
+
+      const hubCard = $('playlists-hub-card');
+      const plCollapse = $('hub-pl-extra-collapse');
+      const plBtn = $('btn-toggle-playlists-pill');
+      if (hubCard) hubCard.classList.remove('open');
+      if (plCollapse) {
+        plCollapse.classList.remove('is-open');
+        plCollapse.setAttribute('aria-hidden', 'true');
+      }
+      if (plBtn) {
+        plBtn.setAttribute('aria-expanded', 'false');
+        if (typeof plBtn.blur === 'function') plBtn.blur();
+        const rem = plBtn.dataset.remainingCount || '';
+        const lbl = plBtn.querySelector('span');
+        if (lbl) lbl.textContent = rem ? `Ver mais (${rem})` : 'Ver mais';
+      }
+
+      const recCollapse = $('recent-extra-collapse');
+      const recBtn = $('btn-toggle-recent-all');
+      if (recCollapse) {
+        recCollapse.classList.remove('is-open');
+        recCollapse.setAttribute('aria-hidden', 'true');
+      }
+      if (recBtn) {
+        recBtn.classList.remove('is-expanded');
+        recBtn.setAttribute('aria-expanded', 'false');
+        if (typeof recBtn.blur === 'function') recBtn.blur();
+        const rem = Number(recBtn.dataset.remainingCount) || 0;
+        const lbl = recBtn.querySelector('span');
+        if (lbl) lbl.textContent = rem > 0 ? `Ver mais (${rem})` : 'Ver mais';
+      }
+
+      const looseCard = $('loose-hub-card');
+      const looseCollapse = $('loose-extra-collapse');
+      const looseBtn = $('btn-toggle-loose-songs');
+      if (looseCard) looseCard.classList.remove('open');
+      if (looseCollapse) {
+        looseCollapse.classList.remove('is-open');
+        looseCollapse.setAttribute('aria-hidden', 'true');
+      }
+      if (looseBtn) {
+        looseBtn.classList.remove('is-expanded');
+        looseBtn.setAttribute('aria-expanded', 'false');
+        if (typeof looseBtn.blur === 'function') looseBtn.blur();
+        const rem = looseBtn.dataset.remainingCount || '';
+        const lbl = looseBtn.querySelector('span');
+        if (lbl) lbl.textContent = rem ? `Ver mais (${rem})` : 'Ver mais';
+      }
+
+      if (!skipHistory && navStack[navStack.length - 1] === 'home-expand') {
+        popNav('home-expand');
+      }
+      return hadAny;
+    }
+
     function pushNav(tag) {
+      if (tag !== 'home-expand') {
+        collapseAllHomeExpanded(true);
+        if (navStack[navStack.length - 1] === 'home-expand') {
+          navStack[navStack.length - 1] = tag;
+          navPendingReplaceTag = null;
+          try { history.replaceState({ cmNav: tag }, ''); } catch (e) {}
+          return;
+        }
+      }
       if (navStack[navStack.length - 1] === tag) {
         navPendingReplaceTag = null;
         return;
@@ -1264,6 +1337,9 @@ Que a flor do campo é o alecrim`
           state.homeGroupFilter = null;
           state.homeGroupSearchQuery = '';
           if (typeof renderHome === 'function') renderHome({ skipEntryAnim: true });
+        }
+        else if (top === 'home-expand') {
+          collapseAllHomeExpanded(true);
         }
         else if (top === 'home-tab') {
           state.activeTab = 'Todas';

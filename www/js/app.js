@@ -749,8 +749,41 @@
         } catch (e) {}
       })();
 
+      let _pendingHomeExpandNavClean = false;
+      const _collapseHomeExpandOnBackground = () => {
+        if (typeof hasAnyHomeExpanded === 'function' && hasAnyHomeExpanded()) {
+          if (typeof collapseAllHomeExpanded === 'function') collapseAllHomeExpanded(true);
+          _pendingHomeExpandNavClean = true;
+        }
+      };
+      const _cleanupHomeExpandOnForeground = () => {
+        const hadAny = (typeof hasAnyHomeExpanded === 'function' && hasAnyHomeExpanded());
+        if (hadAny && typeof collapseAllHomeExpanded === 'function') {
+          collapseAllHomeExpanded(true);
+        }
+        if ((hadAny || _pendingHomeExpandNavClean) && typeof popNav === 'function') {
+          _pendingHomeExpandNavClean = false;
+          popNav('home-expand');
+        }
+      };
+      window.addEventListener('pagehide', _collapseHomeExpandOnBackground);
+      window.addEventListener('pageshow', _cleanupHomeExpandOnForeground);
+      try {
+        const capApp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
+        if (capApp && typeof capApp.addListener === 'function') {
+          capApp.addListener('appStateChange', (st) => {
+            if (st && st.isActive === false) _collapseHomeExpandOnBackground();
+            else if (st && st.isActive === true) _cleanupHomeExpandOnForeground();
+          });
+        }
+      } catch (e) {}
+
       document.addEventListener('visibilitychange', async () => {
-        if (document.hidden) return;
+        if (document.hidden) {
+          _collapseHomeExpandOnBackground();
+          return;
+        }
+        _cleanupHomeExpandOnForeground();
         if (state.micScrollEnabled && micCtx && micCtx.state === 'suspended') {
           micCtx.resume().catch(() => {});
         }
@@ -830,8 +863,10 @@
       if ($('btn-home-dock-home')) {
         $('btn-home-dock-home').addEventListener('click', (e) => {
           e.stopPropagation();
-          const hadExpanded = !!(state.playlistsHubExpanded || state.looseSongsExpanded || state.recentSongsExpanded);
-          state.playlistsHubExpanded = false;
+          const hadExpanded = (typeof collapseAllHomeExpanded === 'function')
+            ? collapseAllHomeExpanded(false)
+            : !!(state.playlistsPanelOpen || state.looseSongsExpanded || state.recentSongsExpanded);
+          state.playlistsPanelOpen = false;
           state.looseSongsExpanded = false;
           state.recentSongsExpanded = false;
           if (typeof tunerState !== 'undefined' && tunerState.open && typeof closeTunerView === 'function') {
@@ -2677,6 +2712,7 @@
             if (typeof confirmExitStageMode === 'function') confirmExitStageMode(false);
             return;
           }
+          if (typeof collapseAllHomeExpanded === 'function') collapseAllHomeExpanded(true);
           state.stageMode = true;
           try { localStorage.setItem('ciframaster_stage_mode', '1'); } catch (err) {}
           if (typeof resetStageRecentSongs === 'function') resetStageRecentSongs();

@@ -368,6 +368,7 @@
         if (addCustomTabBtn) {
           addCustomTabBtn.addEventListener('click', (e) => {
             e.stopPropagation();
+            if (typeof collapseAllHomeExpanded === 'function') collapseAllHomeExpanded(false);
             if (state.tabsReorderMode && typeof exitHomeTabsReorderMode === 'function') {
               exitHomeTabsReorderMode();
             }
@@ -2597,11 +2598,10 @@
         toggleLooseBtn.addEventListener('click', () => {
           state.looseSongsExpanded = !state.looseSongsExpanded;
           const isOpen = !!state.looseSongsExpanded;
-          if (isOpen && typeof pushNav === 'function') {
-            pushNav('home-expand-loose', () => {
-              state.looseSongsExpanded = false;
-              renderHome({ skipEntryAnim: true });
-            });
+          if (isOpen) {
+            if (typeof pushNav === 'function') pushNav('home-expand');
+          } else if (typeof hasAnyHomeExpanded === 'function' && !hasAnyHomeExpanded() && typeof popNav === 'function') {
+            popNav('home-expand');
           }
           const card = $('loose-hub-card');
           const extra = $('loose-extra-collapse');
@@ -2613,6 +2613,7 @@
           }
           toggleLooseBtn.classList.toggle('is-expanded', isOpen);
           toggleLooseBtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+          if (typeof toggleLooseBtn.blur === 'function') toggleLooseBtn.blur();
           const lbl = toggleLooseBtn.querySelector('span');
           if (lbl) lbl.textContent = isOpen ? 'Ver menos' : `Ver mais (${rem})`;
           if (isOpen) {
@@ -2650,6 +2651,11 @@
         togglePlPill.addEventListener('click', () => {
           state.playlistsPanelOpen = !state.playlistsPanelOpen;
           const isOpen = !!state.playlistsPanelOpen;
+          if (isOpen) {
+            if (typeof pushNav === 'function') pushNav('home-expand');
+          } else if (typeof hasAnyHomeExpanded === 'function' && !hasAnyHomeExpanded() && typeof popNav === 'function') {
+            popNav('home-expand');
+          }
           const hubCard = $('playlists-hub-card');
           const extraCollapse = $('hub-pl-extra-collapse');
           const extraWrap = $('hub-pl-extra-cards');
@@ -2660,6 +2666,7 @@
             extraCollapse.setAttribute('aria-hidden', isOpen ? 'false' : 'true');
           }
           togglePlPill.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+          if (typeof togglePlPill.blur === 'function') togglePlPill.blur();
           const lbl = togglePlPill.querySelector('span');
           if (lbl) lbl.textContent = isOpen ? 'Ver menos' : `Ver mais (${remCount})`;
           if (isOpen) {
@@ -3554,14 +3561,14 @@
         btnToggleRecentAll.addEventListener('click', () => {
           state.recentSongsExpanded = !state.recentSongsExpanded;
           const expanded = !!state.recentSongsExpanded;
-          if (expanded && typeof pushNav === 'function') {
-            pushNav('home-expand-recent', () => {
-              state.recentSongsExpanded = false;
-              renderHome({ skipEntryAnim: true });
-            });
+          if (expanded) {
+            if (typeof pushNav === 'function') pushNav('home-expand');
+          } else if (typeof hasAnyHomeExpanded === 'function' && !hasAnyHomeExpanded() && typeof popNav === 'function') {
+            popNav('home-expand');
           }
           btnToggleRecentAll.classList.toggle('is-expanded', expanded);
           btnToggleRecentAll.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+          if (typeof btnToggleRecentAll.blur === 'function') btnToggleRecentAll.blur();
           const remCnt = Number(btnToggleRecentAll.dataset.remainingCount) || 0;
           const lbl = btnToggleRecentAll.querySelector('span');
           if (lbl) lbl.textContent = expanded ? 'Ver menos' : (remCnt > 0 ? `Ver mais (${remCnt})` : 'Ver mais');
