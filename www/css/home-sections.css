@@ -4190,14 +4190,16 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
 /* Feedback sutil de toque longo & bloqueio de seleção/callout nativo nos cards da Home */
 #home-view:not(.is-stage-home) .hub-pl-mini-card,
 #home-view:not(.is-stage-home) .song-card,
-#home-view:not(.is-stage-home) .recent-card {
+#home-view:not(.is-stage-home) .recent-card,
+#home-view:not(.is-stage-home) .home-cat-card {
   -webkit-touch-callout: none;
   user-select: none;
   -webkit-user-select: none;
 }
 #home-view:not(.is-stage-home) .hub-pl-mini-card.is-longpress-holding,
 #home-view:not(.is-stage-home) .song-card.is-longpress-holding,
-#home-view:not(.is-stage-home) .recent-card.is-longpress-holding {
+#home-view:not(.is-stage-home) .recent-card.is-longpress-holding,
+#home-view:not(.is-stage-home) .home-cat-card.is-longpress-holding {
   transform: scale(0.975) !important;
   transition: transform 0.16s ease !important;
 }
