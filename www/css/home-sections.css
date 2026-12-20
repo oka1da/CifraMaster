@@ -8298,11 +8298,11 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
 }
 
 /* ==========================================================================
-   AJUSTE V16: ESPAÇO TÍTULO->CONTEÚDO 12PX, ALTURA DO TÍTULO <= 40PX
+   AJUSTE V16: ESPAÇO TÍTULO->CONTEÚDO 6PX, ALTURA DO TÍTULO <= 40PX
    E ESPAÇAMENTO DE 32PX ENTRE SEÇÕES
    ========================================================================== */
 
-/* 1) Altura da linha do título limitada a 40px (incluindo botões de grade e "+ Novo") e 12px até o conteúdo */
+/* 1) Altura da linha do título limitada a 40px (incluindo botões de grade e "+ Novo") e 6px até o conteúdo */
 #home-view:not(.is-stage-home) #home-content .recent-header,
 #home-view:not(.is-stage-home) #home-content .hub-section-header:not(.home-pill-toolbar),
 #home-view:not(.is-stage-home) #home-content .resume-header,
@@ -8313,7 +8313,7 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   padding-top: 0 !important;
   padding-bottom: 0 !important;
   margin-top: 0 !important;
-  margin-bottom: 12px !important;
+  margin-bottom: 6px !important;
   align-items: center !important;
 }
 #home-view:not(.is-stage-home) #home-content .hub-section-header:not(.home-pill-toolbar) .hub-header-actions,
