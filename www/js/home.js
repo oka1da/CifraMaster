@@ -1681,7 +1681,7 @@
               const favSongIdsCsv = favSongs.map(s => s.id).join(',');
               html += `
                 <section class="home-hub-section home-fav-section" aria-label="Músicas favoritas">
-                  <div class="songs-grid can-cols-2 ${isPillsGrid2 ? 'pl-cols-2' : ''}">${favSongs.map(s => renderSongCardItem(s)).join('')}</div>
+                  <div class="songs-grid can-cols-2 home-custom-tab-songs ${isPillsGrid2 ? 'pl-cols-2' : ''}">${favSongs.map(s => renderSongCardItem(s)).join('')}</div>
                 </section>
                 <div class="home-custom-tab-empty-actions">
                   <div class="recent-menu-wrap custom-tab-menu-wrap custom-tab-fab-menu-wrap">
