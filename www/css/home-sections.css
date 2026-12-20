@@ -7976,7 +7976,7 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
 }
 #home-view:not(.is-stage-home) #home-content .recent-section.recent-layout-list .recent-list-card:not(.can-cols-2):has(.recent-extra-collapse.is-open) #recent-songs-strip > .recent-card:last-child,
 #home-view:not(.is-stage-home) #home-content .loose-hub-card.open .loose-hub-body > .songs-grid > .song-card:last-child {
-  border-bottom: 1px solid color-mix(in srgb, var(--text) 7%, transparent) !important;
+  border-bottom: 0 !important;
 }
 
 /* Miniatura 56x56px, cantos 12px e placeholder discreto (ícone ~40% opacidade) */
