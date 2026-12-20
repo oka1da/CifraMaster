@@ -7759,12 +7759,31 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   --pill-cover-end: 100%;
 }
 
-/* Botões + Novo, + e aba ativa da Dock seguem --accent monocromático */
+/* Botões + Novo e + seguem --accent monocromático */
 #home-view:not(.is-stage-home) .hub-new-amber-btn,
-#home-view:not(.is-stage-home) .home-dock .dock-item.active,
 #home-view:not(.is-stage-home) #style-tabs .tab-pill-add-custom,
 #home-view:not(.is-stage-home) .home-col-plus-btn {
   color: var(--accent) !important;
+}
+
+/* Item ativo da Dock (Início, Buscar, Afinador, Metrônomo): fundo quase branco sem borda + texto e ícone pretos */
+#home-view:not(.is-stage-home) .home-dock .dock-item.active,
+.home-dock .dock-item.active {
+  background: #EDEDEF !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 999px !important;
+  color: #0E0E10 !important;
+}
+:root[data-theme="light"] #home-view:not(.is-stage-home) .home-dock .dock-item.active,
+:root[data-theme="light"] .home-dock .dock-item.active {
+  background: #E2E2E8 !important;
+}
+#home-view:not(.is-stage-home) .home-dock .dock-item.active svg,
+#home-view:not(.is-stage-home) .home-dock .dock-item.active span,
+.home-dock .dock-item.active svg,
+.home-dock .dock-item.active span {
+  color: #0E0E10 !important;
 }
 
 /* ==========================================================================
