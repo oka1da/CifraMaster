@@ -127,6 +127,11 @@
         const modalEl = $('settings-modal');
         const scrollerEl = modalEl && modalEl.querySelector('.drawer-content');
         if (scrollerEl) scrollerEl.scrollTop = 0;
+        const themeScrollEl = $('cfg-theme-scroll-body');
+        if (themeScrollEl) themeScrollEl.scrollTop = 0;
+        if (currentSettingsSection === 'theme' && typeof window.syncThemeStudioUI === 'function') {
+          window.syncThemeStudioUI();
+        }
         if (titleEl) {
           titleEl.textContent =
             currentSettingsSection === 'home'
@@ -542,24 +547,33 @@ function initSettingsListeners() {
           syncSettingsModalUI();
         });
       }
+      const matchThemePreset = (mode, cfg) => {
+        const list = (typeof THEME_FINETUNE_PRESETS !== 'undefined' && THEME_FINETUNE_PRESETS[mode]) || [];
+        for (let i = 0; i < list.length; i++) {
+          const p = list[i];
+          const c = p.cfg;
+          if (
+            Math.abs(c.bgL - cfg.bgL) < 0.05 &&
+            Math.abs(c.cardL - cfg.cardL) < 0.05 &&
+            Math.abs(c.actionL - cfg.actionL) < 0.05 &&
+            Math.abs(c.dockL - cfg.dockL) < 0.05 &&
+            Math.abs(c.mutedL - cfg.mutedL) < 0.05
+          ) {
+            return p;
+          }
+        }
+        return null;
+      };
+
       const syncThemeFineTuneUI = () => {
         const mode = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
         const isLight = mode === 'light';
 
-        document.querySelectorAll('#cfg-theme-mode-seg .cfg-mode-btn').forEach(btn => {
-          btn.classList.toggle('is-active', btn.dataset.themeMode === mode);
-        });
-
-        const darkCard = $('cfg-theme-active-dark');
-        const lightCard = $('cfg-theme-active-light');
-        if (darkCard) darkCard.classList.toggle('view-hidden', isLight);
-        if (lightCard) lightCard.classList.toggle('view-hidden', !isLight);
-
         const subEl = $('cfg-ft-subtitle');
         if (subEl) {
           subEl.textContent = isLight
-            ? 'Ajuste fino exclusivo do modo claro (Tema 4)'
-            : 'Ajuste fino exclusivo do modo escuro (Tema 3)';
+            ? 'Ajuste cada nível sobre o estilo selecionado'
+            : 'Ajuste cada nível sobre o estilo selecionado';
         }
 
         if (typeof getSavedThemeFineTune !== 'function' || typeof applyThemeFineTune !== 'function') return;
@@ -569,17 +583,44 @@ function initSettingsListeners() {
           ? THEME_FINETUNE_RANGES[mode]
           : {};
 
-        const prefix = isLight ? 'light' : 'dark';
-        const swMap = {
-          bg: tokens.bgCol,
-          card: tokens.cardCol,
-          action: tokens.actionCol,
-          dock: tokens.dockCol
-        };
-        Object.keys(swMap).forEach(k => {
-          const el = $(`cfg-sw-${prefix}-${k}`);
-          if (el) el.style.background = swMap[k];
-        });
+        const activePreset = matchThemePreset(mode, tokens.cfg);
+        const activeNameEl = $('cfg-theme-preset-active-name');
+        if (activeNameEl) {
+          activeNameEl.textContent = activePreset ? activePreset.label : 'Personalizado';
+        }
+
+        const dotsWrap = $('cfg-theme-presets-dots');
+        if (dotsWrap && typeof THEME_FINETUNE_PRESETS !== 'undefined' && typeof computeThemeFineTuneTokens === 'function') {
+          const presets = THEME_FINETUNE_PRESETS[mode] || [];
+          const renderedMode = dotsWrap.dataset.renderedMode || '';
+          if (renderedMode !== mode || !dotsWrap.children.length) {
+            dotsWrap.dataset.renderedMode = mode;
+            dotsWrap.innerHTML = presets.map(p => {
+              const pt = computeThemeFineTuneTokens(mode, p.cfg);
+              return `
+                <button type="button" class="cfg-preset-item" data-theme-preset-id="${p.id}" role="radio" aria-checked="false" title="${p.label}" aria-label="Estilo ${p.label}">
+                  <span class="cfg-preset-dot" style="--p-bg:${pt.bgCol};--p-card:${pt.cardCol};--p-action:${pt.actionCol};" aria-hidden="true"></span>
+                  <span class="cfg-preset-lbl">${p.label}</span>
+                </button>`;
+            }).join('');
+            dotsWrap.querySelectorAll('[data-theme-preset-id]').forEach(btn => {
+              btn.addEventListener('click', () => {
+                const curMode = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+                const list = (THEME_FINETUNE_PRESETS && THEME_FINETUNE_PRESETS[curMode]) || [];
+                const found = list.find(x => x.id === btn.dataset.themePresetId);
+                if (!found) return;
+                applyThemeFineTune(curMode, { ...found.cfg }, true);
+                syncThemeFineTuneUI();
+                if (typeof scheduleGoogleDriveSave === 'function') scheduleGoogleDriveSave();
+              });
+            });
+          }
+          dotsWrap.querySelectorAll('[data-theme-preset-id]').forEach(btn => {
+            const isAct = !!(activePreset && btn.dataset.themePresetId === activePreset.id);
+            btn.classList.toggle('is-active', isAct);
+            btn.setAttribute('aria-checked', isAct ? 'true' : 'false');
+          });
+        }
 
         const gradFor = (minL, maxL) => {
           const c0 = typeof _monoGrayColor === 'function' ? _monoGrayColor(minL) : `hsl(240 4% ${minL}%)`;
@@ -636,15 +677,6 @@ function initSettingsListeners() {
         });
       });
 
-      document.querySelectorAll('#cfg-theme-mode-seg .cfg-mode-btn').forEach(btn => {
-        btn.addEventListener('click', () => {
-          const targetMode = btn.dataset.themeMode === 'light' ? 'light' : 'dark';
-          if (typeof applyTheme === 'function') {
-            applyTheme(targetMode, targetMode === 'light' ? 'tema4' : 'tema3', false);
-          }
-        });
-      });
-
       if ($('btn-cfg-theme-reset')) {
         $('btn-cfg-theme-reset').addEventListener('click', () => {
           const mode = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
@@ -654,7 +686,7 @@ function initSettingsListeners() {
           syncThemeFineTuneUI();
           if (typeof scheduleGoogleDriveSave === 'function') scheduleGoogleDriveSave();
           if (typeof showToast === 'function') {
-            showToast(mode === 'light' ? 'Tema Claro restaurado ao padrão!' : 'Tema 3 Camadas de Cinza restaurado ao padrão!', 'success');
+            showToast('Estilo padrão restaurado!', 'success');
           }
         });
       }

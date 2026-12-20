@@ -2686,6 +2686,22 @@
       dark:  { bgL: 3,  cardL: 11, actionL: 22, dockL: 7,   mutedL: 62 },
       light: { bgL: 92, cardL: 100, actionL: 7,  dockL: 100, mutedL: 39 }
     };
+    const THEME_FINETUNE_PRESETS = {
+      dark: [
+        { id: 'padrao',  label: 'Padrão',  cfg: { bgL: 3,   cardL: 11,   actionL: 22,  dockL: 7,  mutedL: 62 } },
+        { id: 'amoled',  label: 'AMOLED',  cfg: { bgL: 0,   cardL: 11,   actionL: 100, dockL: 4,  mutedL: 66 } },
+        { id: 'prata',   label: 'Prata',   cfg: { bgL: 4.5, cardL: 13,   actionL: 84,  dockL: 8,  mutedL: 64 } },
+        { id: 'grafite', label: 'Grafite', cfg: { bgL: 7,   cardL: 15.5, actionL: 28,  dockL: 11, mutedL: 68 } },
+        { id: 'furtivo', label: 'Furtivo', cfg: { bgL: 0,   cardL: 9.5,  actionL: 20,  dockL: 5,  mutedL: 58 } }
+      ],
+      light: [
+        { id: 'padrao',    label: 'Padrão',    cfg: { bgL: 92,   cardL: 100,  actionL: 7,  dockL: 100, mutedL: 39 } },
+        { id: 'contraste', label: 'Contraste', cfg: { bgL: 87,   cardL: 100,  actionL: 0,  dockL: 98,  mutedL: 32 } },
+        { id: 'nevoa',     label: 'Névoa',     cfg: { bgL: 94.5, cardL: 100,  actionL: 18, dockL: 99,  mutedL: 44 } },
+        { id: 'editorial', label: 'Editorial', cfg: { bgL: 85,   cardL: 98,   actionL: 14, dockL: 96,  mutedL: 36 } },
+        { id: 'fosco',     label: 'Fosco',     cfg: { bgL: 89,   cardL: 96.5, actionL: 26, dockL: 95,  mutedL: 42 } }
+      ]
+    };
     const THEME_FINETUNE_RANGES = {
       dark: {
         bgL:     { min: 0,  max: 10,  step: 0.5 },
