@@ -11,8 +11,11 @@ with Google.
 The GitHub Actions debug APK workflow runs on a fresh machine each time. To
 make its SHA-1 stable, add the Base64-encoded contents of the same
 `debug.keystore` as the repository Actions secret
-`CIFRAMASTER_DEBUG_KEYSTORE_BASE64`. Do not commit the keystore to the
-repository. On Linux, encode it with:
+`CIFRAMASTER_DEBUG_KEYSTORE_BASE64`. The workflow verifies that its SHA-1 is
+`FF:46:9A:DC:E6:5C:46:75:B7:49:83:8A:1A:8C:92:1C:42:2E:E8:05`. The fingerprint
+alone is not enough to create the signing key; use the existing keystore that
+matches it. Do not commit the keystore to the repository. On Linux, encode it
+with:
 
 ```sh
 base64 -w 0 ~/.android/debug.keystore
