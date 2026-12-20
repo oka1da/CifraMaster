@@ -1519,10 +1519,10 @@ Que a flor do campo é o alecrim`
       const sec = Math.max(0, Math.round(Number(totalSec) || 0));
       if (!sec) return '';
       const mins = Math.max(1, Math.round(sec / 60));
-      if (mins < 60) return `~${mins} min`;
+      if (mins < 60) return `${mins} min`;
       const h = Math.floor(mins / 60);
       const rem = mins % 60;
-      return rem > 0 ? `~${h}h ${rem}min` : `~${h}h`;
+      return rem > 0 ? `${h}h ${rem}min` : `${h}h`;
     }
 
     function formatPlaylistTotalDuration(songsList) {
