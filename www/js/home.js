@@ -1336,7 +1336,7 @@
                 </div>`;
 
             html += `
-              <section class="section-block">
+              <section class="section-block home-custom-tab-toolbar-sec">
                 <div class="hub-section-header home-pill-toolbar">
                   ${renderPillSearchField('Buscar músicas ou setlists', 'Buscar músicas ou setlists')}
                   <div class="hub-header-actions">
@@ -1907,7 +1907,7 @@
                   : ''}`
               : renderCategoryGrid(groupNames);
             html += `
-              <section class="section-block">
+              <section class="section-block home-custom-tab-toolbar-sec">
                 <div class="hub-section-header home-pill-toolbar">
                   ${renderPillSearchField(`Buscar música ou ${getTabLabel(state.activeTab).toLocaleLowerCase('pt-BR')}`, `Filtrar músicas ou ${getTabLabel(state.activeTab).toLocaleLowerCase('pt-BR')} em ${getTabLabel(state.activeTab)}`)}
                   <div class="hub-header-actions">${renderPillsLayoutToggleBtn()}</div>
