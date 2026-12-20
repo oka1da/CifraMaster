@@ -7645,6 +7645,10 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   flex: 0 0 auto;
   gap: 4px;
 }
+#home-view:not(.is-stage-home) #home-content .home-pill-toolbar .hub-header-actions:empty,
+#home-view:not(.is-stage-home) #home-content .home-pill-toolbar .hub-header-actions:not(:has(*)) {
+  display: none !important;
+}
 
 @media (max-width: 360px) {
   #home-view:not(.is-stage-home) #home-content .home-pill-toolbar {
