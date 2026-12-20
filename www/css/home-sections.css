@@ -8761,21 +8761,42 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   gap: 5px !important;
 }
 
-/* Rodapé do modal de músicas adicionadas: os 3 botões sempre em uma única linha */
+/* Rodapé do modal de músicas adicionadas: os 3 botões sempre em uma única linha com o mesmo tamanho */
+#queue-builder-modal .pl-editor-footer.queue-modal-footer.queue-v2-footer,
 .pl-editor-footer.queue-modal-footer.queue-v2-footer {
   display: flex !important;
+  flex-direction: row !important;
   flex-wrap: nowrap !important;
   align-items: center !important;
-  gap: 6px !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
 }
+#queue-builder-modal .pl-editor-footer.queue-modal-footer.queue-v2-footer > button:not(.view-hidden),
 .pl-editor-footer.queue-modal-footer.queue-v2-footer > button:not(.view-hidden) {
   flex: 1 1 0 !important;
+  width: auto !important;
   min-width: 0 !important;
-  height: 38px !important;
-  min-height: 38px !important;
-  padding: 0 8px !important;
-  font-size: 0.78rem !important;
+  max-width: none !important;
+  grid-column: auto !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  padding: 0 10px !important;
+  font-size: 0.82rem !important;
   white-space: nowrap !important;
   overflow: hidden !important;
   text-overflow: ellipsis !important;
+}
+
+/* Botão flutuante "+" de adicionar mais músicas: fundo branco e "+" preto */
+#queue-builder-modal #btn-queue-add-more,
+#queue-builder-modal .queue-v2-add-more-btn {
+  background: #FFFFFF !important;
+  background-color: #FFFFFF !important;
+  color: #000000 !important;
+  border: 0 !important;
+}
+#queue-builder-modal #btn-queue-add-more svg,
+#queue-builder-modal .queue-v2-add-more-btn svg {
+  color: #000000 !important;
+  stroke: #000000 !important;
 }
