@@ -190,9 +190,9 @@
       indicatorElRef.style.transform = `translate3d(${indLeft}px, 0, 0)`;
       indicatorElRef.style.width = `${indWidth}px`;
     } else if (pillPos < 0) {
-      const t = 1 + pillPos; // 0 -> 1 saindo de Início para a primeira pílula
-      dockHomeAlpha = Math.max(0, Math.min(1, 1 - (t / 0.52)));
-      indVis = Math.max(0, Math.min(1, (t - 0.48) / 0.52));
+      const t = 1 + pillPos; // 0 -> 1 entrando na primeira pílula
+      indVis = t;
+      dockHomeAlpha = 1 - t;
       indicatorElRef.style.opacity = indVis.toFixed(3);
       indicatorElRef.style.transform = `translate3d(${indLeft}px, 0, 0)`;
       indicatorElRef.style.width = `${indWidth}px`;
@@ -214,7 +214,7 @@
     // 1b. Sincroniza o fade da pílula e da cor do botão "Início" na Dock com a primeira pílula do topo
     const dockHomeBtn = document.getElementById('btn-home-dock-home');
     if (dockHomeBtn) {
-      const dockTextAlpha = Math.pow(dockHomeAlpha, 0.65);
+      const dockTextAlpha = Math.pow(dockHomeAlpha, 0.42);
       dockHomeBtn.style.setProperty('--dock-pill-alpha', dockHomeAlpha.toFixed(3));
       dockHomeBtn.style.setProperty('--dock-text-alpha', dockTextAlpha.toFixed(3));
       dockHomeBtn.classList.remove('is-dock-pill-lit', 'is-dock-pill-dim');
@@ -222,7 +222,7 @@
 
     // 2. Cor do texto por partes conforme o indicador deslizante avança sobre cada pílula
     const indRight = indLeft + indWidth;
-    const pillTextAlpha = Math.pow(indVis, 0.65);
+    const pillTextAlpha = Math.pow(indVis, 0.42);
     for (let i = 0; i < pillEls.length; i++) {
       const dist = Math.abs(pillPos - i);
       const weight = Math.max(0, 1 - dist);
