@@ -1821,7 +1821,7 @@
                 <div class="section-title" style="margin-top:4px;">
                   <h2>${escapeHtml(selTitle)}</h2>
                 </div>
-                <div class="songs-grid can-cols-2 ${isPillsGrid2 ? 'pl-cols-2' : ''}">${selSongs.map(s => renderSongCardItem(s, undefined, { showQuickPlus: true })).join('')}</div>
+                <div class="songs-grid can-cols-2 ${isPillsGrid2 ? 'pl-cols-2' : ''}">${selSongs.map(s => renderSongCardItem(s)).join('')}</div>
               </section>`;
           } else {
             const isTuningTab = state.activeTab === 'Afinação';
@@ -1851,23 +1851,18 @@
                   </div>
                   ${renderSongsG2CoversHtml(list)}
                   <div class="home-cat-actions">
-                    <div class="home-col-plus-wrap">
-                      <button type="button" class="home-col-plus-btn" data-col-plus-toggle="cat:${escapeHtml(state.activeTab)}:${escapeHtml(grp)}" title="Criar setlist ou fila rápida" aria-label="Criar setlist ou fila rápida para ${escapeHtml(label)}" aria-haspopup="menu" aria-expanded="false">
-                        <svg class="ico-svg home-col-plus-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
-                      </button>
-                      <div class="song-card-menu home-col-plus-menu view-hidden" data-col-plus-menu="cat:${escapeHtml(state.activeTab)}:${escapeHtml(grp)}" role="menu">
-                        <button type="button" class="song-card-menu-item" data-col-create-setlist="${escapeHtml(idsCsv)}" data-col-label="${escapeHtml(suggestName)}" role="menuitem">
-                          <svg class="ico-svg ico-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15V6"/><path d="M18.5 18a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z"/><path d="M12 12H3"/><path d="M16 6H3"/><path d="M12 18H3"/></svg>
-                          <span>Criar setlist</span>
-                        </button>
-                        <button type="button" class="song-card-menu-item" data-col-create-queue="${escapeHtml(idsCsv)}" data-col-label="${escapeHtml(label)}" role="menuitem">
-                          <svg class="ico-svg ico-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h12"/><path d="M4 12h12"/><path d="M4 18h7"/><path d="M16 15v6"/><path d="M13 18h6"/></svg>
-                          <span>Fila rápida</span>
-                        </button>
-                      </div>
-                    </div>
                     <button type="button" class="hub-pl-pill-icon hub-pl-rect-play home-col-play-btn" data-col-play-ids="${escapeHtml(idsCsv)}" data-col-play-label="${escapeHtml(label)}" title="Tocar ${escapeHtml(label)}" aria-label="Tocar ${escapeHtml(label)}">
                       <svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M5.5 5.8c0-1.15 1.25-1.86 2.24-1.28l10.2 6.2c.98.59.98 1.97 0 2.56l-10.2 6.2c-.99.58-2.24-.13-2.24-1.28V5.8z"/></svg>
+                    </button>
+                  </div>
+                  <div class="song-card-menu home-col-plus-menu view-hidden" data-col-plus-menu="cat:${escapeHtml(state.activeTab)}:${escapeHtml(grp)}" role="menu">
+                    <button type="button" class="song-card-menu-item" data-col-create-setlist="${escapeHtml(idsCsv)}" data-col-label="${escapeHtml(suggestName)}" role="menuitem">
+                      <svg class="ico-svg ico-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15V6"/><path d="M18.5 18a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z"/><path d="M12 12H3"/><path d="M16 6H3"/><path d="M12 18H3"/></svg>
+                      <span>Criar setlist</span>
+                    </button>
+                    <button type="button" class="song-card-menu-item" data-col-create-queue="${escapeHtml(idsCsv)}" data-col-label="${escapeHtml(label)}" role="menuitem">
+                      <svg class="ico-svg ico-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h12"/><path d="M4 12h12"/><path d="M4 18h7"/><path d="M16 15v6"/><path d="M13 18h6"/></svg>
+                      <span>Fila rápida</span>
                     </button>
                   </div>
                 </div>`;
@@ -1878,7 +1873,7 @@
               : '';
             const searchResultsHtml = categorySearchQuery
               ? `${renderCategoryGrid(categorySearchGroupNames)}${categoryResultSongs.length
-                ? `<div class="songs-grid can-cols-2 ${isPillsGrid2 ? 'pl-cols-2' : ''}">${categoryResultSongs.map(s => renderSongCardItem(s, undefined, { showQuickPlus: true })).join('')}</div>`
+                ? `<div class="songs-grid can-cols-2 ${isPillsGrid2 ? 'pl-cols-2' : ''}">${categoryResultSongs.map(s => renderSongCardItem(s)).join('')}</div>`
                 : ''}${!categorySearchGroupNames.length && !categoryResultSongs.length
                   ? '<div class="empty-state">Nenhum resultado encontrado.</div>'
                   : ''}`
@@ -2558,7 +2553,7 @@
           renderHome({ skipEntryAnim: true });
         };
         card.addEventListener('click', (e) => {
-          if (e.target.closest('[data-bulk-add-pl-ids]')) return;
+          if (e.target.closest('button, [data-bulk-add-pl-ids], .song-card-menu')) return;
           openGrp();
         });
         card.addEventListener('keydown', (e) => {
@@ -2879,7 +2874,7 @@
       // ========================================================================
       // SEGURAR PRESSIONADO NOS CARDS DA TELA INICIAL PARA ABRIR MENU DE OPÇÕES
       // ========================================================================
-      const LP_IGNORE_SEL = '[data-mini-offline-pl], [data-loose-add-queue], [data-recent-add-queue], [data-mini-queue-pl], [data-mini-play-toggle], [data-mini-resume-pl], [data-mini-stop-pl], [data-mini-seq-pl], [data-mini-shuf-pl], [data-mini-cancel-pl], [data-move-song-pl], [data-remove-recent], .stage-card-quick-btn, .hub-pl-more-menu, .song-card-menu, input';
+      const LP_IGNORE_SEL = '[data-mini-offline-pl], [data-loose-add-queue], [data-recent-add-queue], [data-mini-queue-pl], [data-mini-play-toggle], [data-mini-resume-pl], [data-mini-stop-pl], [data-mini-seq-pl], [data-mini-shuf-pl], [data-mini-cancel-pl], [data-move-song-pl], [data-remove-recent], [data-col-play-ids], .stage-card-quick-btn, .hub-pl-more-menu, .song-card-menu, input';
       const bindCardLongPress = (card, onOpen) => {
         if (!card || card.dataset.lpBound === '1') return;
         card.dataset.lpBound = '1';
@@ -3013,6 +3008,24 @@
                 title: titleEl ? titleEl.textContent.trim() : 'Opções',
                 subtitle: subEl ? subEl.textContent.trim() : '',
                 coverHtml: coverEl ? coverEl.outerHTML : ''
+              });
+            }
+          });
+        });
+
+        // Long-press nos cards das pílulas de categoria (Estilo, Afinação, Tom, Artista)
+        contentEl.querySelectorAll('.home-cat-card[data-home-group-pick]').forEach(card => {
+          const menu = card.querySelector('[data-col-plus-menu]');
+          if (!menu) return;
+          bindCardLongPress(card, () => {
+            const headingEl = card.querySelector('.home-cat-card-name');
+            const heading = headingEl
+              ? ((headingEl.dataset && headingEl.dataset.plNameMarquee) || headingEl.textContent || '').trim()
+              : '';
+            if (typeof openContextSheetFromMenu === 'function') {
+              openContextSheetFromMenu(menu, {
+                title: heading || 'Criar setlist ou fila rápida',
+                subtitle: 'Criar setlist ou fila rápida'
               });
             }
           });
