@@ -212,11 +212,8 @@
     }
 
     // 1b. Sincroniza o fade da pílula e da cor do botão "Início" na Dock com a primeira pílula do topo
-    // Curva rápida centrada em alpha ~0.44 para o texto nunca coincidir com a luminosidade do fundo
-    const textContrastCurve = (a) => {
-      const u = Math.max(0, Math.min(1, (a - 0.38) / 0.12));
-      return u * u * (3 - 2 * u);
-    };
+    // Troca instantânea em alpha >= 0.40 para o texto nunca ficar cinza sobre fundo cinza
+    const textContrastCurve = (a) => (a >= 0.4 ? 1 : 0);
     const dockHomeBtn = document.getElementById('btn-home-dock-home');
     if (dockHomeBtn) {
       const dockTextAlpha = textContrastCurve(dockHomeAlpha);

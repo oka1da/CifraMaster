@@ -7779,7 +7779,7 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
 .home-dock .dock-item::before {
   content: "";
   position: absolute;
-  inset: 2px 8px;
+  inset: -3px 8px;
   border-radius: 999px;
   background: #EDEDEF;
   opacity: var(--dock-pill-alpha, 0);
