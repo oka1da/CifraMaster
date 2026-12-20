@@ -7722,3 +7722,288 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
 #home-view:not(.is-stage-home) .home-col-plus-btn {
   color: var(--accent) !important;
 }
+
+/* ==========================================================================
+   HIERARQUIA DA TELA INICIAL, CARDS AGRUPADOS E ITEM DE MÚSICA UNIFICADO
+   ========================================================================== */
+
+/* 1) Separação entre seções (~36px) e títulos (20px semibold + contador 16px regular 50%) */
+#home-view:not(.is-stage-home) #home-content .recent-section,
+#home-view:not(.is-stage-home) #home-content .home-hub-section,
+#home-view:not(.is-stage-home) #home-content .resume-section,
+#home-view:not(.is-stage-home) #home-content .section-block {
+  margin-bottom: 36px !important;
+}
+#home-view:not(.is-stage-home) #home-content .home-block:last-child > section {
+  margin-bottom: 12px !important;
+}
+#home-view:not(.is-stage-home) .recent-header,
+#home-view:not(.is-stage-home) .hub-section-header,
+#home-view:not(.is-stage-home) .resume-header,
+#home-view:not(.is-stage-home) .section-header {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 10px !important;
+  min-height: 32px !important;
+  margin-bottom: 12px !important;
+}
+#home-view:not(.is-stage-home) .recent-header h2,
+#home-view:not(.is-stage-home) .hub-section-header h2,
+#home-view:not(.is-stage-home) .resume-header h2,
+#home-view:not(.is-stage-home) .section-header h2,
+#home-view:not(.is-stage-home) .home-custom-tab-titles h2 {
+  font-size: 20px !important;
+  font-weight: 600 !important;
+  line-height: 1.2 !important;
+  letter-spacing: -0.02em !important;
+  color: var(--text) !important;
+  text-transform: none !important;
+  display: inline-flex !important;
+  align-items: baseline !important;
+  gap: 6px !important;
+  margin: 0 !important;
+}
+#home-view:not(.is-stage-home) #home-content h2 .count-badge {
+  font-size: 16px !important;
+  font-weight: 400 !important;
+  color: color-mix(in srgb, var(--text) 50%, transparent) !important;
+  line-height: 1 !important;
+  vertical-align: baseline !important;
+}
+#home-view:not(.is-stage-home) .recent-kebab-btn {
+  margin-right: -8px !important;
+  color: color-mix(in srgb, var(--text) 58%, transparent) !important;
+}
+
+/* "Ver mais (N)" fora do card, centralizado e discreto */
+#home-view:not(.is-stage-home) .recent-footer,
+#home-view:not(.is-stage-home) .loose-hub-footer,
+#home-view:not(.is-stage-home) .playlists-hub-footer {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin-top: 10px !important;
+  padding: 0 !important;
+}
+#home-view:not(.is-stage-home) .recent-more-btn,
+#home-view:not(.is-stage-home) .playlists-hub-card .playlists-hub-more-btn {
+  font-size: 13.5px !important;
+  font-weight: 500 !important;
+  color: color-mix(in srgb, var(--text) 54%, transparent) !important;
+  background: transparent !important;
+  border: 0 !important;
+  padding: 6px 12px !important;
+}
+
+/* 2) Container agrupado único para músicas (tom intermediário distinto dos cards individuais de Meus setlists) */
+:root:not([data-theme="light"]) #home-view:not(.is-stage-home) #home-content .recent-section.recent-layout-list .recent-list-card:not(.can-cols-2),
+:root:not([data-theme="light"]) #home-view:not(.is-stage-home) #home-content .loose-hub-card,
+:root:not([data-theme="light"]) #home-view:not(.is-stage-home) #home-content .songs-grid.can-cols-2:not(.pl-cols-2),
+#home-view:not(.is-stage-home) #home-content .recent-section.recent-layout-list .recent-list-card:not(.can-cols-2),
+#home-view:not(.is-stage-home) #home-content .loose-hub-card,
+#home-view:not(.is-stage-home) #home-content .songs-grid.can-cols-2:not(.pl-cols-2) {
+  background: color-mix(in srgb, var(--bg-card) 62%, var(--bg)) !important;
+  border-radius: 16px !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  overflow: hidden !important;
+  padding: 0 !important;
+}
+
+/* 3) Componente único de item de música (56x56px, raio 12px, gap 14px, mesma altura/padding) */
+#home-view:not(.is-stage-home) #home-content .cm-song-row,
+#home-view:not(.is-stage-home) #home-content .loose-hub-card .song-card.cm-song-row,
+#home-view:not(.is-stage-home) #home-content .recent-section.recent-layout-list .recent-list-card:not(.can-cols-2) .recent-card.cm-song-row,
+#home-view:not(.is-stage-home) #home-content .songs-grid.can-cols-2:not(.pl-cols-2) > .song-card.cm-song-row {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 14px !important;
+  padding: 10px 14px !important;
+  min-height: 76px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  border-bottom: 1px solid color-mix(in srgb, var(--text) 7%, transparent) !important;
+  box-shadow: none !important;
+  margin: 0 !important;
+}
+#home-view:not(.is-stage-home) #home-content .cm-song-row:active,
+#home-view:not(.is-stage-home) #home-content .loose-hub-card .song-card.cm-song-row:active,
+#home-view:not(.is-stage-home) #home-content .recent-section.recent-layout-list .recent-list-card:not(.can-cols-2) .recent-card.cm-song-row:active {
+  background: color-mix(in srgb, var(--text) 5%, transparent) !important;
+  opacity: 1 !important;
+}
+
+/* Remove linha divisória do último item visível (e mantém quando expandido) */
+#home-view:not(.is-stage-home) #home-content .recent-section.recent-layout-list .recent-list-card:not(.can-cols-2) #recent-songs-strip > .recent-card:last-child,
+#home-view:not(.is-stage-home) #home-content .recent-section.recent-layout-list .recent-list-card:not(.can-cols-2) .recent-strip-extra > .recent-card:last-child,
+#home-view:not(.is-stage-home) #home-content .loose-hub-card .songs-grid > .song-card:last-child,
+#home-view:not(.is-stage-home) #home-content .songs-grid.can-cols-2:not(.pl-cols-2) > .song-card:last-child {
+  border-bottom: 0 !important;
+}
+#home-view:not(.is-stage-home) #home-content .recent-section.recent-layout-list .recent-list-card:not(.can-cols-2):has(.recent-extra-collapse.is-open) #recent-songs-strip > .recent-card:last-child,
+#home-view:not(.is-stage-home) #home-content .loose-hub-card.open .loose-hub-body > .songs-grid > .song-card:last-child {
+  border-bottom: 1px solid color-mix(in srgb, var(--text) 7%, transparent) !important;
+}
+
+/* Miniatura 56x56px, cantos 12px e placeholder discreto (ícone ~40% opacidade) */
+#home-view:not(.is-stage-home) #home-content .cm-song-thumb,
+#home-view:not(.is-stage-home) #home-content .loose-hub-card .song-card.cm-song-row .cm-song-thumb,
+#home-view:not(.is-stage-home) #home-content .recent-section.recent-layout-list .recent-card .cm-song-thumb,
+#home-view:not(.is-stage-home) #home-content .recent-section.recent-layout-list .recent-card .hub-pl-art-card.recent-art-card {
+  width: 56px !important;
+  height: 56px !important;
+  min-width: 56px !important;
+  min-height: 56px !important;
+  border-radius: 12px !important;
+  overflow: hidden !important;
+  flex-shrink: 0 !important;
+  position: relative !important;
+  background: color-mix(in srgb, var(--text) 6%, var(--bg)) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+#home-view:not(.is-stage-home) #home-content .cm-song-thumb::after,
+#home-view:not(.is-stage-home) #home-content .recent-section.recent-layout-list .recent-card .hub-pl-art-card.recent-art-card::after {
+  display: none !important;
+}
+#home-view:not(.is-stage-home) #home-content .cm-song-thumb img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  display: block !important;
+}
+#home-view:not(.is-stage-home) #home-content .cm-song-thumb-fallback,
+#home-view:not(.is-stage-home) #home-content .recent-section.recent-layout-list .recent-card .hub-pl-art-card.recent-art-card .hub-pl-art-fallback-ico {
+  position: absolute !important;
+  inset: 0 !important;
+  display: none;
+  align-items: center !important;
+  justify-content: center !important;
+  color: var(--text) !important;
+  opacity: 0.4 !important;
+}
+#home-view:not(.is-stage-home) #home-content .cm-song-thumb.is-fallback .cm-song-thumb-fallback,
+#home-view:not(.is-stage-home) #home-content .recent-section.recent-layout-list .recent-card .hub-pl-art-card.recent-art-card.is-fallback .hub-pl-art-fallback-ico {
+  display: flex !important;
+}
+
+/* Hierarquia tipográfica interna */
+#home-view:not(.is-stage-home) #home-content .cm-song-body {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  gap: 4px !important;
+}
+#home-view:not(.is-stage-home) #home-content .cm-song-title,
+#home-view:not(.is-stage-home) #home-content .cm-song-row .song-title,
+#home-view:not(.is-stage-home) #home-content .recent-section.recent-layout-list .recent-card .recent-card-title {
+  font-size: 16px !important;
+  font-weight: 500 !important;
+  line-height: 1.25 !important;
+  letter-spacing: -0.01em !important;
+  color: color-mix(in srgb, var(--text) 92%, transparent) !important;
+  display: block !important;
+  width: 100% !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+#home-view:not(.is-stage-home) #home-content .cm-song-sub {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  min-width: 0 !important;
+}
+#home-view:not(.is-stage-home) #home-content .cm-song-artist,
+#home-view:not(.is-stage-home) #home-content .cm-song-row .song-artist,
+#home-view:not(.is-stage-home) #home-content .recent-section.recent-layout-list .recent-card .recent-card-artist {
+  font-size: 13.5px !important;
+  font-weight: 400 !important;
+  line-height: 1.25 !important;
+  color: color-mix(in srgb, var(--text) 60%, transparent) !important;
+  opacity: 1 !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  min-width: 0 !important;
+}
+#home-view:not(.is-stage-home) #home-content .cm-song-capo-chip {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 18px !important;
+  padding: 0 6px !important;
+  border-radius: 6px !important;
+  background: color-mix(in srgb, var(--text) 8%, transparent) !important;
+  color: color-mix(in srgb, var(--text) 66%, transparent) !important;
+  font-family: var(--mono) !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  line-height: 1 !important;
+  flex-shrink: 0 !important;
+}
+#home-view:not(.is-stage-home) #home-content .cm-song-right {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 8px !important;
+  flex-shrink: 0 !important;
+}
+#home-view:not(.is-stage-home) #home-content .cm-song-key,
+#home-view:not(.is-stage-home) #home-content .loose-hub-card .song-card.cm-song-row .loose-song-key-end,
+#home-view:not(.is-stage-home) #home-content .recent-section.recent-layout-list .recent-card.cm-song-row .recent-song-key-end {
+  font-family: var(--mono) !important;
+  font-size: 14.5px !important;
+  font-weight: 500 !important;
+  line-height: 1 !important;
+  color: var(--accent) !important;
+  opacity: 0.88 !important;
+  min-width: 44px !important;
+  text-align: right !important;
+  flex-shrink: 0 !important;
+  background: transparent !important;
+  border: 0 !important;
+  padding: 0 !important;
+}
+
+/* Harmoniza itens de setlist/fila dentro de Últimas tocadas (Lista) no mesmo alinhamento */
+#home-view:not(.is-stage-home) #home-content .recent-section.recent-layout-list .recent-list-card:not(.can-cols-2) .recent-card:not(.cm-song-row) {
+  padding: 10px 14px !important;
+  min-height: 76px !important;
+  gap: 14px !important;
+  border-bottom: 1px solid color-mix(in srgb, var(--text) 7%, transparent) !important;
+}
+
+/* Preserva o modo 2 colunas nas abas que usam .pl-cols-2 */
+#home-view:not(.is-stage-home) #home-content .songs-grid.can-cols-2.pl-cols-2 > .song-card.cm-song-row {
+  flex-direction: column !important;
+  align-items: flex-start !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  padding: 10px 12px !important;
+  min-height: 72px !important;
+  background: var(--bg-card) !important;
+  border-radius: 14px !important;
+  border-bottom: 0 !important;
+}
+#home-view:not(.is-stage-home) #home-content .songs-grid.can-cols-2.pl-cols-2 > .song-card.cm-song-row .cm-song-thumb {
+  display: none !important;
+}
+#home-view:not(.is-stage-home) #home-content .songs-grid.can-cols-2.pl-cols-2 > .song-card.cm-song-row .cm-song-body {
+  width: 100% !important;
+}
+#home-view:not(.is-stage-home) #home-content .songs-grid.can-cols-2.pl-cols-2 > .song-card.cm-song-row .cm-song-right {
+  width: 100% !important;
+  justify-content: space-between !important;
+}
+#home-view:not(.is-stage-home) #home-content .songs-grid.can-cols-2.pl-cols-2 > .song-card.cm-song-row .cm-song-key {
+  min-width: 0 !important;
+  text-align: left !important;
+}
