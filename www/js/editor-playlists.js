@@ -2850,16 +2850,16 @@
         let html = '';
         let otherBarHtml = '';
         let showOtherBar = false;
-        let showFilter = false;
+        let showFilter = true;
+        let filterPlaceholder = 'Filtrar músicas...';
         let targetPls = [];
+        const qTxt = !isPreview ? (queueDraftState.searchQuery || (filterInp ? filterInp.value : '') || '').toLowerCase().trim() : '';
 
         if (tabMode === 'scoped') {
           const scopedSongs = queueDraftState.allowedSongIds
             .filter(id => !inQueueSet.has(id))
             .map(id => state.songs.find(s => s.id === id))
             .filter(Boolean);
-          showFilter = queueDraftState.allowedSongIds.length > 8 && scopedSongs.length > 0;
-          const qTxt = (!isPreview && showFilter) ? (queueDraftState.searchQuery || (filterInp ? filterInp.value : '') || '').toLowerCase().trim() : '';
           const availSongs = scopedSongs.filter(s =>
             !qTxt || (s.title || '').toLowerCase().includes(qTxt) || (s.artist || '').toLowerCase().includes(qTxt)
           );
@@ -2877,15 +2877,17 @@
             ? targetPls.find(p => p.id === queueDraftState.otherPlaylistId)
             : null;
           if (!chosenOther) {
+            filterPlaceholder = 'Filtrar setlists...';
             if (!isPreview) queueDraftState.otherPlaylistId = '';
             const availPls = targetPls.filter(p => {
               const pSongs = (p.songIds || []).map(id => state.songs.find(s => s.id === id)).filter(Boolean);
-              return pSongs.some(s => !inQueueSet.has(s.id));
+              if (!pSongs.some(s => !inQueueSet.has(s.id))) return false;
+              return !qTxt || (p.name || '').toLowerCase().includes(qTxt);
             });
             if (targetPls.length === 0) {
               html = `<div style="color:var(--text-muted);font-size:0.84rem;padding:8px 2px;">${showAllPls ? 'Você ainda não tem setlists criados.' : 'Você ainda não tem outros setlists.'}</div>`;
             } else if (availPls.length === 0) {
-              html = `<div style="color:var(--text-muted);font-size:0.84rem;padding:8px 2px;">Todos os setlists já foram adicionados.</div>`;
+              html = `<div style="color:var(--text-muted);font-size:0.84rem;padding:8px 2px;">${qTxt ? 'Nenhum setlist encontrado.' : 'Todos os setlists já foram adicionados.'}</div>`;
             } else {
               html = availPls.map(p => {
                 const pSongs = (p.songIds || []).map(id => state.songs.find(s => s.id === id)).filter(Boolean);
@@ -2923,13 +2925,15 @@
             const availSongs = otherIds
               .filter(id => !inQueueSet.has(id))
               .map(id => state.songs.find(s => s.id === id))
-              .filter(Boolean);
+              .filter(Boolean)
+              .filter(s => !qTxt || (s.title || '').toLowerCase().includes(qTxt) || (s.artist || '').toLowerCase().includes(qTxt));
             const emptyMsg = otherIds.length
-              ? 'Todas as músicas deste setlist já estão na fila.'
+              ? (qTxt ? 'Nenhuma música encontrada neste setlist.' : 'Todas as músicas deste setlist já estão na fila.')
               : 'Este setlist não possui músicas.';
             html = renderSongsHtml(availSongs, emptyMsg);
           }
         } else if (tabMode === 'favorites') {
+          filterPlaceholder = 'Filtrar favoritas...';
           const favObj = state.favorites || (typeof loadFavorites === 'function' ? loadFavorites() : { songIds: [], playlistIds: [] });
           const favPoolIds = [];
           const seenFav = new Set();
@@ -2948,8 +2952,6 @@
             .filter(id => !inQueueSet.has(id))
             .map(id => state.songs.find(s => s.id === id))
             .filter(Boolean);
-          showFilter = favPoolIds.length > 8 && remainingFav.length > 0;
-          const qTxt = (!isPreview && showFilter) ? (queueDraftState.searchQuery || (filterInp ? filterInp.value : '') || '').toLowerCase().trim() : '';
           const availSongs = remainingFav.filter(s =>
             !qTxt || (s.title || '').toLowerCase().includes(qTxt) || (s.artist || '').toLowerCase().includes(qTxt)
           );
@@ -2979,8 +2981,6 @@
             .filter(id => !inQueueSet.has(id))
             .map(id => state.songs.find(s => s.id === id))
             .filter(Boolean);
-          showFilter = customPoolIds.length > 8 && remainingCustom.length > 0;
-          const qTxt = (!isPreview && showFilter) ? (queueDraftState.searchQuery || (filterInp ? filterInp.value : '') || '').toLowerCase().trim() : '';
           const availSongs = remainingCustom.filter(s =>
             !qTxt || (s.title || '').toLowerCase().includes(qTxt) || (s.artist || '').toLowerCase().includes(qTxt)
           );
@@ -2992,6 +2992,7 @@
         } else if (String(tabMode).startsWith('cat:')) {
           const catType = String(tabMode).slice(4);
           const catTitleMap = { style: 'Estilo', tuning: 'Afinação', key: 'Tom', artist: 'Artista' };
+          const catFilterPlaceholderMap = { style: 'Filtrar estilos...', tuning: 'Filtrar afinações...', key: 'Filtrar tons...', artist: 'Filtrar artistas...' };
           const catLabel = catTitleMap[catType] || 'Categoria';
           const getVal = (s) => {
             if (catType === 'style') return (s && s.style ? String(s.style).trim() : '') || 'Sem estilo';
@@ -3014,16 +3015,20 @@
             ? queueDraftState.otherCategoryVal
             : '';
           if (!chosenCat) {
+            filterPlaceholder = catFilterPlaceholderMap[catType] || 'Filtrar...';
             if (!isPreview) {
               queueDraftState.otherCategoryVal = '';
               queueDraftState.otherCategoryMode = tabMode;
             }
+            const filteredGroups = qTxt
+              ? groupEntries.filter(([name]) => name.toLowerCase().includes(qTxt))
+              : groupEntries;
             if (groupsMap.size === 0) {
               html = `<div style="color:var(--text-muted);font-size:0.84rem;padding:8px 2px;">Nenhuma cifra encontrada.</div>`;
-            } else if (groupEntries.length === 0) {
-              html = `<div style="color:var(--text-muted);font-size:0.84rem;padding:8px 2px;">Todas as cifras desta categoria já foram adicionadas.</div>`;
+            } else if (filteredGroups.length === 0) {
+              html = `<div style="color:var(--text-muted);font-size:0.84rem;padding:8px 2px;">${qTxt ? 'Nenhum grupo encontrado.' : 'Todas as cifras desta categoria já foram adicionadas.'}</div>`;
             } else {
-              html = groupEntries.map(([name, list]) => {
+              html = filteredGroups.map(([name, list]) => {
                 const cntTxt = `${list.length} ${list.length === 1 ? 'música' : 'músicas'}`;
                 return `
                   <button type="button" class="queue-other-pl-card" data-queue-pick-cat="${escapeHtml(name)}">
@@ -3046,15 +3051,16 @@
               <strong class="queue-other-picked-name">${escapeHtml(chosenCat)}</strong>
             `;
             const catSongs = groupsMap.get(chosenCat) || [];
-            const availSongs = catSongs.filter(s => !inQueueSet.has(s.id));
+            const availSongs = catSongs.filter(s =>
+              !inQueueSet.has(s.id) &&
+              (!qTxt || (s.title || '').toLowerCase().includes(qTxt) || (s.artist || '').toLowerCase().includes(qTxt))
+            );
             const emptyMsg = catSongs.length
-              ? `Todas as músicas de "${escapeHtml(chosenCat)}" já estão na fila.`
+              ? (qTxt ? `Nenhuma música encontrada em "${escapeHtml(chosenCat)}".` : `Todas as músicas de "${escapeHtml(chosenCat)}" já estão na fila.`)
               : 'Nenhuma música neste grupo.';
             html = renderSongsHtml(availSongs, emptyMsg);
           }
         } else if (tabMode === 'all') {
-          showFilter = true;
-          const qTxt = !isPreview ? (queueDraftState.searchQuery || (filterInp ? filterInp.value : '') || '').toLowerCase().trim() : '';
           const availSongs = state.songs.filter(s =>
             !inQueueSet.has(s.id) &&
             (!qTxt || (s.title || '').toLowerCase().includes(qTxt) || (s.artist || '').toLowerCase().includes(qTxt))
@@ -3068,14 +3074,15 @@
           const availSongs = sourceIds
             .filter(id => !inQueueSet.has(id))
             .map(id => state.songs.find(s => s.id === id))
-            .filter(Boolean);
+            .filter(Boolean)
+            .filter(s => !qTxt || (s.title || '').toLowerCase().includes(qTxt) || (s.artist || '').toLowerCase().includes(qTxt));
           const emptyMsg = sourceIds.length
-            ? 'Todas as músicas deste setlist já foram adicionadas à fila.'
+            ? (qTxt ? 'Nenhuma música encontrada neste setlist.' : 'Todas as músicas deste setlist já foram adicionadas à fila.')
             : 'Este setlist não possui músicas.';
           html = renderSongsHtml(availSongs, emptyMsg);
         }
 
-        return { html, otherBarHtml, showOtherBar, showFilter, targetPls };
+        return { html, otherBarHtml, showOtherBar, showFilter, filterPlaceholder, targetPls };
       };
 
       const bindQueueDelegatedOnce = (hostEl) => {
@@ -3175,6 +3182,9 @@
       }
       if (filterInp) {
         filterInp.classList.toggle('view-hidden', !activePayload.showFilter);
+        if (activePayload.filterPlaceholder) {
+          filterInp.placeholder = activePayload.filterPlaceholder;
+        }
       }
 
       if (isCreatePager) {
