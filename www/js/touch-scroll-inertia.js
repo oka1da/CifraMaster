@@ -120,10 +120,10 @@
     let lastTime = startTime;
     function tick(now) {
       const progress = Math.max(0, Math.min(1, (now - startTime) / STOP_DURATION_MS));
-      const smoothProgress = progress * progress * (3 - 2 * progress);
+      const remainingVelocity = Math.cos(progress * Math.PI / 2);
       const dt = Math.min(50, Math.max(0, now - lastTime)) / 1000;
       lastTime = now;
-      const consumed = applyScrollDelta(chain, velocity * (1 - smoothProgress) * dt, axis);
+      const consumed = applyScrollDelta(chain, velocity * remainingVelocity * dt, axis);
 
       if (progress >= 1 || (Math.abs(consumed) < 0.01 && !chain.some(element => canScrollInDirection(element, velocity, axis)))) {
         flingFrameId = 0;
