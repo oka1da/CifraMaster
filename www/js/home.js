@@ -496,7 +496,7 @@
           ${renderUnifiedSongThumbHtml(s)}
           <div class="cm-song-body">
             <div class="cm-song-title-row">
-              <div class="cm-song-title ${o.titleClass || 'song-title'}" data-pl-name-marquee="${escapeHtml(s.title)}">${newDot}${escapeHtml(s.title)}</div>
+              <div class="cm-song-title ${o.titleClass || 'song-title'}">${newDot}${escapeHtml(s.title)}</div>
               ${favStarHtml}
             </div>
             <div class="cm-song-sub">

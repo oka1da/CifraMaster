@@ -8634,6 +8634,9 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   width: auto !important;
   min-width: 0 !important;
   flex: 0 1 auto !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
 }
 .cm-song-fav-star {
   display: inline-block !important;
