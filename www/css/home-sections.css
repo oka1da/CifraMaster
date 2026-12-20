@@ -6684,7 +6684,7 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
 
 #home-view:not(.is-stage-home) #home-content .playlists-hub-card.pl-layout-list.pl-cols-2:not(.pl-no-cover) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-meta-inline,
 #home-view:not(.is-stage-home) #home-content .playlists-hub-card.pl-layout-list.pl-cols-2 .hub-pl-mini-card:not(.queue-home-card) .hub-pl-meta-inline {
-  font-size: 0.76rem !important;
+  font-size: 0.83rem !important;
   font-weight: 500 !important;
   line-height: 1.25 !important;
   width: 100% !important;
@@ -7142,6 +7142,18 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   min-width: 0 !important;
 }
 
+#home-view:not(.is-stage-home) #home-content .home-cat-grid:not(.pl-cols-2) .home-cat-card-sub {
+  display: block !important;
+  width: 100% !important;
+  font-size: 0.83rem !important;
+  font-weight: 500 !important;
+  line-height: 1.25 !important;
+  color: var(--text-muted) !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+
 #home-view:not(.is-stage-home) #home-content .home-cat-grid:not(.pl-cols-2) .home-cat-actions {
   flex-shrink: 0 !important;
 }
@@ -7187,9 +7199,9 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
 #home-view:not(.is-stage-home) #home-content .home-cat-grid.pl-cols-2 .home-cat-card-sub {
   display: block !important;
   width: 100% !important;
-  font-size: 0.76rem !important;
+  font-size: 0.83rem !important;
   font-weight: 500 !important;
-  line-height: 1.2 !important;
+  line-height: 1.25 !important;
   text-align: left !important;
   white-space: nowrap !important;
   overflow: hidden !important;
@@ -7359,6 +7371,14 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
 #home-view:not(.is-stage-home) #home-content .recent-list-card.can-cols-2.pl-cols-2 .recent-card-right-group {
   align-self: flex-end !important;
   margin-left: auto !important;
+}
+
+#home-view:not(.is-stage-home) #home-content .recent-list-card.can-cols-2 .recent-card-artist {
+  font-size: 0.83rem !important;
+  font-weight: 500 !important;
+  line-height: 1.25 !important;
+  color: var(--text-muted) !important;
+  opacity: 1 !important;
 }
 
 /* ═══════════════════════════════════════════════════════════
