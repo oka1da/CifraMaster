@@ -7807,7 +7807,7 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   color: var(--action-fg) !important;
 }
 
-/* Indicador deslizante das pílulas do topo com alto destaque (quase branco + texto preto progressivo no foco) */
+/* Indicador deslizante das pílulas do topo com alto destaque (adapta ao tema escuro e claro) */
 @property --pill-cover-alpha {
   syntax: '<number>';
   inherits: false;
@@ -7817,13 +7817,14 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   background: #EDEDEF !important;
 }
 :root[data-theme="light"] #home-view:not(.is-stage-home) #home-tabs-sliding-indicator {
-  background: #E2E2E8 !important;
+  background: #18181B !important;
 }
 #home-view:not(.is-stage-home) #style-tabs .tab-pill[data-tab] {
   --pill-cover-start: 0%;
   --pill-cover-end: 0%;
   --pill-cover-alpha: 1;
-  --pill-covered-color: color-mix(in srgb, #0E0E10 calc(var(--pill-cover-alpha, 1) * 100%), var(--text));
+  --pill-active-fg: #0E0E10;
+  --pill-covered-color: color-mix(in srgb, var(--pill-active-fg) calc(var(--pill-cover-alpha, 1) * 100%), var(--text));
   background-color: transparent !important;
   background-image: linear-gradient(
     90deg,
@@ -7840,6 +7841,9 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   color: transparent !important;
   font-weight: 600 !important;
   transition: --pill-cover-alpha 110ms ease !important;
+}
+:root[data-theme="light"] #home-view:not(.is-stage-home) #style-tabs .tab-pill[data-tab] {
+  --pill-active-fg: #FFFFFF;
 }
 #home-view:not(.is-stage-home) #style-tabs .tab-pill[data-tab].active {
   --pill-cover-start: 0%;
@@ -7877,7 +7881,15 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
 }
 :root[data-theme="light"] #home-view:not(.is-stage-home) .home-dock .dock-item::before,
 :root[data-theme="light"] .home-dock .dock-item::before {
-  background: #E2E2E8;
+  background: #18181B;
+}
+#home-view:not(.is-stage-home) .home-dock .dock-item,
+.home-dock .dock-item {
+  --dock-active-fg: #0E0E10;
+}
+:root[data-theme="light"] #home-view:not(.is-stage-home) .home-dock .dock-item,
+:root[data-theme="light"] .home-dock .dock-item {
+  --dock-active-fg: #FFFFFF;
 }
 #home-view:not(.is-stage-home) .home-dock .dock-item.active,
 .home-dock .dock-item.active {
@@ -7885,18 +7897,18 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   background: transparent !important;
   border: 0 !important;
   box-shadow: none !important;
-  color: #0E0E10 !important;
+  color: var(--dock-active-fg) !important;
 }
 #home-view:not(.is-stage-home) .home-dock .dock-item.active svg,
 #home-view:not(.is-stage-home) .home-dock .dock-item.active span,
 .home-dock .dock-item.active svg,
 .home-dock .dock-item.active span {
-  color: #0E0E10 !important;
+  color: var(--dock-active-fg) !important;
 }
 #home-view:not(.is-stage-home) .home-dock #btn-home-dock-home,
 #home-view:not(.is-stage-home) .home-dock #btn-home-dock-home svg,
 #home-view:not(.is-stage-home) .home-dock #btn-home-dock-home span {
-  color: color-mix(in srgb, #0E0E10 calc(var(--dock-text-alpha, var(--dock-pill-alpha, 0)) * 100%), var(--text-muted)) !important;
+  color: color-mix(in srgb, var(--dock-active-fg) calc(var(--dock-text-alpha, var(--dock-pill-alpha, 0)) * 100%), var(--text-muted)) !important;
   transition: color 110ms ease !important;
 }
 /* Quando Buscar, Afinador ou Metrônomo estiver ativo, garante que Início não fique focado */
@@ -8816,7 +8828,7 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   text-overflow: ellipsis !important;
 }
 
-/* Botão flutuante "+" de adicionar mais músicas: fundo branco e "+" preto */
+/* Botão flutuante "+" de adicionar mais músicas: alto contraste nos temas escuro e claro */
 #queue-builder-modal #btn-queue-add-more,
 #queue-builder-modal .queue-v2-add-more-btn {
   background: #FFFFFF !important;
@@ -8828,4 +8840,15 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
 #queue-builder-modal .queue-v2-add-more-btn svg {
   color: #000000 !important;
   stroke: #000000 !important;
+}
+:root[data-theme="light"] #queue-builder-modal #btn-queue-add-more,
+:root[data-theme="light"] #queue-builder-modal .queue-v2-add-more-btn {
+  background: #18181B !important;
+  background-color: #18181B !important;
+  color: #FFFFFF !important;
+}
+:root[data-theme="light"] #queue-builder-modal #btn-queue-add-more svg,
+:root[data-theme="light"] #queue-builder-modal .queue-v2-add-more-btn svg {
+  color: #FFFFFF !important;
+  stroke: #FFFFFF !important;
 }
