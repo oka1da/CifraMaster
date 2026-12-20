@@ -43,9 +43,15 @@ jobs:
           printf '%s' "$DEBUG_KEYSTORE_BASE64" | base64 --decode > "$HOME/.android/debug.keystore"
 
       - name: Verify debug keystore SHA-1
+        env:
+          EXPECTED_DEBUG_SHA1: ${{ vars.CIFRAMASTER_DEBUG_SHA1 }}
         run: |
           actual_sha1="$(keytool -list -v -keystore "$HOME/.android/debug.keystore" -storepass android -alias AndroidDebugKey | awk -F': ' '/SHA1:/{print toupper($2); exit}')"
-          expected_sha1="FF:46:9A:DC:E6:5C:46:75:B7:49:83:8A:1A:8C:92:1C:42:2E:E8:05"
+          if [ -z "$EXPECTED_DEBUG_SHA1" ]; then
+            echo "::error::Set the CIFRAMASTER_DEBUG_SHA1 Actions variable to the debug keystore SHA-1."
+            exit 1
+          fi
+          expected_sha1="$(printf '%s' "$EXPECTED_DEBUG_SHA1" | tr '[:lower:]' '[:upper:]')"
           if [ "$actual_sha1" != "$expected_sha1" ]; then
             echo "::error::Debug keystore SHA-1 mismatch. Expected $expected_sha1; got ${actual_sha1:-unavailable}."
             exit 1
