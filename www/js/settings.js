@@ -639,8 +639,6 @@ function initSettingsListeners() {
         fields.forEach(({ key, id, col }) => {
           const r = ranges[key] || { min: 0, max: 100, step: 1 };
           const inp = $(id);
-          const valEl = $(id + '-val');
-          const dotEl = $(id + '-dot');
           if (inp) {
             inp.min = String(r.min);
             inp.max = String(r.max);
@@ -649,8 +647,6 @@ function initSettingsListeners() {
             inp.style.setProperty('--ft-range-bg', gradFor(r.min, r.max));
             inp.style.setProperty('--ft-thumb-color', col);
           }
-          if (valEl) valEl.textContent = `${Math.round(tokens.cfg[key])}%`;
-          if (dotEl) dotEl.style.background = col;
         });
       };
 
