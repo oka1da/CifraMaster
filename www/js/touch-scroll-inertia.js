@@ -2,7 +2,7 @@
   const STOP_DURATION_MS = 1600;
   const GESTURE_THRESHOLD_PX = 7;
   const MIN_FLING_VELOCITY = 45;
-  const MAX_FLING_VELOCITY = 250;
+  const MAX_FLING_VELOCITY = 400;
   const VERTICAL_TOUCH_ACTION = 'pan-x pinch-zoom';
   const HORIZONTAL_TOUCH_ACTION = 'pan-y pinch-zoom';
   const BOTH_AXES_TOUCH_ACTION = 'pinch-zoom';
@@ -140,7 +140,6 @@
       cancelFling();
       return;
     }
-    cancelFling();
     const touch = event.touches[0];
     const verticalChain = getScrollChain(event.target, 'y');
     const horizontalChain = getScrollChain(event.target, 'x');
@@ -177,6 +176,7 @@
     const chain = axis === 'y' ? gesture.verticalChain : gesture.horizontalChain;
     if (!chain.length) return;
 
+    cancelFling();
     event.preventDefault();
     if (axis === 'x') event.stopPropagation();
     const currentPosition = axis === 'y' ? touch.clientY : touch.clientX;
