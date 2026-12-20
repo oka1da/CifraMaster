@@ -125,6 +125,7 @@
         }
         if (backBtn) backBtn.classList.remove('view-hidden');
         const modalEl = $('settings-modal');
+        if (modalEl) modalEl.classList.toggle('is-theme-view', currentSettingsSection === 'theme');
         const scrollerEl = modalEl && modalEl.querySelector('.drawer-content');
         if (scrollerEl) scrollerEl.scrollTop = 0;
         const themeScrollEl = $('cfg-theme-scroll-body');
