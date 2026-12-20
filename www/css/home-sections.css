@@ -7654,7 +7654,7 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   height: 34px;
   min-width: 34px;
   border-radius: 10px;
-  background: var(--bg-card);
+  background: transparent !important;
   color: var(--text);
   border: 0;
   padding: 0;

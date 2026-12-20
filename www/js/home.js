@@ -3278,7 +3278,7 @@
         });
       });
 
-      const hubNewPlBtn = $('btn-hub-new-playlist');
+      const hubNewPlBtn = (contentEl && contentEl.querySelector('#btn-hub-new-playlist')) || $('btn-hub-new-playlist');
       if (hubNewPlBtn) {
         hubNewPlBtn.addEventListener('click', (e) => {
           e.stopPropagation();
