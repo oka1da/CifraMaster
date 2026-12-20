@@ -4864,10 +4864,13 @@
               }
               wrap.dataset.g2Offset = String(nextOff);
             }
+            wrap.classList.add('is-entering');
+            wrap.classList.remove('is-swapping');
+            void wrap.offsetWidth;
             requestAnimationFrame(() => {
-              if (wrap.isConnected) wrap.classList.remove('is-swapping');
+              if (wrap.isConnected) wrap.classList.remove('is-entering');
             });
-          }, 240);
+          }, 340);
         });
       };
       window._cmG2RotateTimer = setInterval(() => {

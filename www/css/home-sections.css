@@ -6733,15 +6733,16 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   margin: 8px 0 0 0 !important;
   padding: 0 !important;
   min-width: 0 !important;
+  perspective: 420px;
 }
 
 .hub-pl-g2-ava {
-  width: 22px;
-  height: 22px;
-  min-width: 22px;
-  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+  min-width: 34px;
+  border-radius: 10px;
   overflow: hidden;
-  border: 2px solid var(--bg-card);
+  border: 1.5px solid var(--bg-card);
   background: rgba(128, 128, 140, 0.28);
   color: var(--text-muted);
   display: inline-flex;
@@ -6749,10 +6750,25 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   justify-content: center;
   flex-shrink: 0;
   box-sizing: border-box;
+  transform-origin: left center;
+  transform-style: preserve-3d;
+  backface-visibility: hidden;
+  transform: rotateY(0deg) scale(1);
+  opacity: 1;
+  transition: transform 360ms cubic-bezier(0.22, 1, 0.36, 1), opacity 280ms ease, filter 280ms ease;
+  will-change: transform, opacity;
 }
 
 .hub-pl-g2-ava + .hub-pl-g2-ava {
-  margin-left: -6px;
+  margin-left: -10px;
+}
+
+.hub-pl-g2-ava:nth-child(2) {
+  transition-delay: 45ms;
+}
+
+.hub-pl-g2-ava:nth-child(3) {
+  transition-delay: 90ms;
 }
 
 .hub-pl-g2-ava img {
@@ -6760,15 +6776,20 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   height: 100%;
   object-fit: cover;
   display: block;
-  opacity: 1;
-  transform: scale(1);
-  transition: opacity 260ms ease, transform 260ms ease;
-  will-change: opacity, transform;
 }
 
-.hub-pl-g2-covers.is-swapping .hub-pl-g2-ava img {
-  opacity: 0;
-  transform: scale(0.88);
+.hub-pl-g2-covers.is-swapping .hub-pl-g2-ava {
+  transform: rotateY(-82deg) scale(0.92);
+  opacity: 0.12;
+  filter: brightness(0.75);
+  transition: transform 260ms cubic-bezier(0.4, 0, 1, 1), opacity 220ms ease, filter 220ms ease;
+}
+
+.hub-pl-g2-covers.is-entering .hub-pl-g2-ava {
+  transform: rotateY(76deg) scale(0.92);
+  opacity: 0.12;
+  filter: brightness(0.8);
+  transition: none !important;
 }
 
 .hub-pl-g2-more {
