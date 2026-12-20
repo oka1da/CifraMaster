@@ -1815,10 +1815,13 @@
             html += `
               <section class="section-block">
                 <div class="home-cat-detail-head">
-                  <button type="button" class="home-cat-back-btn" id="btn-home-cat-back" aria-label="Voltar">
-                    <svg class="ico-svg ico-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
-                    <span>${escapeHtml(state.activeTab)}</span>
-                  </button>
+                  <div class="home-cat-detail-left">
+                    <button type="button" class="home-cat-back-btn" id="btn-home-cat-back" aria-label="Voltar">
+                      <svg class="ico-svg ico-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+                      <span>${escapeHtml(state.activeTab)}</span>
+                    </button>
+                    <span class="home-cat-detail-pill" title="${escapeHtml(selTitle)}">${escapeHtml(selTitle)}</span>
+                  </div>
                   <div class="home-cat-actions">
                     ${renderPillsLayoutToggleBtn()}
                     <div class="home-col-plus-wrap">
@@ -1840,9 +1843,6 @@
                       <svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M5.5 5.8c0-1.15 1.25-1.86 2.24-1.28l10.2 6.2c.98.59.98 1.97 0 2.56l-10.2 6.2c-.99.58-2.24-.13-2.24-1.28V5.8z"/></svg>
                     </button>
                   </div>
-                </div>
-                <div class="section-title" style="margin-top:4px;">
-                  <h2>${escapeHtml(selTitle)}</h2>
                 </div>
                 <div class="songs-grid can-cols-2 home-cat-detail-songs ${isPillsGrid2 ? 'pl-cols-2' : ''}">${selSongs.map(s => renderSongCardItem(s)).join('')}</div>
               </section>`;
