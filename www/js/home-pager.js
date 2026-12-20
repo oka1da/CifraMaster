@@ -203,13 +203,30 @@
       indicatorElRef.style.width = `${indWidth.toFixed(2)}px`;
     }
 
-    // 2. Mantém a cor do texto das pílulas fixa (sem alterar cor durante o arraste)
+    // 2. Cor do texto por partes conforme o indicador deslizante avança sobre cada pílula
+    const indRight = indLeft + indWidth;
+    const indVis = pillPos <= -1 ? 0 : (pillPos < 0 ? (1 + pillPos) : 1);
     for (let i = 0; i < pillEls.length; i++) {
       const dist = Math.abs(pillPos - i);
       const weight = Math.max(0, 1 - dist);
       const el = pillEls[i];
+      const m = pillMetrics[i];
       if (el.style.color) el.style.color = '';
       el.classList.toggle('is-indicator-covered', weight > 0.5);
+      if (indVis > 0.05 && m && m.width > 0) {
+        const ovStart = Math.max(0, Math.min(m.width, indLeft - m.left));
+        const ovEnd = Math.max(0, Math.min(m.width, indRight - m.left));
+        if (ovEnd > ovStart) {
+          el.style.setProperty('--pill-cover-start', `${((ovStart / m.width) * 100).toFixed(2)}%`);
+          el.style.setProperty('--pill-cover-end', `${((ovEnd / m.width) * 100).toFixed(2)}%`);
+        } else {
+          el.style.setProperty('--pill-cover-start', '0%');
+          el.style.setProperty('--pill-cover-end', '0%');
+        }
+      } else {
+        el.style.setProperty('--pill-cover-start', '0%');
+        el.style.setProperty('--pill-cover-end', '0%');
+      }
     }
 
     // 3. Rolagem contínua da barra de pílulas (centraliza a pílula ativa interpolada)
