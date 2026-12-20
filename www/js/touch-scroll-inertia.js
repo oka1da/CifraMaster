@@ -1,8 +1,8 @@
 (function installTouchScrollInertia() {
-  const STOP_DURATION_MS = 1600;
+  const STOP_DURATION_MS = 1500;
   const GESTURE_THRESHOLD_PX = 7;
   const MIN_FLING_VELOCITY = 45;
-  const MAX_FLING_VELOCITY = 400;
+  const MAX_FLING_VELOCITY = 250;
   const VERTICAL_TOUCH_ACTION = 'pan-x pinch-zoom';
   const HORIZONTAL_TOUCH_ACTION = 'pan-y pinch-zoom';
   const BOTH_AXES_TOUCH_ACTION = 'pinch-zoom';
