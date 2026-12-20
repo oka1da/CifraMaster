@@ -1839,30 +1839,34 @@
                     </button>
                     <span class="home-cat-detail-pill" title="${escapeHtml(selTitle)}">${escapeHtml(selTitle)}</span>
                   </div>
-                  <div class="home-cat-actions">
-                    ${renderPillsLayoutToggleBtn()}
-                    <div class="home-col-plus-wrap">
-                      <button type="button" class="home-col-plus-btn" data-col-plus-toggle="cat-detail:${escapeHtml(selKey)}" title="Criar setlist ou fila rápida" aria-label="Criar setlist ou fila rápida" aria-haspopup="menu" aria-expanded="false">
-                        <svg class="ico-svg home-col-plus-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
-                      </button>
-                      <div class="song-card-menu home-col-plus-menu view-hidden" data-col-plus-menu="cat-detail:${escapeHtml(selKey)}" role="menu">
-                        <button type="button" class="song-card-menu-item" data-col-create-setlist="${escapeHtml(selIdsCsv)}" data-col-label="${escapeHtml(selSuggest)}" role="menuitem">
-                          <svg class="ico-svg ico-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15V6"/><path d="M18.5 18a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z"/><path d="M12 12H3"/><path d="M16 6H3"/><path d="M12 18H3"/></svg>
-                          <span>Criar setlist</span>
-                        </button>
-                        <button type="button" class="song-card-menu-item" data-col-create-queue="${escapeHtml(selIdsCsv)}" data-col-label="${escapeHtml(selTitle)}" role="menuitem">
-                          <svg class="ico-svg ico-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h12"/><path d="M4 12h12"/><path d="M4 18h7"/><path d="M16 15v6"/><path d="M13 18h6"/></svg>
-                          <span>Fila rápida</span>
-                        </button>
-                      </div>
-                    </div>
-                    <button type="button" class="hub-pl-pill-icon hub-pl-rect-play home-col-play-btn" data-col-play-ids="${escapeHtml(selIdsCsv)}" data-col-play-label="${escapeHtml(selTitle)}" title="Tocar ${escapeHtml(selTitle)}" aria-label="Tocar ${escapeHtml(selTitle)}">
-                      <svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M5.5 5.8c0-1.15 1.25-1.86 2.24-1.28l10.2 6.2c.98.59.98 1.97 0 2.56l-10.2 6.2c-.99.58-2.24-.13-2.24-1.28V5.8z"/></svg>
+                </div>
+                <div class="songs-grid can-cols-2 home-cat-detail-songs ${isPillsGrid2 ? 'pl-cols-2' : ''}">${selSongs.map(s => renderSongCardItem(s)).join('')}</div>
+              </section>
+              <div class="home-custom-tab-empty-actions">
+                <div class="recent-menu-wrap custom-tab-menu-wrap custom-tab-fab-menu-wrap">
+                  <button type="button" class="home-custom-tab-fab-add" id="btn-custom-tab-kebab" title="Opções de ${escapeHtml(selTitle)}" aria-label="Opções de ${escapeHtml(selTitle)}" aria-haspopup="menu" aria-expanded="false">
+                    <svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" stroke="none" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+                  </button>
+                  <div class="recent-kebab-menu custom-tab-fab-menu view-hidden" id="custom-tab-kebab-menu" role="menu">
+                    <button type="button" class="recent-kebab-item" data-col-play-ids="${escapeHtml(selIdsCsv)}" data-col-play-label="${escapeHtml(selTitle)}" role="menuitem">
+                      <svg class="ico-svg ico-svg-sm" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M5.5 5.8c0-1.15 1.25-1.86 2.24-1.28l10.2 6.2c.98.59.98 1.97 0 2.56l-10.2 6.2c-.99.58-2.24-.13-2.24-1.28V5.8z"/></svg>
+                      <span>Tocar</span>
+                    </button>
+                    <button type="button" class="recent-kebab-item" data-col-create-setlist="${escapeHtml(selIdsCsv)}" data-col-label="${escapeHtml(selSuggest)}" role="menuitem">
+                      <svg class="ico-svg ico-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15V6"/><path d="M18.5 18a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z"/><path d="M12 12H3"/><path d="M16 6H3"/><path d="M12 18H3"/></svg>
+                      <span>Criar setlist</span>
+                    </button>
+                    <button type="button" class="recent-kebab-item" data-col-create-queue="${escapeHtml(selIdsCsv)}" data-col-label="${escapeHtml(selTitle)}" role="menuitem">
+                      <svg class="ico-svg ico-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h12"/><path d="M4 12h12"/><path d="M4 18h7"/><path d="M16 15v6"/><path d="M13 18h6"/></svg>
+                      <span>Fila rápida</span>
+                    </button>
+                    <button type="button" class="recent-kebab-item" data-pills-layout-toggle="1" role="menuitem">
+                      <svg class="ico-svg ico-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+                      <span>${isPillsGrid2 ? 'Modo lista' : 'Modo 2 por linha'}</span>
                     </button>
                   </div>
                 </div>
-                <div class="songs-grid can-cols-2 home-cat-detail-songs ${isPillsGrid2 ? 'pl-cols-2' : ''}">${selSongs.map(s => renderSongCardItem(s)).join('')}</div>
-              </section>`;
+              </div>`;
           } else {
             const isTuningTab = state.activeTab === 'Afinação';
             const renderCategoryGroupCard = (grp) => {
