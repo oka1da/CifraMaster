@@ -479,15 +479,17 @@
           ? '<span class="new-item-dot" aria-label="Novo"></span> '
           : '';
         const keyLabel = escapeHtml(s.key || 'C');
+        const rightMetaParts = [];
+        if (showCapo) rightMetaParts.push(`<span class="cm-song-capo-inline" aria-label="Capotraste casa ${s.capo}">Capo ${s.capo}°</span>`);
+        if (tunMeta) rightMetaParts.push(`<span class="cm-song-capo-inline">${escapeHtml(tunMeta.shortLabel)}</span>`);
+        rightMetaParts.push(`<span class="cm-song-key-inline ${o.keyClass || ''}" aria-label="Tom ${keyLabel}">${keyLabel}</span>`);
         return `
           ${renderUnifiedSongThumbHtml(s)}
           <div class="cm-song-body">
             <div class="cm-song-title ${o.titleClass || 'song-title'}" data-pl-name-marquee="${escapeHtml(s.title)}">${newDot}${escapeHtml(s.title)}</div>
             <div class="cm-song-sub">
               <span class="cm-song-artist ${o.artistClass || 'song-artist'}">${escapeHtml(s.artist || 'Artista')}</span>
-              ${showCapo ? `<span class="cm-song-sub-sep" aria-hidden="true">•</span><span class="cm-song-capo-inline" aria-label="Capotraste casa ${s.capo}">Capo ${s.capo}°</span>` : ''}
-              ${tunMeta ? `<span class="cm-song-sub-sep" aria-hidden="true">•</span><span class="cm-song-capo-inline">${escapeHtml(tunMeta.shortLabel)}</span>` : ''}
-              <span class="cm-song-sub-sep" aria-hidden="true">•</span><span class="cm-song-key-inline ${o.keyClass || ''}" aria-label="Tom ${keyLabel}">${keyLabel}</span>
+              <span class="cm-song-sub-meta">${rightMetaParts.join('<span class="cm-song-sub-sep" aria-hidden="true">•</span>')}</span>
             </div>
           </div>
           ${o.extraActionsHtml ? `<div class="cm-song-right ${o.rightClass || ''}">${o.extraActionsHtml}</div>` : ''}

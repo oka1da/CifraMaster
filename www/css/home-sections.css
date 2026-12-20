@@ -8511,7 +8511,29 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   margin-top: 18px !important;
 }
 
-/* Capo e Tom inline na linha do cantor (Últimas tocadas e Sem setlist) com Tom em laranja dos acordes */
+/* Capo e Tom alinhados ao final na mesma linha do cantor (Últimas tocadas e Sem setlist) com Tom em laranja dos acordes */
+.cm-song-sub {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  gap: 8px !important;
+  width: 100%;
+  min-width: 0;
+}
+.cm-song-sub > .cm-song-artist {
+  flex: 1 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cm-song-sub-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+  margin-left: auto;
+}
 .cm-song-sub-sep {
   color: var(--text-muted);
   opacity: 0.65;
