@@ -8039,7 +8039,8 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   letter-spacing: -0.01em !important;
   color: color-mix(in srgb, var(--text) 92%, transparent) !important;
   display: block !important;
-  width: 100% !important;
+  width: auto !important;
+  max-width: 100% !important;
   white-space: nowrap !important;
   overflow: hidden !important;
   text-overflow: ellipsis !important;
