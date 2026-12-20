@@ -8734,3 +8734,24 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   left: auto !important;
   min-width: 176px;
 }
+
+/* Rodapé do seletor de itens: botão Concluir mais compacto e "Ver adicionadas (N)" sem corte */
+.queue-picker-bottom-bar {
+  gap: 8px !important;
+}
+.queue-picker-view-btn {
+  white-space: nowrap !important;
+  font-size: 0.82rem !important;
+  flex-shrink: 0 !important;
+}
+.queue-picker-cancel-btn {
+  padding: 0 8px !important;
+  font-size: 0.8rem !important;
+}
+.queue-picker-play-btn {
+  height: 34px !important;
+  min-height: 34px !important;
+  padding: 0 12px !important;
+  font-size: 0.82rem !important;
+  gap: 5px !important;
+}

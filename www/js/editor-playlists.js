@@ -2637,11 +2637,11 @@
       }
       if (pickerBottomCnt) {
         if (isCustomTabPicker) {
-          pickerBottomCnt.textContent = `${pickerAddedTotal} ${pickerAddedTotal === 1 ? 'música adicionada' : 'músicas adicionadas'}`;
+          pickerBottomCnt.textContent = `Ver adicionadas (${pickerAddedTotal})`;
         } else if (queueDraftState.createPlaylistMode) {
-          pickerBottomCnt.textContent = `${queueSongs.length} ${queueSongs.length === 1 ? 'adicionada' : 'adicionadas'}`;
+          pickerBottomCnt.textContent = `Ver adicionadas (${queueSongs.length})`;
         } else {
-          pickerBottomCnt.textContent = `${queueSongs.length} na fila`;
+          pickerBottomCnt.textContent = `Ver fila (${queueSongs.length})`;
         }
       }
       if (pickerPlayBtn) {
