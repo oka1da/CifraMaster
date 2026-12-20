@@ -7669,6 +7669,35 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   height: 24px !important;
   stroke-width: 2.2 !important;
 }
+#home-view:not(.is-stage-home) #home-content .home-pill-kebab-btn {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  border-radius: 10px;
+  background: transparent !important;
+  color: #FFFFFF !important;
+  border: 0;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+:root[data-theme="light"] #home-view:not(.is-stage-home) #home-content .home-pill-kebab-btn {
+  color: var(--text) !important;
+}
+.custom-tab-top-menu-wrap {
+  position: relative;
+  flex-shrink: 0;
+}
+.custom-tab-top-menu {
+  top: calc(100% + 6px) !important;
+  bottom: auto !important;
+  right: 0 !important;
+  left: auto !important;
+  min-width: 176px;
+}
 
 @media (max-width: 360px) {
   #home-view:not(.is-stage-home) #home-content .home-pill-toolbar {
