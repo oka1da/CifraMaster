@@ -501,8 +501,10 @@
             </div>
             <div class="cm-song-sub">
               <span class="cm-song-artist ${o.artistClass || 'song-artist'}">${escapeHtml(s.artist || 'Artista')}</span>
-              <span class="cm-song-sub-meta">${rightMetaParts.join('<span class="cm-song-sub-sep" aria-hidden="true">•</span>')}</span>
             </div>
+          </div>
+          <div class="cm-song-meta-col">
+            <span class="cm-song-sub-meta">${rightMetaParts.join('<span class="cm-song-sub-sep" aria-hidden="true">•</span>')}</span>
           </div>
           ${o.extraActionsHtml ? `<div class="cm-song-right ${o.rightClass || ''}">${o.extraActionsHtml}</div>` : ''}
         `;
