@@ -185,6 +185,7 @@
       if (tabsEl) tabsEl.classList.toggle('is-reordering-tabs', isTabsReorder);
       const getTabLabel = (tabKey) => {
         if (tabKey === 'Todas') return 'Início';
+        if (tabKey === 'TodasMusicas') return 'Todas';
         if (tabKey === 'Estilo') return 'Estilo';
         if (customTabMap.has(tabKey)) return customTabMap.get(tabKey).name;
         return tabKey;
@@ -192,6 +193,7 @@
       const getTabCount = (tabKey) => {
         if (tabKey === 'Todas') return null;
         if (tabKey === 'Setlists') return state.playlists.length;
+        if (tabKey === 'TodasMusicas') return state.songs.length;
         if (tabKey === 'Favoritas') {
           return state.songs.filter(s => s && s.favorite).length + state.playlists.filter(p => p && p.favorite).length;
         }
@@ -1496,6 +1498,48 @@
               }
               html += customTabFabHtml;
             }
+          }
+        } else if (state.activeTab === 'TodasMusicas') {
+          const allSongsFiltered = [...state.songs]
+            .filter(s => !pillSearchQuery || normalizePillSearch(`${s.title || ''} ${s.artist || ''} ${s.key || ''} ${s.style || ''}`).includes(pillSearchQuery))
+            .sort((a, b) => (a.title || '').localeCompare(b.title || '', 'pt-BR'));
+          const allSongsIdsCsv = allSongsFiltered.map(s => s.id).join(',');
+          html += `
+            <section class="section-block home-custom-tab-toolbar-sec">
+              <div class="hub-section-header home-pill-toolbar">
+                ${renderPillSearchField('Buscar músicas', 'Buscar músicas')}
+                <div class="hub-header-actions">
+                  ${allSongsIdsCsv ? `
+                    <div class="recent-menu-wrap custom-tab-menu-wrap custom-tab-top-menu-wrap">
+                      <button type="button" class="home-pill-kebab-btn" id="btn-custom-tab-kebab" title="Opções de Todas" aria-label="Opções de Todas" aria-haspopup="menu" aria-expanded="false">
+                        <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" stroke="none" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+                      </button>
+                      <div class="recent-kebab-menu custom-tab-top-menu view-hidden" id="custom-tab-kebab-menu" role="menu">
+                        <button type="button" class="recent-kebab-item" data-col-play-ids="${escapeHtml(allSongsIdsCsv)}" data-col-play-label="Todas as músicas" role="menuitem">
+                          <svg class="ico-svg ico-svg-sm" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M5.5 5.8c0-1.15 1.25-1.86 2.24-1.28l10.2 6.2c.98.59.98 1.97 0 2.56l-10.2 6.2c-.99.58-2.24-.13-2.24-1.28V5.8z"/></svg>
+                          <span>Tocar</span>
+                        </button>
+                        <button type="button" class="recent-kebab-item" data-col-create-setlist="${escapeHtml(allSongsIdsCsv)}" data-col-label="Todas as músicas" role="menuitem">
+                          <svg class="ico-svg ico-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15V6"/><path d="M18.5 18a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z"/><path d="M12 12H3"/><path d="M16 6H3"/><path d="M12 18H3"/></svg>
+                          <span>Criar setlist</span>
+                        </button>
+                        <button type="button" class="recent-kebab-item" data-col-create-queue="${escapeHtml(allSongsIdsCsv)}" data-col-label="Todas as músicas" role="menuitem">
+                          <svg class="ico-svg ico-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h12"/><path d="M4 12h12"/><path d="M4 18h7"/><path d="M16 15v6"/><path d="M13 18h6"/></svg>
+                          <span>Fila rápida</span>
+                        </button>
+                      </div>
+                    </div>
+                  ` : ''}
+                </div>
+              </div>
+            </section>`;
+          if (allSongsFiltered.length === 0) {
+            html += `<section class="home-fav-empty" aria-label="Todas"><p class="home-fav-empty-desc">${pillSearchQuery ? 'Nenhuma música encontrada.' : 'Nenhuma música no repertório.'}</p></section>`;
+          } else {
+            html += `
+              <section class="home-hub-section home-fav-section" aria-label="Todas as músicas">
+                <div class="songs-grid can-cols-2 home-custom-tab-songs">${allSongsFiltered.map(s => renderSongCardItem(s)).join('')}</div>
+              </section>`;
           }
         } else if (state.activeTab === 'Favoritas') {
           const favObj = state.favorites || (typeof loadFavorites === 'function' ? loadFavorites() : { songIds: [], playlistIds: [], queues: [] });

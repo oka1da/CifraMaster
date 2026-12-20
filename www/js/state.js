@@ -7,7 +7,7 @@
     const RECENT_SONGS_KEY = 'ciframaster_recent_songs';
     const FAVORITES_KEY = 'ciframaster_favorites_v1';
     const CUSTOM_TABS_KEY = 'ciframaster_custom_tabs_v1';
-    const DEFAULT_HOME_TABS_ORDER = ['Todas', 'Setlists', 'Favoritas', 'Estilo', 'Afinação', 'Tom', 'Artista'];
+    const DEFAULT_HOME_TABS_ORDER = ['Todas', 'Setlists', 'TodasMusicas', 'Favoritas', 'Estilo', 'Afinação', 'Tom', 'Artista'];
     const STAGE_RECENT_SONGS_KEY = 'ciframaster_stage_recent_songs';
     const RECENT_PLAYLISTS_KEY = 'ciframaster_recent_playlists';
     const STYLE_USAGE_KEY = 'ciframaster_style_usage';
@@ -264,7 +264,16 @@ Que a flor do campo é o alecrim`
         });
       }
       validAll.forEach(k => {
-        if (!out.includes(k)) out.push(k);
+        if (!out.includes(k)) {
+          if (k === 'TodasMusicas') {
+            const setlistsIdx = out.indexOf('Setlists');
+            if (setlistsIdx >= 0) {
+              out.splice(setlistsIdx + 1, 0, k);
+              return;
+            }
+          }
+          out.push(k);
+        }
       });
       return out;
     }
