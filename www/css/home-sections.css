@@ -7728,12 +7728,17 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   color: var(--action-fg) !important;
 }
 
-/* Indicador deslizante das pílulas do topo harmonizado com o tema monocromático */
+/* Indicador deslizante das pílulas do topo com alto destaque (quase branco + texto preto no foco) */
 #home-view:not(.is-stage-home) #home-tabs-sliding-indicator {
-  background: var(--bg-card) !important;
+  background: #EDEDEF !important;
 }
 :root[data-theme="light"] #home-view:not(.is-stage-home) #home-tabs-sliding-indicator {
-  background: var(--bg-card) !important;
+  background: #E2E2E8 !important;
+}
+#home-view:not(.is-stage-home) #style-tabs .tab-pill.active,
+#home-view:not(.is-stage-home) #style-tabs .tab-pill.is-indicator-covered {
+  color: #0E0E10 !important;
+  font-weight: 600 !important;
 }
 
 /* Botões + Novo, + e aba ativa da Dock seguem --accent monocromático */
