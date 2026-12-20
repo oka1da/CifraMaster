@@ -85,14 +85,14 @@
       const tabsEl = $('style-tabs');
       if (tabsEl) tabsEl.classList.toggle('view-hidden', isStageHome || !hp.showStyleTabs);
       const CATEGORY_TABS = ['Estilo', 'Afinação', 'Tom', 'Artista'];
-      const isPillsGrid2 = !isStageHome && hp.playlistsCardStyle === 'grid2';
+      const isPillsGrid2 = !isStageHome && state.activeTab === 'Todas' && hp.playlistsCardStyle === 'grid2';
       const getPillsLayoutIcon = (g2) => g2
         ? `<svg class="ico-svg ico-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>`
         : `<svg class="ico-svg ico-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="7.5" height="7" rx="1.5"/><rect x="13.5" y="4" width="7.5" height="7" rx="1.5"/><rect x="3" y="13" width="7.5" height="7" rx="1.5"/><rect x="13.5" y="13" width="7.5" height="7" rx="1.5"/></svg>`;
-      const renderPillsLayoutToggleBtn = (extraAttrs) => `
+      const renderPillsLayoutToggleBtn = (extraAttrs) => (state.activeTab === 'Todas' ? `
         <button type="button" class="hub-pl-layout-toggle-btn" ${extraAttrs || ''} data-pills-layout-toggle="1" title="${isPillsGrid2 ? 'Exibir em lista' : 'Exibir em 2 colunas'}" aria-label="${isPillsGrid2 ? 'Exibir em lista' : 'Exibir em 2 colunas'}">
           ${getPillsLayoutIcon(isPillsGrid2)}
-        </button>`;
+        </button>` : '');
       const renderSongsG2CoversHtml = (songsArr, plArtsFallback) => {
         const list = Array.isArray(songsArr) ? songsArr : [];
         const arts = Array.isArray(plArtsFallback) ? plArtsFallback : [];
