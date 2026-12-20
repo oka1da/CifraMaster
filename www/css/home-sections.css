@@ -8630,3 +8630,15 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   opacity: 0.42;
   flex-shrink: 0;
 }
+
+/* Menu do botão flutuante de 3 pontinhos na pílula personalizada abrindo para cima */
+.custom-tab-fab-menu-wrap {
+  position: relative;
+}
+.custom-tab-fab-menu {
+  top: auto !important;
+  bottom: calc(100% + 10px) !important;
+  right: 0 !important;
+  left: auto !important;
+  min-width: 176px;
+}
