@@ -8007,3 +8007,176 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   min-width: 0 !important;
   text-align: left !important;
 }
+
+/* ==========================================================================
+   CORREÇÕES PONTUAIS V13 (ESPAÇAMENTO, MINIATURA 56PX, SETLIST ELLIPSIS,
+   PADDING VERTICAL 8PX E DIVISORES INSET ALINHADOS AO TEXTO)
+   ========================================================================== */
+
+/* 1) ~36px garantidos entre o fim de uma seção e o título da próxima (inclusive antes de Sem setlist) */
+#home-view:not(.is-stage-home) #home-content .home-block {
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
+#home-view:not(.is-stage-home) #home-content .home-block + .home-block {
+  margin-top: 36px !important;
+}
+#home-view:not(.is-stage-home) #home-content .home-block > section {
+  margin-top: 0 !important;
+  margin-bottom: 0 !important;
+}
+#home-view:not(.is-stage-home) #home-content .home-block > section + section {
+  margin-top: 36px !important;
+}
+#home-view:not(.is-stage-home) #home-content .home-block:last-child {
+  margin-bottom: 12px !important;
+}
+#home-view:not(.is-stage-home) #home-content .recent-footer,
+#home-view:not(.is-stage-home) #home-content .loose-hub-footer,
+#home-view:not(.is-stage-home) #home-content .playlists-hub-footer {
+  margin-bottom: 0 !important;
+}
+
+/* 2) Miniatura rigorosamente fixa em 56x56px, raio 12px e object-fit cover em TODAS as seções */
+#home-view:not(.is-stage-home) #home-content .cm-song-row .cm-song-thumb,
+#home-view:not(.is-stage-home) #home-content .loose-hub-card .song-card.is-loose-song-card .cm-song-thumb,
+#home-view:not(.is-stage-home) #home-content .recent-section.recent-layout-list .recent-card.is-recent-song .cm-song-thumb,
+#home-view:not(.is-stage-home) #home-content .recent-section.recent-layout-list .recent-card .hub-pl-art-card.recent-art-card {
+  width: 56px !important;
+  height: 56px !important;
+  min-width: 56px !important;
+  min-height: 56px !important;
+  max-width: 56px !important;
+  max-height: 56px !important;
+  border-radius: 12px !important;
+  overflow: hidden !important;
+  flex: 0 0 56px !important;
+  position: relative !important;
+  background: color-mix(in srgb, var(--text) 6%, var(--bg)) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+#home-view:not(.is-stage-home) #home-content .cm-song-row .cm-song-thumb img,
+#home-view:not(.is-stage-home) #home-content .recent-section.recent-layout-list .recent-card .hub-pl-art-card.recent-art-card img {
+  width: 100% !important;
+  height: 100% !important;
+  max-width: 100% !important;
+  max-height: 100% !important;
+  object-fit: cover !important;
+  display: block !important;
+}
+
+/* 3) Card de setlist: título em 1 linha com ellipsis e espaço fixo para Play + indicador à direita */
+#home-view:not(.is-stage-home) #home-content .playlists-hub-card.pl-layout-list:not(.pl-cols-2):not(.pl-no-cover) .hub-pl-mini-card:not(.queue-home-card),
+#home-view:not(.is-stage-home) #home-content .playlists-hub-card.pl-layout-list:not(.pl-cols-2) .hub-pl-mini-card:not(.queue-home-card) {
+  grid-template-columns: 40px minmax(0, 1fr) minmax(44px, auto) !important;
+}
+#home-view:not(.is-stage-home) #home-content .playlists-hub-card.pl-layout-list.pl-no-cover:not(.pl-cols-2) .hub-pl-mini-card:not(.queue-home-card) {
+  grid-template-columns: minmax(0, 1fr) minmax(44px, auto) !important;
+}
+#home-view:not(.is-stage-home) #home-content .playlists-hub-card.pl-layout-list:not(.pl-cols-2):not(.pl-no-cover) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-title-row {
+  grid-column: 2 !important;
+  min-width: 0 !important;
+  width: 100% !important;
+  overflow: hidden !important;
+}
+#home-view:not(.is-stage-home) #home-content .playlists-hub-card.pl-layout-list.pl-no-cover:not(.pl-cols-2) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-title-row {
+  grid-column: 1 !important;
+  min-width: 0 !important;
+  width: 100% !important;
+  overflow: hidden !important;
+}
+#home-view:not(.is-stage-home) #home-content .playlists-hub-card.pl-layout-list .hub-pl-mini-card:not(.queue-home-card) .hub-pl-mini-open {
+  display: flex !important;
+  align-items: center !important;
+  width: 100% !important;
+  max-width: 100% !important;
+  min-width: 0 !important;
+  overflow: hidden !important;
+  gap: 6px !important;
+}
+#home-view:not(.is-stage-home) #home-content .playlists-hub-card.pl-layout-list .hub-pl-mini-card:not(.queue-home-card) .hub-pl-mini-name {
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+  width: auto !important;
+  max-width: 100% !important;
+  display: block !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  margin-left: 0 !important;
+  -webkit-mask-image: none !important;
+  mask-image: none !important;
+}
+#home-view:not(.is-stage-home) #home-content .playlists-hub-card.pl-layout-list .hub-pl-mini-card:not(.queue-home-card) .hub-pl-pin-ico {
+  flex: 0 0 16px !important;
+  width: 16px !important;
+  margin-left: 4px !important;
+  margin-right: 0 !important;
+}
+#home-view:not(.is-stage-home) #home-content .playlists-hub-card.pl-layout-list:not(.pl-cols-2) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-play-btns,
+#home-view:not(.is-stage-home) #home-content .playlists-hub-card.pl-layout-list:not(.pl-cols-2) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-resume-group {
+  min-width: 44px !important;
+  justify-content: flex-end !important;
+}
+
+/* 4) Padding vertical de 8px e altura fixa igual (72px) em todas as seções */
+#home-view:not(.is-stage-home) #home-content .cm-song-row,
+#home-view:not(.is-stage-home) #home-content .loose-hub-card .song-card.is-loose-song-card.cm-song-row,
+#home-view:not(.is-stage-home) #home-content .recent-section.recent-layout-list .recent-list-card:not(.can-cols-2) .recent-card.is-recent-song.cm-song-row,
+#home-view:not(.is-stage-home) #home-content .recent-section.recent-layout-list .recent-list-card:not(.can-cols-2) .recent-card:not(.cm-song-row),
+#home-view:not(.is-stage-home) #home-content .songs-grid.can-cols-2:not(.pl-cols-2) > .song-card.cm-song-row {
+  position: relative !important;
+  padding: 8px 14px !important;
+  min-height: 72px !important;
+  height: 72px !important;
+  gap: 14px !important;
+  border-top: 0 !important;
+  border-bottom: 0 !important;
+}
+
+/* 5) Divisores internos alinhados ao início do texto (14px + 56px + 14px = 84px), nunca após o último item */
+#home-view:not(.is-stage-home) #home-content .loose-hub-card .songs-grid .song-card + .song-card,
+#home-view:not(.is-stage-home) #home-content .loose-hub-card .loose-extra-grid .song-card:first-child,
+#home-view:not(.is-stage-home) #home-content .recent-section.recent-layout-list .recent-strip .recent-card + .recent-card,
+#home-view:not(.is-stage-home) #home-content .recent-section.recent-layout-list .recent-strip-extra .recent-card:first-child {
+  border-top: 0 !important;
+}
+#home-view:not(.is-stage-home) #home-content .loose-hub-card .song-card.cm-song-row::after,
+#home-view:not(.is-stage-home) #home-content .recent-section.recent-layout-list .recent-list-card:not(.can-cols-2) .recent-card::after,
+#home-view:not(.is-stage-home) #home-content .songs-grid.can-cols-2:not(.pl-cols-2) > .song-card.cm-song-row::after {
+  content: "" !important;
+  position: absolute !important;
+  left: 84px !important;
+  right: 14px !important;
+  bottom: 0 !important;
+  height: 1px !important;
+  background: color-mix(in srgb, var(--text) 7%, transparent) !important;
+  pointer-events: none !important;
+  display: block !important;
+}
+
+/* Oculta o divisor no último item visível (e mostra entre bloco principal e expandido quando aberto) */
+#home-view:not(.is-stage-home) #home-content .recent-section.recent-layout-list .recent-list-card:not(.can-cols-2) #recent-songs-strip > .recent-card:last-child::after,
+#home-view:not(.is-stage-home) #home-content .recent-section.recent-layout-list .recent-list-card:not(.can-cols-2) .recent-strip-extra > .recent-card:last-child::after,
+#home-view:not(.is-stage-home) #home-content .loose-hub-card .songs-grid > .song-card:last-child::after,
+#home-view:not(.is-stage-home) #home-content .songs-grid.can-cols-2:not(.pl-cols-2) > .song-card:last-child::after {
+  display: none !important;
+  content: none !important;
+}
+#home-view:not(.is-stage-home) #home-content .recent-section.recent-layout-list .recent-list-card:not(.can-cols-2):has(.recent-extra-collapse.is-open) #recent-songs-strip > .recent-card:last-child::after,
+#home-view:not(.is-stage-home) #home-content .loose-hub-card.open .loose-hub-body > .songs-grid > .song-card:last-child::after {
+  display: block !important;
+  content: "" !important;
+}
+
+/* Mantém 2 colunas (.pl-cols-2) sem altura fixa de linha única e sem divisor interno */
+#home-view:not(.is-stage-home) #home-content .songs-grid.can-cols-2.pl-cols-2 > .song-card.cm-song-row {
+  height: 100% !important;
+  min-height: 72px !important;
+  padding: 10px 12px !important;
+}
+#home-view:not(.is-stage-home) #home-content .songs-grid.can-cols-2.pl-cols-2 > .song-card.cm-song-row::after {
+  display: none !important;
+  content: none !important;
+}
