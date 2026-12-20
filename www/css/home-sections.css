@@ -7783,7 +7783,7 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   flex: 0 0 auto !important;
   width: auto !important;
   min-width: 0 !important;
-  padding: 5px 14px !important;
+  padding: 7px 18px !important;
 }
 #home-view:not(.is-stage-home) .home-dock .dock-item::before,
 .home-dock .dock-item::before {
