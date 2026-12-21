@@ -604,19 +604,20 @@
         const favObjRow = state.favorites || (typeof loadFavorites === 'function' ? loadFavorites() : null);
         const favSongIds = (favObjRow && Array.isArray(favObjRow.songIds)) ? favObjRow.songIds : [];
         const favStarHtml = (state.activeTab !== 'Favoritas' && s && s.id != null && favSongIds.some(id => String(id) === String(s.id)))
-          ? '<svg class="cm-song-fav-star" viewBox="0 0 24 24" width="12" height="12" fill="currentColor" stroke="none" aria-hidden="true"><path d="M12 2.5l2.92 5.91 6.53.95-4.72 4.6 1.11 6.5L12 17.38 6.16 20.46l1.11-6.5-4.72-4.6 6.53-.95L12 2.5z"/></svg>'
+          ? '<span class="cm-song-fav-badge" aria-hidden="true"><svg class="cm-song-fav-star" viewBox="0 0 24 24" width="10" height="10" fill="currentColor" stroke="none"><path d="M12 2.5l2.92 5.91 6.53.95-4.72 4.6 1.11 6.5L12 17.38 6.16 20.46l1.11-6.5-4.72-4.6 6.53-.95L12 2.5z"/></svg></span>'
           : '';
+        const thumbHtmlRaw = renderUnifiedSongThumbHtml(s);
+        const thumbHtmlWithFav = favStarHtml ? thumbHtmlRaw.replace(/<\/div>\s*$/, `${favStarHtml}</div>`) : thumbHtmlRaw;
         const keyLabel = escapeHtml(s.key || 'C');
         const rightMetaParts = [];
         if (showCapo) rightMetaParts.push(`<span class="cm-song-capo-inline" aria-label="Capotraste casa ${s.capo}">Capo ${s.capo}ª</span>`);
         if (tunMeta) rightMetaParts.push(`<span class="cm-song-capo-inline">${escapeHtml(tunMeta.shortLabel)}</span>`);
         rightMetaParts.push(`<span class="cm-song-key-inline" aria-label="Tom ${keyLabel}">${keyLabel}</span>`);
         return `
-          ${renderUnifiedSongThumbHtml(s)}
+          ${thumbHtmlWithFav}
           <div class="cm-song-body">
             <div class="cm-song-title-row">
               <div class="cm-song-title ${o.titleClass || 'song-title'}">${newDot}${escapeHtml(s.title)}</div>
-              ${favStarHtml}
             </div>
             <div class="cm-song-sub">
               <span class="cm-song-artist ${o.artistClass || 'song-artist'}">${escapeHtml(s.artist || 'Artista')}</span>
