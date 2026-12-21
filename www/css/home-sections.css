@@ -7640,9 +7640,10 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   height: 34px;
   box-sizing: border-box;
   padding: 0 9px;
-  border: 1px solid var(--border);
+  border: 0 !important;
   border-radius: 10px;
-  background: var(--bg-card);
+  background: var(--bg-card) !important;
+  box-shadow: none !important;
   color: var(--text-muted);
 }
 #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-song-search svg {
