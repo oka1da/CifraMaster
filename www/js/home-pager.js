@@ -979,8 +979,10 @@
 
   window.queueCreatePager = createQueueCreatePager();
 
-  // Cabeçalho estilo CoordinatorLayout: ao arrastar para cima, empurra TODO o layout como uma peça só até o cabeçalho sumir;
-  // só depois que o cabeçalho sumiu as músicas passam a rolar por trás das pílulas e da barra de busca fixas
+  // Cabeçalho estilo CoordinatorLayout (capture + continuous scroll handoff):
+  // 1) Enquanto o cabeçalho está visível, arrastar para cima empurra TODO o layout como uma peça só até o cabeçalho sumir;
+  // 2) No mesmo gesto, assim que o cabeçalho some, o scroll das músicas assume imediatamente por trás das pílulas e busca fixas;
+  // 3) Quando o cabeçalho já está oculto, o scroll nativo roda livre; ao voltar ao topo e puxar para baixo, o cabeçalho retorna como uma peça só.
   (function initCollapsibleHomeHeader() {
     let collapsePx = 0;
     let snapTimer = null;
@@ -989,6 +991,7 @@
     let lastY = 0;
     let axis = ''; // '' | 'x' | 'y'
     let activeScroller = null;
+    let gestureOwnsScroll = false;
 
     const getHeaderMaxH = () => {
       const topEl = document.querySelector('#home-view:not(.is-stage-home) .home-header .header-top');
@@ -1022,6 +1025,7 @@
     document.addEventListener('touchstart', (e) => {
       axis = '';
       activeScroller = null;
+      gestureOwnsScroll = false;
       if (!e.touches || e.touches.length !== 1) return;
       const hv = document.getElementById('home-view');
       if (!hv || hv.classList.contains('is-stage-home') || hv.classList.contains('view-hidden')) return;
@@ -1031,7 +1035,7 @@
       startY = e.touches[0].clientY;
       lastY = startY;
       activeScroller = findScroller(e.target);
-    }, { passive: true });
+    }, { capture: true, passive: true });
 
     document.addEventListener('touchmove', (e) => {
       if (!activeScroller || !e.touches || e.touches.length !== 1) return;
@@ -1044,40 +1048,69 @@
       const totalDy = curY - startY;
 
       if (!axis) {
-        if (Math.abs(totalDx) < 5 && Math.abs(totalDy) < 5) return;
-        axis = Math.abs(totalDy) > Math.abs(totalDx) ? 'y' : 'x';
+        if (Math.abs(totalDx) < 2 && Math.abs(totalDy) < 2) return;
+        axis = Math.abs(totalDy) >= Math.abs(totalDx) ? 'y' : 'x';
       }
       if (axis !== 'y') return;
 
-      const stepY = curY - lastY; // < 0: dedo subindo (rolar pra baixo); > 0: dedo descendo (rolar pra cima)
+      const stepY = curY - lastY; // < 0: dedo subindo; > 0: dedo descendo
       lastY = curY;
-      if (Math.abs(stepY) < 0.2) return;
+      if (stepY === 0) return;
 
       const maxH = getHeaderMaxH();
       if (!maxH) return;
       const st = activeScroller.scrollTop || 0;
+      const canScrollDown = (activeScroller.scrollHeight - activeScroller.clientHeight) > 4;
 
-      // 1) Dedo subindo (quer ver itens abaixo): primeiro empurra o cabeçalho até sumir, só depois libera o scroll das músicas
-      if (stepY < 0 && collapsePx < maxH) {
-        const canScrollDown = (activeScroller.scrollHeight - activeScroller.clientHeight) > 8;
-        if (canScrollDown) {
-          if (e.cancelable) e.preventDefault();
-          setCollapse(hv, collapsePx + (-stepY), maxH, false);
-          return;
+      // Se o cabeçalho ainda não está totalmente oculto e o usuário arrasta para cima:
+      // toma posse do gesto imediatamente para empurrar o cabeçalho ANTES de rolar a lista
+      if (!gestureOwnsScroll) {
+        if (stepY < 0 && collapsePx < maxH && canScrollDown) {
+          gestureOwnsScroll = true;
+        } else if (stepY > 0 && collapsePx > 0 && st <= 1) {
+          gestureOwnsScroll = true;
         }
       }
 
-      // 2) Dedo descendo (voltando para cima): quando a lista está no topo (ou já voltando), traz o cabeçalho junto como uma peça só
-      if (stepY > 0 && collapsePx > 0 && st <= 1) {
-        if (e.cancelable) e.preventDefault();
-        setCollapse(hv, collapsePx - stepY, maxH, false);
-        return;
+      if (!gestureOwnsScroll) return;
+
+      if (e.cancelable) e.preventDefault();
+
+      if (stepY < 0) {
+        // Dedo subindo
+        const deltaUp = -stepY;
+        if (collapsePx < maxH) {
+          const remainForHeader = maxH - collapsePx;
+          if (deltaUp <= remainForHeader) {
+            setCollapse(hv, collapsePx + deltaUp, maxH, false);
+          } else {
+            setCollapse(hv, maxH, maxH, false);
+            activeScroller.scrollTop = st + (deltaUp - remainForHeader);
+          }
+        } else {
+          // Cabeçalho já sumiu: continua rolando as músicas suavemente no mesmo gesto
+          activeScroller.scrollTop = st + deltaUp;
+        }
+      } else {
+        // Dedo descendo
+        const deltaDown = stepY;
+        if (st > 0) {
+          const nextSt = Math.max(0, st - deltaDown);
+          const leftover = deltaDown - (st - nextSt);
+          activeScroller.scrollTop = nextSt;
+          if (leftover > 0 && collapsePx > 0) {
+            setCollapse(hv, collapsePx - leftover, maxH, false);
+          }
+        } else if (collapsePx > 0) {
+          setCollapse(hv, collapsePx - deltaDown, maxH, false);
+        }
       }
-    }, { passive: false });
+    }, { capture: true, passive: false });
 
     const finishTouch = () => {
       axis = '';
       activeScroller = null;
+      gestureOwnsScroll = false;
       const hv = document.getElementById('home-view');
       if (!hv || hv.classList.contains('is-stage-home') || hv.classList.contains('view-hidden')) return;
       const maxH = getHeaderMaxH();
@@ -1087,8 +1120,8 @@
       }
     };
 
-    document.addEventListener('touchend', finishTouch, { passive: true });
-    document.addEventListener('touchcancel', finishTouch, { passive: true });
+    document.addEventListener('touchend', finishTouch, { capture: true, passive: true });
+    document.addEventListener('touchcancel', finishTouch, { capture: true, passive: true });
 
     // Suporte também para rolagem via mouse wheel (desktop/preview)
     document.addEventListener('wheel', (e) => {
@@ -1101,7 +1134,7 @@
       const dy = e.deltaY || 0;
       const st = scroller.scrollTop || 0;
       if (dy > 0 && collapsePx < maxH) {
-        const canScrollDown = (scroller.scrollHeight - scroller.clientHeight) > 8;
+        const canScrollDown = (scroller.scrollHeight - scroller.clientHeight) > 4;
         if (canScrollDown) {
           if (e.cancelable) e.preventDefault();
           setCollapse(hv, collapsePx + dy, maxH, false);
@@ -1110,6 +1143,6 @@
         if (e.cancelable) e.preventDefault();
         setCollapse(hv, collapsePx + dy, maxH, false);
       }
-    }, { passive: false });
+    }, { capture: true, passive: false });
   })();
 })();
