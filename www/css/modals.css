@@ -4686,12 +4686,25 @@
   -webkit-mask-image: none !important;
   mask-image: none !important;
 }
-#queue-add-picker-sheet #queue-filter-songs:not(.view-hidden) {
+#queue-add-picker-sheet #queue-filter-row:not(.view-hidden) {
   position: sticky !important;
   top: 52px !important;
   z-index: 11 !important;
-  background: var(--bg-elev) !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  background: var(--bg) !important;
   box-shadow: 0 -10px 0 0 var(--bg), 0 10px 0 0 var(--bg) !important;
+}
+#queue-add-picker-sheet #queue-filter-songs:not(.view-hidden) {
+  position: static !important;
+  top: auto !important;
+  flex: 1 1 auto !important;
+  width: auto !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  background: var(--bg-elev) !important;
+  box-shadow: none !important;
 }
 .queue-v2-picker-section .queue-source-tabs::-webkit-scrollbar {
   display: none;
@@ -5768,12 +5781,21 @@ body.is-queue-picker-open #floating-queue-fab.floating-queue-fab {
   margin: 0 16px 8px !important;
 }
 
-#queue-add-picker-sheet.is-pl-create-pager #queue-filter-songs:not(.view-hidden) {
+#queue-add-picker-sheet.is-pl-create-pager #queue-filter-row:not(.view-hidden) {
   position: relative !important;
   top: auto !important;
   flex: 0 0 auto !important;
   width: calc(100% - 32px) !important;
   margin: 0 16px 8px !important;
+  box-shadow: none !important;
+}
+#queue-add-picker-sheet.is-pl-create-pager #queue-filter-songs:not(.view-hidden) {
+  position: static !important;
+  top: auto !important;
+  flex: 1 1 auto !important;
+  width: auto !important;
+  min-width: 0 !important;
+  margin: 0 !important;
   box-shadow: none !important;
 }
 
