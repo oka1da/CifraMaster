@@ -292,12 +292,20 @@
     if (showHeader) {
       headerEl.classList.remove('view-hidden');
       headerEl.innerHTML = `
-        <div class="cm-ctx-header-main">
-          <div class="cm-ctx-titles">
+        <div class="cm-ctx-header-main" style="display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;">
+          <div class="cm-ctx-titles" style="min-width:0;flex:1;">
             <div class="cm-ctx-title">${esc(titleText)}</div>
           </div>
+          <button type="button" class="cm-ctx-close-btn" id="cm-ctx-close-btn" title="Fechar" aria-label="Fechar" style="width:28px;height:28px;border:0;border-radius:8px;background:transparent;color:var(--text-muted);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer;padding:0;">${CLOSE_SVG}</button>
         </div>
       `;
+      const closeBtn = headerEl.querySelector('#cm-ctx-close-btn');
+      if (closeBtn) {
+        closeBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          closeContextSheet();
+        });
+      }
     } else {
       headerEl.classList.add('view-hidden');
       headerEl.innerHTML = '';

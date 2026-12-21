@@ -2426,7 +2426,17 @@
           e.stopPropagation();
           const activeCustomId = String(state.activeTab || '').startsWith('custom:') ? String(state.activeTab).slice(7) : '';
           const activeCustomTab = (Array.isArray(state.customTabs) ? state.customTabs : []).find(tab => tab && tab.id === activeCustomId);
-          const secTitle = activeCustomTab ? activeCustomTab.name : 'Opções da seção';
+          let secTitle = '';
+          if (activeCustomTab) {
+            secTitle = activeCustomTab.name;
+          } else if (state.homeGroupFilter) {
+            const detailPill = contentEl && contentEl.querySelector('.home-cat-detail-pill');
+            secTitle = (detailPill && detailPill.textContent ? detailPill.textContent.trim() : '') || String(state.homeGroupFilter);
+          } else if (typeof getTabLabel === 'function' && state.activeTab) {
+            secTitle = getTabLabel(state.activeTab);
+          } else {
+            secTitle = String(state.activeTab || 'Opções');
+          }
           if (typeof openContextSheetFromMenu === 'function') {
             btnCustomTabKebab.setAttribute('aria-expanded', 'true');
             openContextSheetFromMenu(customTabKebabMenu, { title: secTitle }, () => {
