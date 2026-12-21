@@ -1747,170 +1747,20 @@
               </div>
             </section>`;
 
-          if (favPls.length === 0 && favQueues.length === 0 && favSongs.length === 0) {
+          if (favSongsSorted.length === 0) {
             html += `
               <section class="home-fav-empty" aria-label="Favoritas">
                 <div class="home-fav-empty-ico" aria-hidden="true">
                   <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
                 </div>
                 <div class="home-fav-empty-title">${favoriteSearchQuery ? 'Nenhuma favorita encontrada' : 'Nenhuma favorita ainda'}</div>
-                <p class="home-fav-empty-desc">${favoriteSearchQuery ? 'Tente buscar por outro nome.' : 'Use os 3 pontinhos (⋮) em qualquer Setlist, Fila ou Música para adicionar aqui.'}</p>
+                <p class="home-fav-empty-desc">${favoriteSearchQuery ? 'Tente buscar por outro nome.' : 'Use os 3 pontinhos (⋮) em qualquer Música para adicionar aqui.'}</p>
               </section>`;
           } else {
-            const plPrefsFav = state.playlistPrefs || (typeof loadPlaylistPrefs === 'function' ? loadPlaylistPrefs() : {});
-            const plLayoutFav = 'list';
-            const plShowCoverFav = plLayoutFav !== 'compact' && plPrefsFav.showCover !== false;
-            const plShowDurFav = plPrefsFav.showDuration !== false;
-            const plShowQueueFav = plPrefsFav.showQueueBtn !== false;
-            const activePlSesFav = (typeof getActivePlaylistSession === 'function') ? getActivePlaylistSession() : null;
-            const pinnedSetFav = new Set(Array.isArray(state.pinnedPlaylistIds) ? state.pinnedPlaylistIds : []);
-            const pinSvgFav = `<svg class="ico-svg ico-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 17v5"/><path d="M9 10.76a2 2 0 0 1-1.11 1.79l-1.78.9A2 2 0 0 0 5 15.24V16a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-.76a2 2 0 0 0-1.11-1.79l-1.78-.9A2 2 0 0 1 15 10.76V7a1 1 0 0 1 1-1 2 2 0 0 0 0-4H8a2 2 0 0 0 0 4 1 1 0 0 1 1 1z"/></svg>`;
-            const decoFavSvg = `<span class="hub-pl-deco" aria-hidden="true"><svg class="hub-pl-deco-guitar" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="m20.5 3.5-5.8 5.8"/><path d="M18.6 2.6 21.4 5.4"/><path d="M14.7 9.3a4 4 0 0 0-5.4 1.1c-.7 1-.9 2-1.8 2.9-.9.9-2.2.7-3.2 1.7a3.8 3.8 0 0 0 0 5.4 3.8 3.8 0 0 0 5.4 0c1-1 .8-2.3 1.7-3.2.9-.9 1.9-1.1 2.9-1.8a4 4 0 0 0 1.1-5.4Z"/><circle cx="9.2" cy="14.8" r="1.1"/></svg></span>`;
-            const listFallbackFav = `<div class="hub-pl-art-card is-fallback" aria-hidden="true"><span class="hub-pl-art-fallback-ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m20.5 3.5-5.8 5.8"/><path d="M18.6 2.6 21.4 5.4"/><path d="M14.7 9.3a4 4 0 0 0-5.4 1.1c-.7 1-.9 2-1.8 2.9-.9.9-2.2.7-3.2 1.7a3.8 3.8 0 0 0 0 5.4 3.8 3.8 0 0 0 5.4 0c1-1 .8-2.3 1.7-3.2.9-.9 1.9-1.1 2.9-1.8a4 4 0 0 0 1.1-5.4Z"/><circle cx="9.2" cy="14.8" r="1.1"/></svg></span></div>`;
-
-            if (favPls.length > 0) {
-              const favPlCardsHtml = favPls.map(pl => {
-                const plSongs = (pl.songIds || []).map(id => state.songs.find(s => s.id === id)).filter(Boolean);
-                const cnt = plSongs.length;
-                const songsWord = cnt === 1 ? 'música' : 'músicas';
-                const countLabel = `${cnt} ${songsWord}`;
-                const durTxt = (plShowDurFav && cnt > 0 && typeof formatPlaylistTotalDuration === 'function') ? formatPlaylistTotalDuration(plSongs) : '';
-                const durClean = durTxt ? durTxt.replace(/^~\s*/, '') : '';
-                const summaryTxt = cnt > 0 ? (durClean ? `${countLabel} • ${durClean}` : countLabel) : '0 músicas';
-                const isActivePl = !!(activePlSesFav && activePlSesFav.playlistId === pl.id);
-                const isPinnedPl = pinnedSetFav.has(pl.id);
-                return `
-                  <div class="hub-pl-mini-card ${isActivePl ? 'has-active-session' : ''} ${isPinnedPl ? 'is-pinned-pl' : ''}" data-mini-pl-card="${escapeHtml(pl.id)}">
-                    <div class="hub-pl-title-row">
-                      <button type="button" class="hub-pl-mini-open" data-open-hub-pl="${escapeHtml(pl.id)}" title="Abrir setlist">
-                        <span class="hub-pl-mini-name">${escapeHtml(pl.name)}</span>
-                        ${isPinnedPl ? `<span class="hub-pl-pin-ico" aria-hidden="true">${pinSvgFav}</span>` : ''}
-                      </button>
-                    </div>
-                    <div class="hub-pl-more-menu" data-mini-pl-dropdown="${escapeHtml(pl.id)}" role="menu" aria-label="Opções do setlist" aria-hidden="true">
-                      ${!plShowQueueFav ? `
-                        <button type="button" class="hub-pl-more-item" data-mini-queue-pl="${escapeHtml(pl.id)}" role="menuitem">
-                          <svg class="ico-svg ico-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h12"/><path d="M4 12h12"/><path d="M4 18h7"/><path d="M16 15v6"/><path d="M13 18h6"/></svg>
-                          <span>Montar fila</span>
-                        </button>
-                      ` : ''}
-                      <button type="button" class="hub-pl-more-item is-active" data-pl-menu-fav="${escapeHtml(pl.id)}" role="menuitem">
-                        <svg class="ico-svg ico-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                        <span>Remover das favoritas</span>
-                      </button>
-                      <button type="button" class="hub-pl-more-item" data-rename-pl="${escapeHtml(pl.id)}" role="menuitem">
-                        <svg class="ico-svg ico-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 4h1a3 3 0 0 1 3 3 3 3 0 0 1 3-3h1"/><path d="M13 20h-1a3 3 0 0 1-3-3 3 3 0 0 1-3 3H5"/><path d="M5 16H4a2 2 0 0 1-2-2v-4a2 2 0 0 1 2-2h1"/><path d="M13 8h7a2 2 0 0 1 2 2v4a2 2 0 0 1-2 2h-7"/><path d="M9 7v10"/></svg>
-                        <span>Renomear</span>
-                      </button>
-                      <button type="button" class="hub-pl-more-item" data-pl-menu-edit="${escapeHtml(pl.id)}" role="menuitem">
-                        <svg class="ico-svg ico-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><line x1="3" y1="6" x2="15" y2="6"/><line x1="3" y1="12" x2="11" y2="12"/><line x1="3" y1="18" x2="11" y2="18"/><path d="M18.5 11.5a2.12 2.12 0 1 1 3 3L16 20l-4 1 1-4 5.5-5.5Z"/></svg>
-                        <span>Editar setlist</span>
-                      </button>
-                    </div>
-                    <div class="hub-pl-mini-actions">
-                      <span class="hub-pl-mini-summary" title="${escapeHtml(summaryTxt)}">
-                        <span class="hub-pl-meta-inline"><span class="hub-pl-meta-count">${escapeHtml(countLabel)}</span>${durClean ? `<span class="hub-pl-meta-sep" aria-hidden="true">•</span><span class="hub-pl-meta-dur">${escapeHtml(durClean)}</span>` : ''}</span>
-                      </span>
-                      ${plShowCoverFav
-                        ? (typeof renderSetlistArtThumbHtml === 'function' ? renderSetlistArtThumbHtml(pl, plLayoutFav === 'list' ? listFallbackFav : decoFavSvg) : decoFavSvg)
-                        : (plLayoutFav === 'grid' ? decoFavSvg : '')
-                      }
-                      ${renderHubPlG2CoversHtml(pl)}
-                      ${isActivePl ? `
-                        <div class="hub-pl-resume-group" role="group">
-                          <button type="button" class="hub-pl-pill-icon hub-pl-resume-btn" data-mini-resume-pl="${escapeHtml(pl.id)}" title="Continuar setlist">
-                            <svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><polygon points="7 5 19 12 7 19 7 5"/></svg>
-                            <span class="hub-pl-resume-label">Continuar</span>
-                          </button>
-                          <button type="button" class="hub-pl-pill-icon danger hub-pl-stop-btn" data-mini-stop-pl="${escapeHtml(pl.id)}" title="Cancelar setlist">
-                            <svg viewBox="0 0 24 24" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-                          </button>
-                        </div>
-                      ` : `
-                        <div class="hub-pl-play-btns">
-                          ${plShowQueueFav ? `
-                            <button type="button" class="hub-pl-pill-icon hub-pl-rect-queue" data-mini-queue-pl="${escapeHtml(pl.id)}" title="Montar fila">
-                              <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h12"/><path d="M4 12h12"/><path d="M4 18h7"/><path d="M16 15v6"/><path d="M13 18h6"/></svg>
-                              <span class="hub-pl-pill-label">Fila</span>
-                            </button>
-                          ` : ''}
-                          <button type="button" class="hub-pl-pill-icon hub-pl-rect-play" data-mini-play-toggle="${escapeHtml(pl.id)}" title="Tocar setlist">
-                            <svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M5.5 5.8c0-1.15 1.25-1.86 2.24-1.28l10.2 6.2c.98.59.98 1.97 0 2.56l-10.2 6.2c-.99.58-2.24-.13-2.24-1.28V5.8z"/></svg>
-                          </button>
-                        </div>
-                      `}
-                    </div>
-                  </div>`;
-              }).join('');
-              html += `
-                <section class="home-hub-section home-fav-section" aria-label="Setlists favoritos">
-                  <div class="hub-section-header">
-                    <h2>Setlists favoritos</h2>
-                  </div>
-                  <div class="playlists-hub-card can-cols-2 pl-layout-${plLayoutFav} ${isPillsGrid2 ? 'pl-cols-2' : ''} ${!plShowCoverFav ? 'pl-no-cover' : ''}">
-                    <div class="playlists-hub-main">
-                      <div class="playlists-hub-right">
-                        <div class="hub-pl-cards">${favPlCardsHtml}</div>
-                      </div>
-                    </div>
-                  </div>
-                </section>`;
-            }
-
-            if (favQueues.length > 0) {
-              const favQueueIcon = `<svg viewBox="0 0 24 24" width="19" height="19" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h12"/><path d="M4 12h12"/><path d="M4 18h7"/><path d="M16 15v6"/><path d="M13 18h6"/></svg>`;
-              const favQueuesHtml = favQueues.map(({ queue: qObj, songs: qSongs }) => {
-                const cnt = qSongs.length;
-                const songsWord = cnt === 1 ? 'música' : 'músicas';
-                const durTxt = (typeof formatPlaylistTotalDuration === 'function') ? formatPlaylistTotalDuration(qSongs) : '';
-                const durClean = durTxt ? durTxt.replace(/^~\s*/, '') : '';
-                const metaSub = durClean ? `${cnt} ${songsWord} • ${durClean}` : `${cnt} ${songsWord}`;
-                return `
-                  <article class="recent-card is-recent-queue" data-open-fav-queue="${escapeHtml(qObj.id)}">
-                    <span class="recent-row-ico is-recent-q-ico" aria-hidden="true">${favQueueIcon}</span>
-                    <div class="recent-card-body">
-                      <div class="recent-card-top-row">
-                        <div class="recent-card-title-wrap"><span class="recent-card-title">${escapeHtml(qObj.name || 'Fila de reprodução')}</span></div>
-                      </div>
-                      <div class="recent-card-bottom">
-                        <div class="recent-card-artist-wrap"><span class="recent-card-artist">${escapeHtml(metaSub)}</span></div>
-                      </div>
-                    </div>
-                    <div class="recent-card-right-group">
-                      <span class="recent-card-type-badge is-queue">Fila</span>
-                      <div class="song-card-menu recent-queue-dropdown view-hidden" data-queue-row-menu="${escapeHtml(qObj.id)}" role="menu">
-                        <button type="button" class="song-card-menu-item is-fav-active" data-fav-queue="${escapeHtml(qObj.id)}" role="menuitem">
-                          <svg class="ico-svg ico-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>
-                          <span>Remover das favoritas</span>
-                        </button>
-                        <button type="button" class="song-card-menu-item" data-edit-recent-queue="${escapeHtml(qObj.id)}" role="menuitem">
-                          <svg class="ico-svg ico-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><line x1="3" y1="6" x2="15" y2="6"/><line x1="3" y1="12" x2="11" y2="12"/><line x1="3" y1="18" x2="11" y2="18"/><path d="M18.5 11.5a2.12 2.12 0 1 1 3 3L16 20l-4 1 1-4 5.5-5.5Z"/></svg>
-                          <span>Editar fila</span>
-                        </button>
-                      </div>
-                    </div>
-                  </article>`;
-              }).join('');
-              html += `
-                <section class="home-hub-section home-fav-section" aria-label="Filas favoritas">
-                  <div class="hub-section-header">
-                    <h2>Filas favoritas</h2>
-                  </div>
-                  <div class="recent-list-card can-cols-2 ${isPillsGrid2 ? 'pl-cols-2' : ''}">
-                    <div class="recent-strip">${favQueuesHtml}</div>
-                  </div>
-                </section>`;
-            }
-
-            if (favSongsSorted.length > 0) {
-              html += `
-                <section class="home-hub-section home-fav-section" aria-label="Músicas favoritas">
-                  <div class="hub-section-header">
-                    <h2>Músicas favoritas</h2>
-                  </div>
-                  <div class="songs-grid can-cols-2 home-custom-tab-songs ${isPillsGrid2 ? 'pl-cols-2' : ''}">${favSongsSorted.map(s => renderSongCardItem(s)).join('')}</div>
-                </section>`;
-            }
+            html += `
+              <section class="home-hub-section home-fav-section" aria-label="Favoritas">
+                <div class="songs-grid can-cols-2 home-custom-tab-songs ${isPillsGrid2 ? 'pl-cols-2' : ''}">${favSongsSorted.map(s => renderSongCardItem(s)).join('')}</div>
+              </section>`;
           }
         } else if (CATEGORY_TABS.includes(state.activeTab)) {
           const allMatchedSongs = state.songs.filter(s => {
@@ -2027,11 +1877,47 @@
             html += `<div class="empty-state">Nenhuma cifra encontrada.</div>`;
           } else if (state.homeGroupFilter && grouped[state.homeGroupFilter]) {
             const selKey = state.homeGroupFilter;
-            const selSongs = [...grouped[selKey]].sort((a, b) => a.title.localeCompare(b.title, 'pt-BR'));
+            const detailSortKey = `${state.activeTab}:detail`;
+            const detailSortMode = getPillSort(detailSortKey, 'az');
+            const selSongsRaw = grouped[selKey].filter(s => !pillSearchQuery || normalizePillSearch(`${s.title || ''} ${s.artist || ''} ${s.key || ''} ${s.style || ''}`).includes(pillSearchQuery));
+            const selSongs = sortSongsByMode(selSongsRaw, detailSortMode);
             const selTitle = state.activeTab === 'Tom' ? formatKeyDisplay(selKey) : selKey;
             const selSuggest = buildSuggestedPlName(state.activeTab, selKey);
             const selIdsCsv = selSongs.map(x => x.id).join(',');
             html += `
+              <section class="section-block home-custom-tab-toolbar-sec">
+                <div class="hub-section-header home-pill-toolbar">
+                  ${renderPillSearchField(`Buscar em ${selTitle}`, `Buscar músicas em ${selTitle}`)}
+                  <div class="hub-header-actions">
+                    ${renderPillSortControl(detailSortKey, SONG_SORT_OPTIONS, detailSortMode)}
+                    <div class="recent-menu-wrap custom-tab-menu-wrap custom-tab-top-menu-wrap">
+                      <button type="button" class="home-pill-kebab-btn" id="btn-custom-tab-kebab" title="Opções de ${escapeHtml(selTitle)}" aria-label="Opções de ${escapeHtml(selTitle)}" aria-haspopup="menu" aria-expanded="false">
+                        <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" stroke="none" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+                      </button>
+                      <div class="recent-kebab-menu custom-tab-top-menu view-hidden" id="custom-tab-kebab-menu" role="menu">
+                        ${selIdsCsv ? `
+                          <button type="button" class="recent-kebab-item" data-col-play-ids="${escapeHtml(selIdsCsv)}" data-col-play-label="${escapeHtml(selTitle)}" role="menuitem">
+                            <svg class="ico-svg ico-svg-sm" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M5.5 5.8c0-1.15 1.25-1.86 2.24-1.28l10.2 6.2c.98.59.98 1.97 0 2.56l-10.2 6.2c-.99.58-2.24-.13-2.24-1.28V5.8z"/></svg>
+                            <span>Tocar</span>
+                          </button>
+                          <button type="button" class="recent-kebab-item" data-col-create-setlist="${escapeHtml(selIdsCsv)}" data-col-label="${escapeHtml(selSuggest)}" role="menuitem">
+                            <svg class="ico-svg ico-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15V6"/><path d="M18.5 18a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z"/><path d="M12 12H3"/><path d="M16 6H3"/><path d="M12 18H3"/></svg>
+                            <span>Criar setlist</span>
+                          </button>
+                          <button type="button" class="recent-kebab-item" data-col-create-queue="${escapeHtml(selIdsCsv)}" data-col-label="${escapeHtml(selTitle)}" role="menuitem">
+                            <svg class="ico-svg ico-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h12"/><path d="M4 12h12"/><path d="M4 18h7"/><path d="M16 15v6"/><path d="M13 18h6"/></svg>
+                            <span>Fila rápida</span>
+                          </button>
+                        ` : `
+                          <button type="button" class="recent-kebab-item" disabled role="menuitem">
+                            <span>Nenhuma música disponível</span>
+                          </button>
+                        `}
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </section>
               <section class="section-block">
                 <div class="home-cat-detail-head">
                   <div class="home-cat-detail-left">
@@ -2040,25 +1926,6 @@
                       <span>${escapeHtml(state.activeTab)}</span>
                     </button>
                     <span class="home-cat-detail-pill" title="${escapeHtml(selTitle)}">${escapeHtml(selTitle)}</span>
-                  </div>
-                  <div class="recent-menu-wrap custom-tab-menu-wrap custom-tab-top-menu-wrap">
-                    <button type="button" class="home-pill-kebab-btn" id="btn-custom-tab-kebab" title="Opções de ${escapeHtml(selTitle)}" aria-label="Opções de ${escapeHtml(selTitle)}" aria-haspopup="menu" aria-expanded="false">
-                      <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" stroke="none" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
-                    </button>
-                    <div class="recent-kebab-menu custom-tab-top-menu view-hidden" id="custom-tab-kebab-menu" role="menu">
-                      <button type="button" class="recent-kebab-item" data-col-play-ids="${escapeHtml(selIdsCsv)}" data-col-play-label="${escapeHtml(selTitle)}" role="menuitem">
-                        <svg class="ico-svg ico-svg-sm" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M5.5 5.8c0-1.15 1.25-1.86 2.24-1.28l10.2 6.2c.98.59.98 1.97 0 2.56l-10.2 6.2c-.99.58-2.24-.13-2.24-1.28V5.8z"/></svg>
-                        <span>Tocar</span>
-                      </button>
-                      <button type="button" class="recent-kebab-item" data-col-create-setlist="${escapeHtml(selIdsCsv)}" data-col-label="${escapeHtml(selSuggest)}" role="menuitem">
-                        <svg class="ico-svg ico-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15V6"/><path d="M18.5 18a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z"/><path d="M12 12H3"/><path d="M16 6H3"/><path d="M12 18H3"/></svg>
-                        <span>Criar setlist</span>
-                      </button>
-                      <button type="button" class="recent-kebab-item" data-col-create-queue="${escapeHtml(selIdsCsv)}" data-col-label="${escapeHtml(selTitle)}" role="menuitem">
-                        <svg class="ico-svg ico-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h12"/><path d="M4 12h12"/><path d="M4 18h7"/><path d="M16 15v6"/><path d="M13 18h6"/></svg>
-                        <span>Fila rápida</span>
-                      </button>
-                    </div>
                   </div>
                 </div>
                 <div class="songs-grid can-cols-2 home-cat-detail-songs ${isPillsGrid2 ? 'pl-cols-2' : ''}">${selSongs.map(s => renderSongCardItem(s)).join('')}</div>
