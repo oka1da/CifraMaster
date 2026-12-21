@@ -557,6 +557,7 @@ function initSettingsListeners() {
             Math.abs(c.bgL - cfg.bgL) < 0.05 &&
             Math.abs(c.cardL - cfg.cardL) < 0.05 &&
             Math.abs(c.actionL - cfg.actionL) < 0.05 &&
+            Math.abs((c.focusL ?? 93) - (cfg.focusL ?? 93)) < 0.05 &&
             (c.tint || '') === (cfg.tint || '')
           ) {
             return p;
@@ -633,6 +634,7 @@ function initSettingsListeners() {
           { key: 'bgL',     id: 'cfg-ft-bg',     col: tokens.bgCol },
           { key: 'cardL',   id: 'cfg-ft-card',   col: tokens.cardCol },
           { key: 'actionL', id: 'cfg-ft-action', col: tokens.actionCol },
+          { key: 'focusL',  id: 'cfg-ft-focus',  col: tokens.focusCol },
           { key: 'dockL',   id: 'cfg-ft-dock',   col: tokens.dockCol },
           { key: 'mutedL',  id: 'cfg-ft-muted',  col: tokens.mutedCol }
         ];
@@ -657,6 +659,7 @@ function initSettingsListeners() {
         { key: 'bgL',     id: 'cfg-ft-bg' },
         { key: 'cardL',   id: 'cfg-ft-card' },
         { key: 'actionL', id: 'cfg-ft-action' },
+        { key: 'focusL',  id: 'cfg-ft-focus' },
         { key: 'dockL',   id: 'cfg-ft-dock' },
         { key: 'mutedL',  id: 'cfg-ft-muted' }
       ].forEach(({ key, id }) => {
