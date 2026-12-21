@@ -418,7 +418,7 @@
         simulateTouch: true,
         nested: true,
         noSwiping: true,
-        noSwipingSelector: '.tabs-scroll-wrap, .recent-cards-row, .recent-strip, [data-no-tab-swipe], input, textarea, select, .hub-pl-more-menu, .song-card-menu',
+        noSwipingSelector: '.tabs-scroll-wrap, [data-no-tab-swipe], input, textarea, select, .hub-pl-more-menu, .song-card-menu',
         on: {
           setTranslate: function (_sw, translate) {
             const slideW = this.width || (host ? host.clientWidth : 1) || 1;
