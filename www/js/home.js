@@ -6020,7 +6020,7 @@
             // Limite: "Todas" não pode ser movida nem substituída
             const lockTimer = setTimeout(() => {
               if (typeof cmHaptic === 'function') cmHaptic(10);
-              showToast('A pílula "Todas" é fixa na primeira posição.', 'info');
+              showToast('"Todas" é fixa na primeira posição.', 'info');
             }, HOLD_MS + 60);
             const clearLock = () => {
               clearTimeout(lockTimer);
@@ -6224,8 +6224,8 @@
       const list = Array.isArray(state.customTabs) ? state.customTabs : [];
       const target = list.find(t => t && t.id === tabId);
       if (!target) return false;
-      const ok = await cmConfirm(`Deseja excluir a pílula "${target.name}"?`, {
-        title: 'Excluir pílula',
+      const ok = await cmConfirm(`Deseja excluir "${target.name}"?`, {
+        title: 'Excluir seção',
         confirmLabel: 'Excluir',
         danger: true
       });
@@ -6270,7 +6270,7 @@
         playlistIds: new Set(existing && Array.isArray(existing.playlistIds) ? existing.playlistIds.filter(id => state.playlists.some(p => p.id === id)) : [])
       };
 
-      if ($('custom-tab-modal-title')) $('custom-tab-modal-title').textContent = existing ? 'Editar pílula' : 'Nova pílula';
+      if ($('custom-tab-modal-title')) $('custom-tab-modal-title').textContent = existing ? 'Editar seção' : 'Nova seção';
       if ($('custom-tab-name-input')) $('custom-tab-name-input').value = existing ? existing.name : '';
       if ($('custom-tab-filter-input')) $('custom-tab-filter-input').value = '';
       if ($('btn-custom-tab-delete')) $('btn-custom-tab-delete').classList.toggle('view-hidden', !existing);
@@ -6314,7 +6314,7 @@
             const inp = $('custom-tab-name-input');
             const name = String((inp && inp.value) || '').trim().slice(0, 32);
             if (!name) {
-              showToast('Digite um nome para a pílula.');
+              showToast('Digite um nome.');
               if (inp) inp.focus();
               return;
             }
@@ -6349,7 +6349,7 @@
             }
             if ($('style-tabs')) $('style-tabs').dataset.lastHtml = '';
             if (typeof renderHome === 'function') renderHome({ skipEntryAnim: true });
-            showToast(`Pílula "${name}" salva!`, 'success');
+            showToast(`"${name}" salva!`, 'success');
           });
         }
       }

@@ -2931,7 +2931,7 @@
           const availSongs = scopedSongs.filter(s =>
             !qTxt || (s.title || '').toLowerCase().includes(qTxt) || (s.artist || '').toLowerCase().includes(qTxt)
           );
-          const srcLbl = queueDraftState.sourcePlaylistName || 'esta pílula';
+          const srcLbl = queueDraftState.sourcePlaylistName || 'esta seção';
           const emptyMsg = qTxt
             ? `Nenhuma música encontrada em "${escapeHtml(srcLbl)}".`
             : `Todas as músicas de "${escapeHtml(srcLbl)}" já estão na fila.`;
@@ -3052,7 +3052,7 @@
           const availSongs = remainingCustom.filter(s =>
             !qTxt || (s.title || '').toLowerCase().includes(qTxt) || (s.artist || '').toLowerCase().includes(qTxt)
           );
-          const cName = cTab ? cTab.name : 'esta pílula';
+          const cName = cTab ? cTab.name : 'esta seção';
           const emptyMsg = customPoolIds.length
             ? (qTxt ? `Nenhuma cifra encontrada em "${escapeHtml(cName)}".` : `Todas as músicas de "${escapeHtml(cName)}" já estão na fila.`)
             : `Nenhuma música adicionada em "${escapeHtml(cName)}".`;
