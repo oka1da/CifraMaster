@@ -5075,13 +5075,13 @@ body.is-queue-picker-open #floating-queue-fab.floating-queue-fab {
   position: fixed;
   inset: 0;
   z-index: 1;
-  background: rgba(0, 0, 0, 0.46);
-  backdrop-filter: blur(3.5px);
-  -webkit-backdrop-filter: blur(3.5px);
+  background: var(--ctx-scrim, rgba(0, 0, 0, 0.58));
+  backdrop-filter: none;
+  -webkit-backdrop-filter: none;
 }
 
 :root[data-theme="light"] .cm-ctx-backdrop {
-  background: rgba(17, 24, 39, 0.28);
+  background: var(--ctx-scrim, rgba(17, 24, 39, 0.34));
 }
 
 .cm-ctx-icon-spot {
