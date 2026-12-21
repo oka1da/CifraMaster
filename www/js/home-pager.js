@@ -1048,8 +1048,11 @@
       const totalDy = curY - startY;
 
       if (!axis) {
-        if (Math.abs(totalDx) < 2 && Math.abs(totalDy) < 2) return;
+        if (Math.abs(totalDx) < 3 && Math.abs(totalDy) < 3) return;
         axis = Math.abs(totalDy) >= Math.abs(totalDx) ? 'y' : 'x';
+        // Reseta lastY no instante em que trava o eixo vertical para evitar qualquer pulo inicial
+        lastY = curY;
+        return;
       }
       if (axis !== 'y') return;
 
@@ -1062,12 +1065,11 @@
       const st = activeScroller.scrollTop || 0;
       const canScrollDown = (activeScroller.scrollHeight - activeScroller.clientHeight) > 4;
 
-      // Se o cabeçalho ainda não está totalmente oculto e o usuário arrasta para cima:
-      // toma posse do gesto imediatamente para empurrar o cabeçalho ANTES de rolar a lista
+      // Toma posse do gesto tanto para ocultar o cabeçalho (dedo subindo) quanto para trazê-lo de volta de qualquer ponto da lista (dedo descendo)
       if (!gestureOwnsScroll) {
         if (stepY < 0 && collapsePx < maxH && canScrollDown) {
           gestureOwnsScroll = true;
-        } else if (stepY > 0 && collapsePx > 0 && st <= 1) {
+        } else if (stepY > 0 && collapsePx > 0) {
           gestureOwnsScroll = true;
         }
       }
@@ -1077,7 +1079,7 @@
       if (e.cancelable) e.preventDefault();
 
       if (stepY < 0) {
-        // Dedo subindo
+        // Dedo subindo: empurra o cabeçalho suavemente até sumir, depois rola as músicas
         const deltaUp = -stepY;
         if (collapsePx < maxH) {
           const remainForHeader = maxH - collapsePx;
@@ -1088,21 +1090,21 @@
             activeScroller.scrollTop = st + (deltaUp - remainForHeader);
           }
         } else {
-          // Cabeçalho já sumiu: continua rolando as músicas suavemente no mesmo gesto
           activeScroller.scrollTop = st + deltaUp;
         }
       } else {
-        // Dedo descendo
+        // Dedo descendo: primeiro traz o cabeçalho de volta suavemente de qualquer ponto da lista, depois rola as músicas
         const deltaDown = stepY;
-        if (st > 0) {
-          const nextSt = Math.max(0, st - deltaDown);
-          const leftover = deltaDown - (st - nextSt);
-          activeScroller.scrollTop = nextSt;
-          if (leftover > 0 && collapsePx > 0) {
-            setCollapse(hv, collapsePx - leftover, maxH, false);
+        if (collapsePx > 0) {
+          if (deltaDown <= collapsePx) {
+            setCollapse(hv, collapsePx - deltaDown, maxH, false);
+          } else {
+            const leftover = deltaDown - collapsePx;
+            setCollapse(hv, 0, maxH, false);
+            if (st > 0) activeScroller.scrollTop = Math.max(0, st - leftover);
           }
-        } else if (collapsePx > 0) {
-          setCollapse(hv, collapsePx - deltaDown, maxH, false);
+        } else if (st > 0) {
+          activeScroller.scrollTop = Math.max(0, st - deltaDown);
         }
       }
     }, { capture: true, passive: false });
