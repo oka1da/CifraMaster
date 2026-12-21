@@ -5210,7 +5210,7 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   align-items: center;
   justify-content: center;
   gap: 7px;
-  height: 38px;
+  height: 34px;
   padding: 0 12px;
   border-radius: 10px;
   background: var(--bg-card);
@@ -7759,7 +7759,7 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   margin-bottom: 0 !important;
 }
 #home-view:not(.is-stage-home) #home-content.is-home-pager-host .home-pager-slide[data-pager-tab="Todas"] {
-  padding-top: 4px !important;
+  padding-top: 8px !important;
 }
 
 #home-view:not(.is-stage-home) #home-content .home-pill-toolbar h2 {
