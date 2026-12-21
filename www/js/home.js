@@ -54,26 +54,6 @@
       homeView.appendChild(fab);
     }
 
-    function syncHomeHeaderPillToolbar(scopeEl) {
-      const slot = $('home-header-pill-toolbar');
-      if (!slot) return;
-      const toolbar = scopeEl && scopeEl.querySelector('.home-pill-toolbar');
-      if (toolbar) {
-        slot.replaceChildren(toolbar);
-        return;
-      }
-      // Na aba Início (sem toolbar própria), mantém um preview da barra da 1ª pílula
-      // para que o gesto Início -> Pílula já revele a busca suavemente a partir de p=0.8.
-      if (!slot.firstElementChild) {
-        const host = $('home-content');
-        const firstPillSlide = host && host.querySelector('.home-pager-slide:not([data-pager-tab="Todas"])');
-        const previewTb = firstPillSlide && firstPillSlide.querySelector('.home-pill-toolbar');
-        if (previewTb) {
-          slot.replaceChildren(previewTb.cloneNode(true));
-        }
-      }
-    }
-
     function renderHome(opts) {
       updateStyleDatalist();
       const songPlaylistMap = new Map();
@@ -2211,7 +2191,6 @@
           window.homePager.restoreScrollForTab(state.activeTab);
           bindHomeEvents();
           syncHomeCustomTabFabPortal(activeSlide);
-          syncHomeHeaderPillToolbar(activeSlide);
           window.homePager.preloadNeighbors((neighborTab) => {
             const savedTab = state.activeTab;
             const savedGroup = state.homeGroupFilter;

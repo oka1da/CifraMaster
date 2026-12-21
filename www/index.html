@@ -183,35 +183,32 @@
     <header class="home-header">
       <div class="header-top">
         <div class="header-brand-row">
-          <button type="button" class="btn-header-menu" id="btn-open-drawer" title="Abrir menu" aria-label="Abrir menu">
-            <svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
-          </button>
-          <div class="header-morph-stage" id="home-header-morph-stage">
-            <div class="header-morph-brand" id="home-header-morph-brand">
-              <div class="brand">
-                <span>CifraMaster</span>
-              </div>
-              <div class="header-right-actions">
-                <span id="home-offline-badge" class="offline-badge view-hidden" role="status" aria-live="polite">Offline</span>
-                <div class="offline-top-wrap view-hidden" id="home-offline-pending-wrap">
-                  <button type="button" class="btn-header-offline-pending" id="btn-home-offline-pending" aria-label="Músicas indisponíveis offline: 0">
-                    <svg class="ico-svg offline-cloud-ico" id="home-offline-cloud-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m2 2 20 20"/><path d="M5.782 5.782A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.307-.193"/><path d="M21.532 16.5A4.5 4.5 0 0 0 17.5 10h-1.79A7.008 7.008 0 0 0 10 5.07"/></svg>
-                    <svg class="offline-top-ring view-hidden" id="home-offline-pending-ring" viewBox="0 0 24 24" aria-hidden="true"><circle class="offline-top-ring-track" cx="12" cy="12" r="10"/><circle class="offline-top-ring-fill" id="home-offline-pending-ring-fill" cx="12" cy="12" r="10" stroke-dasharray="62.83" stroke-dashoffset="62.83"/></svg>
-                    <svg class="ico-svg offline-done-ico view-hidden" id="home-offline-pending-done" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-                    <span class="offline-pending-badge" id="home-offline-pending-count" aria-hidden="true">0</span>
-                  </button>
-                  <div class="offline-pending-tip view-hidden" id="offline-pending-tip" role="status">Músicas indisponíveis offline</div>
-                </div>
-                <button type="button" class="btn-header-account" id="btn-home-account" title="Conta Google" aria-label="Conta Google">
-                  <span class="home-dock-avatar-slot">
-                    <svg class="ico-svg" id="home-dock-account-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>
-                    <img id="home-dock-account-avatar" class="home-dock-avatar view-hidden" alt="Foto da conta Google" referrerpolicy="no-referrer" />
-                    <span id="home-dock-account-alert" class="home-dock-account-alert view-hidden" aria-hidden="true">!</span>
-                  </span>
-                </button>
-              </div>
+          <div class="header-left-group">
+            <button type="button" class="btn-header-menu" id="btn-open-drawer" title="Abrir menu" aria-label="Abrir menu">
+              <svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+            </button>
+            <div class="brand">
+              <span>CifraMaster</span>
             </div>
-            <div class="header-morph-toolbar" id="home-header-pill-toolbar" aria-hidden="true"></div>
+          </div>
+          <div class="header-right-actions">
+            <span id="home-offline-badge" class="offline-badge view-hidden" role="status" aria-live="polite">Offline</span>
+            <div class="offline-top-wrap view-hidden" id="home-offline-pending-wrap">
+              <button type="button" class="btn-header-offline-pending" id="btn-home-offline-pending" aria-label="Músicas indisponíveis offline: 0">
+                <svg class="ico-svg offline-cloud-ico" id="home-offline-cloud-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m2 2 20 20"/><path d="M5.782 5.782A7 7 0 0 0 9 19h8.5a4.5 4.5 0 0 0 1.307-.193"/><path d="M21.532 16.5A4.5 4.5 0 0 0 17.5 10h-1.79A7.008 7.008 0 0 0 10 5.07"/></svg>
+                <svg class="offline-top-ring view-hidden" id="home-offline-pending-ring" viewBox="0 0 24 24" aria-hidden="true"><circle class="offline-top-ring-track" cx="12" cy="12" r="10"/><circle class="offline-top-ring-fill" id="home-offline-pending-ring-fill" cx="12" cy="12" r="10" stroke-dasharray="62.83" stroke-dashoffset="62.83"/></svg>
+                <svg class="ico-svg offline-done-ico view-hidden" id="home-offline-pending-done" viewBox="0 0 24 24" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                <span class="offline-pending-badge" id="home-offline-pending-count" aria-hidden="true">0</span>
+              </button>
+              <div class="offline-pending-tip view-hidden" id="offline-pending-tip" role="status">Músicas indisponíveis offline</div>
+            </div>
+            <button type="button" class="btn-header-account" id="btn-home-account" title="Conta Google" aria-label="Conta Google">
+              <span class="home-dock-avatar-slot">
+                <svg class="ico-svg" id="home-dock-account-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>
+                <img id="home-dock-account-avatar" class="home-dock-avatar view-hidden" alt="Foto da conta Google" referrerpolicy="no-referrer" />
+                <span id="home-dock-account-alert" class="home-dock-account-alert view-hidden" aria-hidden="true">!</span>
+              </span>
+            </button>
           </div>
         </div>
         <div class="search-dual-wrap">
