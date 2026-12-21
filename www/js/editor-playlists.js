@@ -2556,16 +2556,6 @@
     function closeQueueBuilderModal(skipHistory) {
       closeQueuePlayModeModal(true);
       if (typeof closeQueueHelpModal === 'function') closeQueueHelpModal(true);
-      const pickerSheet = $('queue-add-picker-sheet');
-      if (window.queueCreatePager && window.queueCreatePager.isActive()) {
-        window.queueCreatePager.destroy();
-      }
-      if (pickerSheet) {
-        pickerSheet.classList.add('view-hidden');
-        pickerSheet.classList.remove('is-pl-create-pager');
-      }
-      document.body.classList.remove('is-queue-picker-open');
-      document.body.classList.remove('is-queue-builder-open');
       if (queueDraftState && queueDraftState._fromFloatingQuickQueue) {
         if (!queueDraftState.customTabTargetId && !queueDraftState.createPlaylistMode && typeof setFloatingQuickQueueIds === 'function') {
           setFloatingQuickQueueIds(Array.isArray(queueDraftState.songIds) ? queueDraftState.songIds : []);
@@ -2574,9 +2564,29 @@
       }
       const modal = $('queue-builder-modal');
       const wasOpen = !!(modal && !modal.classList.contains('view-hidden'));
-      if (!wasOpen) return;
-      if (typeof hideWithAnim === 'function') hideWithAnim(modal, 170);
-      else modal.classList.add('view-hidden');
+      const cleanupAfterClose = () => {
+        if (modal && !modal.classList.contains('view-hidden')) return;
+        const pickerSheet = $('queue-add-picker-sheet');
+        if (window.queueCreatePager && window.queueCreatePager.isActive()) {
+          window.queueCreatePager.destroy();
+        }
+        if (pickerSheet) {
+          pickerSheet.classList.add('view-hidden');
+          pickerSheet.classList.remove('is-pl-create-pager');
+        }
+        document.body.classList.remove('is-queue-picker-open');
+        document.body.classList.remove('is-queue-builder-open');
+      };
+      if (!wasOpen) {
+        cleanupAfterClose();
+        return;
+      }
+      if (typeof hideWithAnim === 'function') {
+        hideWithAnim(modal, 190, cleanupAfterClose);
+      } else {
+        modal.classList.add('view-hidden');
+        cleanupAfterClose();
+      }
       if (skipHistory !== true && typeof popNav === 'function') {
         popNav('queue-subview');
         popNav('queue-modal');
