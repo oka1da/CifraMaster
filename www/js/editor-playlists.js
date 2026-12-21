@@ -3123,6 +3123,7 @@
                 const startH = rowEl.offsetHeight;
                 rowEl.style.height = `${startH}px`;
                 rowEl.style.minHeight = '0px';
+                void rowEl.offsetHeight;
                 requestAnimationFrame(() => {
                   if (!rowEl.isConnected) return;
                   rowEl.classList.add('is-removing');
@@ -3131,8 +3132,8 @@
               }
               setTimeout(() => {
                 if (queueDraftState) addSongIdToDraftQueue(sid);
-              }, 250);
-            }, 240);
+              }, 440);
+            }, 340);
             return;
           }
           const addAllBtn = e.target.closest('[data-queue-add-all-pl]');
