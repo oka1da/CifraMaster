@@ -62,10 +62,6 @@
       const currentTab = (scopeEl && scopeEl.dataset && scopeEl.dataset.pagerTab) || state.activeTab || 'Todas';
       const toolbar = scopeEl && scopeEl.querySelector('.home-pill-toolbar');
       if (toolbar) {
-        const isPillToPill = !!(_lastFixedToolbarTab && _lastFixedToolbarTab !== 'Todas' && _lastFixedToolbarTab !== currentTab);
-        const prevSearch = isPillToPill ? slot.querySelector('.home-pill-song-search') : null;
-        const prevSearchW = prevSearch ? prevSearch.getBoundingClientRect().width : 0;
-
         // Deixa um espelho visual no slide para que, ao voltar da 1ª pílula -> Início,
         // a barra deslize como parte nativa do layout do slide sem balançar.
         const mirror = toolbar.cloneNode(true);
@@ -77,31 +73,6 @@
 
         slot.replaceChildren(toolbar);
         slot.classList.remove('view-hidden');
-
-        if (isPillToPill && prevSearchW > 20) {
-          const nextSearch = toolbar.querySelector('.home-pill-song-search');
-          if (nextSearch) {
-            const nextSearchW = nextSearch.getBoundingClientRect().width;
-            if (Math.abs(nextSearchW - prevSearchW) > 1.5) {
-              nextSearch.style.transition = 'none';
-              nextSearch.style.flex = '0 0 auto';
-              nextSearch.style.width = `${prevSearchW.toFixed(1)}px`;
-              void nextSearch.offsetWidth;
-              nextSearch.style.transition = 'width 360ms cubic-bezier(0.22, 1, 0.36, 1)';
-              nextSearch.style.width = `${nextSearchW.toFixed(1)}px`;
-              let cleaned = false;
-              const cleanup = () => {
-                if (cleaned) return;
-                cleaned = true;
-                nextSearch.style.transition = '';
-                nextSearch.style.flex = '';
-                nextSearch.style.width = '';
-              };
-              nextSearch.addEventListener('transitionend', cleanup, { once: true });
-              setTimeout(cleanup, 400);
-            }
-          }
-        }
         _lastFixedToolbarTab = currentTab;
         return;
       }
@@ -1298,9 +1269,21 @@
                 ${renderPillSearchField('Buscar setlist ou música', 'Buscar setlist ou música')}
                 <div class="hub-header-actions">
                   ${renderPillSortControl('Setlists', SETLIST_SORT_OPTIONS, getPillSort('Setlists', 'freq'))}
-                  <button type="button" class="home-pill-add-pl-btn" id="btn-hub-new-playlist" title="Novo setlist" aria-label="Novo setlist">
-                    <svg class="ico-svg" viewBox="0 0 24 24" width="24" height="24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
-                  </button>
+                  <div class="recent-menu-wrap custom-tab-menu-wrap custom-tab-top-menu-wrap">
+                    <button type="button" class="home-pill-kebab-btn" id="btn-custom-tab-kebab" title="Opções de Setlists" aria-label="Opções de Setlists" aria-haspopup="menu" aria-expanded="false">
+                      <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" stroke="none" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+                    </button>
+                    <div class="recent-kebab-menu custom-tab-top-menu view-hidden" id="custom-tab-kebab-menu" role="menu">
+                      <button type="button" class="recent-kebab-item" id="btn-hub-new-playlist" role="menuitem">
+                        <svg class="ico-svg ico-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+                        <span>Novo setlist</span>
+                      </button>
+                      <button type="button" class="recent-kebab-item danger" id="btn-hub-delete-setlists" role="menuitem">
+                        <svg class="ico-svg ico-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/></svg>
+                        <span>Deletar setlists</span>
+                      </button>
+                    </div>
+                  </div>
                 </div>
               </div>
             ` : ''}
@@ -1672,12 +1655,12 @@
                 ${renderPillSearchField('Buscar músicas', 'Buscar músicas')}
                 <div class="hub-header-actions">
                   ${renderPillSortControl('TodasMusicas', SONG_SORT_OPTIONS, sortMode)}
-                  ${allSongsIdsCsv ? `
-                    <div class="recent-menu-wrap custom-tab-menu-wrap custom-tab-top-menu-wrap">
-                      <button type="button" class="home-pill-kebab-btn" id="btn-custom-tab-kebab" title="Opções de Todas" aria-label="Opções de Todas" aria-haspopup="menu" aria-expanded="false">
-                        <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" stroke="none" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
-                      </button>
-                      <div class="recent-kebab-menu custom-tab-top-menu view-hidden" id="custom-tab-kebab-menu" role="menu">
+                  <div class="recent-menu-wrap custom-tab-menu-wrap custom-tab-top-menu-wrap">
+                    <button type="button" class="home-pill-kebab-btn" id="btn-custom-tab-kebab" title="Opções de Todas" aria-label="Opções de Todas" aria-haspopup="menu" aria-expanded="false">
+                      <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" stroke="none" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+                    </button>
+                    <div class="recent-kebab-menu custom-tab-top-menu view-hidden" id="custom-tab-kebab-menu" role="menu">
+                      ${allSongsIdsCsv ? `
                         <button type="button" class="recent-kebab-item" data-col-play-ids="${escapeHtml(allSongsIdsCsv)}" data-col-play-label="Todas as músicas" role="menuitem">
                           <svg class="ico-svg ico-svg-sm" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M5.5 5.8c0-1.15 1.25-1.86 2.24-1.28l10.2 6.2c.98.59.98 1.97 0 2.56l-10.2 6.2c-.99.58-2.24-.13-2.24-1.28V5.8z"/></svg>
                           <span>Tocar</span>
@@ -1690,9 +1673,13 @@
                           <svg class="ico-svg ico-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h12"/><path d="M4 12h12"/><path d="M4 18h7"/><path d="M16 15v6"/><path d="M13 18h6"/></svg>
                           <span>Fila rápida</span>
                         </button>
-                      </div>
+                      ` : `
+                        <button type="button" class="recent-kebab-item" disabled role="menuitem">
+                          <span>Nenhuma música disponível</span>
+                        </button>
+                      `}
                     </div>
-                  ` : ''}
+                  </div>
                 </div>
               </div>
             </section>`;
@@ -1731,12 +1718,12 @@
                 ${renderPillSearchField('Buscar nas favoritas', 'Buscar nas favoritas')}
                 <div class="hub-header-actions">
                   ${renderPillSortControl('Favoritas', SONG_SORT_OPTIONS, favSortMode)}
-                  ${favSongsSorted.length > 0 ? `
-                    <div class="recent-menu-wrap custom-tab-menu-wrap custom-tab-top-menu-wrap">
-                      <button type="button" class="home-pill-kebab-btn" id="btn-custom-tab-kebab" title="Opções das favoritas" aria-label="Opções das favoritas" aria-haspopup="menu" aria-expanded="false">
-                        <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" stroke="none" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
-                      </button>
-                      <div class="recent-kebab-menu custom-tab-top-menu view-hidden" id="custom-tab-kebab-menu" role="menu">
+                  <div class="recent-menu-wrap custom-tab-menu-wrap custom-tab-top-menu-wrap">
+                    <button type="button" class="home-pill-kebab-btn" id="btn-custom-tab-kebab" title="Opções das favoritas" aria-label="Opções das favoritas" aria-haspopup="menu" aria-expanded="false">
+                      <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" stroke="none" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+                    </button>
+                    <div class="recent-kebab-menu custom-tab-top-menu view-hidden" id="custom-tab-kebab-menu" role="menu">
+                      ${favSongsSorted.length > 0 ? `
                         <button type="button" class="recent-kebab-item" data-col-play-ids="${escapeHtml(favSongIdsCsvTop)}" data-col-play-label="Músicas favoritas" role="menuitem">
                           <svg class="ico-svg ico-svg-sm" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M5.5 5.8c0-1.15 1.25-1.86 2.24-1.28l10.2 6.2c.98.59.98 1.97 0 2.56l-10.2 6.2c-.99.58-2.24-.13-2.24-1.28V5.8z"/></svg>
                           <span>Tocar</span>
@@ -1749,9 +1736,13 @@
                           <svg class="ico-svg ico-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h12"/><path d="M4 12h12"/><path d="M4 18h7"/><path d="M16 15v6"/><path d="M13 18h6"/></svg>
                           <span>Fila rápida</span>
                         </button>
-                      </div>
+                      ` : `
+                        <button type="button" class="recent-kebab-item" disabled role="menuitem">
+                          <span>Nenhuma favorita</span>
+                        </button>
+                      `}
                     </div>
-                  ` : ''}
+                  </div>
                 </div>
               </div>
             </section>`;
@@ -2127,11 +2118,40 @@
                   ? '<div class="empty-state">Nenhum resultado encontrado.</div>'
                   : ''}`
               : renderCategoryGrid(groupNames);
+            const catAllIdsCsv = state.songs.map(s => s.id).join(',');
+            const catTabLabel = getTabLabel(state.activeTab);
             html += `
               <section class="section-block home-cat-list-sec">
                 <div class="hub-section-header home-pill-toolbar">
-                  ${renderPillSearchField(`Buscar música ou ${getTabLabel(state.activeTab).toLocaleLowerCase('pt-BR')}`, `Filtrar músicas ou ${getTabLabel(state.activeTab).toLocaleLowerCase('pt-BR')} em ${getTabLabel(state.activeTab)}`)}
-                  <div class="hub-header-actions">${renderPillSortControl(state.activeTab, state.activeTab === 'Tom' ? [{ id: 'count', label: 'Mais músicas' }, { id: 'az', label: 'Tom (C → B)' }, { id: 'za', label: 'Z–A' }] : [{ id: 'count', label: 'Mais músicas' }, { id: 'az', label: 'A–Z' }, { id: 'za', label: 'Z–A' }], getPillSort(state.activeTab, 'count'))}</div>
+                  ${renderPillSearchField(`Buscar música ou ${catTabLabel.toLocaleLowerCase('pt-BR')}`, `Filtrar músicas ou ${catTabLabel.toLocaleLowerCase('pt-BR')} em ${catTabLabel}`)}
+                  <div class="hub-header-actions">
+                    ${renderPillSortControl(state.activeTab, state.activeTab === 'Tom' ? [{ id: 'count', label: 'Mais músicas' }, { id: 'az', label: 'Tom (C → B)' }, { id: 'za', label: 'Z–A' }] : [{ id: 'count', label: 'Mais músicas' }, { id: 'az', label: 'A–Z' }, { id: 'za', label: 'Z–A' }], getPillSort(state.activeTab, 'count'))}
+                    <div class="recent-menu-wrap custom-tab-menu-wrap custom-tab-top-menu-wrap">
+                      <button type="button" class="home-pill-kebab-btn" id="btn-custom-tab-kebab" title="Opções de ${escapeHtml(catTabLabel)}" aria-label="Opções de ${escapeHtml(catTabLabel)}" aria-haspopup="menu" aria-expanded="false">
+                        <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" stroke="none" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+                      </button>
+                      <div class="recent-kebab-menu custom-tab-top-menu view-hidden" id="custom-tab-kebab-menu" role="menu">
+                        ${catAllIdsCsv ? `
+                          <button type="button" class="recent-kebab-item" data-col-play-ids="${escapeHtml(catAllIdsCsv)}" data-col-play-label="${escapeHtml(catTabLabel)}" role="menuitem">
+                            <svg class="ico-svg ico-svg-sm" viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M5.5 5.8c0-1.15 1.25-1.86 2.24-1.28l10.2 6.2c.98.59.98 1.97 0 2.56l-10.2 6.2c-.99.58-2.24-.13-2.24-1.28V5.8z"/></svg>
+                            <span>Tocar</span>
+                          </button>
+                          <button type="button" class="recent-kebab-item" data-col-create-setlist="${escapeHtml(catAllIdsCsv)}" data-col-label="${escapeHtml(catTabLabel)}" role="menuitem">
+                            <svg class="ico-svg ico-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15V6"/><path d="M18.5 18a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z"/><path d="M12 12H3"/><path d="M16 6H3"/><path d="M12 18H3"/></svg>
+                            <span>Criar setlist</span>
+                          </button>
+                          <button type="button" class="recent-kebab-item" data-col-create-queue="${escapeHtml(catAllIdsCsv)}" data-col-label="${escapeHtml(catTabLabel)}" role="menuitem">
+                            <svg class="ico-svg ico-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h12"/><path d="M4 12h12"/><path d="M4 18h7"/><path d="M16 15v6"/><path d="M13 18h6"/></svg>
+                            <span>Fila rápida</span>
+                          </button>
+                        ` : `
+                          <button type="button" class="recent-kebab-item" disabled role="menuitem">
+                            <span>Nenhuma música disponível</span>
+                          </button>
+                        `}
+                      </div>
+                    </div>
+                  </div>
                 </div>
                 ${searchResultsHtml}
               </section>`;
@@ -3541,6 +3561,103 @@
             openQueueBuilderModal(null, false, { createPlaylistMode: true });
             if (typeof window.openQueuePickerSheet === 'function') window.openQueuePickerSheet();
           }
+        });
+      }
+
+      const hubDeletePlsBtn = (contentEl && contentEl.querySelector('#btn-hub-delete-setlists')) || $('btn-hub-delete-setlists');
+      if (hubDeletePlsBtn) {
+        hubDeletePlsBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const allPls = Array.isArray(state.playlists) ? state.playlists : [];
+          if (!allPls.length) {
+            showToast('Nenhum setlist para deletar.', 'info');
+            return;
+          }
+          const existing = document.getElementById('cm-bulk-delete-setlists-modal');
+          if (existing) existing.remove();
+          const overlay = document.createElement('div');
+          overlay.id = 'cm-bulk-delete-setlists-modal';
+          overlay.style.cssText = 'position:fixed;inset:0;z-index:1200;background:rgba(0,0,0,0.62);display:flex;align-items:center;justify-content:center;padding:16px;';
+          const selected = new Set();
+          overlay.innerHTML = `
+            <div style="width:100%;max-width:420px;max-height:80vh;display:flex;flex-direction:column;background:var(--bg-card,#1e1e24);color:var(--text,#fff);border:1px solid var(--border,rgba(255,255,255,0.12));border-radius:16px;overflow:hidden;box-shadow:0 18px 44px rgba(0,0,0,0.45);">
+              <div style="padding:16px 16px 12px;border-bottom:1px solid var(--border,rgba(255,255,255,0.1));display:flex;align-items:center;justify-content:space-between;gap:8px;">
+                <strong style="font-size:1rem;">Deletar setlists</strong>
+                <button type="button" id="cm-bds-toggle-all" style="background:transparent;border:0;color:var(--accent,#f59e0b);font-size:0.82rem;font-weight:600;cursor:pointer;padding:4px 6px;">Selecionar todos</button>
+              </div>
+              <div id="cm-bds-list" style="overflow-y:auto;padding:8px 12px;display:flex;flex-direction:column;gap:4px;">
+                ${allPls.map(pl => {
+                  const cnt = (pl.songIds || []).length;
+                  const sub = cnt === 1 ? '1 música' : `${cnt} músicas`;
+                  return `
+                    <label style="display:flex;align-items:center;gap:10px;padding:10px 8px;border-radius:10px;cursor:pointer;">
+                      <input type="checkbox" data-bds-id="${escapeHtml(pl.id)}" style="width:18px;height:18px;accent-color:var(--danger,#ef4444);flex-shrink:0;" />
+                      <span style="min-width:0;flex:1;display:flex;flex-direction:column;">
+                        <span style="font-weight:600;font-size:0.92rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${escapeHtml(pl.name)}</span>
+                        <span style="font-size:0.76rem;color:var(--text-muted,#9ca3af);">${escapeHtml(sub)}</span>
+                      </span>
+                    </label>`;
+                }).join('')}
+              </div>
+              <div style="padding:12px 16px;border-top:1px solid var(--border,rgba(255,255,255,0.1));display:flex;justify-content:flex-end;gap:10px;">
+                <button type="button" id="cm-bds-cancel" style="padding:9px 14px;border-radius:10px;border:1px solid var(--border,rgba(255,255,255,0.14));background:transparent;color:var(--text,#fff);font-weight:600;cursor:pointer;">Cancelar</button>
+                <button type="button" id="cm-bds-confirm" disabled style="padding:9px 16px;border-radius:10px;border:0;background:var(--danger,#ef4444);color:#fff;font-weight:700;cursor:pointer;opacity:0.45;">Deletar</button>
+              </div>
+            </div>`;
+          document.body.appendChild(overlay);
+          const confirmBtn = overlay.querySelector('#cm-bds-confirm');
+          const toggleAllBtn = overlay.querySelector('#cm-bds-toggle-all');
+          const checkboxes = Array.from(overlay.querySelectorAll('input[data-bds-id]'));
+          const updateUi = () => {
+            const n = selected.size;
+            confirmBtn.disabled = n === 0;
+            confirmBtn.style.opacity = n === 0 ? '0.45' : '1';
+            confirmBtn.textContent = n > 0 ? `Deletar (${n})` : 'Deletar';
+            toggleAllBtn.textContent = n === checkboxes.length ? 'Desmarcar todos' : 'Selecionar todos';
+          };
+          checkboxes.forEach(cb => {
+            cb.addEventListener('change', () => {
+              if (cb.checked) selected.add(cb.dataset.bdsId);
+              else selected.delete(cb.dataset.bdsId);
+              updateUi();
+            });
+          });
+          toggleAllBtn.addEventListener('click', () => {
+            const selectAll = selected.size !== checkboxes.length;
+            selected.clear();
+            checkboxes.forEach(cb => {
+              cb.checked = selectAll;
+              if (selectAll) selected.add(cb.dataset.bdsId);
+            });
+            updateUi();
+          });
+          const close = () => overlay.remove();
+          overlay.querySelector('#cm-bds-cancel').addEventListener('click', close);
+          overlay.addEventListener('click', (ev) => { if (ev.target === overlay) close(); });
+          confirmBtn.addEventListener('click', async () => {
+            if (!selected.size) return;
+            const count = selected.size;
+            const msg = count === 1 ? 'Deseja excluir o setlist selecionado?' : `Deseja excluir ${count} setlists selecionados?`;
+            const ok = await cmConfirm(msg, { title: 'Deletar setlists', confirmLabel: 'Deletar', danger: true });
+            if (!ok) return;
+            const idsToRemove = new Set(selected);
+            idsToRemove.forEach(pid => {
+              if (typeof markPlaylistDeleted === 'function') markPlaylistDeleted(pid);
+              if (typeof pruneDeletedFromRecent === 'function') pruneDeletedFromRecent({ playlistId: pid });
+              if (state.activePlaylistSession && state.activePlaylistSession.playlistId === pid && typeof clearActivePlaylistSession === 'function') {
+                clearActivePlaylistSession();
+              }
+            });
+            state.playlists = state.playlists.filter(p => !idsToRemove.has(p.id));
+            state.recentPlaylistIds = (state.recentPlaylistIds || []).filter(pid => !idsToRemove.has(pid));
+            state.pinnedPlaylistIds = (state.pinnedPlaylistIds || []).filter(pid => !idsToRemove.has(pid));
+            try { localStorage.setItem(RECENT_PLAYLISTS_KEY, JSON.stringify(state.recentPlaylistIds)); } catch (err) {}
+            if (typeof savePinnedPlaylistIds === 'function') savePinnedPlaylistIds();
+            saveData();
+            close();
+            renderHome({ skipEntryAnim: true });
+            showToast(count === 1 ? '1 setlist excluído.' : `${count} setlists excluídos.`, 'success');
+          });
         });
       }
 
