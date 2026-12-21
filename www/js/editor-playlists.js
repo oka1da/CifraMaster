@@ -2691,8 +2691,27 @@
       if (queueSongs.length === 0) {
         selEl.innerHTML = '';
       } else {
-        const canReorder = visibleQueueSongs.length > 1;
         selEl.innerHTML = visibleQueueSongs.map((s, idx) => {
+          const removeBtnHtml = `
+            <button type="button" class="btn-sm btn-danger pl-act-btn queue-rem-btn" data-queue-rem-idx="${idx}" title="Remover da fila" aria-label="Remover ${escapeHtml(s.title)} da fila">
+              <svg class="ico-svg ico-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            </button>`;
+          if (typeof window.renderUnifiedSongRowInnerHtml === 'function') {
+            return `
+              <div class="pl-edit-row queue-row-item cm-song-row is-loose-song-card" data-queue-song-id="${escapeHtml(s.id)}">
+                ${window.renderUnifiedSongRowInnerHtml(s, {
+                  titleClass: 'song-title',
+                  artistClass: 'song-artist',
+                  rightClass: '',
+                  keyClass: 'loose-song-key-end',
+                  showCapo: true,
+                  showTuning: true,
+                  showNewDot: false,
+                  extraActionsHtml: removeBtnHtml
+                })}
+              </div>
+            `;
+          }
           const minsTxt = formatSongMinutesCompact(s);
           const keyTxt = s.key || (typeof detectKeyFromContent === 'function' ? detectKeyFromContent(s.content) : 'C') || 'C';
           return `
@@ -2710,10 +2729,7 @@
                 </div>
               </div>
               <div class="pl-edit-actions">
-                <button type="button" class="btn-sm pl-act-btn pl-drag-btn" data-queue-drag="${idx}" ${!canReorder ? 'disabled' : ''} title="Segure e arraste para mover" aria-label="Segure e arraste para mover">${reorderSvg}</button>
-                <button type="button" class="btn-sm btn-danger pl-act-btn" data-queue-rem-idx="${idx}" title="Remover da fila" aria-label="Remover ${escapeHtml(s.title)} da fila">
-                  <svg class="ico-svg ico-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-                </button>
+                ${removeBtnHtml}
               </div>
             </div>
           `;
@@ -3344,7 +3360,7 @@
       if (typeof bindPlaylistTrackDrag === 'function') {
         bindPlaylistTrackDrag(selEl, {
           scrollBody: $('queue-editor-body'),
-          handleSelector: '[data-queue-drag]',
+          handleSelector: '.cm-song-thumb, .cm-song-body, .cm-song-right, .pl-edit-info',
           idAttr: 'queueSongId',
           onOrder: (newOrder) => {
             if (!queueDraftState) return;
