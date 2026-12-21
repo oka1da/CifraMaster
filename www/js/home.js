@@ -515,18 +515,29 @@
             inp.maxLength = 28;
             inp.placeholder = 'Nome...';
             inp.setAttribute('aria-label', 'Nome da nova pílula');
+            const cancelBtn = document.createElement('button');
+            cancelBtn.type = 'button';
+            cancelBtn.className = 'tab-pill-inline-cancel';
+            cancelBtn.setAttribute('aria-label', 'Cancelar criação de pílula');
+            cancelBtn.title = 'Cancelar';
+            cancelBtn.innerHTML = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
             wrap.appendChild(inp);
-            addCustomTabBtn.style.display = 'none';
-            rail.insertBefore(wrap, addCustomTabBtn);
-            rail.scrollTo({ left: rail.scrollWidth, behavior: 'smooth' });
+            wrap.appendChild(cancelBtn);
+            const prevScrollLeft = rail.scrollLeft || 0;
+            rail.classList.add('is-creating-custom-tab');
+            rail.insertBefore(wrap, rail.firstChild);
+            rail.scrollLeft = 0;
             let finished = false;
             const finish = (commit) => {
               if (finished) return;
               finished = true;
               const name = (inp.value || '').trim();
               wrap.remove();
-              addCustomTabBtn.style.display = '';
-              if (!commit || !name) return;
+              rail.classList.remove('is-creating-custom-tab');
+              if (!commit || !name) {
+                rail.scrollLeft = prevScrollLeft;
+                return;
+              }
               if (!Array.isArray(state.customTabs)) state.customTabs = [];
               const newId = 'ct_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 6);
               state.customTabs.push({ id: newId, name, playlistIds: [], songIds: [], createdAt: Date.now() });
@@ -537,6 +548,15 @@
               state.homeGroupFilter = null;
               renderHome({ skipEntryAnim: true });
             };
+            cancelBtn.addEventListener('pointerdown', (ev) => {
+              ev.preventDefault();
+              ev.stopPropagation();
+            });
+            cancelBtn.addEventListener('click', (ev) => {
+              ev.preventDefault();
+              ev.stopPropagation();
+              finish(false);
+            });
             inp.addEventListener('keydown', (ev) => {
               if (ev.key === 'Enter') {
                 ev.preventDefault();
