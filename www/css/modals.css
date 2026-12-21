@@ -5831,6 +5831,7 @@ body.is-queue-picker-open #floating-queue-fab.floating-queue-fab {
   padding: 0 16px calc(92px + env(safe-area-inset-bottom)) !important;
   box-sizing: border-box !important;
   overscroll-behavior-y: contain;
+  contain: layout style;
 }
 
 #queue-add-picker-sheet.is-pl-create-pager .queue-pager-slide > * {

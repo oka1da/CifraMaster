@@ -570,6 +570,8 @@
     let qPillEls = [];
     let qRailEl = null;
     let qIndicatorEl = null;
+    let qRailViewW = 0;
+    let qRailMaxScroll = 0;
     let qUserDraggingRail = false;
     let qRailResumeTimer = null;
     let qAnimRafId = null;
@@ -687,20 +689,16 @@
       }
 
       // 3. Rolagem contínua da barra de pílulas (centraliza a pílula ativa interpolada)
-      if (!qUserDraggingRail) {
-        const viewW = qRailEl.clientWidth || 0;
-        const maxScroll = Math.max(0, qRailEl.scrollWidth - viewW);
-        if (maxScroll > 0) {
-          const centerCur = m0.left + (m0.width / 2);
-          const centerNext = m1.left + (m1.width / 2);
-          const center = centerCur + (centerNext - centerCur) * frac;
-          const targetOffset = Math.max(0, Math.min(maxScroll, center - (viewW / 2)));
-          qRailEl.scrollLeft = targetOffset;
-        }
+      if (!qUserDraggingRail && qRailMaxScroll > 0) {
+        const centerCur = m0.left + (m0.width / 2);
+        const centerNext = m1.left + (m1.width / 2);
+        const center = centerCur + (centerNext - centerCur) * frac;
+        const targetOffset = Math.max(0, Math.min(qRailMaxScroll, center - (qRailViewW / 2)));
+        qRailEl.scrollLeft = targetOffset;
       }
     }
 
-    function refreshQMetrics(retryCount) {
+    function refreshQMetrics(retryCount, skipSwiperUpdate) {
       const attempt = typeof retryCount === 'number' ? retryCount : 0;
       if (qMetricsRetryRafId) {
         cancelAnimationFrame(qMetricsRetryRafId);
@@ -711,6 +709,8 @@
       if (!qRailEl) {
         qPillEls = [];
         qPillMetrics = [];
+        qRailViewW = 0;
+        qRailMaxScroll = 0;
         return;
       }
       bindQRailGuard(qRailEl);
@@ -722,16 +722,18 @@
         width: el.offsetWidth,
         height: el.offsetHeight
       }));
+      qRailViewW = qRailEl.clientWidth || 0;
+      qRailMaxScroll = Math.max(0, (qRailEl.scrollWidth || 0) - qRailViewW);
       if (qPillMetrics.length > 0 && (!qPillMetrics[0].width || !qPillMetrics[0].height) && attempt < 6) {
         qMetricsRetryRafId = requestAnimationFrame(() => {
           qMetricsRetryRafId = null;
-          refreshQMetrics(attempt + 1);
+          refreshQMetrics(attempt + 1, skipSwiperUpdate);
         });
         return;
       }
       qLastAppliedFloat = -1;
       if (qSwiper) {
-        qSwiper.update();
+        if (!skipSwiperUpdate) qSwiper.update();
         applyQPageFloat(readQPageFloat(), true);
       }
     }
@@ -909,7 +911,7 @@
         }
       }
 
-      refreshQMetrics(0);
+      refreshQMetrics(0, !needRebuild);
       syncQAria(qActiveTab);
       return getQSlideEl(qActiveTab);
     }
@@ -971,7 +973,7 @@
           } catch (_) {}
         });
       };
-      qPreloadTimer = setTimeout(runPreload, 45);
+      qPreloadTimer = setTimeout(runPreload, 110);
     }
 
     function populateQSlide(tabKey, html) {

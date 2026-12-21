@@ -3261,10 +3261,12 @@
           renderQueueBuilderLists();
         });
         if (activeSlide) {
-          const prevScrollTop = activeSlide.scrollTop || 0;
-          activeSlide.innerHTML = activePayload.html;
-          activeSlide.dataset.lastPreviewKey = '';
-          if (prevScrollTop > 0) activeSlide.scrollTop = prevScrollTop;
+          if (activeSlide.dataset.lastPreviewKey !== activePayload.html) {
+            const prevScrollTop = activeSlide.scrollTop || 0;
+            activeSlide.innerHTML = activePayload.html;
+            activeSlide.dataset.lastPreviewKey = activePayload.html;
+            if (prevScrollTop > 0) activeSlide.scrollTop = prevScrollTop;
+          }
           bindQueueAvailListeners(activeSlide, mode, activePayload);
         }
         window.queueCreatePager.preloadNeighbors((tabKey) => buildQueueModePayload(tabKey, true).html);
