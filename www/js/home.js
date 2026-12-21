@@ -1555,21 +1555,25 @@
             const customSortKey = 'custom:' + activeCustomTab.id;
             const customSortMode = getPillSort(customSortKey, 'az');
             const cSongsSorted = sortSongsByMode(cSongs, customSortMode);
-            html += `
-              <section class="section-block home-custom-tab-toolbar-sec">
-                <div class="hub-section-header home-pill-toolbar">
-                  ${renderPillSearchField('Buscar músicas ou setlists', 'Buscar músicas ou setlists')}
-                  <div class="hub-header-actions">
-                    ${renderPillSortControl(customSortKey, SONG_SORT_OPTIONS, customSortMode)}
-                    ${customTabKebabHtml}
+            const isCustomEmpty = (totalC === 0 && !pillSearchQuery);
+            if (!isCustomEmpty) {
+              html += `
+                <section class="section-block home-custom-tab-toolbar-sec">
+                  <div class="hub-section-header home-pill-toolbar">
+                    ${renderPillSearchField('Buscar músicas ou setlists', 'Buscar músicas ou setlists')}
+                    <div class="hub-header-actions">
+                      ${renderPillSortControl(customSortKey, SONG_SORT_OPTIONS, customSortMode)}
+                      ${customTabKebabHtml}
+                    </div>
                   </div>
-                </div>
-              </section>`;
+                </section>`;
+            }
 
             if (totalC === 0) {
+              const kebabInlineSvg = '<svg class="ico-svg" viewBox="0 0 24 24" width="15" height="15" fill="currentColor" stroke="none" aria-hidden="true" style="display:inline-block;vertical-align:-3px;"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
               html += `
                 <section class="home-fav-empty" aria-label="${escapeHtml(activeCustomTab.name)}">
-                  <p class="home-fav-empty-desc">${pillSearchQuery ? 'Nenhum resultado encontrado.' : 'Adicione setlists ou músicas para acessar tudo rapidamente por aqui.'}</p>
+                  <p class="home-fav-empty-desc">${pillSearchQuery ? 'Nenhum resultado encontrado.' : `Clique em ${kebabInlineSvg} e adicione setlists ou músicas para acessar tudo rapidamente por aqui.`}</p>
                 </section>
                 ${customTabFabHtml}`;
             } else {
