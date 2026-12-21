@@ -557,8 +557,7 @@ function initSettingsListeners() {
             Math.abs(c.bgL - cfg.bgL) < 0.05 &&
             Math.abs(c.cardL - cfg.cardL) < 0.05 &&
             Math.abs(c.actionL - cfg.actionL) < 0.05 &&
-            Math.abs(c.dockL - cfg.dockL) < 0.05 &&
-            Math.abs(c.mutedL - cfg.mutedL) < 0.05
+            (c.tint || '') === (cfg.tint || '')
           ) {
             return p;
           }
@@ -624,8 +623,9 @@ function initSettingsListeners() {
         }
 
         const gradFor = (minL, maxL) => {
-          const c0 = typeof _monoGrayColor === 'function' ? _monoGrayColor(minL) : `hsl(240 4% ${minL}%)`;
-          const c1 = typeof _monoGrayColor === 'function' ? _monoGrayColor(maxL) : `hsl(240 4% ${maxL}%)`;
+          const tint = (tokens.cfg && tokens.cfg.tint) || '';
+          const c0 = typeof _monoGrayColor === 'function' ? _monoGrayColor(minL, null, tint) : `hsl(240 4% ${minL}%)`;
+          const c1 = typeof _monoGrayColor === 'function' ? _monoGrayColor(maxL, null, tint) : `hsl(240 4% ${maxL}%)`;
           return `linear-gradient(90deg, ${c0}, ${c1})`;
         };
 

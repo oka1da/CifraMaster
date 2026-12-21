@@ -2683,16 +2683,16 @@
     };
 
     const THEME_FINETUNE_DEFAULTS = {
-      dark:  { bgL: 3,  cardL: 11, actionL: 22, dockL: 7,   mutedL: 62 },
-      light: { bgL: 92, cardL: 100, actionL: 7,  dockL: 100, mutedL: 39 }
+      dark:  { bgL: 3,  cardL: 11, actionL: 22, dockL: 7,   mutedL: 62, tint: '' },
+      light: { bgL: 92, cardL: 100, actionL: 7,  dockL: 100, mutedL: 39, tint: '' }
     };
     const THEME_FINETUNE_PRESETS = {
       dark: [
-        { id: 'padrao',  label: 'Padrão',  cfg: { bgL: 3,   cardL: 11,   actionL: 22,  dockL: 7,  mutedL: 62 } },
-        { id: 'amoled',  label: 'AMOLED',  cfg: { bgL: 0,   cardL: 11,   actionL: 100, dockL: 4,  mutedL: 66 } },
-        { id: 'prata',   label: 'Prata',   cfg: { bgL: 4.5, cardL: 13,   actionL: 84,  dockL: 8,  mutedL: 64 } },
-        { id: 'grafite', label: 'Grafite', cfg: { bgL: 7,   cardL: 15.5, actionL: 28,  dockL: 11, mutedL: 68 } },
-        { id: 'furtivo', label: 'Furtivo', cfg: { bgL: 0,   cardL: 9.5,  actionL: 20,  dockL: 5,  mutedL: 58 } }
+        { id: 'padrao',  label: 'Padrão',  cfg: { bgL: 3,   cardL: 11,   actionL: 22,  dockL: 7,  mutedL: 62, tint: '' } },
+        { id: 'amoled',  label: 'AMOLED',  cfg: { bgL: 0,   cardL: 11,   actionL: 100, dockL: 4,  mutedL: 66, tint: '' } },
+        { id: 'grafite', label: 'Grafite', cfg: { bgL: 7,   cardL: 15.5, actionL: 28,  dockL: 11, mutedL: 68, tint: '' } },
+        { id: 'noite',   label: 'Noite',   cfg: { bgL: 10,  cardL: 17,   actionL: 27,  dockL: 17, mutedL: 68, tint: 'navy' } },
+        { id: 'safira',  label: 'Safira',  cfg: { bgL: 10,  cardL: 21,   actionL: 90,  dockL: 21, mutedL: 68, tint: 'navy' } }
       ],
       light: [
         { id: 'padrao',    label: 'Padrão',    cfg: { bgL: 92,   cardL: 100,  actionL: 7,  dockL: 100, mutedL: 39 } },
@@ -2734,13 +2734,20 @@
         cardL: pick('cardL'),
         actionL: pick('actionL'),
         dockL: pick('dockL'),
-        mutedL: pick('mutedL')
+        mutedL: pick('mutedL'),
+        tint: src.tint === 'navy' ? 'navy' : ''
       };
     }
 
-    function _monoGrayColor(lVal, exactMap) {
+    function _monoGrayColor(lVal, exactMap, tint) {
       const l = +Math.max(0, Math.min(100, Number(lVal) || 0)).toFixed(1);
       if (exactMap && Object.prototype.hasOwnProperty.call(exactMap, l)) return exactMap[l];
+      if (tint === 'navy') {
+        if (l <= 0.1) return '#0A0D16';
+        if (l >= 99.9) return '#EEF3FA';
+        const sat = l >= 85 ? 36 : (l <= 25 ? 32 : 28);
+        return `hsl(221 ${sat}% ${l}%)`;
+      }
       if (l <= 0.1) return '#000000';
       if (l >= 99.9) return '#FFFFFF';
       const sat = (l <= 8 || l >= 96) ? 4 : 6;
@@ -2778,6 +2785,27 @@
           accentBorder: 'rgba(17, 17, 17, 0.22)',
           borderCol: 'rgba(15, 23, 42, 0.10)',
           dividerCol: 'rgba(15, 23, 42, 0.08)'
+        };
+      }
+      if (c.tint === 'navy') {
+        const navyMap = { 10: '#111522', 17: '#1E263B', 21: '#26314A', 27: '#303D59', 42: '#536684', 68: '#98A9C4', 90: '#DCE3EF' };
+        const bgCol = _monoGrayColor(c.bgL, navyMap, 'navy');
+        const cardCol = _monoGrayColor(c.cardL, navyMap, 'navy');
+        const pressCol = _monoGrayColor(Math.min(38, c.cardL + 6), navyMap, 'navy');
+        const dockCol = cardCol;
+        const actionCol = _monoGrayColor(c.actionL, navyMap, 'navy');
+        const actionFg = c.actionL >= 58 ? '#111522' : '#DCE3EF';
+        const mutedCol = _monoGrayColor(c.mutedL, navyMap, 'navy');
+        return {
+          cfg: c, bgCol, cardCol, pressCol, dockCol, actionCol, actionFg, mutedCol,
+          textCol: '#DCE3EF',
+          accentCol: '#DCE3EF',
+          accentHover: '#FFFFFF',
+          accentFg: '#111522',
+          accentSoft: 'rgba(152, 169, 196, 0.16)',
+          accentBorder: 'rgba(152, 169, 196, 0.28)',
+          borderCol: 'rgba(152, 169, 196, 0.16)',
+          dividerCol: 'rgba(152, 169, 196, 0.12)'
         };
       }
       const bgCol = _monoGrayColor(c.bgL, { 3: '#080809' });
