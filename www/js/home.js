@@ -6238,7 +6238,7 @@
       }
       if ($('style-tabs')) $('style-tabs').dataset.lastHtml = '';
       if (typeof renderHome === 'function') renderHome({ skipEntryAnim: true });
-      showToast(`Pílula "${target.name}" excluída.`, 'success');
+      showToast(`"${target.name}" foi excluído.`, 'success');
       return true;
     }
 
