@@ -5370,13 +5370,13 @@ body.is-queue-picker-open #floating-queue-fab.floating-queue-fab {
   justify-content: space-between;
   gap: 8px;
   min-height: 52px;
-  max-height: 96px;
+  box-sizing: border-box;
+  will-change: height, opacity, transform;
 }
 .queue-avail-row.is-removing {
   opacity: 0 !important;
-  transform: translateX(18px) scale(0.97) !important;
+  transform: translate3d(14px, 0, 0) !important;
   min-height: 0 !important;
-  max-height: 0 !important;
   padding-top: 0 !important;
   padding-bottom: 0 !important;
   margin-top: 0 !important;
@@ -5384,13 +5384,13 @@ body.is-queue-picker-open #floating-queue-fab.floating-queue-fab {
   border-bottom-width: 0 !important;
   overflow: hidden !important;
   pointer-events: none !important;
-  transition: opacity 0.2s ease, transform 0.22s ease, min-height 0.22s ease, max-height 0.22s ease, padding 0.22s ease, margin 0.22s ease !important;
+  transition: height 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease, transform 0.2s ease, padding 0.24s cubic-bezier(0.22, 1, 0.36, 1), margin 0.24s cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 #queue-add-picker-sheet .queue-add-btn.is-check-circle .queue-add-circle {
   width: 24px;
   height: 24px;
   border-radius: 999px;
-  border: 2px solid rgba(255, 255, 255, 0.55);
+  border: 1.5px solid rgba(255, 255, 255, 0.55);
   background: transparent;
   display: inline-flex;
   align-items: center;

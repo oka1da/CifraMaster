@@ -3119,11 +3119,20 @@
             addBtn.classList.add('is-done');
             const rowEl = addBtn.closest('.queue-avail-row');
             setTimeout(() => {
-              if (rowEl && rowEl.isConnected) rowEl.classList.add('is-removing');
+              if (rowEl && rowEl.isConnected) {
+                const startH = rowEl.offsetHeight;
+                rowEl.style.height = `${startH}px`;
+                rowEl.style.minHeight = '0px';
+                requestAnimationFrame(() => {
+                  if (!rowEl.isConnected) return;
+                  rowEl.classList.add('is-removing');
+                  rowEl.style.height = '0px';
+                });
+              }
               setTimeout(() => {
                 if (queueDraftState) addSongIdToDraftQueue(sid);
-              }, 220);
-            }, 260);
+              }, 250);
+            }, 240);
             return;
           }
           const addAllBtn = e.target.closest('[data-queue-add-all-pl]');
