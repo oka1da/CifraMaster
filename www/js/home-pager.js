@@ -461,7 +461,11 @@
 
     refreshTabMetrics();
     syncDockAndAria(currentActiveTab);
-    return getSlideEl(currentActiveTab);
+    const activeSlideEl = getSlideEl(currentActiveTab);
+    if (typeof window._cmBindActiveHeaderSlide === 'function') {
+      window._cmBindActiveHeaderSlide(activeSlideEl);
+    }
+    return activeSlideEl;
   }
 
   function slideToTab(tabKey, instant) {
@@ -985,27 +989,31 @@
 
   window.queueCreatePager = createQueueCreatePager();
 
-  // Cabeçalho colapsável 100% nativo (zero preventDefault, zero reflow, 1:1 com scrollTop):
-  // Nos primeiros maxH pixels de scroll nativo, cabeçalho + pílulas + busca + músicas sobem juntos como uma peça só.
-  // A partir de scrollTop >= maxH, a barra de busca trava em top: 0 e as músicas rolam por trás dos menus fixos.
+  // Cabeçalho colapsável 100% na GPU via CSS scroll-timeline + timeline-scope (zero JS durante o scroll em Chrome/WebView 116+),
+  // com fallback leve (sem reflow, sem CSS var na raiz) para navegadores antigos.
   (function initCollapsibleHomeHeader() {
+    const supportsScrollTimeline = (typeof CSS !== 'undefined' && typeof CSS.supports === 'function')
+      && CSS.supports('timeline-scope', '--home-slide-scroll')
+      && CSS.supports('animation-timeline', '--home-slide-scroll');
+
     let collapsePx = 0;
-    let maxH = 54;
+    let maxH = 48;
     let snapTimer = null;
+    let activeSlideRef = null;
 
     const measureHeaderMetrics = () => {
       const hv = document.getElementById('home-view');
-      if (!hv || hv.classList.contains('is-stage-home')) return 0;
+      if (!hv || hv.classList.contains('is-stage-home')) return maxH;
       const hdrEl = hv.querySelector('.home-header');
       const tabsEl = document.getElementById('style-tabs');
       const topEl = hv.querySelector('.home-header .header-top');
-      if (!hdrEl) return 0;
+      if (!hdrEl) return maxH;
       const hdrPadTop = parseFloat(window.getComputedStyle(hdrEl).paddingTop) || 0;
       let measured = 0;
       if (tabsEl && tabsEl.offsetTop > hdrPadTop) {
         measured = Math.round(tabsEl.offsetTop - hdrPadTop);
       } else if (topEl && topEl.offsetHeight > 0) {
-        measured = Math.round(topEl.offsetHeight + 8);
+        measured = Math.round(topEl.offsetHeight);
       }
       if (measured >= 30 && measured <= 120) {
         maxH = measured;
@@ -1015,9 +1023,12 @@
       return maxH;
     };
 
-    const setCollapse = (hv, val, animate) => {
+    const setFallbackCollapse = (hv, val, animate) => {
       const clamped = Math.max(0, Math.min(maxH, val));
       collapsePx = clamped;
+      if (supportsScrollTimeline) return;
+      const hdrEl = hv.querySelector('.home-header');
+      if (!hdrEl) return;
       if (animate) {
         hv.classList.add('is-hdr-animating');
         if (snapTimer) clearTimeout(snapTimer);
@@ -1029,44 +1040,70 @@
         if (snapTimer) { clearTimeout(snapTimer); snapTimer = null; }
         hv.classList.remove('is-hdr-animating');
       }
-      hv.style.setProperty('--home-hdr-collapse', `${clamped.toFixed(1)}px`);
+      hdrEl.style.transform = `translate3d(0, ${(-clamped).toFixed(1)}px, 0)`;
+    };
+
+    const markActiveScrollSlide = (slideEl) => {
+      const host = document.getElementById('home-content');
+      if (host) {
+        const slides = host.querySelectorAll('.home-pager-slide.is-active-scroll-slide');
+        for (let i = 0; i < slides.length; i++) {
+          if (slides[i] !== slideEl) slides[i].classList.remove('is-active-scroll-slide');
+        }
+      }
+      if (slideEl) {
+        slideEl.classList.add('is-active-scroll-slide');
+        activeSlideRef = slideEl;
+      }
+    };
+
+    window._cmBindActiveHeaderSlide = (slideEl) => {
+      const hv = document.getElementById('home-view');
+      if (!hv || hv.classList.contains('is-stage-home')) return;
+      measureHeaderMetrics();
+      if (slideEl) {
+        markActiveScrollSlide(slideEl);
+        const st = Math.max(0, slideEl.scrollTop || 0);
+        setFallbackCollapse(hv, Math.min(maxH, st), false);
+      }
     };
 
     const onScrollCapture = (e) => {
       const target = e.target;
       if (!target || !target.classList || !target.classList.contains('home-pager-slide')) return;
-      const hv = document.getElementById('home-view');
-      if (!hv || hv.classList.contains('is-stage-home') || hv.classList.contains('view-hidden')) return;
-      if (!hv.contains(target)) return;
-      // Só reage ao slide ativo
-      if (window.homePager && window.homePager.getActiveSlide && window.homePager.getActiveSlide() !== target) return;
-
-      measureHeaderMetrics();
+      if (activeSlideRef && target !== activeSlideRef) {
+        if (window.homePager && window.homePager.getActiveSlide && window.homePager.getActiveSlide() !== target) return;
+        markActiveScrollSlide(target);
+      }
       const st = Math.max(0, target.scrollTop || 0);
       const next = Math.min(maxH, st);
+      if (supportsScrollTimeline) {
+        collapsePx = next;
+        return;
+      }
+      const hv = document.getElementById('home-view');
+      if (!hv || hv.classList.contains('is-stage-home') || hv.classList.contains('view-hidden')) return;
       if (Math.abs(next - collapsePx) > 0.1) {
-        setCollapse(hv, next, false);
+        setFallbackCollapse(hv, next, false);
       }
     };
 
-    // Ao deslizar para outra pílula, mantém o cabeçalho no mesmo estado (oculto se já estava oculto)
+    // Ao deslizar ou tocar em outra pílula, mantém o cabeçalho no mesmo estado (oculto se já estava oculto)
     window._cmSyncHomeHeaderForSlide = (slideEl) => {
       const hv = document.getElementById('home-view');
       if (!hv || hv.classList.contains('is-stage-home') || !slideEl) return;
       measureHeaderMetrics();
+      const wasCollapsed = collapsePx >= maxH - 2;
       const maxScroll = Math.max(0, (slideEl.scrollHeight || 0) - (slideEl.clientHeight || 0));
-      if (collapsePx >= maxH - 2 && slideEl.scrollTop < maxH) {
-        if (maxScroll >= maxH) {
-          slideEl.scrollTop = maxH;
-          setCollapse(hv, maxH, false);
-        } else {
-          setCollapse(hv, Math.min(maxH, slideEl.scrollTop || 0), true);
-        }
+      if (wasCollapsed && slideEl.scrollTop < maxH && maxScroll >= maxH) {
+        slideEl.scrollTop = maxH;
+        collapsePx = maxH;
       } else {
-        const targetCollapse = Math.min(maxH, Math.max(0, slideEl.scrollTop || 0));
-        if (Math.abs(targetCollapse - collapsePx) > 0.5) {
-          setCollapse(hv, targetCollapse, true);
-        }
+        collapsePx = Math.min(maxH, Math.max(0, slideEl.scrollTop || 0));
+      }
+      markActiveScrollSlide(slideEl);
+      if (!supportsScrollTimeline) {
+        setFallbackCollapse(hv, collapsePx, true);
       }
     };
 

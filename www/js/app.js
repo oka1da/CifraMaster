@@ -3803,38 +3803,7 @@
           }
         });
       }
-      // Oculta a linha superior do cabeçalho (menu/nome/conta) ao rolar para baixo na Tela Inicial,
-      // com trava anti-tremor para transição suave sem atrapalhar o conteúdo
-      const homeScrollEl = $('home-content');
-      if (homeScrollEl) {
-        let lastHomeScrollY = 0;
-        let isBrandCollapsed = false;
-        let scrollCollapseLockUntil = 0;
-        homeScrollEl.addEventListener('scroll', () => {
-          const hv = $('home-view');
-          if (!hv || hv.classList.contains('is-stage-home') || hv.classList.contains('is-repertoire-searching')) return;
-          const now = performance.now();
-          const y = homeScrollEl.scrollTop || 0;
-          const dy = y - lastHomeScrollY;
-          lastHomeScrollY = y;
-          if (y <= 10 && isBrandCollapsed) {
-            isBrandCollapsed = false;
-            scrollCollapseLockUntil = now + 340;
-            hv.classList.remove('is-brand-collapsed');
-            return;
-          }
-          if (now < scrollCollapseLockUntil) return;
-          if (!isBrandCollapsed && y > 44 && dy > 6) {
-            isBrandCollapsed = true;
-            scrollCollapseLockUntil = now + 360;
-            hv.classList.add('is-brand-collapsed');
-          } else if (isBrandCollapsed && dy < -14) {
-            isBrandCollapsed = false;
-            scrollCollapseLockUntil = now + 360;
-            hv.classList.remove('is-brand-collapsed');
-          }
-        }, { passive: true });
-      }
+      // Cabeçalho colapsável é gerenciado via CSS scroll-timeline / home-pager.js
       // Handler nativo para abrir arquivos .txt / .json direto do Android ("Abrir com CifraMaster")
       window.__cmHandleIncomingFile = (filename, content) => {
         try {
