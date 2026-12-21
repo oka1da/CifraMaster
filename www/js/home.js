@@ -54,6 +54,19 @@
       homeView.appendChild(fab);
     }
 
+    function syncHomeFixedPillToolbar(scopeEl) {
+      const slot = $('home-fixed-pill-toolbar');
+      if (!slot) return;
+      const toolbar = scopeEl && scopeEl.querySelector('.home-pill-toolbar');
+      if (toolbar) {
+        slot.replaceChildren(toolbar);
+        slot.classList.remove('view-hidden');
+      } else {
+        slot.replaceChildren();
+        slot.classList.add('view-hidden');
+      }
+    }
+
     function renderHome(opts) {
       updateStyleDatalist();
       const songPlaylistMap = new Map();
@@ -2191,6 +2204,7 @@
           window.homePager.restoreScrollForTab(state.activeTab);
           bindHomeEvents();
           syncHomeCustomTabFabPortal(activeSlide);
+          syncHomeFixedPillToolbar(activeSlide);
           window.homePager.preloadNeighbors((neighborTab) => {
             const savedTab = state.activeTab;
             const savedGroup = state.homeGroupFilter;
@@ -2487,7 +2501,8 @@
           const cid = btn.dataset.renameCustomTab;
           const target = (Array.isArray(state.customTabs) ? state.customTabs : []).find(t => t && t.id === cid);
           if (!target) return;
-          const toolbar = contentEl.querySelector('.home-pill-toolbar');
+          const fixedSlot = $('home-fixed-pill-toolbar');
+          const toolbar = (fixedSlot && fixedSlot.querySelector('.home-pill-toolbar')) || contentEl.querySelector('.home-pill-toolbar');
           const searchField = toolbar && toolbar.querySelector('.home-pill-song-search');
           const actions = toolbar && toolbar.querySelector('.hub-header-actions');
           if (!toolbar || !searchField || !actions) return;
