@@ -31,6 +31,45 @@ jobs:
         with:
           packages: 'platform-tools platforms;android-37.0'
 
+      - name: Restore stable debug keystore
+        env:
+          DEBUG_KEYSTORE_BASE64: ${{ secrets.CIFRAMASTER_DEBUG_KEYSTORE_BASE64 }}
+          DEBUG_KEYSTORE_PASSWORD: ${{ secrets.CIFRAMASTER_DEBUG_KEYSTORE_PASSWORD }}
+          DEBUG_KEY_ALIAS: ${{ secrets.CIFRAMASTER_DEBUG_KEY_ALIAS }}
+          DEBUG_KEY_PASSWORD: ${{ secrets.CIFRAMASTER_DEBUG_KEY_PASSWORD }}
+        run: |
+          if [ -z "$DEBUG_KEYSTORE_BASE64" ]; then
+            echo "::error::Set the CIFRAMASTER_DEBUG_KEYSTORE_BASE64 Actions secret to the Base64-encoded debug keystore."
+            exit 1
+          fi
+          mkdir -p "$HOME/.android"
+          printf '%s' "$DEBUG_KEYSTORE_BASE64" | base64 --decode > "$HOME/.android/debug.keystore"
+
+      - name: Verify debug keystore SHA-1
+        env:
+          EXPECTED_DEBUG_SHA1: ${{ secrets.CIFRAMASTER_DEBUG_SHA1 }}
+          DEBUG_KEYSTORE_PASSWORD: ${{ secrets.CIFRAMASTER_DEBUG_KEYSTORE_PASSWORD }}
+          DEBUG_KEY_ALIAS: ${{ secrets.CIFRAMASTER_DEBUG_KEY_ALIAS }}
+          DEBUG_KEY_PASSWORD: ${{ secrets.CIFRAMASTER_DEBUG_KEY_PASSWORD }}
+        run: |
+          if [ -z "$EXPECTED_DEBUG_SHA1" ]; then
+            echo "::error::Set the CIFRAMASTER_DEBUG_SHA1 Actions secret to the debug keystore SHA-1."
+            exit 1
+          fi
+          : "${DEBUG_KEYSTORE_PASSWORD:=android}"
+          : "${DEBUG_KEY_ALIAS:=AndroidDebugKey}"
+          : "${DEBUG_KEY_PASSWORD:=android}"
+          set -o pipefail
+          if ! actual_sha1="$(keytool -list -v -keystore "$HOME/.android/debug.keystore" -storepass "$DEBUG_KEYSTORE_PASSWORD" -alias "$DEBUG_KEY_ALIAS" | awk -F': ' '/SHA1:/{print toupper($2); exit}')"; then
+            echo "::error::Could not read the debug keystore. Check the configured keystore password and key alias."
+            exit 1
+          fi
+          expected_sha1="$(printf '%s' "$EXPECTED_DEBUG_SHA1" | tr '[:lower:]' '[:upper:]')"
+          if [ "$actual_sha1" != "$expected_sha1" ]; then
+            echo "::error::Debug keystore SHA-1 mismatch. Expected $expected_sha1; got ${actual_sha1:-unavailable}."
+            exit 1
+          fi
+
       - name: Install Node dependencies
         run: npm install
 
@@ -42,6 +81,10 @@ jobs:
         working-directory: android
 
       - name: Build debug APK
+        env:
+          CIFRAMASTER_DEBUG_KEYSTORE_PASSWORD: ${{ secrets.CIFRAMASTER_DEBUG_KEYSTORE_PASSWORD }}
+          CIFRAMASTER_DEBUG_KEY_ALIAS: ${{ secrets.CIFRAMASTER_DEBUG_KEY_ALIAS }}
+          CIFRAMASTER_DEBUG_KEY_PASSWORD: ${{ secrets.CIFRAMASTER_DEBUG_KEY_PASSWORD }}
         run: ./gradlew assembleDebug
         working-directory: android
 
