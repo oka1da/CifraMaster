@@ -1506,4 +1506,77 @@ body:has(#reader-view:not(.view-hidden)) #metronome-view {
 }
 
 
-/* Metrônomo e Afinador: sem degradês de destaque, mantendo o fundo original do afinador */
+/* Metrônomo e Afinador: harmonização completa de botões, pílulas e chaves com os tokens dos temas */
+#tuner-view .tuner-header-subbar,
+#tuner-view .tuner-hint-pill,
+#tuner-view .tuner-string-btn,
+#tuner-view .tuner-mode-pill,
+#metronome-view .metro-seg-pill,
+#metronome-view .metro-step-btn,
+#metronome-view .metro-action-btn,
+#metronome-view .metro-bpm-btn,
+#metronome-view .metro-tap-btn,
+#metronome-view .metro-song-btn {
+  background: var(--bg) !important;
+  color: var(--text) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+
+#tuner-view .tuner-string-btn.active,
+#tuner-view .tuner-mode-pill.active,
+#tuner-view .tuner-tuning-opt.active,
+#tuner-view .tuner-mic-pill,
+#tuner-view .tuner-pin.state-tuned,
+#metronome-view .metro-seg-pill.active,
+#metronome-view .metro-action-btn.is-active {
+  background: var(--focus-bg, #EDEDEF) !important;
+  color: var(--focus-fg, #0E0E10) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+#tuner-view .tuner-string-btn.active *,
+#tuner-view .tuner-mode-pill.active *,
+#tuner-view .tuner-tuning-opt.active *,
+#tuner-view .tuner-mic-pill *,
+#metronome-view .metro-seg-pill.active *,
+#metronome-view .metro-action-btn.is-active * {
+  color: var(--focus-fg, #0E0E10) !important;
+}
+
+#metronome-view .metro-play-btn,
+#metronome-view .metro-play-btn:hover {
+  background: var(--action-bg) !important;
+  color: var(--action-fg) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+#metronome-view .metro-play-btn svg {
+  color: var(--action-fg) !important;
+  fill: var(--action-fg) !important;
+}
+
+#tuner-view .cfg-switch-slider,
+#metro-card .cfg-switch-slider,
+#metronome-view .cfg-switch-slider {
+  background: var(--bg) !important;
+  border: 1px solid var(--border) !important;
+  box-shadow: none !important;
+}
+#tuner-view .cfg-switch-slider::after,
+#metro-card .cfg-switch-slider::after,
+#metronome-view .cfg-switch-slider::after {
+  background: var(--text-muted) !important;
+}
+#tuner-view .cfg-switch input:checked + .cfg-switch-slider,
+#metro-card .cfg-switch input:checked + .cfg-switch-slider,
+#metronome-view .cfg-switch input:checked + .cfg-switch-slider {
+  background: var(--focus-bg, #EDEDEF) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+#tuner-view .cfg-switch input:checked + .cfg-switch-slider::after,
+#metro-card .cfg-switch input:checked + .cfg-switch-slider::after,
+#metronome-view .cfg-switch input:checked + .cfg-switch-slider::after {
+  background: var(--focus-fg, #0E0E10) !important;
+}
