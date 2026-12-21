@@ -1909,7 +1909,12 @@
               <button type="button" class="queue-source-tab" data-queue-src="favorites" role="tab" aria-selected="false">Favoritos</button>
             </div>
             <div id="queue-other-pls-bar" class="queue-other-pls-bar view-hidden"></div>
-            <input type="search" id="queue-filter-songs" class="pl-filter-field view-hidden" placeholder="Filtrar músicas..." autocomplete="off" />
+            <div id="queue-filter-row" class="queue-filter-row view-hidden">
+              <input type="search" id="queue-filter-songs" class="pl-filter-field" placeholder="Filtrar músicas..." autocomplete="off" />
+              <button type="button" id="btn-queue-picker-sort" class="home-pill-sort-btn queue-picker-sort-btn" title="Ordenar" aria-label="Ordenar" aria-haspopup="menu" aria-expanded="false">
+                <svg class="ico-svg" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M3 6h18"/><path d="M7 12h10"/><path d="M10 18h4"/></svg>
+              </button>
+            </div>
             <div id="queue-available-list" class="pl-available-list queue-v2-avail-list"></div>
           </div>
         </div>

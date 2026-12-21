@@ -2808,11 +2808,21 @@
         }
       }
 
+      const sortPickerSongs = (arr) => {
+        const mode = (queueDraftState && queueDraftState.sortMode) || 'az';
+        const list = [...arr];
+        if (mode === 'za') return list.sort((a, b) => (b.title || '').localeCompare(a.title || '', 'pt-BR'));
+        if (mode === 'artist') return list.sort((a, b) => (a.artist || '').localeCompare(b.artist || '', 'pt-BR') || (a.title || '').localeCompare(b.title || '', 'pt-BR'));
+        if (mode === 'recent') return list.sort((a, b) => (Number(b.updatedAt || b.createdAt || 0) - Number(a.updatedAt || a.createdAt || 0)));
+        if (mode === 'key') return list.sort((a, b) => (a.key || 'C').localeCompare(b.key || 'C', 'pt-BR') || (a.title || '').localeCompare(b.title || '', 'pt-BR'));
+        return list.sort((a, b) => (a.title || '').localeCompare(b.title || '', 'pt-BR'));
+      };
+
       const renderSongsHtml = (songsArr, emptyMsg) => {
         if (!songsArr.length) {
           return `<div style="color:var(--text-muted);font-size:0.84rem;padding:8px 2px;">${emptyMsg}</div>`;
         }
-        return songsArr.map(s => {
+        return sortPickerSongs(songsArr).map(s => {
           const addBtnHtml = `
             <button type="button" class="btn-sm queue-add-btn" data-queue-add="${escapeHtml(s.id)}" title="Adicionar à fila" aria-label="Adicionar ${escapeHtml(s.title)} à fila">
               <svg class="ico-svg ico-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
@@ -3187,11 +3197,48 @@
           otherBar.innerHTML = '';
         }
       }
+      const filterRow = $('queue-filter-row');
+      if (filterRow) {
+        filterRow.classList.toggle('view-hidden', !activePayload.showFilter);
+      }
       if (filterInp) {
         filterInp.classList.toggle('view-hidden', !activePayload.showFilter);
         if (activePayload.filterPlaceholder) {
           filterInp.placeholder = activePayload.filterPlaceholder;
         }
+      }
+      const pickerSortBtn = $('btn-queue-picker-sort');
+      if (pickerSortBtn && !pickerSortBtn.dataset.sortBound) {
+        pickerSortBtn.dataset.sortBound = '1';
+        pickerSortBtn.addEventListener('click', (e) => {
+          e.stopPropagation();
+          const curMode = (queueDraftState && queueDraftState.sortMode) || 'az';
+          const opts = [
+            { id: 'az', label: 'A–Z' },
+            { id: 'za', label: 'Z–A' },
+            { id: 'recent', label: 'Mais recentes' },
+            { id: 'artist', label: 'Artista (A–Z)' },
+            { id: 'key', label: 'Tom' }
+          ];
+          if (typeof openContextSheet === 'function') {
+            pickerSortBtn.setAttribute('aria-expanded', 'true');
+            openContextSheet({
+              header: 'Ordenar',
+              anchorEl: pickerSortBtn,
+              items: opts.map(o => ({
+                label: o.label,
+                active: curMode === o.id,
+                onClick: () => {
+                  if (queueDraftState) {
+                    queueDraftState.sortMode = o.id;
+                    renderQueueBuilderLists();
+                  }
+                }
+              })),
+              onClose: () => pickerSortBtn.setAttribute('aria-expanded', 'false')
+            });
+          }
+        });
       }
 
       if (isCreatePager) {

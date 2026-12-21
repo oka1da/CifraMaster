@@ -5283,6 +5283,40 @@ body.is-queue-picker-open #floating-queue-fab.floating-queue-fab {
   line-height: 1.2;
 }
 
+.queue-filter-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+.queue-filter-row.view-hidden {
+  display: none !important;
+}
+.queue-filter-row .pl-filter-field {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0 !important;
+}
+.queue-picker-sort-btn {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  border-radius: 10px;
+  background: transparent;
+  color: var(--text);
+  border: 0;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+}
+.queue-picker-sort-btn svg {
+  width: 22px;
+  height: 22px;
+}
+
 .queue-avail-row.cm-song-row {
   display: flex;
   align-items: center;
