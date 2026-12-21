@@ -270,7 +270,7 @@
 
     // 4. Transição do cabeçalho guiada pelo progresso do gesto horizontal p ∈ [0, 1]
     if (typeof window._cmApplyHeaderMorph === 'function') {
-      window._cmApplyHeaderMorph(Math.max(0, Math.min(1, pageFloat)), !!isSettled);
+      window._cmApplyHeaderMorph(Math.max(0, Math.min(1, pageFloat)), !!force);
     }
   }
 
@@ -1080,7 +1080,8 @@
     // Estado inicial sincronizado
     requestAnimationFrame(() => {
       if (typeof window._cmApplyHeaderMorph === 'function') {
-        const initP = (window.homePager && window.homePager.getActiveSlide && window.homePager.getActiveSlide()?.dataset?.pagerTab !== 'Todas') ? 1 : 0;
+        const activeTab = window.homePager && window.homePager.getActiveSlide && window.homePager.getActiveSlide()?.dataset?.pagerTab;
+        const initP = (activeTab && activeTab !== 'Todas') ? 1 : 0;
         window._cmApplyHeaderMorph(initP, true);
       }
     });
