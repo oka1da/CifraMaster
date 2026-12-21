@@ -3138,6 +3138,32 @@
 
       // Long-press nos cards de Setlists (Meus Setlists, Custom, Favoritas)
       if (!state.stageMode) {
+        const syncCustomTabRemoveBtn = (menuEl, itemType, itemId) => {
+          if (!menuEl) return;
+          menuEl.querySelectorAll('[data-custom-tab-remove]').forEach(el => el.remove());
+          const tabKey = String(state.activeTab || '');
+          if (!tabKey.startsWith('custom:')) return;
+          const cTab = (Array.isArray(state.customTabs) ? state.customTabs : []).find(t => t && ('custom:' + t.id) === tabKey);
+          if (!cTab) return;
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'danger';
+          btn.dataset.customTabRemove = '1';
+          btn.innerHTML = `<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg><span>Remover de ${escapeHtml(cTab.name)}</span>`;
+          btn.addEventListener('click', (ev) => {
+            ev.stopPropagation();
+            if (itemType === 'playlist' && Array.isArray(cTab.playlistIds)) {
+              cTab.playlistIds = cTab.playlistIds.filter(id => id !== itemId);
+            } else if (itemType === 'song' && Array.isArray(cTab.songIds)) {
+              cTab.songIds = cTab.songIds.filter(id => id !== itemId);
+            }
+            if (typeof saveCustomTabs === 'function') saveCustomTabs(false);
+            if (typeof showToast === 'function') showToast(`Removido de "${cTab.name}".`, 'success');
+            if (typeof renderHome === 'function') renderHome({ skipEntryAnim: true });
+          });
+          menuEl.appendChild(btn);
+        };
+
         contentEl.querySelectorAll('[data-mini-pl-card]').forEach(card => {
           const plId = card.dataset.miniPlCard;
           if (!plId) return;
@@ -3145,6 +3171,7 @@
             const menu = card.querySelector(`[data-mini-pl-dropdown="${CSS.escape(plId)}"]`)
               || document.querySelector(`body > [data-mini-pl-dropdown="${CSS.escape(plId)}"]`);
             if (!menu) return;
+            syncCustomTabRemoveBtn(menu, 'playlist', plId);
             const pl = (state.playlists || []).find(p => p.id === plId);
             const coverEl = card.querySelector('.hub-pl-mini-cover, .hub-pl-cover-box, .pl-cover-mosaic');
             const count = pl && Array.isArray(pl.songIds) ? pl.songIds.length : 0;
@@ -3166,6 +3193,7 @@
             const menu = card.querySelector('[data-song-menu]')
               || document.querySelector(`body > .song-card-menu[data-song-menu="${CSS.escape(sid)}"]`);
             if (!menu) return;
+            syncCustomTabRemoveBtn(menu, 'song', sid);
             const s = (state.songs || []).find(x => x.id === sid);
             const coverEl = card.querySelector('.cm-song-thumb, .song-cover, .recent-cover, .hub-song-cover');
             if (typeof openContextSheetFromMenu === 'function') {

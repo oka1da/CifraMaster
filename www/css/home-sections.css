@@ -6717,18 +6717,18 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   justify-self: start !important;
   display: flex !important;
   align-items: center !important;
-  min-height: 34px !important;
-  margin: 4px 0 0 0 !important;
+  min-height: 28px !important;
+  margin: 0 !important;
   padding: 0 !important;
   min-width: 0 !important;
   perspective: 420px;
 }
 
 .hub-pl-g2-ava {
-  width: 34px;
-  height: 34px;
-  min-width: 34px;
-  border-radius: 10px;
+  width: 28px;
+  height: 28px;
+  min-width: 28px;
+  border-radius: 999px;
   overflow: hidden;
   border: 1.5px solid var(--bg-card);
   background: rgba(128, 128, 140, 0.28);
@@ -6748,7 +6748,7 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
 }
 
 .hub-pl-g2-ava + .hub-pl-g2-ava {
-  margin-left: -10px;
+  margin-left: -8px;
 }
 
 .hub-pl-g2-ava:nth-child(1) {
