@@ -76,6 +76,12 @@
         _lastFixedToolbarTab = currentTab;
         return;
       }
+      if (currentTab !== 'Todas') {
+        slot.replaceChildren();
+        slot.classList.add('view-hidden');
+        _lastFixedToolbarTab = currentTab;
+        return;
+      }
       // Na aba Início (sem toolbar própria), mantém um preview da barra da 1ª pílula
       // para que ela venha aparecendo suavemente ao deslizar do Início -> 1ª pílula.
       const host = $('home-content');
@@ -1516,7 +1522,12 @@
               });
             });
             const customIdsCsv = customAllSongIds.join(',');
-            const customTabFabHtml = '';
+            const customTabFabHtml = `
+              <div class="home-custom-tab-empty-actions">
+                <button type="button" class="home-custom-tab-add-fab" data-edit-custom-tab="${escapeHtml(activeCustomTab.id)}" title="Adicionar itens" aria-label="Adicionar itens em ${escapeHtml(activeCustomTab.name)}">
+                  <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+                </button>
+              </div>`;
             const customTabKebabHtml = `
               <div class="recent-menu-wrap custom-tab-menu-wrap custom-tab-top-menu-wrap">
                 <button type="button" class="home-pill-kebab-btn" id="btn-custom-tab-kebab" title="Opções da seção" aria-label="Opções da seção" aria-haspopup="menu" aria-expanded="false">
@@ -1570,12 +1581,11 @@
             }
 
             if (totalC === 0) {
-              const kebabInlineSvg = '<svg class="ico-svg" viewBox="0 0 24 24" width="15" height="15" fill="currentColor" stroke="none" aria-hidden="true" style="display:inline-block;vertical-align:-3px;"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>';
               html += `
                 <section class="home-fav-empty" aria-label="${escapeHtml(activeCustomTab.name)}">
-                  <p class="home-fav-empty-desc">${pillSearchQuery ? 'Nenhum resultado encontrado.' : `Clique em ${kebabInlineSvg} e adicione setlists ou músicas para acessar tudo rapidamente por aqui.`}</p>
+                  <p class="home-fav-empty-desc">${pillSearchQuery ? 'Nenhum resultado encontrado.' : 'Adicione setlists ou músicas para acessar tudo rapidamente por aqui.'}</p>
                 </section>
-                ${customTabFabHtml}`;
+                ${isCustomEmpty ? customTabFabHtml : ''}`;
             } else {
               if (cPls.length > 0) {
                 const plPrefsC = state.playlistPrefs || (typeof loadPlaylistPrefs === 'function' ? loadPlaylistPrefs() : {});

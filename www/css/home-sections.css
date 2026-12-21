@@ -9087,3 +9087,35 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
 .tab-pill-inline-action:active {
   opacity: 0.65;
 }
+
+.home-custom-tab-empty-actions.home-custom-tab-fab-portal {
+  position: fixed !important;
+  right: 16px !important;
+  bottom: calc(88px + env(safe-area-inset-bottom)) !important;
+  z-index: 65 !important;
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
+.home-custom-tab-add-fab {
+  width: 58px;
+  height: 58px;
+  border-radius: 999px;
+  border: 0;
+  background: #FFFFFF;
+  color: #000000;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.32);
+  cursor: pointer;
+  transition: transform 0.14s ease, opacity 0.14s ease;
+}
+.home-custom-tab-add-fab:active {
+  transform: scale(0.93);
+}
+:root[data-theme="light"] .home-custom-tab-add-fab {
+  background: #18181B;
+  color: #FFFFFF;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.24);
+}
