@@ -9,6 +9,7 @@
 
   let overlayEl = null;
   let sheetEl = null;
+  let spotlightEl = null;
   let isOpen = false;
   let closeTimer = null;
   let currentOnClose = null;
@@ -33,6 +34,7 @@
     overlayEl.setAttribute('role', 'dialog');
     overlayEl.setAttribute('aria-modal', 'true');
     overlayEl.innerHTML = `
+      <div class="cm-ctx-spotlight view-hidden" id="cm-ctx-spotlight" aria-hidden="true"></div>
       <div class="cm-ctx-sheet cm-ctx-popup" id="cm-context-sheet">
         <div class="cm-ctx-header" id="cm-ctx-header"></div>
         <div class="cm-ctx-list" id="cm-ctx-list" role="menu"></div>
@@ -40,6 +42,7 @@
     `;
     document.body.appendChild(overlayEl);
     sheetEl = overlayEl.querySelector('#cm-context-sheet');
+    spotlightEl = overlayEl.querySelector('#cm-ctx-spotlight');
 
     // Fechar ao tocar fora
     overlayEl.addEventListener('click', (e) => {
@@ -78,6 +81,10 @@
     closeTimer = setTimeout(() => {
       if (!isOpen && overlayEl) {
         overlayEl.classList.add('view-hidden');
+        if (spotlightEl) {
+          spotlightEl.classList.add('view-hidden');
+          spotlightEl.innerHTML = '';
+        }
       }
       closeTimer = null;
     }, 150);
@@ -85,6 +92,46 @@
     if (!fromPopState && window.history && window.history.state && window.history.state.cmNav === 'cm-context-sheet') {
       try { window.history.back(); } catch (_) {}
     }
+  }
+
+  function renderSpotlightForTarget(targetEl) {
+    if (!spotlightEl) return;
+    if (!targetEl || !targetEl.getBoundingClientRect) {
+      spotlightEl.classList.add('view-hidden');
+      spotlightEl.innerHTML = '';
+      return;
+    }
+    const r = targetEl.getBoundingClientRect();
+    if (r.width <= 0 || r.height <= 0) {
+      spotlightEl.classList.add('view-hidden');
+      spotlightEl.innerHTML = '';
+      return;
+    }
+    const cs = window.getComputedStyle(targetEl);
+    const isRowCard = !!(targetEl.matches && targetEl.matches('.cm-song-row, .recent-card, .song-card, .hub-pl-mini-card, .home-cat-card'));
+    const clone = targetEl.cloneNode(true);
+    if (clone.removeAttribute) clone.removeAttribute('id');
+    clone.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
+    clone.querySelectorAll('.song-card-menu, .recent-kebab-menu, .hub-pl-more-menu, .view-hidden').forEach(n => n.remove());
+    clone.style.margin = '0';
+    clone.style.width = '100%';
+    clone.style.height = '100%';
+    clone.style.boxSizing = 'border-box';
+    clone.style.pointerEvents = 'none';
+
+    spotlightEl.innerHTML = '';
+    spotlightEl.appendChild(clone);
+    spotlightEl.style.left = `${Math.round(r.left)}px`;
+    spotlightEl.style.top = `${Math.round(r.top)}px`;
+    spotlightEl.style.width = `${Math.round(r.width)}px`;
+    spotlightEl.style.height = `${Math.round(r.height)}px`;
+    const rad = cs.borderRadius && cs.borderRadius !== '0px' ? cs.borderRadius : (isRowCard ? '14px' : '10px');
+    spotlightEl.style.borderRadius = rad;
+    const bg = cs.backgroundColor;
+    const isTransparentBg = !bg || bg === 'transparent' || bg === 'rgba(0, 0, 0, 0)';
+    spotlightEl.style.background = isTransparentBg ? 'var(--bg-card, #1F2937)' : bg;
+    spotlightEl.classList.toggle('is-row-spotlight', isRowCard);
+    spotlightEl.classList.remove('view-hidden');
   }
 
   function positionPopupNearAnchor(anchorEl) {
@@ -101,10 +148,13 @@
     let aBottom = ay;
 
     let targetEl = (anchorEl && anchorEl.getBoundingClientRect) ? anchorEl : null;
-    if (!targetEl && lastPointer.target && Date.now() - lastPointer.ts < 800) {
+    if (!targetEl && lastPointer.target && Date.now() - lastPointer.ts < 1200) {
       const btn = lastPointer.target.closest && lastPointer.target.closest('button, [role="button"]');
-      if (btn && btn.getBoundingClientRect) targetEl = btn;
+      const row = lastPointer.target.closest && lastPointer.target.closest('.cm-song-row, .recent-card, .song-card, .hub-pl-mini-card, .home-cat-card');
+      targetEl = (btn && (!row || btn !== row)) ? btn : (row || btn);
     }
+
+    renderSpotlightForTarget(targetEl);
 
     if (targetEl) {
       const r = targetEl.getBoundingClientRect();
@@ -113,7 +163,7 @@
         aRight = r.right;
         aTop = r.top;
         aBottom = r.bottom;
-        ax = r.left + r.width / 2;
+        ax = (lastPointer.x && Date.now() - lastPointer.ts < 1200) ? lastPointer.x : (r.left + r.width / 2);
         ay = r.top + r.height / 2;
       }
     } else if (lastPointer.x || lastPointer.y) {
