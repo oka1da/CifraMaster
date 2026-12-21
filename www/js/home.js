@@ -533,13 +533,13 @@
             confirmBtn.className = 'tab-pill-inline-action tab-pill-inline-confirm';
             confirmBtn.setAttribute('aria-label', 'Concluir criação de pílula');
             confirmBtn.title = 'Concluir';
-            confirmBtn.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
+            confirmBtn.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>';
             const cancelBtn = document.createElement('button');
             cancelBtn.type = 'button';
             cancelBtn.className = 'tab-pill-inline-action tab-pill-inline-cancel';
             cancelBtn.setAttribute('aria-label', 'Cancelar criação de pílula');
             cancelBtn.title = 'Cancelar';
-            cancelBtn.innerHTML = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
+            cancelBtn.innerHTML = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
             wrap.appendChild(inp);
             wrap.appendChild(confirmBtn);
             wrap.appendChild(cancelBtn);
@@ -570,6 +570,16 @@
               state.activeTab = tabKey;
               state.homeGroupFilter = null;
               renderHome({ skipEntryAnim: true });
+              requestAnimationFrame(() => {
+                if (window.homePager && window.homePager.isActive()) {
+                  window.homePager.refreshTabMetrics();
+                }
+                const railEl = document.getElementById('home-tabs-primary-row');
+                const newPill = railEl && railEl.querySelector(`[data-tab="${CSS.escape(tabKey)}"]`);
+                if (newPill && typeof newPill.scrollIntoView === 'function') {
+                  newPill.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+                }
+              });
             };
             confirmBtn.addEventListener('pointerdown', (ev) => {
               ev.preventDefault();

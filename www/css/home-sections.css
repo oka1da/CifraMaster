@@ -9068,8 +9068,9 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   width: 100% !important;
 }
 .tab-pill-inline-action {
-  width: 32px;
-  height: 32px;
+  width: 38px !important;
+  height: 38px !important;
+  min-width: 38px !important;
   border-radius: 999px;
   border: 0;
   background: transparent;
@@ -9078,8 +9079,13 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  padding: 0;
+  padding: 0 !important;
   cursor: pointer;
+}
+.tab-pill-inline-action svg {
+  width: 22px !important;
+  height: 22px !important;
+  display: block;
 }
 .tab-pill-inline-confirm {
   color: var(--text);
