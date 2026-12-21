@@ -2683,23 +2683,23 @@
     };
 
     const THEME_FINETUNE_DEFAULTS = {
-      dark:  { bgL: 3,  cardL: 11, actionL: 22, focusL: 93, dockL: 7,   mutedL: 62, tint: '' },
-      light: { bgL: 92, cardL: 100, actionL: 7, focusL: 10, dockL: 100, mutedL: 39, tint: '' }
+      dark:  { bgL: 10, cardL: 17, actionL: 27, focusL: 91, dockL: 17, mutedL: 65, tint: '' },
+      light: { bgL: 91, cardL: 98, actionL: 10, focusL: 10, dockL: 98, mutedL: 46, tint: '' }
     };
     const THEME_FINETUNE_PRESETS = {
       dark: [
-        { id: 'padrao',  label: 'Padrão',  cfg: { bgL: 3,   cardL: 11,   actionL: 22,  focusL: 93, dockL: 7,  mutedL: 62, tint: '' } },
-        { id: 'amoled',  label: 'AMOLED',  cfg: { bgL: 0,   cardL: 11,   actionL: 100, focusL: 96, dockL: 4,  mutedL: 66, tint: '' } },
-        { id: 'grafite', label: 'Grafite', cfg: { bgL: 7,   cardL: 15.5, actionL: 28,  focusL: 88, dockL: 11, mutedL: 68, tint: '' } },
+        { id: 'padrao',  label: 'Padrão',  cfg: { bgL: 10,  cardL: 17,   actionL: 27,  focusL: 91, dockL: 17, mutedL: 65, tint: '' } },
+        { id: 'amoled',  label: 'AMOLED',  cfg: { bgL: 0,   cardL: 10,   actionL: 98,  focusL: 98, dockL: 10, mutedL: 65, tint: '' } },
+        { id: 'grafite', label: 'Grafite', cfg: { bgL: 10,  cardL: 20,   actionL: 46,  focusL: 84, dockL: 20, mutedL: 65, tint: '' } },
         { id: 'noite',   label: 'Noite',   cfg: { bgL: 10,  cardL: 17,   actionL: 27,  focusL: 68, dockL: 17, mutedL: 68, tint: 'navy' } },
         { id: 'safira',  label: 'Safira',  cfg: { bgL: 10,  cardL: 21,   actionL: 90,  focusL: 90, dockL: 21, mutedL: 68, tint: 'navy' } }
       ],
       light: [
-        { id: 'padrao',    label: 'Padrão',    cfg: { bgL: 92,   cardL: 100,  actionL: 7,  focusL: 10, dockL: 100, mutedL: 39, tint: '' } },
-        { id: 'contraste', label: 'Contraste', cfg: { bgL: 87,   cardL: 100,  actionL: 0,  focusL: 4,  dockL: 98,  mutedL: 32, tint: '' } },
-        { id: 'nevoa',     label: 'Névoa',     cfg: { bgL: 94.5, cardL: 100,  actionL: 18, focusL: 16, dockL: 99,  mutedL: 44, tint: '' } },
-        { id: 'editorial', label: 'Editorial', cfg: { bgL: 85,   cardL: 98,   actionL: 14, focusL: 14, dockL: 96,  mutedL: 36, tint: '' } },
-        { id: 'fosco',     label: 'Fosco',     cfg: { bgL: 89,   cardL: 96.5, actionL: 26, focusL: 22, dockL: 95,  mutedL: 42, tint: '' } }
+        { id: 'padrao',    label: 'Padrão',    cfg: { bgL: 91, cardL: 98,  actionL: 10, focusL: 10, dockL: 98,  mutedL: 46, tint: '' } },
+        { id: 'contraste', label: 'Contraste', cfg: { bgL: 84, cardL: 98,  actionL: 10, focusL: 10, dockL: 98,  mutedL: 27, tint: '' } },
+        { id: 'nevoa',     label: 'Névoa',     cfg: { bgL: 95, cardL: 100, actionL: 27, focusL: 27, dockL: 100, mutedL: 46, tint: '' } },
+        { id: 'editorial', label: 'Editorial', cfg: { bgL: 84, cardL: 91,  actionL: 10, focusL: 27, dockL: 91,  mutedL: 27, tint: '' } },
+        { id: 'fosco',     label: 'Fosco',     cfg: { bgL: 91, cardL: 95,  actionL: 27, focusL: 10, dockL: 95,  mutedL: 46, tint: '' } }
       ]
     };
     const THEME_FINETUNE_RANGES = {
@@ -2742,6 +2742,19 @@
       };
     }
 
+    const COOL_GRAY_EXACT_MAP = {
+      10: '#111827',
+      17: '#1F2937',
+      20: '#27303F',
+      27: '#374151',
+      46: '#6B7280',
+      65: '#9CA3AF',
+      84: '#D1D5DB',
+      91: '#E5E7EB',
+      95: '#F3F4F6',
+      98: '#F9FAFB'
+    };
+
     function _monoGrayColor(lVal, exactMap, tint) {
       const l = +Math.max(0, Math.min(100, Number(lVal) || 0)).toFixed(1);
       if (exactMap && Object.prototype.hasOwnProperty.call(exactMap, l)) return exactMap[l];
@@ -2751,10 +2764,11 @@
         const sat = l >= 85 ? 36 : (l <= 25 ? 32 : 28);
         return `hsl(221 ${sat}% ${l}%)`;
       }
+      if (Object.prototype.hasOwnProperty.call(COOL_GRAY_EXACT_MAP, l)) return COOL_GRAY_EXACT_MAP[l];
       if (l <= 0.1) return '#000000';
       if (l >= 99.9) return '#FFFFFF';
-      const sat = (l <= 8 || l >= 96) ? 4 : 6;
-      return `hsl(240 ${sat}% ${l}%)`;
+      const sat = (l <= 14 || l >= 94) ? 20 : 14;
+      return `hsl(220 ${sat}% ${l}%)`;
     }
 
     function getSavedThemeFineTune(mode) {
@@ -2771,25 +2785,25 @@
       const m = mode === 'light' ? 'light' : 'dark';
       const c = _clampThemeFt(m, cfg);
       if (m === 'light') {
-        const bgCol = _monoGrayColor(c.bgL, { 92: '#E8E8ED' });
-        const cardCol = _monoGrayColor(c.cardL, { 100: '#FFFFFF' });
-        const pressCol = _monoGrayColor(Math.max(82, c.cardL - 6));
+        const bgCol = _monoGrayColor(c.bgL, COOL_GRAY_EXACT_MAP);
+        const cardCol = _monoGrayColor(c.cardL, COOL_GRAY_EXACT_MAP);
+        const pressCol = _monoGrayColor(Math.max(82, c.cardL - 6), COOL_GRAY_EXACT_MAP);
         const dockCol = cardCol;
-        const actionCol = _monoGrayColor(c.actionL, { 7: '#111111' });
-        const actionFg = c.actionL >= 58 ? '#09090B' : '#FFFFFF';
-        const focusCol = _monoGrayColor(c.focusL, { 10: '#18181B' });
-        const focusFg = c.focusL >= 58 ? '#0E0E10' : '#FFFFFF';
-        const mutedCol = _monoGrayColor(c.mutedL, { 39: '#5E5E66' });
+        const actionCol = _monoGrayColor(c.actionL, COOL_GRAY_EXACT_MAP);
+        const actionFg = c.actionL >= 58 ? '#111827' : '#F9FAFB';
+        const focusCol = _monoGrayColor(c.focusL, COOL_GRAY_EXACT_MAP);
+        const focusFg = c.focusL >= 58 ? '#111827' : '#F9FAFB';
+        const mutedCol = _monoGrayColor(c.mutedL, COOL_GRAY_EXACT_MAP);
         return {
           cfg: c, bgCol, cardCol, pressCol, dockCol, actionCol, actionFg, focusCol, focusFg, mutedCol,
-          textCol: '#09090B',
-          accentCol: '#111111',
-          accentHover: '#000000',
-          accentFg: '#FFFFFF',
-          accentSoft: 'rgba(17, 17, 17, 0.10)',
-          accentBorder: 'rgba(17, 17, 17, 0.22)',
-          borderCol: 'rgba(15, 23, 42, 0.10)',
-          dividerCol: 'rgba(15, 23, 42, 0.08)'
+          textCol: '#111827',
+          accentCol: '#111827',
+          accentHover: '#374151',
+          accentFg: '#F9FAFB',
+          accentSoft: 'rgba(17, 24, 39, 0.10)',
+          accentBorder: 'rgba(17, 24, 39, 0.22)',
+          borderCol: 'rgba(17, 24, 39, 0.10)',
+          dividerCol: 'rgba(17, 24, 39, 0.08)'
         };
       }
       if (c.tint === 'navy') {
@@ -2815,25 +2829,25 @@
           dividerCol: 'rgba(152, 169, 196, 0.12)'
         };
       }
-      const bgCol = _monoGrayColor(c.bgL, { 3: '#080809' });
-      const cardCol = _monoGrayColor(c.cardL, { 11: '#1B1B1F' });
-      const pressCol = _monoGrayColor(Math.min(34, c.cardL + 4.5));
+      const bgCol = _monoGrayColor(c.bgL, COOL_GRAY_EXACT_MAP);
+      const cardCol = _monoGrayColor(c.cardL, COOL_GRAY_EXACT_MAP);
+      const pressCol = _monoGrayColor(Math.min(36, c.cardL + 5), COOL_GRAY_EXACT_MAP);
       const dockCol = cardCol;
-      const actionCol = _monoGrayColor(c.actionL, { 22: '#34343A' });
-      const actionFg = c.actionL >= 58 ? '#09090B' : '#FFFFFF';
-      const focusCol = _monoGrayColor(c.focusL, { 93: '#EDEDEF' });
-      const focusFg = c.focusL >= 58 ? '#0E0E10' : '#FFFFFF';
-      const mutedCol = _monoGrayColor(c.mutedL, { 62: '#9A9AA2' });
+      const actionCol = _monoGrayColor(c.actionL, COOL_GRAY_EXACT_MAP);
+      const actionFg = c.actionL >= 58 ? '#111827' : '#F9FAFB';
+      const focusCol = _monoGrayColor(c.focusL, COOL_GRAY_EXACT_MAP);
+      const focusFg = c.focusL >= 58 ? '#111827' : '#F9FAFB';
+      const mutedCol = _monoGrayColor(c.mutedL, COOL_GRAY_EXACT_MAP);
       return {
         cfg: c, bgCol, cardCol, pressCol, dockCol, actionCol, actionFg, focusCol, focusFg, mutedCol,
-        textCol: '#FFFFFF',
-        accentCol: '#FFFFFF',
-        accentHover: '#E4E4E7',
-        accentFg: '#09090B',
-        accentSoft: 'rgba(255, 255, 255, 0.12)',
-        accentBorder: 'rgba(255, 255, 255, 0.22)',
-        borderCol: 'rgba(255, 255, 255, 0.09)',
-        dividerCol: 'rgba(255, 255, 255, 0.08)'
+        textCol: '#F9FAFB',
+        accentCol: '#F9FAFB',
+        accentHover: '#E5E7EB',
+        accentFg: '#111827',
+        accentSoft: 'rgba(229, 231, 235, 0.12)',
+        accentBorder: 'rgba(209, 213, 219, 0.22)',
+        borderCol: 'rgba(209, 213, 219, 0.10)',
+        dividerCol: 'rgba(209, 213, 219, 0.08)'
       };
     }
 
