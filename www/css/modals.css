@@ -5370,54 +5370,11 @@ body.is-queue-picker-open #floating-queue-fab.floating-queue-fab {
   justify-content: space-between;
   gap: 8px;
   min-height: 52px;
-  box-sizing: border-box;
-  will-change: height, opacity, transform;
+  transition: opacity 0.22s ease;
 }
 .queue-avail-row.is-removing {
   opacity: 0 !important;
-  transform: translate3d(16px, 0, 0) !important;
-  min-height: 0 !important;
-  padding-top: 0 !important;
-  padding-bottom: 0 !important;
-  margin-top: 0 !important;
-  margin-bottom: 0 !important;
-  border-bottom-width: 0 !important;
-  overflow: hidden !important;
   pointer-events: none !important;
-  transition: height 0.42s cubic-bezier(0.25, 0.8, 0.25, 1), opacity 0.34s cubic-bezier(0.4, 0, 0.2, 1), transform 0.38s cubic-bezier(0.22, 1, 0.36, 1), padding 0.42s cubic-bezier(0.25, 0.8, 0.25, 1), margin 0.42s cubic-bezier(0.25, 0.8, 0.25, 1) !important;
-}
-#queue-add-picker-sheet .queue-add-btn.is-check-circle .queue-add-circle {
-  width: 24px;
-  height: 24px;
-  border-radius: 999px;
-  border: 1.5px solid rgba(255, 255, 255, 0.55);
-  background: transparent;
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  box-sizing: border-box;
-  transition: background 0.26s ease, border-color 0.26s ease, transform 0.26s cubic-bezier(0.22, 1, 0.36, 1);
-}
-[data-theme="light"] #queue-add-picker-sheet .queue-add-btn.is-check-circle .queue-add-circle {
-  border-color: rgba(0, 0, 0, 0.35);
-}
-#queue-add-picker-sheet .queue-add-btn.is-check-circle .queue-add-done-ico {
-  width: 14px !important;
-  height: 14px !important;
-  stroke: #ffffff !important;
-  stroke-width: 3 !important;
-  opacity: 0;
-  transform: scale(0.45);
-  transition: opacity 0.24s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
-}
-#queue-add-picker-sheet .queue-add-btn.is-check-circle.is-done .queue-add-circle {
-  background: #22c55e;
-  border-color: #22c55e;
-  transform: scale(1.06);
-}
-#queue-add-picker-sheet .queue-add-btn.is-check-circle.is-done .queue-add-done-ico {
-  opacity: 1;
-  transform: scale(1);
 }
 .queue-avail-row.cm-song-row .cm-song-thumb {
   position: relative;
