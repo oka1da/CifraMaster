@@ -130,15 +130,23 @@
     if (r.width <= 0 || r.height <= 0) return;
 
     if (isRowCard && backdropEl) {
-      const padX = 8;
-      const padY = 4;
-      const L = Math.max(0, Math.round(r.left - padX));
-      const T = Math.max(0, Math.round(r.top - padY));
-      const R = Math.min(window.innerWidth || 9999, Math.round(r.right + padX));
-      const B = Math.min(window.innerHeight || 9999, Math.round(r.bottom + padY));
-      const poly = `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${L}px ${T}px, ${R}px ${T}px, ${R}px ${B}px, ${L}px ${B}px, ${L}px ${T}px)`;
-      backdropEl.style.clipPath = poly;
-      backdropEl.style.webkitClipPath = poly;
+      const vw = window.innerWidth || document.documentElement.clientWidth || 360;
+      const vh = window.innerHeight || document.documentElement.clientHeight || 640;
+      const L = Math.max(0, Math.round(r.left));
+      const T = Math.max(0, Math.round(r.top));
+      const R = Math.min(vw, Math.round(r.right));
+      const B = Math.min(vh, Math.round(r.bottom));
+      const cs = window.getComputedStyle(targetEl);
+      const rawRad = parseFloat(cs.borderRadius) || 0;
+      const rad = Math.max(0, Math.min(rawRad, Math.floor((R - L) / 2), Math.floor((B - T) / 2)));
+      let clip;
+      if (rad > 0) {
+        clip = `path(evenodd, "M 0 0 H ${vw} V ${vh} H 0 Z M ${L + rad} ${T} H ${R - rad} A ${rad} ${rad} 0 0 1 ${R} ${T + rad} V ${B - rad} A ${rad} ${rad} 0 0 1 ${R - rad} ${B} H ${L + rad} A ${rad} ${rad} 0 0 1 ${L} ${B - rad} V ${T + rad} A ${rad} ${rad} 0 0 1 ${L + rad} ${T} Z")`;
+      } else {
+        clip = `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${L}px ${T}px, ${R}px ${T}px, ${R}px ${B}px, ${L}px ${B}px, ${L}px ${T}px)`;
+      }
+      backdropEl.style.clipPath = clip;
+      backdropEl.style.webkitClipPath = clip;
       return;
     }
 
