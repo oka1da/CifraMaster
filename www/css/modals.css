@@ -1401,7 +1401,7 @@
 .queue-other-pls-bar {
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-start;
   gap: 8px;
 }
 .queue-other-back-btn {
@@ -1425,7 +1425,14 @@
   color: var(--accent);
 }
 .queue-other-picked-name {
-  font-size: 0.8rem;
+  display: inline-block;
+  height: 30px;
+  line-height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  background: var(--bg-elev);
+  border: none;
+  font-size: 0.78rem;
   font-weight: 800;
   color: var(--text);
   white-space: nowrap;
