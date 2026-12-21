@@ -3469,7 +3469,7 @@
             ? `<svg class="ico-svg ico-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>`
             : `<svg class="ico-svg ico-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="7.5" height="7" rx="1.5"/><rect x="13.5" y="4" width="7.5" height="7" rx="1.5"/><rect x="3" y="13" width="7.5" height="7" rx="1.5"/><rect x="13.5" y="13" width="7.5" height="7" rx="1.5"/></svg>`;
           const rootScope = document.getElementById('home-content') || contentEl;
-          rootScope.querySelectorAll('.can-cols-2').forEach(el => {
+          rootScope.querySelectorAll('.playlists-hub-card.can-cols-2').forEach(el => {
             el.classList.toggle('pl-cols-2', isGrid2);
           });
           rootScope.querySelectorAll('[data-pills-layout-toggle]').forEach(b => {
