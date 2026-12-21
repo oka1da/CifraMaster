@@ -3114,11 +3114,15 @@
             const sid = addBtn.dataset.queueAdd;
             if (!sid) return;
             addBtn.dataset.adding = '1';
+            addBtn.classList.add('is-done');
+            addBtn.innerHTML = `<span class="queue-add-done-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>`;
             const rowEl = addBtn.closest('.queue-avail-row');
-            if (rowEl && rowEl.isConnected) rowEl.classList.add('is-removing');
             setTimeout(() => {
-              if (queueDraftState) addSongIdToDraftQueue(sid);
-            }, 220);
+              if (rowEl && rowEl.isConnected) rowEl.classList.add('is-removing');
+              setTimeout(() => {
+                if (queueDraftState) addSongIdToDraftQueue(sid);
+              }, 220);
+            }, 400);
             return;
           }
           const addAllBtn = e.target.closest('[data-queue-add-all-pl]');
