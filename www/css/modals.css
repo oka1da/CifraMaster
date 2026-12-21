@@ -5345,12 +5345,16 @@ body.is-queue-picker-open #floating-queue-fab.floating-queue-fab {
   justify-content: center;
   pointer-events: none;
 }
-.cm-song-thumb .cm-song-fav-badge svg {
+.cm-song-thumb .cm-song-fav-badge svg,
+.cm-song-thumb .cm-song-fav-badge .cm-song-fav-star {
+  position: static !important;
   width: 10px !important;
   height: 10px !important;
   margin: 0 !important;
+  padding: 0 !important;
+  transform: none !important;
   flex-shrink: 0;
-  display: block;
+  display: block !important;
 }
 
 .queue-filter-row {
