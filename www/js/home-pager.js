@@ -1088,18 +1088,28 @@
       }
     };
 
-    // Ao deslizar ou tocar em outra pílula, mantém o cabeçalho no mesmo estado (oculto se já estava oculto)
+    // Ao deslizar ou tocar em outra pílula, mantém o cabeçalho no mesmo estado (oculto ou expandido)
     window._cmSyncHomeHeaderForSlide = (slideEl) => {
       const hv = document.getElementById('home-view');
       if (!hv || hv.classList.contains('is-stage-home') || !slideEl) return;
       measureHeaderMetrics();
       const wasCollapsed = collapsePx >= maxH - 2;
+      const tabKey = slideEl.dataset ? slideEl.dataset.pagerTab : '';
       const maxScroll = Math.max(0, (slideEl.scrollHeight || 0) - (slideEl.clientHeight || 0));
-      if (wasCollapsed && slideEl.scrollTop < maxH && maxScroll >= maxH) {
-        slideEl.scrollTop = maxH;
-        collapsePx = maxH;
+      if (wasCollapsed) {
+        if (slideEl.scrollTop < maxH && maxScroll >= maxH) {
+          slideEl.scrollTop = maxH;
+          if (tabKey) scrollPositions[tabKey] = maxH;
+          collapsePx = maxH;
+        } else {
+          collapsePx = Math.min(maxH, Math.max(0, slideEl.scrollTop || 0));
+        }
       } else {
-        collapsePx = Math.min(maxH, Math.max(0, slideEl.scrollTop || 0));
+        if (slideEl.scrollTop > 0) {
+          slideEl.scrollTop = 0;
+          if (tabKey) scrollPositions[tabKey] = 0;
+        }
+        collapsePx = 0;
       }
       markActiveScrollSlide(slideEl);
       if (!supportsScrollTimeline) {
