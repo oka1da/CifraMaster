@@ -978,4 +978,69 @@
   }
 
   window.queueCreatePager = createQueueCreatePager();
+
+  // Cabeçalho colapsável sincronizado com a rolagem vertical (sobe 1:1 ao descer, mantém oculto ao trocar de pílula e retorna suave ao rolar para cima)
+  (function initCollapsibleHomeHeader() {
+    let collapsePx = 0;
+    let lastScrollMap = new WeakMap();
+    let animTimer = null;
+
+    const getHeaderMaxH = () => {
+      const topEl = document.querySelector('#home-view:not(.is-stage-home) .home-header .header-top');
+      if (!topEl) return 0;
+      const h = topEl.offsetHeight || 0;
+      return h > 0 ? h : 54;
+    };
+
+    const applyCollapse = (hv, val, maxH, animate) => {
+      const clamped = Math.max(0, Math.min(maxH, val));
+      collapsePx = clamped;
+      const ratio = maxH > 0 ? (1 - clamped / maxH) : 1;
+      if (animate) {
+        hv.classList.add('is-hdr-animating');
+        if (animTimer) clearTimeout(animTimer);
+        animTimer = setTimeout(() => {
+          hv.classList.remove('is-hdr-animating');
+          animTimer = null;
+        }, 280);
+      } else {
+        if (animTimer) { clearTimeout(animTimer); animTimer = null; }
+        hv.classList.remove('is-hdr-animating');
+      }
+      hv.style.setProperty('--home-hdr-collapse', `${clamped.toFixed(1)}px`);
+      hv.style.setProperty('--home-hdr-opacity', Math.max(0, Math.min(1, ratio)).toFixed(3));
+    };
+
+    const onScrollCapture = (e) => {
+      const target = e.target;
+      if (!target || !target.closest) return;
+      const hv = document.getElementById('home-view');
+      if (!hv || hv.classList.contains('is-stage-home') || hv.classList.contains('view-hidden')) return;
+      if (!hv.contains(target)) return;
+      if (!target.classList || (!target.classList.contains('home-pager-slide') && target.id !== 'home-content')) return;
+
+      const curTop = Math.max(0, target.scrollTop || 0);
+      const prevTop = lastScrollMap.has(target) ? lastScrollMap.get(target) : curTop;
+      lastScrollMap.set(target, curTop);
+      const dy = curTop - prevTop;
+      if (Math.abs(dy) < 0.5) return;
+
+      const maxH = getHeaderMaxH();
+      if (!maxH) return;
+
+      if (dy > 0) {
+        // Descendo: cabeçalho sobe exatamente na mesma velocidade da rolagem
+        if (collapsePx < maxH) {
+          applyCollapse(hv, collapsePx + dy, maxH, false);
+        }
+      } else if (dy < -4 || curTop <= 2) {
+        // Voltando para cima: cabeçalho reaparece suavemente
+        if (collapsePx > 0) {
+          applyCollapse(hv, 0, maxH, true);
+        }
+      }
+    };
+
+    document.addEventListener('scroll', onScrollCapture, { capture: true, passive: true });
+  })();
 })();
