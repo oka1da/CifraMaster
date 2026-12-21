@@ -48,6 +48,13 @@
       const homeView = $('home-view');
       if (!homeView) return;
       homeView.querySelectorAll(':scope > .home-custom-tab-fab-portal').forEach(fab => fab.remove());
+      const activeKey = String(state.activeTab || '');
+      if (!activeKey.startsWith('custom:')) return;
+      const cTab = (Array.isArray(state.customTabs) ? state.customTabs : []).find(t => t && ('custom:' + t.id) === activeKey);
+      if (!cTab) return;
+      const hasSongs = Array.isArray(cTab.songIds) && cTab.songIds.some(id => state.songs.some(s => s.id === id));
+      const hasPls = Array.isArray(cTab.playlistIds) && cTab.playlistIds.some(id => state.playlists.some(p => p.id === id));
+      if (hasSongs || hasPls) return;
       const fab = contentEl && contentEl.querySelector('.home-custom-tab-empty-actions');
       if (!fab) return;
       fab.classList.add('home-custom-tab-fab-portal');
