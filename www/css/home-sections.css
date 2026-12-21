@@ -8895,12 +8895,14 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   stroke: #FFFFFF !important;
 }
 
-/* Remove qualquer borda/outline extra nos cards de música e setlist enquanto o menu de contexto está aberto */
+/* Remove qualquer borda/outline/encolhimento extra nos cards de música e setlist enquanto o menu de contexto está aberto */
 #home-view:not(.is-stage-home) #home-content .song-card.has-menu-open,
 #home-view:not(.is-stage-home) #home-content .recent-card.has-menu-open,
 #home-view:not(.is-stage-home) #home-content .hub-pl-mini-card.has-menu-open,
-#home-view:not(.is-stage-home) #home-content .home-cat-card.has-menu-open {
+#home-view:not(.is-stage-home) #home-content .home-cat-card.has-menu-open,
+#home-view:not(.is-stage-home) #home-content .hub-pl-mini-card:active {
   border: 0 !important;
   outline: 0 !important;
   box-shadow: none !important;
+  transform: none !important;
 }

@@ -132,16 +132,46 @@
     if (isRowCard && backdropEl) {
       const vw = window.innerWidth || document.documentElement.clientWidth || 360;
       const vh = window.innerHeight || document.documentElement.clientHeight || 640;
-      const L = Math.max(0, Math.round(r.left));
-      const T = Math.max(0, Math.round(r.top));
-      const R = Math.min(vw, Math.round(r.right));
-      const B = Math.min(vh, Math.round(r.bottom));
       const cs = window.getComputedStyle(targetEl);
-      const rawRad = parseFloat(cs.borderRadius) || 0;
-      const rad = Math.max(0, Math.min(rawRad, Math.floor((R - L) / 2), Math.floor((B - T) / 2)));
+      const isPillListSong = !!(targetEl.closest && targetEl.closest('.home-custom-tab-songs, .home-cat-detail-songs'));
+      const padX = isPillListSong ? 5 : 0;
+      const padY = isPillListSong ? 2 : 0;
+      const L = Math.max(0, Math.round(r.left - padX));
+      const T = Math.max(0, Math.round(r.top - padY));
+      const R = Math.min(vw, Math.round(r.right + padX));
+      const B = Math.min(vh, Math.round(r.bottom + padY));
+      const maxR = Math.max(0, Math.min(Math.floor((R - L) / 2), Math.floor((B - T) / 2)));
+
+      let rTL = parseFloat(cs.borderTopLeftRadius) || 0;
+      let rTR = parseFloat(cs.borderTopRightRadius) || 0;
+      let rBR = parseFloat(cs.borderBottomRightRadius) || 0;
+      let rBL = parseFloat(cs.borderBottomLeftRadius) || 0;
+
+      // Se a linha está dentro de um card agrupado arredondado (Últimas tocadas / Sem setlist), herda os cantos do pai
+      if (!isPillListSong && rTL === 0 && rTR === 0 && rBR === 0 && rBL === 0) {
+        const groupedParent = targetEl.closest && targetEl.closest('.recent-list-card, .loose-hub-card');
+        if (groupedParent) {
+          const pRect = groupedParent.getBoundingClientRect();
+          const pRad = parseFloat(window.getComputedStyle(groupedParent).borderRadius) || 16;
+          if (Math.abs(r.top - pRect.top) <= 3) {
+            rTL = pRad;
+            rTR = pRad;
+          }
+          if (Math.abs(r.bottom - pRect.bottom) <= 3) {
+            rBL = pRad;
+            rBR = pRad;
+          }
+        }
+      }
+
+      rTL = Math.max(0, Math.min(rTL, maxR));
+      rTR = Math.max(0, Math.min(rTR, maxR));
+      rBR = Math.max(0, Math.min(rBR, maxR));
+      rBL = Math.max(0, Math.min(rBL, maxR));
+
       let clip;
-      if (rad > 0) {
-        clip = `path(evenodd, "M 0 0 H ${vw} V ${vh} H 0 Z M ${L + rad} ${T} H ${R - rad} A ${rad} ${rad} 0 0 1 ${R} ${T + rad} V ${B - rad} A ${rad} ${rad} 0 0 1 ${R - rad} ${B} H ${L + rad} A ${rad} ${rad} 0 0 1 ${L} ${B - rad} V ${T + rad} A ${rad} ${rad} 0 0 1 ${L + rad} ${T} Z")`;
+      if (rTL > 0 || rTR > 0 || rBR > 0 || rBL > 0) {
+        clip = `path(evenodd, "M 0 0 H ${vw} V ${vh} H 0 Z M ${L + rTL} ${T} H ${R - rTR} A ${rTR} ${rTR} 0 0 1 ${R} ${T + rTR} V ${B - rBR} A ${rBR} ${rBR} 0 0 1 ${R - rBR} ${B} H ${L + rBL} A ${rBL} ${rBL} 0 0 1 ${L} ${B - rBL} V ${T + rTL} A ${rTL} ${rTL} 0 0 1 ${L + rTL} ${T} Z")`;
       } else {
         clip = `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${L}px ${T}px, ${R}px ${T}px, ${R}px ${B}px, ${L}px ${B}px, ${L}px ${T}px)`;
       }
