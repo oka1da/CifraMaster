@@ -2796,8 +2796,8 @@
         const mutedCol = _monoGrayColor(c.mutedL, COOL_GRAY_EXACT_MAP);
         const avgLightL = (c.bgL * 0.55) + (c.cardL * 0.45);
         const lightRatio = Math.max(0, Math.min(1, (avgLightL - 89) / 9));
-        const ctxScrimAlpha = +(0.30 + lightRatio * 0.10).toFixed(3);
-        const ctxScrim = `rgba(17, 24, 39, ${ctxScrimAlpha})`;
+        const ctxScrimAlpha = +(0.48 + lightRatio * 0.10).toFixed(3);
+        const ctxScrim = `rgba(15, 23, 42, ${ctxScrimAlpha})`;
         return {
           cfg: c, bgCol, cardCol, pressCol, dockCol, actionCol, actionFg, focusCol, focusFg, mutedCol, ctxScrim,
           textCol: '#111827',
@@ -2823,7 +2823,7 @@
         const mutedCol = _monoGrayColor(c.mutedL, navyMap, 'navy');
         const avgNavyL = (c.bgL * 0.55) + (c.cardL * 0.45);
         const navyRatio = Math.max(0, Math.min(1, (avgNavyL - 2.7) / 12.7));
-        const ctxScrimAlpha = +(0.62 - navyRatio * 0.08).toFixed(3);
+        const ctxScrimAlpha = +(0.78 - navyRatio * 0.08).toFixed(3);
         const ctxScrim = `rgba(8, 12, 22, ${ctxScrimAlpha})`;
         return {
           cfg: c, bgCol, cardCol, pressCol, dockCol, actionCol, actionFg, focusCol, focusFg, mutedCol, ctxScrim,
@@ -2848,7 +2848,7 @@
       const mutedCol = _monoGrayColor(c.mutedL, COOL_GRAY_EXACT_MAP);
       const avgDarkL = (c.bgL * 0.55) + (c.cardL * 0.45);
       const darkRatio = Math.max(0, Math.min(1, (avgDarkL - 2.7) / 12.7));
-      const ctxScrimAlpha = +(0.62 - darkRatio * 0.08).toFixed(3);
+      const ctxScrimAlpha = +(0.78 - darkRatio * 0.08).toFixed(3);
       const ctxScrim = `rgba(0, 0, 0, ${ctxScrimAlpha})`;
       return {
         cfg: c, bgCol, cardCol, pressCol, dockCol, actionCol, actionFg, focusCol, focusFg, mutedCol, ctxScrim,
