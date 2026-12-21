@@ -4822,7 +4822,9 @@
   justify-content: space-between;
   gap: 12px;
   padding: 10px 16px max(12px, env(safe-area-inset-bottom));
-  background: var(--bg-card);
+  background: color-mix(in srgb, var(--bg-elev) 88%, transparent);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
   border-top: 1px solid var(--divider);
 }
 .queue-picker-view-btn {
@@ -4844,8 +4846,9 @@
   color: var(--text-muted);
 }
 .queue-picker-view-link {
-  color: var(--accent);
+  color: var(--text);
   font-weight: 700;
+  opacity: 0.88;
 }
 .queue-picker-actions-right {
   display: inline-flex;
@@ -4858,8 +4861,8 @@
   padding: 0 14px;
   border-radius: 999px;
   border: 0;
-  background: var(--bg-elev);
-  color: var(--text);
+  background: transparent;
+  color: var(--text-muted);
   font-size: 0.86rem;
   font-weight: 600;
   white-space: nowrap;
@@ -4874,12 +4877,20 @@
   height: 38px;
   padding: 0 18px;
   border-radius: 999px;
+  border: 0 !important;
+  box-shadow: none !important;
+  background: color-mix(in srgb, var(--surface-color, #212121) 90%, #ffffff) !important;
+  color: var(--text) !important;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 7px;
   font-size: 0.88rem;
   font-weight: 700;
+}
+:root[data-theme="light"] .queue-picker-play-btn {
+  background: #D6D6DD !important;
+  color: var(--text) !important;
 }
 /* Botão redondo + no canto inferior direito da fila (62x62 igual ao FAB, âmbar suave + preto) */
 .queue-v2-add-more-btn {
