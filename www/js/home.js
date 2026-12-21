@@ -65,8 +65,6 @@
         const isPillToPill = !!(_lastFixedToolbarTab && _lastFixedToolbarTab !== 'Todas' && _lastFixedToolbarTab !== currentTab);
         const prevSearch = isPillToPill ? slot.querySelector('.home-pill-song-search') : null;
         const prevSearchW = prevSearch ? prevSearch.getBoundingClientRect().width : 0;
-        const prevActions = isPillToPill ? slot.querySelector('.hub-header-actions') : null;
-        const prevActionsSig = prevActions ? prevActions.innerHTML : '';
 
         slot.replaceChildren(toolbar);
         slot.classList.remove('view-hidden');
@@ -93,12 +91,6 @@
               nextSearch.addEventListener('transitionend', cleanup, { once: true });
               setTimeout(cleanup, 280);
             }
-          }
-          const nextActions = toolbar.querySelector('.hub-header-actions');
-          if (nextActions && nextActions.innerHTML !== prevActionsSig) {
-            nextActions.classList.remove('is-tb-actions-fade');
-            void nextActions.offsetWidth;
-            nextActions.classList.add('is-tb-actions-fade');
           }
         }
         _lastFixedToolbarTab = currentTab;

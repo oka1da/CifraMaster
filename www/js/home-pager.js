@@ -268,15 +268,14 @@
       }
     }
 
-    // 4. Revelação suave da barra fixa ao sair do Início (0 -> 1) e fixa nas próximas pílulas (>= 1)
+    // 4. Barra fixa abaixo das pílulas: desliza horizontalmente 1:1 com a 1ª pílula (0 -> 1) e fica fixa nas próximas (>= 1)
     const fixedTbSlot = document.getElementById('home-fixed-pill-toolbar');
     if (fixedTbSlot) {
       const p = Math.max(0, Math.min(1, clamped));
-      const eased = p * p * (3 - 2 * p);
-      fixedTbSlot.style.setProperty('--tb-p', p.toFixed(4));
-      fixedTbSlot.style.setProperty('--tb-eased', eased.toFixed(4));
-      const isInteractive = p >= 0.92;
-      fixedTbSlot.classList.toggle('is-tb-collapsed', p <= 0.002);
+      const txPct = (1 - p) * 100;
+      fixedTbSlot.style.transform = `translate3d(${txPct.toFixed(2)}%, 0, 0)`;
+      fixedTbSlot.style.visibility = p <= 0.001 ? 'hidden' : 'visible';
+      const isInteractive = p >= 0.95;
       fixedTbSlot.classList.toggle('is-tb-interactive', isInteractive);
       fixedTbSlot.setAttribute('aria-hidden', p <= 0.05 ? 'true' : 'false');
     }
