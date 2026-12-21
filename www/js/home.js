@@ -5593,7 +5593,12 @@
       }
 
       const homeMain = $('home-content');
+      const slideHost = sectionEl.closest ? sectionEl.closest('.home-pager-slide') : null;
       const getScrollHost = () => {
+        if (slideHost && slideHost.scrollHeight > slideHost.clientHeight + 4) {
+          const ov = window.getComputedStyle(slideHost).overflowY;
+          if (ov === 'auto' || ov === 'scroll') return slideHost;
+        }
         if (homeMain && homeMain.scrollHeight > homeMain.clientHeight + 8) {
           const ov = window.getComputedStyle(homeMain).overflowY;
           if (ov === 'auto' || ov === 'scroll') return homeMain;
@@ -5604,15 +5609,15 @@
       const startSingleSmoothScroll = () => {
         if (!sectionEl || !document.body.contains(sectionEl)) return;
         const host = getScrollHost();
-        if (host === homeMain && homeMain) {
-          const mainRect = homeMain.getBoundingClientRect();
+        if (host !== window && host) {
+          const hostRect = host.getBoundingClientRect();
           const secRect = sectionEl.getBoundingClientRect();
-          const targetY = Math.max(0, Math.round(homeMain.scrollTop + (secRect.top - mainRect.top) - 16));
-          if (Math.abs(targetY - homeMain.scrollTop) < 4) return;
+          const targetY = Math.max(0, Math.round(host.scrollTop + (secRect.top - hostRect.top) - 10));
+          if (Math.abs(targetY - host.scrollTop) < 4) return;
           try {
-            homeMain.scrollTo({ top: targetY, behavior: 'smooth' });
+            host.scrollTo({ top: targetY, behavior: 'smooth' });
           } catch (err) {
-            homeMain.scrollTop = targetY;
+            host.scrollTop = targetY;
           }
           return;
         }
