@@ -6547,7 +6547,7 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   height: 100%;
   align-items: stretch;
   will-change: transform;
-  transition-timing-function: ease-in-out !important;
+  transition-timing-function: cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 
 #home-content.is-home-pager-host .home-pager-slide {
@@ -6556,7 +6556,7 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
   box-sizing: border-box;
-  padding: 0 16px calc(110px + env(safe-area-inset-bottom, 0px));
+  padding: 10px 16px calc(110px + env(safe-area-inset-bottom, 0px));
   touch-action: pan-y;
   contain: style;
   transform: none !important;
@@ -7576,27 +7576,132 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   border-bottom: 1px solid var(--divider) !important;
 }
 
-#home-view:not(.is-stage-home) #home-content .home-pill-toolbar {
+/* Transição do cabeçalho guiada pelo progresso do gesto horizontal p (0 = Início, 1 = Pílulas):
+   - Altura fixa da barra superior (~56dp) sem salto de layout;
+   - Botão ☰ fixo à esquerda;
+   - Camadas .header-morph-brand e .header-morph-toolbar sobrepostas em .header-morph-stage usando apenas opacity e transform. */
+#home-view:not(.is-stage-home) .home-header .header-brand-row {
+  height: 48px !important;
+  min-height: 48px !important;
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  overflow: visible !important;
+}
+#home-view:not(.is-stage-home) .home-header .header-morph-stage {
+  position: relative;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 48px;
+  display: flex;
+  align-items: center;
+}
+#home-view:not(.is-stage-home) .home-header .header-morph-brand,
+#home-view:not(.is-stage-home) .home-header .header-morph-toolbar {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  min-width: 0;
+}
+#home-view:not(.is-stage-home) .home-header .header-morph-brand {
+  justify-content: space-between;
+  gap: 8px;
+}
+#home-view:not(.is-stage-home) .home-header .header-morph-toolbar {
+  opacity: 0;
+  pointer-events: none;
+}
+#home-view:not(.is-stage-home) .home-header .header-morph-stage.is-header-morphing .header-morph-brand,
+#home-view:not(.is-stage-home) .home-header .header-morph-stage.is-header-morphing .header-morph-toolbar {
+  will-change: opacity, transform;
+}
+#home-view:not(.is-stage-home) .home-header .header-morph-toolbar .home-pill-toolbar {
   display: flex !important;
   align-items: center !important;
   justify-content: flex-start !important;
   gap: 8px;
   width: 100%;
   min-width: 0;
-  margin: 0 0 8px !important;
-  padding: 10px 0 8px !important;
-  position: sticky !important;
-  top: 0 !important;
-  z-index: 14 !important;
-  background: var(--bg) !important;
-  box-shadow: 0 -8px 0 0 var(--bg), -16px 0 0 0 var(--bg), 16px 0 0 0 var(--bg) !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  position: static !important;
+  background: transparent !important;
+  box-shadow: none !important;
 }
-#home-view:not(.is-stage-home) #home-content .section-block.home-custom-tab-toolbar-sec {
-  position: sticky !important;
-  top: 0 !important;
-  z-index: 14 !important;
-  background: var(--bg) !important;
-  box-shadow: 0 -8px 0 0 var(--bg), -16px 0 0 0 var(--bg), 16px 0 0 0 var(--bg) !important;
+#home-view:not(.is-stage-home) .home-header .header-morph-toolbar .home-pill-song-search {
+  display: flex;
+  align-items: center;
+  flex: 1 1 auto;
+  gap: 6px;
+  min-width: 56px;
+  height: 36px;
+  box-sizing: border-box;
+  padding: 0 10px;
+  border-radius: 999px;
+  border: 0 !important;
+  background: var(--bg-card) !important;
+  color: var(--text-muted);
+}
+#home-view:not(.is-stage-home) .home-header .header-morph-toolbar .home-pill-song-search input {
+  width: 100%;
+  min-width: 0;
+  border: 0 !important;
+  outline: 0 !important;
+  background: transparent !important;
+  color: var(--text) !important;
+  font-size: 0.84rem;
+  font-weight: 500;
+  padding: 0;
+}
+#home-view:not(.is-stage-home) .home-header .header-morph-toolbar .home-pill-song-search input::placeholder {
+  color: var(--text-muted);
+}
+#home-view:not(.is-stage-home) .home-header .header-morph-toolbar .home-pill-song-search-clear {
+  width: 22px;
+  height: 22px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  padding: 0;
+}
+#home-view:not(.is-stage-home) .home-header .header-morph-toolbar .home-pill-song-search-clear.view-hidden {
+  display: none !important;
+}
+#home-view:not(.is-stage-home) .home-header .header-morph-toolbar .hub-header-actions {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  flex-shrink: 0;
+}
+#home-view:not(.is-stage-home) .home-header .header-morph-toolbar .home-pill-kebab-btn,
+#home-view:not(.is-stage-home) .home-header .header-morph-toolbar .home-pill-add-pl-btn {
+  width: 36px;
+  height: 36px;
+  border: 0 !important;
+  border-radius: 999px;
+  background: transparent !important;
+  color: var(--text) !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  flex-shrink: 0;
+}
+#home-view:not(.is-stage-home) .home-header .header-morph-toolbar .home-pill-sort-btn svg {
+  width: 24px !important;
+  height: 24px !important;
+  stroke-width: 2.2 !important;
+}
+/* Oculta a toolbar duplicada dentro dos slides quando o pager está ativo (ela fica no cabeçalho) */
+#home-view:not(.is-stage-home) #home-content.is-home-pager-host .home-pager-slide .home-pill-toolbar,
+#home-view:not(.is-stage-home) #home-content.is-home-pager-host .home-pager-slide .section-block.home-custom-tab-toolbar-sec {
+  display: none !important;
 }
 #home-view:not(.is-stage-home) #home-content .section-block.home-cat-list-sec {
   margin: 0 !important;
@@ -7606,92 +7711,27 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   position: sticky !important;
   top: 0 !important;
   z-index: 14 !important;
-  padding: 10px 0 8px !important;
+  padding: 6px 0 8px !important;
   margin: 0 0 8px !important;
   background: var(--bg) !important;
-  box-shadow: 0 -8px 0 0 var(--bg), -16px 0 0 0 var(--bg), 16px 0 0 0 var(--bg) !important;
-}
-/* Máscara sólida no topo (padding-top do cabeçalho / safe-area) para o cabeçalho se esconder limpo atrás do topo da tela */
-#home-view:not(.is-stage-home)::before {
-  content: "";
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: var(--home-hdr-pad-top, env(safe-area-inset-top, 0px));
-  background: var(--bg);
-  z-index: 45;
-  pointer-events: none;
-}
-
-/* Arquitetura 100% nativa na GPU (CSS Scroll-Driven Animation + position: sticky):
-   - #home-content fica deslocado --home-hdr-max para cima;
-   - Cada .home-pager-slide usa padding-top: 0 + ::before spacer (height: --home-hdr-max);
-   - Em navegadores com scroll-timeline + timeline-scope (Chrome/Android WebView 116+),
-     .home-header é movida diretamente na thread do compositor (GPU) em sincronia exata 1:1 com scrollTop de 0 até --home-hdr-max:
-     cabeçalho, pílulas, barra de pesquisa e músicas sobem juntos sem nenhum atraso ou sobreposição;
-   - A partir de scrollTop >= --home-hdr-max, pílulas e barra de pesquisa travam juntas no topo e as músicas rolam por trás. */
-@keyframes cmHomeHeaderCollapse {
-  from { transform: translate3d(0, 0, 0); }
-  to   { transform: translate3d(0, calc(var(--home-hdr-max, 54px) * -1), 0); }
+  box-shadow: 0 -10px 0 0 var(--bg), -16px 0 0 0 var(--bg), 16px 0 0 0 var(--bg) !important;
 }
 #home-view:not(.is-stage-home):not(.is-repertoire-searching) .home-header {
   position: relative !important;
   z-index: 40 !important;
   background: var(--bg) !important;
-  will-change: transform;
+  transform: none !important;
 }
 #home-view:not(.is-stage-home).is-repertoire-searching .home-header {
   z-index: 125 !important;
   transform: none !important;
-  will-change: auto !important;
-  animation: none !important;
-}
-#home-view:not(.is-stage-home).is-hdr-animating .home-header {
-  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1) !important;
-}
-@supports (timeline-scope: --home-slide-scroll) and (animation-timeline: --home-slide-scroll) {
-  #home-view:not(.is-stage-home):not(.is-repertoire-searching) {
-    timeline-scope: --home-slide-scroll;
-  }
-  #home-view:not(.is-stage-home):not(.is-repertoire-searching) #home-content.is-home-pager-host .home-pager-slide.is-active-scroll-slide {
-    scroll-timeline-name: --home-slide-scroll;
-    scroll-timeline-axis: y;
-  }
-  #home-view:not(.is-stage-home):not(.is-repertoire-searching) .home-header {
-    transition: none !important;
-    animation-name: cmHomeHeaderCollapse !important;
-    animation-duration: auto !important;
-    animation-timing-function: linear !important;
-    animation-fill-mode: both !important;
-    animation-timeline: --home-slide-scroll !important;
-    animation-range: 0px var(--home-hdr-max, 54px) !important;
-  }
-  #home-view:not(.is-stage-home):not(.is-repertoire-searching).is-hdr-forced-collapsed .home-header {
-    animation: none !important;
-    transform: translate3d(0, calc(var(--home-hdr-max, 54px) * -1), 0) !important;
-  }
 }
 #home-view:not(.is-stage-home) #home-content.is-home-pager-host {
   position: relative !important;
   z-index: 10 !important;
-  margin-top: calc(var(--home-hdr-max, 54px) * -1) !important;
+  margin-top: 0 !important;
   transform: none !important;
   margin-bottom: 0 !important;
-}
-#home-view:not(.is-stage-home) #home-content.is-home-pager-host .home-pager-slide {
-  padding-top: 0 !important;
-}
-#home-view:not(.is-stage-home) #home-content.is-home-pager-host .home-pager-slide::before {
-  content: "";
-  display: block;
-  width: 100%;
-  height: var(--home-hdr-max, 54px);
-  flex-shrink: 0;
-  pointer-events: none;
-}
-#home-view:not(.is-stage-home) #home-content.is-home-pager-host .home-pager-slide[data-pager-tab="Todas"]::before {
-  height: calc(var(--home-hdr-max, 54px) + 10px);
 }
 
 #home-view:not(.is-stage-home) #home-content .home-pill-toolbar h2 {
