@@ -427,6 +427,9 @@
             saveScrollForTab(currentActiveTab);
             currentActiveTab = newTab;
             syncDockAndAria(newTab);
+            if (typeof window._cmSyncHomeHeaderForSlide === 'function') {
+              window._cmSyncHomeHeaderForSlide(getSlideEl(newTab));
+            }
             this._cmPendingHydrateTab = !isProgrammaticSlide ? newTab : null;
           },
           slideChangeTransitionEnd: function () {
@@ -979,28 +982,37 @@
 
   window.queueCreatePager = createQueueCreatePager();
 
-  // Cabeçalho estilo CoordinatorLayout (capture + continuous scroll handoff):
-  // 1) Enquanto o cabeçalho está visível, arrastar para cima empurra TODO o layout como uma peça só até o cabeçalho sumir;
-  // 2) No mesmo gesto, assim que o cabeçalho some, o scroll das músicas assume imediatamente por trás das pílulas e busca fixas;
-  // 3) Quando o cabeçalho já está oculto, o scroll nativo roda livre; ao voltar ao topo e puxar para baixo, o cabeçalho retorna como uma peça só.
+  // Cabeçalho colapsável 100% nativo (zero preventDefault, zero reflow, 1:1 com scrollTop):
+  // Nos primeiros maxH pixels de scroll nativo, cabeçalho + pílulas + busca + músicas sobem juntos como uma peça só.
+  // A partir de scrollTop >= maxH, a barra de busca trava em top: 0 e as músicas rolam por trás dos menus fixos.
   (function initCollapsibleHomeHeader() {
     let collapsePx = 0;
+    let maxH = 54;
     let snapTimer = null;
-    let startX = 0;
-    let startY = 0;
-    let lastY = 0;
-    let axis = ''; // '' | 'x' | 'y'
-    let activeScroller = null;
-    let gestureOwnsScroll = false;
 
-    const getHeaderMaxH = () => {
-      const topEl = document.querySelector('#home-view:not(.is-stage-home) .home-header .header-top');
-      if (!topEl) return 0;
-      const h = topEl.offsetHeight || 0;
-      return h > 0 ? h : 54;
+    const measureHeaderMetrics = () => {
+      const hv = document.getElementById('home-view');
+      if (!hv || hv.classList.contains('is-stage-home')) return 0;
+      const hdrEl = hv.querySelector('.home-header');
+      const tabsEl = document.getElementById('style-tabs');
+      const topEl = hv.querySelector('.home-header .header-top');
+      if (!hdrEl) return 0;
+      const hdrPadTop = parseFloat(window.getComputedStyle(hdrEl).paddingTop) || 0;
+      let measured = 0;
+      if (tabsEl && tabsEl.offsetTop > hdrPadTop) {
+        measured = Math.round(tabsEl.offsetTop - hdrPadTop);
+      } else if (topEl && topEl.offsetHeight > 0) {
+        measured = Math.round(topEl.offsetHeight + 8);
+      }
+      if (measured >= 30 && measured <= 120) {
+        maxH = measured;
+        hv.style.setProperty('--home-hdr-max', `${maxH}px`);
+        hv.style.setProperty('--home-hdr-pad-top', `${Math.round(hdrPadTop)}px`);
+      }
+      return maxH;
     };
 
-    const setCollapse = (hv, val, maxH, animate) => {
+    const setCollapse = (hv, val, animate) => {
       const clamped = Math.max(0, Math.min(maxH, val));
       collapsePx = clamped;
       if (animate) {
@@ -1009,7 +1021,7 @@
         snapTimer = setTimeout(() => {
           hv.classList.remove('is-hdr-animating');
           snapTimer = null;
-        }, 240);
+        }, 220);
       } else {
         if (snapTimer) { clearTimeout(snapTimer); snapTimer = null; }
         hv.classList.remove('is-hdr-animating');
@@ -1017,134 +1029,49 @@
       hv.style.setProperty('--home-hdr-collapse', `${clamped.toFixed(1)}px`);
     };
 
-    const findScroller = (el) => {
-      if (!el || !el.closest) return null;
-      return el.closest('.home-pager-slide') || document.getElementById('home-content');
+    const onScrollCapture = (e) => {
+      const target = e.target;
+      if (!target || !target.classList || !target.classList.contains('home-pager-slide')) return;
+      const hv = document.getElementById('home-view');
+      if (!hv || hv.classList.contains('is-stage-home') || hv.classList.contains('view-hidden')) return;
+      if (!hv.contains(target)) return;
+      // Só reage ao slide ativo
+      if (window.homePager && window.homePager.getActiveSlide && window.homePager.getActiveSlide() !== target) return;
+
+      measureHeaderMetrics();
+      const st = Math.max(0, target.scrollTop || 0);
+      const next = Math.min(maxH, st);
+      if (Math.abs(next - collapsePx) > 0.1) {
+        setCollapse(hv, next, false);
+      }
     };
 
-    document.addEventListener('touchstart', (e) => {
-      axis = '';
-      activeScroller = null;
-      gestureOwnsScroll = false;
-      if (!e.touches || e.touches.length !== 1) return;
+    // Ao deslizar para outra pílula, mantém o cabeçalho no mesmo estado (oculto se já estava oculto)
+    window._cmSyncHomeHeaderForSlide = (slideEl) => {
       const hv = document.getElementById('home-view');
-      if (!hv || hv.classList.contains('is-stage-home') || hv.classList.contains('view-hidden')) return;
-      const hc = document.getElementById('home-content');
-      if (!hc || !hc.contains(e.target)) return;
-      startX = e.touches[0].clientX;
-      startY = e.touches[0].clientY;
-      lastY = startY;
-      activeScroller = findScroller(e.target);
-    }, { capture: true, passive: true });
-
-    document.addEventListener('touchmove', (e) => {
-      if (!activeScroller || !e.touches || e.touches.length !== 1) return;
-      const hv = document.getElementById('home-view');
-      if (!hv || hv.classList.contains('is-stage-home') || hv.classList.contains('view-hidden')) return;
-
-      const curX = e.touches[0].clientX;
-      const curY = e.touches[0].clientY;
-      const totalDx = curX - startX;
-      const totalDy = curY - startY;
-
-      if (!axis) {
-        if (Math.abs(totalDx) < 3 && Math.abs(totalDy) < 3) return;
-        axis = Math.abs(totalDy) >= Math.abs(totalDx) ? 'y' : 'x';
-        // Reseta lastY no instante em que trava o eixo vertical para evitar qualquer pulo inicial
-        lastY = curY;
-        return;
-      }
-      if (axis !== 'y') return;
-
-      const stepY = curY - lastY; // < 0: dedo subindo; > 0: dedo descendo
-      lastY = curY;
-      if (stepY === 0) return;
-
-      const maxH = getHeaderMaxH();
-      if (!maxH) return;
-      const st = activeScroller.scrollTop || 0;
-      const canScrollDown = (activeScroller.scrollHeight - activeScroller.clientHeight) > 4;
-
-      // Toma posse do gesto tanto para ocultar o cabeçalho (dedo subindo) quanto para trazê-lo de volta de qualquer ponto da lista (dedo descendo)
-      if (!gestureOwnsScroll) {
-        if (stepY < 0 && collapsePx < maxH && canScrollDown) {
-          gestureOwnsScroll = true;
-        } else if (stepY > 0 && collapsePx > 0) {
-          gestureOwnsScroll = true;
-        }
-      }
-
-      if (!gestureOwnsScroll) return;
-
-      if (e.cancelable) e.preventDefault();
-
-      if (stepY < 0) {
-        // Dedo subindo: empurra o cabeçalho suavemente até sumir, depois rola as músicas
-        const deltaUp = -stepY;
-        if (collapsePx < maxH) {
-          const remainForHeader = maxH - collapsePx;
-          if (deltaUp <= remainForHeader) {
-            setCollapse(hv, collapsePx + deltaUp, maxH, false);
-          } else {
-            setCollapse(hv, maxH, maxH, false);
-            activeScroller.scrollTop = st + (deltaUp - remainForHeader);
-          }
+      if (!hv || hv.classList.contains('is-stage-home') || !slideEl) return;
+      measureHeaderMetrics();
+      const maxScroll = Math.max(0, (slideEl.scrollHeight || 0) - (slideEl.clientHeight || 0));
+      if (collapsePx >= maxH - 2 && slideEl.scrollTop < maxH) {
+        if (maxScroll >= maxH) {
+          slideEl.scrollTop = maxH;
+          setCollapse(hv, maxH, false);
         } else {
-          activeScroller.scrollTop = st + deltaUp;
+          setCollapse(hv, Math.min(maxH, slideEl.scrollTop || 0), true);
         }
       } else {
-        // Dedo descendo: primeiro traz o cabeçalho de volta suavemente de qualquer ponto da lista, depois rola as músicas
-        const deltaDown = stepY;
-        if (collapsePx > 0) {
-          if (deltaDown <= collapsePx) {
-            setCollapse(hv, collapsePx - deltaDown, maxH, false);
-          } else {
-            const leftover = deltaDown - collapsePx;
-            setCollapse(hv, 0, maxH, false);
-            if (st > 0) activeScroller.scrollTop = Math.max(0, st - leftover);
-          }
-        } else if (st > 0) {
-          activeScroller.scrollTop = Math.max(0, st - deltaDown);
+        const targetCollapse = Math.min(maxH, Math.max(0, slideEl.scrollTop || 0));
+        if (Math.abs(targetCollapse - collapsePx) > 0.5) {
+          setCollapse(hv, targetCollapse, true);
         }
-      }
-    }, { capture: true, passive: false });
-
-    const finishTouch = () => {
-      axis = '';
-      activeScroller = null;
-      gestureOwnsScroll = false;
-      const hv = document.getElementById('home-view');
-      if (!hv || hv.classList.contains('is-stage-home') || hv.classList.contains('view-hidden')) return;
-      const maxH = getHeaderMaxH();
-      if (!maxH) return;
-      if (collapsePx > 0.5 && collapsePx < maxH - 0.5) {
-        setCollapse(hv, collapsePx > maxH * 0.45 ? maxH : 0, maxH, true);
       }
     };
 
-    document.addEventListener('touchend', finishTouch, { capture: true, passive: true });
-    document.addEventListener('touchcancel', finishTouch, { capture: true, passive: true });
-
-    // Suporte também para rolagem via mouse wheel (desktop/preview)
-    document.addEventListener('wheel', (e) => {
-      const hv = document.getElementById('home-view');
-      if (!hv || hv.classList.contains('is-stage-home') || hv.classList.contains('view-hidden')) return;
-      const scroller = findScroller(e.target);
-      if (!scroller || !hv.contains(scroller)) return;
-      const maxH = getHeaderMaxH();
-      if (!maxH) return;
-      const dy = e.deltaY || 0;
-      const st = scroller.scrollTop || 0;
-      if (dy > 0 && collapsePx < maxH) {
-        const canScrollDown = (scroller.scrollHeight - scroller.clientHeight) > 4;
-        if (canScrollDown) {
-          if (e.cancelable) e.preventDefault();
-          setCollapse(hv, collapsePx + dy, maxH, false);
-        }
-      } else if (dy < 0 && collapsePx > 0 && st <= 1) {
-        if (e.cancelable) e.preventDefault();
-        setCollapse(hv, collapsePx + dy, maxH, false);
-      }
-    }, { capture: true, passive: false });
+    document.addEventListener('scroll', onScrollCapture, { capture: true, passive: true });
+    window.addEventListener('resize', () => {
+      measureHeaderMetrics();
+    }, { passive: true });
+    requestAnimationFrame(measureHeaderMetrics);
+    setTimeout(measureHeaderMetrics, 250);
   })();
 })();
