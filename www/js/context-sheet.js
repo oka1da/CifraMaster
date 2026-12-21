@@ -12,17 +12,28 @@
   let isOpen = false;
   let closeTimer = null;
   let currentOnClose = null;
-  let dragState = null;
+  let lastPointer = { x: 0, y: 0, target: null, ts: 0 };
+
+  const recordPointer = (e) => {
+    if (!e) return;
+    const cx = typeof e.clientX === 'number' ? e.clientX : 0;
+    const cy = typeof e.clientY === 'number' ? e.clientY : 0;
+    if (cx || cy) {
+      lastPointer = { x: cx, y: cy, target: e.target || null, ts: Date.now() };
+    }
+  };
+  document.addEventListener('pointerdown', recordPointer, { capture: true, passive: true });
+  document.addEventListener('click', recordPointer, { capture: true, passive: true });
 
   function ensureDom() {
     if (overlayEl && document.body.contains(overlayEl)) return;
     overlayEl = document.createElement('div');
     overlayEl.id = 'cm-context-sheet-overlay';
-    overlayEl.className = 'cm-ctx-overlay view-hidden';
+    overlayEl.className = 'cm-ctx-overlay cm-ctx-popup-mode view-hidden';
     overlayEl.setAttribute('role', 'dialog');
     overlayEl.setAttribute('aria-modal', 'true');
     overlayEl.innerHTML = `
-      <div class="cm-ctx-sheet" id="cm-context-sheet">
+      <div class="cm-ctx-sheet cm-ctx-popup" id="cm-context-sheet">
         <div class="cm-ctx-header" id="cm-ctx-header"></div>
         <div class="cm-ctx-list" id="cm-ctx-list" role="menu"></div>
       </div>
@@ -34,60 +45,6 @@
     overlayEl.addEventListener('click', (e) => {
       if (e.target === overlayEl) closeContextSheet();
     });
-
-    // Arrastar para baixo para fechar
-    const onPointerDown = (e) => {
-      if (!isOpen || !sheetEl) return;
-      if (e.target && e.target.closest && e.target.closest('.cm-ctx-close-btn')) return;
-      const listEl = sheetEl.querySelector('#cm-ctx-list');
-      const inList = e.target && e.target.closest && e.target.closest('#cm-ctx-list');
-      if (inList && listEl && listEl.scrollTop > 2) return;
-      dragState = {
-        startY: e.clientY,
-        lastY: e.clientY,
-        dragging: false,
-        pointerId: e.pointerId
-      };
-    };
-
-    const onPointerMove = (e) => {
-      if (!dragState || !sheetEl) return;
-      const dy = e.clientY - dragState.startY;
-      if (!dragState.dragging) {
-        if (dy > 8) {
-          dragState.dragging = true;
-          sheetEl.style.transition = 'none';
-        } else {
-          return;
-        }
-      }
-      if (dy > 0) {
-        dragState.lastY = e.clientY;
-        sheetEl.style.transform = `translate3d(0, ${dy}px, 0)`;
-        const ratio = Math.max(0, 1 - dy / 280);
-        overlayEl.style.backgroundColor = `rgba(0, 0, 0, ${(0.5 * ratio).toFixed(3)})`;
-      }
-    };
-
-    const onPointerUp = () => {
-      if (!dragState || !sheetEl) return;
-      const wasDragging = dragState.dragging;
-      const dy = dragState.lastY - dragState.startY;
-      dragState = null;
-      if (!wasDragging) return;
-      sheetEl.style.transition = '';
-      overlayEl.style.backgroundColor = '';
-      if (dy > 72) {
-        closeContextSheet();
-      } else {
-        sheetEl.style.transform = '';
-      }
-    };
-
-    sheetEl.addEventListener('pointerdown', onPointerDown, { passive: true });
-    window.addEventListener('pointermove', onPointerMove, { passive: true });
-    window.addEventListener('pointerup', onPointerUp, { passive: true });
-    window.addEventListener('pointercancel', onPointerUp, { passive: true });
 
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape' && isOpen) {
@@ -109,10 +66,6 @@
     if (!overlayEl || !sheetEl) return;
     if (!isOpen) return;
     isOpen = false;
-    dragState = null;
-    sheetEl.style.transition = '';
-    sheetEl.style.transform = '';
-    overlayEl.style.backgroundColor = '';
     overlayEl.classList.remove('is-open');
 
     const cb = currentOnClose;
@@ -127,11 +80,77 @@
         overlayEl.classList.add('view-hidden');
       }
       closeTimer = null;
-    }, 210);
+    }, 150);
 
     if (!fromPopState && window.history && window.history.state && window.history.state.cmNav === 'cm-context-sheet') {
       try { window.history.back(); } catch (_) {}
     }
+  }
+
+  function positionPopupNearAnchor(anchorEl) {
+    if (!sheetEl) return;
+    const vw = window.innerWidth || document.documentElement.clientWidth || 360;
+    const vh = window.innerHeight || document.documentElement.clientHeight || 640;
+    const margin = 12;
+
+    let ax = vw / 2;
+    let ay = vh / 2;
+    let aLeft = ax;
+    let aRight = ax;
+    let aTop = ay;
+    let aBottom = ay;
+
+    let targetEl = (anchorEl && anchorEl.getBoundingClientRect) ? anchorEl : null;
+    if (!targetEl && lastPointer.target && Date.now() - lastPointer.ts < 800) {
+      const btn = lastPointer.target.closest && lastPointer.target.closest('button, [role="button"]');
+      if (btn && btn.getBoundingClientRect) targetEl = btn;
+    }
+
+    if (targetEl) {
+      const r = targetEl.getBoundingClientRect();
+      if (r.width > 0 || r.height > 0) {
+        aLeft = r.left;
+        aRight = r.right;
+        aTop = r.top;
+        aBottom = r.bottom;
+        ax = r.left + r.width / 2;
+        ay = r.top + r.height / 2;
+      }
+    } else if (lastPointer.x || lastPointer.y) {
+      ax = lastPointer.x;
+      ay = lastPointer.y;
+      aLeft = ax;
+      aRight = ax;
+      aTop = ay;
+      aBottom = ay;
+    }
+
+    sheetEl.style.left = '0px';
+    sheetEl.style.top = '0px';
+    sheetEl.style.visibility = 'hidden';
+    sheetEl.style.transform = 'scale(1)';
+    const popW = Math.min(sheetEl.offsetWidth || 216, vw - margin * 2);
+    const popH = Math.min(sheetEl.offsetHeight || 200, vh - margin * 2);
+
+    // Alinhamento horizontal: se clicou na metade direita, ancora pela direita; senão pela esquerda
+    let left = (ax > vw * 0.5) ? (aRight - popW) : aLeft;
+    left = Math.max(margin, Math.min(vw - popW - margin, left));
+
+    // Alinhamento vertical: abre para baixo por padrão; se estiver muito embaixo, abre para cima
+    const spaceBelow = vh - aBottom - margin;
+    const spaceAbove = aTop - margin;
+    const openUp = spaceBelow < popH + 6 && spaceAbove > spaceBelow;
+    let top = openUp ? (aTop - popH - 6) : (aBottom + 6);
+    top = Math.max(margin, Math.min(vh - popH - margin, top));
+
+    const originX = Math.max(12, Math.min(popW - 12, ax - left));
+    const originY = openUp ? popH : 0;
+
+    sheetEl.style.left = `${Math.round(left)}px`;
+    sheetEl.style.top = `${Math.round(top)}px`;
+    sheetEl.style.transformOrigin = `${Math.round(originX)}px ${Math.round(originY)}px`;
+    sheetEl.style.transform = '';
+    sheetEl.style.visibility = '';
   }
 
   function openContextSheet(options) {
@@ -142,36 +161,34 @@
     }
 
     const opts = options || {};
-    const header = opts.header || {};
+    const header = typeof opts.header === 'string' ? { title: opts.header } : (opts.header || {});
     const items = Array.isArray(opts.items) ? opts.items : [];
     currentOnClose = typeof opts.onClose === 'function' ? opts.onClose : null;
 
     const headerEl = overlayEl.querySelector('#cm-ctx-header');
     const listEl = overlayEl.querySelector('#cm-ctx-list');
 
-    const titleText = header.title || 'Opções';
+    const titleText = header.title || '';
     const subtitleText = header.subtitle || '';
     const coverHtml = header.coverHtml || '';
+    const showHeader = !!(coverHtml || subtitleText || (titleText && titleText !== 'Opções'));
 
-    overlayEl.setAttribute('aria-label', titleText);
+    overlayEl.setAttribute('aria-label', titleText || 'Opções');
 
-    headerEl.innerHTML = `
-      <div class="cm-ctx-header-main">
-        ${coverHtml ? `<div class="cm-ctx-cover">${coverHtml}</div>` : ''}
-        <div class="cm-ctx-titles">
-          <div class="cm-ctx-title">${esc(titleText)}</div>
-          ${subtitleText ? `<div class="cm-ctx-subtitle">${esc(subtitleText)}</div>` : ''}
+    if (showHeader) {
+      headerEl.classList.remove('view-hidden');
+      headerEl.innerHTML = `
+        <div class="cm-ctx-header-main">
+          ${coverHtml ? `<div class="cm-ctx-cover">${coverHtml}</div>` : ''}
+          <div class="cm-ctx-titles">
+            <div class="cm-ctx-title">${esc(titleText)}</div>
+            ${subtitleText ? `<div class="cm-ctx-subtitle">${esc(subtitleText)}</div>` : ''}
+          </div>
         </div>
-      </div>
-      <button type="button" class="cm-ctx-close-btn" aria-label="Fechar menu" title="Fechar">${CLOSE_SVG}</button>
-    `;
-
-    const closeBtn = headerEl.querySelector('.cm-ctx-close-btn');
-    if (closeBtn) {
-      closeBtn.addEventListener('click', (e) => {
-        e.stopPropagation();
-        closeContextSheet();
-      });
+      `;
+    } else {
+      headerEl.classList.add('view-hidden');
+      headerEl.innerHTML = '';
     }
 
     // Separar ações normais e destrutivas (destrutivas sempre por último com divisória)
@@ -214,18 +231,15 @@
     }
 
     listEl.scrollTop = 0;
-    sheetEl.style.transition = '';
-    sheetEl.style.transform = '';
-    overlayEl.style.backgroundColor = '';
+    overlayEl.classList.remove('is-open');
     overlayEl.classList.remove('view-hidden');
+    positionPopupNearAnchor(opts.anchorEl || null);
 
     const wasOpen = isOpen;
     isOpen = true;
 
     requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        if (isOpen && overlayEl) overlayEl.classList.add('is-open');
-      });
+      if (isOpen && overlayEl) overlayEl.classList.add('is-open');
     });
 
     if (!wasOpen && typeof window.pushNav === 'function') {
@@ -233,9 +247,9 @@
     }
   }
 
-  function openContextSheetFromMenu(menuEl, headerOpts, onClose) {
+  function openContextSheetFromMenu(menuEl, headerOpts, onCloseOrAnchor) {
     if (!menuEl) return;
-    const buttons = Array.from(menuEl.querySelectorAll('button[role="menuitem"], .song-card-menu-item, .hub-pl-more-item, .recent-kebab-item'));
+    const buttons = Array.from(menuEl.querySelectorAll('button[role="menuitem"], button[role="menuitemradio"], .song-card-menu-item, .hub-pl-more-item, .recent-kebab-item'));
     const items = [];
     buttons.forEach((btn) => {
       if (btn.classList.contains('view-hidden') || btn.hidden || btn.style.display === 'none') return;
@@ -247,7 +261,7 @@
       const label = (clone.textContent || '').replace(/\s+/g, ' ').trim();
       if (!label) return;
       const isDanger = btn.classList.contains('danger') || btn.classList.contains('is-danger');
-      const isActive = btn.classList.contains('is-active') || btn.classList.contains('is-fav-active');
+      const isActive = btn.classList.contains('is-active') || btn.classList.contains('is-fav-active') || btn.classList.contains('is-sort-active');
       items.push({
         label,
         iconHtml,
@@ -259,9 +273,14 @@
       });
     });
 
+    const isAnchor = onCloseOrAnchor && typeof onCloseOrAnchor === 'object' && typeof onCloseOrAnchor.getBoundingClientRect === 'function';
+    const onClose = typeof onCloseOrAnchor === 'function' ? onCloseOrAnchor : null;
+    const header = typeof headerOpts === 'string' ? { title: headerOpts } : (headerOpts || { title: 'Opções' });
+
     openContextSheet({
-      header: headerOpts || { title: 'Opções' },
+      header,
       items,
+      anchorEl: isAnchor ? onCloseOrAnchor : null,
       onClose
     });
   }
