@@ -1035,7 +1035,11 @@
         return;
       }
 
-      const next = collapsePx + dy * 0.65;
+      // 1:1 com a rolagem: cabeçalho, pílulas, busca e músicas sobem como uma peça só;
+      // assim que o cabeçalho some (collapsePx === maxH), as músicas rolam por trás do que ficou fixo
+      const next = dy > 0
+        ? Math.min(maxH, collapsePx + dy)
+        : Math.max(0, collapsePx + dy);
       if (Math.abs(next - collapsePx) > 0.1) {
         setCollapse(hv, next, maxH, false);
       }

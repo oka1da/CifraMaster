@@ -7610,18 +7610,38 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   background: var(--bg) !important;
   box-shadow: 0 -14px 0 0 var(--bg) !important;
 }
-/* Cabeçalho superior + pílulas + conteúdo movendo juntos na GPU (translate3d) como uma peça só */
-#home-view:not(.is-stage-home) .home-header,
-#home-view:not(.is-stage-home) #home-content {
+/* Máscara sólida no topo (safe-area) para o cabeçalho se esconder limpo atrás do topo da tela */
+#home-view:not(.is-stage-home)::before {
+  content: "";
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: env(safe-area-inset-top, 0px);
+  background: var(--bg);
+  z-index: 35;
+  pointer-events: none;
+}
+
+/* Cabeçalho superior + pílulas + conteúdo movendo juntos na GPU (translate3d) como uma peça só;
+   quando o cabeçalho oculta, o conteúdo rola por trás das pílulas e da barra de busca fixas */
+#home-view:not(.is-stage-home) .home-header {
+  position: relative !important;
+  z-index: 25 !important;
+  background: var(--bg) !important;
   transform: translate3d(0, calc(var(--home-hdr-collapse, 0px) * -1), 0);
   will-change: transform;
 }
 #home-view:not(.is-stage-home) #home-content {
+  position: relative !important;
+  z-index: 10 !important;
+  transform: translate3d(0, calc(var(--home-hdr-collapse, 0px) * -1), 0);
   margin-bottom: calc(var(--home-hdr-collapse, 0px) * -1);
+  will-change: transform;
 }
 #home-view:not(.is-stage-home).is-hdr-animating .home-header,
 #home-view:not(.is-stage-home).is-hdr-animating #home-content {
-  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1) !important;
+  transition: transform 220ms cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
 
 #home-view:not(.is-stage-home) #home-content .home-pill-toolbar h2 {
