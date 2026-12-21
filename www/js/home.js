@@ -1524,6 +1524,9 @@
             const customIdsCsv = customAllSongIds.join(',');
             const customTabFabHtml = `
               <div class="home-custom-tab-empty-actions">
+                <button type="button" class="home-custom-tab-del-fab" data-del-custom-tab="${escapeHtml(activeCustomTab.id)}" title="Excluir seção" aria-label="Excluir ${escapeHtml(activeCustomTab.name)}">
+                  <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h18"/><path d="M8 6V4h8v2"/><path d="M19 6l-1 14H6L5 6"/></svg>
+                </button>
                 <button type="button" class="home-custom-tab-add-fab" data-edit-custom-tab="${escapeHtml(activeCustomTab.id)}" title="Adicionar itens" aria-label="Adicionar itens em ${escapeHtml(activeCustomTab.name)}">
                   <svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
                 </button>
