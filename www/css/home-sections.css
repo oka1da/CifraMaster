@@ -6718,7 +6718,7 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   display: flex !important;
   align-items: center !important;
   min-height: 28px !important;
-  margin: 0 !important;
+  margin: 4px 0 0 0 !important;
   padding: 0 !important;
   min-width: 0 !important;
   perspective: 420px;
