@@ -164,7 +164,7 @@
       const renderPillSortControl = (pillKey, options, currentSort) => `
         <div class="recent-menu-wrap custom-tab-menu-wrap custom-tab-top-menu-wrap">
           <button type="button" class="home-pill-kebab-btn home-pill-sort-btn" data-pill-sort-toggle="${escapeHtml(pillKey)}" title="Ordenar" aria-label="Ordenar" aria-haspopup="menu" aria-expanded="false">
-            <svg class="ico-svg" viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/><path d="m21 16-4 4-4-4"/><path d="M17 20V4"/></svg>
+            <svg class="ico-svg" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 8 4-4 4 4"/><path d="M7 4v16"/><path d="m21 16-4 4-4-4"/><path d="M17 20V4"/></svg>
           </button>
           <div class="recent-kebab-menu custom-tab-top-menu view-hidden" data-pill-sort-menu="${escapeHtml(pillKey)}" role="menu">
             ${options.map(opt => `
@@ -2452,6 +2452,11 @@
           sortBtn.addEventListener('click', (e) => {
             e.stopPropagation();
             if (customTabKebabMenu) customTabKebabMenu.classList.add('view-hidden');
+            if (typeof openContextSheetFromMenu === 'function') {
+              sortBtn.setAttribute('aria-expanded', 'true');
+              openContextSheetFromMenu(sortMenu, 'Ordenar', sortBtn);
+              return;
+            }
             const willOpen = sortMenu.classList.contains('view-hidden');
             sortMenu.classList.toggle('view-hidden', !willOpen);
             sortBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
