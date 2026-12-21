@@ -62,13 +62,44 @@
       const currentTab = (scopeEl && scopeEl.dataset && scopeEl.dataset.pagerTab) || state.activeTab || 'Todas';
       const toolbar = scopeEl && scopeEl.querySelector('.home-pill-toolbar');
       if (toolbar) {
-        const shouldAnimateSwap = !!(_lastFixedToolbarTab && _lastFixedToolbarTab !== 'Todas' && _lastFixedToolbarTab !== currentTab);
+        const isPillToPill = !!(_lastFixedToolbarTab && _lastFixedToolbarTab !== 'Todas' && _lastFixedToolbarTab !== currentTab);
+        const prevSearch = isPillToPill ? slot.querySelector('.home-pill-song-search') : null;
+        const prevSearchW = prevSearch ? prevSearch.getBoundingClientRect().width : 0;
+        const prevActions = isPillToPill ? slot.querySelector('.hub-header-actions') : null;
+        const prevActionsSig = prevActions ? prevActions.innerHTML : '';
+
         slot.replaceChildren(toolbar);
         slot.classList.remove('view-hidden');
-        if (shouldAnimateSwap) {
-          toolbar.classList.remove('is-tb-swapping');
-          void toolbar.offsetWidth;
-          toolbar.classList.add('is-tb-swapping');
+
+        if (isPillToPill && prevSearchW > 20) {
+          const nextSearch = toolbar.querySelector('.home-pill-song-search');
+          if (nextSearch) {
+            const nextSearchW = nextSearch.getBoundingClientRect().width;
+            if (Math.abs(nextSearchW - prevSearchW) > 1.5) {
+              nextSearch.style.transition = 'none';
+              nextSearch.style.flex = '0 0 auto';
+              nextSearch.style.width = `${prevSearchW.toFixed(1)}px`;
+              void nextSearch.offsetWidth;
+              nextSearch.style.transition = 'width 240ms cubic-bezier(0.22, 1, 0.36, 1)';
+              nextSearch.style.width = `${nextSearchW.toFixed(1)}px`;
+              let cleaned = false;
+              const cleanup = () => {
+                if (cleaned) return;
+                cleaned = true;
+                nextSearch.style.transition = '';
+                nextSearch.style.flex = '';
+                nextSearch.style.width = '';
+              };
+              nextSearch.addEventListener('transitionend', cleanup, { once: true });
+              setTimeout(cleanup, 280);
+            }
+          }
+          const nextActions = toolbar.querySelector('.hub-header-actions');
+          if (nextActions && nextActions.innerHTML !== prevActionsSig) {
+            nextActions.classList.remove('is-tb-actions-fade');
+            void nextActions.offsetWidth;
+            nextActions.classList.add('is-tb-actions-fade');
+          }
         }
         _lastFixedToolbarTab = currentTab;
         return;
