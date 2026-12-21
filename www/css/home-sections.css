@@ -7582,10 +7582,13 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   left: 0;
   right: 0;
   z-index: 38;
+  height: 50px;
   padding: 6px 16px 8px;
   background: var(--bg);
   pointer-events: auto;
   box-sizing: border-box;
+  display: flex;
+  align-items: center;
 }
 #home-view:not(.is-stage-home).is-tb-in-slide #home-fixed-pill-toolbar,
 #home-view:not(.is-stage-home) #home-fixed-pill-toolbar.view-hidden {
@@ -7609,6 +7612,9 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
 }
 #home-view:not(.is-stage-home).is-tb-in-slide #home-content.is-home-pager-host .home-pager-slide:not([data-pager-tab="Todas"]) .home-pill-toolbar {
   display: flex !important;
+  align-items: center !important;
+  height: 50px !important;
+  box-sizing: border-box !important;
   padding: 6px 0 8px !important;
   margin: 0 !important;
   position: static !important;
@@ -7616,6 +7622,8 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
 }
 #home-view:not(.is-stage-home).is-tb-in-slide #home-content.is-home-pager-host .home-pager-slide:not([data-pager-tab="Todas"]) .section-block.home-custom-tab-toolbar-sec {
   display: block !important;
+  margin: 0 !important;
+  padding: 0 !important;
   position: static !important;
   box-shadow: none !important;
 }
