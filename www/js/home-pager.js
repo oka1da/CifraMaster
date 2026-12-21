@@ -492,10 +492,12 @@
     if (typeof window._cmSyncHomeHeaderForSlide === 'function') {
       window._cmSyncHomeHeaderForSlide(getSlideEl(tabKey));
     }
+    const dist = Math.abs(idx - swiperInstance.activeIndex);
+    const useInstant = !!instant || dist > 1;
     isProgrammaticSlide = true;
-    swiperInstance.slideTo(idx, instant ? 0 : 300, false);
+    swiperInstance.slideTo(idx, useInstant ? 0 : 300, false);
     isProgrammaticSlide = false;
-    if (instant) {
+    if (useInstant) {
       applyContinuousPageFloat(idx, true);
     } else {
       startAnimRaf();
@@ -925,10 +927,12 @@
       qActiveTab = tabKey;
       syncQAria(tabKey);
       qSwiper._cmPendingHydrateTab = null;
+      const dist = Math.abs(idx - qSwiper.activeIndex);
+      const useInstant = !!instant || dist > 1;
       qIsProgrammatic = true;
-      qSwiper.slideTo(idx, instant ? 0 : 300, false);
+      qSwiper.slideTo(idx, useInstant ? 0 : 300, false);
       qIsProgrammatic = false;
-      if (instant) {
+      if (useInstant) {
         applyQPageFloat(idx, true);
         if (typeof onTransitionDone === 'function') onTransitionDone(tabKey);
       } else {
