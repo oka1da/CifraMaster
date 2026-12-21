@@ -2813,6 +2813,26 @@
           return `<div style="color:var(--text-muted);font-size:0.84rem;padding:8px 2px;">${emptyMsg}</div>`;
         }
         return songsArr.map(s => {
+          const addBtnHtml = `
+            <button type="button" class="btn-sm queue-add-btn" data-queue-add="${escapeHtml(s.id)}" title="Adicionar à fila" aria-label="Adicionar ${escapeHtml(s.title)} à fila">
+              <svg class="ico-svg ico-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+            </button>`;
+          if (typeof renderUnifiedSongRowInnerHtml === 'function') {
+            return `
+              <div class="pl-avail-row queue-avail-row cm-song-row is-loose-song-card">
+                ${renderUnifiedSongRowInnerHtml(s, {
+                  titleClass: 'song-title',
+                  artistClass: 'song-artist',
+                  rightClass: '',
+                  keyClass: 'loose-song-key-end',
+                  showCapo: true,
+                  showTuning: true,
+                  showNewDot: false,
+                  extraActionsHtml: addBtnHtml
+                })}
+              </div>
+            `;
+          }
           const minsTxt = formatSongMinutesCompact(s);
           const keyTxt = s.key || (typeof detectKeyFromContent === 'function' ? detectKeyFromContent(s.content) : 'C') || 'C';
           return `
@@ -2827,9 +2847,7 @@
                   <span class="queue-row-sub-meta">${escapeHtml(minsTxt)}</span>
                 </div>
               </div>
-              <button type="button" class="btn-sm queue-add-btn" data-queue-add="${escapeHtml(s.id)}" title="Adicionar à fila" aria-label="Adicionar ${escapeHtml(s.title)} à fila">
-                <svg class="ico-svg ico-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
-              </button>
+              ${addBtnHtml}
             </div>
           `;
         }).join('');
