@@ -3122,43 +3122,55 @@
               setTimeout(() => {
                 if (queueDraftState) addSongIdToDraftQueue(sid);
               }, 220);
-            }, 400);
+            }, 600);
             return;
           }
           const addAllBtn = e.target.closest('[data-queue-add-all-pl]');
           if (addAllBtn && hostEl.contains(addAllBtn)) {
             e.stopPropagation();
+            if (addAllBtn.dataset.adding === '1') return;
             const pid = addAllBtn.dataset.queueAddAllPl || '';
             const pl = (state.playlists || []).find(p => p.id === pid);
             if (!pl || !Array.isArray(pl.songIds)) return;
-            if (queueDraftState.customTabTargetId) {
-              const targetTab = (Array.isArray(state.customTabs) ? state.customTabs : []).find(t => t && t.id === queueDraftState.customTabTargetId);
-              if (targetTab) {
-                if (!Array.isArray(targetTab.playlistIds)) targetTab.playlistIds = [];
-                if (!targetTab.playlistIds.includes(pid)) {
-                  targetTab.playlistIds.push(pid);
-                  if (typeof saveCustomTabs === 'function') saveCustomTabs(false);
-                  if (typeof renderHome === 'function') renderHome({ skipEntryAnim: true });
-                  showToast(`Setlist "${pl.name}" adicionado em "${targetTab.name}"!`, 'success');
+            addAllBtn.dataset.adding = '1';
+            addAllBtn.classList.add('is-done');
+            addAllBtn.innerHTML = `<span class="queue-add-done-badge" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>`;
+            const plRowEl = addAllBtn.closest('.queue-other-pl-row');
+            const commitAddAll = () => {
+              if (!queueDraftState) return;
+              if (queueDraftState.customTabTargetId) {
+                const targetTab = (Array.isArray(state.customTabs) ? state.customTabs : []).find(t => t && t.id === queueDraftState.customTabTargetId);
+                if (targetTab) {
+                  if (!Array.isArray(targetTab.playlistIds)) targetTab.playlistIds = [];
+                  if (!targetTab.playlistIds.includes(pid)) {
+                    targetTab.playlistIds.push(pid);
+                    if (typeof saveCustomTabs === 'function') saveCustomTabs(false);
+                    if (typeof renderHome === 'function') renderHome({ skipEntryAnim: true });
+                    showToast(`Setlist "${pl.name}" adicionado em "${targetTab.name}"!`, 'success');
+                  }
+                  renderQueueBuilderLists();
+                  return;
                 }
+              }
+              const currentSet = new Set(queueDraftState.songIds || []);
+              let addedCount = 0;
+              pl.songIds.forEach(sid => {
+                if (sid && !currentSet.has(sid) && state.songs.some(s => s.id === sid)) {
+                  queueDraftState.songIds.push(sid);
+                  currentSet.add(sid);
+                  addedCount++;
+                }
+              });
+              if (addedCount > 0) {
+                if (typeof cmHaptic === 'function') cmHaptic(10);
+                showToast(`"${pl.name}": ${addedCount} ${addedCount === 1 ? 'música adicionada' : 'músicas adicionadas'}${queueDraftState.createPlaylistMode ? ' ao setlist' : ' à fila'}.`, 'success');
                 renderQueueBuilderLists();
-                return;
               }
-            }
-            const currentSet = new Set(queueDraftState.songIds || []);
-            let addedCount = 0;
-            pl.songIds.forEach(sid => {
-              if (sid && !currentSet.has(sid) && state.songs.some(s => s.id === sid)) {
-                queueDraftState.songIds.push(sid);
-                currentSet.add(sid);
-                addedCount++;
-              }
-            });
-            if (addedCount > 0) {
-              if (typeof cmHaptic === 'function') cmHaptic(10);
-              showToast(`"${pl.name}": ${addedCount} ${addedCount === 1 ? 'música adicionada' : 'músicas adicionadas'}${queueDraftState.createPlaylistMode ? ' ao setlist' : ' à fila'}.`, 'success');
-              renderQueueBuilderLists();
-            }
+            };
+            setTimeout(() => {
+              if (plRowEl && plRowEl.isConnected) plRowEl.classList.add('is-removing');
+              setTimeout(commitAddAll, 220);
+            }, 600);
             return;
           }
           const pickOtherBtn = e.target.closest('[data-queue-pick-other]');

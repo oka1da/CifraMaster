@@ -5372,11 +5372,16 @@ body.is-queue-picker-open #floating-queue-fab.floating-queue-fab {
   min-height: 52px;
   transition: opacity 0.22s ease;
 }
-.queue-avail-row.is-removing {
+.queue-other-pl-row {
+  transition: opacity 0.22s ease;
+}
+.queue-avail-row.is-removing,
+.queue-other-pl-row.is-removing {
   opacity: 0 !important;
   pointer-events: none !important;
 }
-#queue-add-picker-sheet .queue-add-btn .queue-add-done-badge {
+#queue-add-picker-sheet .queue-add-btn .queue-add-done-badge,
+#queue-add-picker-sheet .queue-add-all-pl-btn .queue-add-done-badge {
   width: 24px;
   height: 24px;
   border-radius: 999px;
@@ -5387,7 +5392,8 @@ body.is-queue-picker-open #floating-queue-fab.floating-queue-fab {
   justify-content: center;
   animation: cmQueueDonePop 0.18s cubic-bezier(0.22, 1, 0.36, 1);
 }
-#queue-add-picker-sheet .queue-add-btn .queue-add-done-badge svg {
+#queue-add-picker-sheet .queue-add-btn .queue-add-done-badge svg,
+#queue-add-picker-sheet .queue-add-all-pl-btn .queue-add-done-badge svg {
   width: 14px !important;
   height: 14px !important;
   stroke: #ffffff !important;
