@@ -5084,6 +5084,18 @@ body.is-queue-picker-open #floating-queue-fab.floating-queue-fab {
   background: rgba(17, 24, 39, 0.28);
 }
 
+.cm-ctx-icon-spot {
+  position: fixed;
+  z-index: 2;
+  pointer-events: none;
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
 .cm-ctx-overlay.is-open {
   opacity: 1;
   pointer-events: auto;

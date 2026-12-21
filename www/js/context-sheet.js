@@ -9,6 +9,7 @@
 
   let overlayEl = null;
   let backdropEl = null;
+  let iconSpotlightEl = null;
   let sheetEl = null;
   let isOpen = false;
   let closeTimer = null;
@@ -35,6 +36,7 @@
     overlayEl.setAttribute('aria-modal', 'true');
     overlayEl.innerHTML = `
       <div class="cm-ctx-backdrop" id="cm-ctx-backdrop" aria-hidden="true"></div>
+      <div class="cm-ctx-icon-spot view-hidden" id="cm-ctx-icon-spot" aria-hidden="true"></div>
       <div class="cm-ctx-sheet cm-ctx-popup" id="cm-context-sheet">
         <div class="cm-ctx-header" id="cm-ctx-header"></div>
         <div class="cm-ctx-list" id="cm-ctx-list" role="menu"></div>
@@ -42,6 +44,7 @@
     `;
     document.body.appendChild(overlayEl);
     backdropEl = overlayEl.querySelector('#cm-ctx-backdrop');
+    iconSpotlightEl = overlayEl.querySelector('#cm-ctx-icon-spot');
     sheetEl = overlayEl.querySelector('#cm-context-sheet');
 
     // Fechar ao tocar fora
@@ -85,6 +88,10 @@
           backdropEl.style.clipPath = '';
           backdropEl.style.webkitClipPath = '';
         }
+        if (iconSpotlightEl) {
+          iconSpotlightEl.classList.add('view-hidden');
+          iconSpotlightEl.innerHTML = '';
+        }
       }
       closeTimer = null;
     }, 150);
@@ -94,38 +101,62 @@
     }
   }
 
+  const ROW_CARD_SELECTOR = '.cm-song-row, .recent-card, .song-card, .hub-pl-mini-card, .home-cat-card';
+  const MENU_TRIGGER_SELECTOR = '.home-pill-kebab-btn, .home-pill-sort-btn, .recent-kebab-btn, .song-menu-btn, .home-col-plus-btn, .hub-pl-more-btn, #btn-custom-tab-kebab, [data-pill-sort-toggle]';
+
   function resolveTriggerTarget(anchorEl) {
     let targetEl = (anchorEl && anchorEl.getBoundingClientRect) ? anchorEl : null;
     if (!targetEl && lastPointer.target && Date.now() - lastPointer.ts < 1200) {
-      const btn = lastPointer.target.closest && lastPointer.target.closest('button, [role="button"]');
-      const row = lastPointer.target.closest && lastPointer.target.closest('.cm-song-row, .recent-card, .song-card, .hub-pl-mini-card, .home-cat-card');
-      targetEl = (btn && (!row || btn !== row)) ? btn : (row || btn);
+      const triggerBtn = lastPointer.target.closest && lastPointer.target.closest(MENU_TRIGGER_SELECTOR);
+      const row = lastPointer.target.closest && lastPointer.target.closest(ROW_CARD_SELECTOR);
+      const anyBtn = lastPointer.target.closest && lastPointer.target.closest('button, [role="button"]');
+      targetEl = triggerBtn || row || anyBtn;
     }
-    const isRowCard = !!(targetEl && targetEl.matches && targetEl.matches('.cm-song-row, .recent-card, .song-card, .hub-pl-mini-card, .home-cat-card'));
+    const isRowCard = !!(targetEl && targetEl.matches && targetEl.matches(ROW_CARD_SELECTOR));
     return { targetEl, isRowCard };
   }
 
-  function applyBackdropCutout(targetEl) {
-    if (!backdropEl) return;
-    if (!targetEl || !targetEl.getBoundingClientRect) {
+  function applyBackdropHighlight(targetEl, isRowCard) {
+    if (backdropEl) {
       backdropEl.style.clipPath = '';
       backdropEl.style.webkitClipPath = '';
-      return;
     }
+    if (iconSpotlightEl) {
+      iconSpotlightEl.classList.add('view-hidden');
+      iconSpotlightEl.innerHTML = '';
+    }
+    if (!targetEl || !targetEl.getBoundingClientRect) return;
     const r = targetEl.getBoundingClientRect();
-    if (r.width <= 0 || r.height <= 0) {
-      backdropEl.style.clipPath = '';
-      backdropEl.style.webkitClipPath = '';
+    if (r.width <= 0 || r.height <= 0) return;
+
+    if (isRowCard && backdropEl) {
+      const pad = 2;
+      const L = Math.max(0, Math.round(r.left - pad));
+      const T = Math.max(0, Math.round(r.top - pad));
+      const R = Math.round(r.right + pad);
+      const B = Math.round(r.bottom + pad);
+      const poly = `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${L}px ${T}px, ${R}px ${T}px, ${R}px ${B}px, ${L}px ${B}px, ${L}px ${T}px)`;
+      backdropEl.style.clipPath = poly;
+      backdropEl.style.webkitClipPath = poly;
       return;
     }
-    const pad = 2;
-    const L = Math.max(0, Math.round(r.left - pad));
-    const T = Math.max(0, Math.round(r.top - pad));
-    const R = Math.round(r.right + pad);
-    const B = Math.round(r.bottom + pad);
-    const poly = `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${L}px ${T}px, ${R}px ${T}px, ${R}px ${B}px, ${L}px ${B}px, ${L}px ${T}px)`;
-    backdropEl.style.clipPath = poly;
-    backdropEl.style.webkitClipPath = poly;
+
+    // Para botões de ícone (3 pontinhos, ordenar, +), exibe apenas o ícone limpo sem fundo quadrado
+    if (!isRowCard && iconSpotlightEl) {
+      const svg = targetEl.querySelector && targetEl.querySelector('svg');
+      if (svg) {
+        const cs = window.getComputedStyle(targetEl);
+        const svgClone = svg.cloneNode(true);
+        iconSpotlightEl.innerHTML = '';
+        iconSpotlightEl.appendChild(svgClone);
+        iconSpotlightEl.style.left = `${Math.round(r.left)}px`;
+        iconSpotlightEl.style.top = `${Math.round(r.top)}px`;
+        iconSpotlightEl.style.width = `${Math.round(r.width)}px`;
+        iconSpotlightEl.style.height = `${Math.round(r.height)}px`;
+        iconSpotlightEl.style.color = cs.color || 'var(--text, #FFFFFF)';
+        iconSpotlightEl.classList.remove('view-hidden');
+      }
+    }
   }
 
   function positionPopupNearAnchor(targetEl, isRowCard) {
@@ -134,7 +165,7 @@
     const vh = window.innerHeight || document.documentElement.clientHeight || 640;
     const margin = 12;
 
-    applyBackdropCutout(targetEl);
+    applyBackdropHighlight(targetEl, isRowCard);
 
     let ax = vw / 2;
     let aLeft = ax;
