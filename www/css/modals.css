@@ -5331,10 +5331,10 @@ body.is-queue-picker-open #floating-queue-fab.floating-queue-fab {
   top: 2px;
   left: 2px;
   z-index: 3;
-  width: 14px;
-  height: 14px;
-  border-radius: 4px;
-  background: rgba(0, 0, 0, 0.24);
+  width: 12px;
+  height: 12px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, 0.68);
   backdrop-filter: blur(2px);
   -webkit-backdrop-filter: blur(2px);
   color: var(--chord-color, #f59e0b);
