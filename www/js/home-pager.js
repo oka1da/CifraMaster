@@ -997,6 +997,7 @@
       && CSS.supports('animation-timeline', '--home-slide-scroll');
 
     let collapsePx = 0;
+    let isHeaderCollapsed = false;
     let maxH = 48;
     let snapTimer = null;
     let activeSlideRef = null;
@@ -1077,11 +1078,16 @@
       }
       const st = Math.max(0, target.scrollTop || 0);
       const next = Math.min(maxH, st);
+      if (next >= maxH - 2) isHeaderCollapsed = true;
+      else if (next <= 2) isHeaderCollapsed = false;
+      const hv = document.getElementById('home-view');
+      if (hv && hv.classList.contains('is-hdr-forced-collapsed')) {
+        hv.classList.remove('is-hdr-forced-collapsed');
+      }
       if (supportsScrollTimeline) {
         collapsePx = next;
         return;
       }
-      const hv = document.getElementById('home-view');
       if (!hv || hv.classList.contains('is-stage-home') || hv.classList.contains('view-hidden')) return;
       if (Math.abs(next - collapsePx) > 0.1) {
         setFallbackCollapse(hv, next, false);
@@ -1093,18 +1099,23 @@
       const hv = document.getElementById('home-view');
       if (!hv || hv.classList.contains('is-stage-home') || !slideEl) return;
       measureHeaderMetrics();
-      const wasCollapsed = collapsePx >= maxH - 2;
       const tabKey = slideEl.dataset ? slideEl.dataset.pagerTab : '';
       const maxScroll = Math.max(0, (slideEl.scrollHeight || 0) - (slideEl.clientHeight || 0));
-      if (wasCollapsed) {
-        if (slideEl.scrollTop < maxH && maxScroll >= maxH) {
-          slideEl.scrollTop = maxH;
-          if (tabKey) scrollPositions[tabKey] = maxH;
+      if (isHeaderCollapsed) {
+        if (maxScroll >= maxH) {
+          hv.classList.remove('is-hdr-forced-collapsed');
+          if (slideEl.scrollTop < maxH) {
+            slideEl.scrollTop = maxH;
+            if (tabKey) scrollPositions[tabKey] = maxH;
+          }
           collapsePx = maxH;
         } else {
-          collapsePx = Math.min(maxH, Math.max(0, slideEl.scrollTop || 0));
+          // Pílula curta (não rolável): mantém cabeçalho oculto sem perder o estado ao passar para a próxima pílula
+          hv.classList.add('is-hdr-forced-collapsed');
+          collapsePx = maxH;
         }
       } else {
+        hv.classList.remove('is-hdr-forced-collapsed');
         if (slideEl.scrollTop > 0) {
           slideEl.scrollTop = 0;
           if (tabKey) scrollPositions[tabKey] = 0;

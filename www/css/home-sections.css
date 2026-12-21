@@ -7667,6 +7667,10 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
     animation-timeline: --home-slide-scroll !important;
     animation-range: 0px var(--home-hdr-max, 54px) !important;
   }
+  #home-view:not(.is-stage-home):not(.is-repertoire-searching).is-hdr-forced-collapsed .home-header {
+    animation: none !important;
+    transform: translate3d(0, calc(var(--home-hdr-max, 54px) * -1), 0) !important;
+  }
 }
 #home-view:not(.is-stage-home) #home-content.is-home-pager-host {
   position: relative !important;
