@@ -8,8 +8,8 @@
   const CLOSE_SVG = '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
 
   let overlayEl = null;
+  let backdropEl = null;
   let sheetEl = null;
-  let spotlightEl = null;
   let isOpen = false;
   let closeTimer = null;
   let currentOnClose = null;
@@ -34,19 +34,19 @@
     overlayEl.setAttribute('role', 'dialog');
     overlayEl.setAttribute('aria-modal', 'true');
     overlayEl.innerHTML = `
-      <div class="cm-ctx-spotlight view-hidden" id="cm-ctx-spotlight" aria-hidden="true"></div>
+      <div class="cm-ctx-backdrop" id="cm-ctx-backdrop" aria-hidden="true"></div>
       <div class="cm-ctx-sheet cm-ctx-popup" id="cm-context-sheet">
         <div class="cm-ctx-header" id="cm-ctx-header"></div>
         <div class="cm-ctx-list" id="cm-ctx-list" role="menu"></div>
       </div>
     `;
     document.body.appendChild(overlayEl);
+    backdropEl = overlayEl.querySelector('#cm-ctx-backdrop');
     sheetEl = overlayEl.querySelector('#cm-context-sheet');
-    spotlightEl = overlayEl.querySelector('#cm-ctx-spotlight');
 
     // Fechar ao tocar fora
     overlayEl.addEventListener('click', (e) => {
-      if (e.target === overlayEl) closeContextSheet();
+      if (e.target === overlayEl || e.target === backdropEl) closeContextSheet();
     });
 
     document.addEventListener('keydown', (e) => {
@@ -81,9 +81,9 @@
     closeTimer = setTimeout(() => {
       if (!isOpen && overlayEl) {
         overlayEl.classList.add('view-hidden');
-        if (spotlightEl) {
-          spotlightEl.classList.add('view-hidden');
-          spotlightEl.innerHTML = '';
+        if (backdropEl) {
+          backdropEl.style.clipPath = '';
+          backdropEl.style.webkitClipPath = '';
         }
       }
       closeTimer = null;
@@ -94,85 +94,69 @@
     }
   }
 
-  function renderSpotlightForTarget(targetEl) {
-    if (!spotlightEl) return;
-    if (!targetEl || !targetEl.getBoundingClientRect) {
-      spotlightEl.classList.add('view-hidden');
-      spotlightEl.innerHTML = '';
-      return;
-    }
-    const r = targetEl.getBoundingClientRect();
-    if (r.width <= 0 || r.height <= 0) {
-      spotlightEl.classList.add('view-hidden');
-      spotlightEl.innerHTML = '';
-      return;
-    }
-    const cs = window.getComputedStyle(targetEl);
-    const isRowCard = !!(targetEl.matches && targetEl.matches('.cm-song-row, .recent-card, .song-card, .hub-pl-mini-card, .home-cat-card'));
-    const clone = targetEl.cloneNode(true);
-    if (clone.removeAttribute) clone.removeAttribute('id');
-    clone.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
-    clone.querySelectorAll('.song-card-menu, .recent-kebab-menu, .hub-pl-more-menu, .view-hidden').forEach(n => n.remove());
-    clone.style.margin = '0';
-    clone.style.width = '100%';
-    clone.style.height = '100%';
-    clone.style.boxSizing = 'border-box';
-    clone.style.pointerEvents = 'none';
-
-    spotlightEl.innerHTML = '';
-    spotlightEl.appendChild(clone);
-    spotlightEl.style.left = `${Math.round(r.left)}px`;
-    spotlightEl.style.top = `${Math.round(r.top)}px`;
-    spotlightEl.style.width = `${Math.round(r.width)}px`;
-    spotlightEl.style.height = `${Math.round(r.height)}px`;
-    const rad = cs.borderRadius && cs.borderRadius !== '0px' ? cs.borderRadius : (isRowCard ? '14px' : '10px');
-    spotlightEl.style.borderRadius = rad;
-    const bg = cs.backgroundColor;
-    const isTransparentBg = !bg || bg === 'transparent' || bg === 'rgba(0, 0, 0, 0)';
-    spotlightEl.style.background = isTransparentBg ? 'var(--bg-card, #1F2937)' : bg;
-    spotlightEl.classList.toggle('is-row-spotlight', isRowCard);
-    spotlightEl.classList.remove('view-hidden');
-  }
-
-  function positionPopupNearAnchor(anchorEl) {
-    if (!sheetEl) return;
-    const vw = window.innerWidth || document.documentElement.clientWidth || 360;
-    const vh = window.innerHeight || document.documentElement.clientHeight || 640;
-    const margin = 12;
-
-    let ax = vw / 2;
-    let ay = vh / 2;
-    let aLeft = ax;
-    let aRight = ax;
-    let aTop = ay;
-    let aBottom = ay;
-
+  function resolveTriggerTarget(anchorEl) {
     let targetEl = (anchorEl && anchorEl.getBoundingClientRect) ? anchorEl : null;
     if (!targetEl && lastPointer.target && Date.now() - lastPointer.ts < 1200) {
       const btn = lastPointer.target.closest && lastPointer.target.closest('button, [role="button"]');
       const row = lastPointer.target.closest && lastPointer.target.closest('.cm-song-row, .recent-card, .song-card, .hub-pl-mini-card, .home-cat-card');
       targetEl = (btn && (!row || btn !== row)) ? btn : (row || btn);
     }
+    const isRowCard = !!(targetEl && targetEl.matches && targetEl.matches('.cm-song-row, .recent-card, .song-card, .hub-pl-mini-card, .home-cat-card'));
+    return { targetEl, isRowCard };
+  }
 
-    renderSpotlightForTarget(targetEl);
+  function applyBackdropCutout(targetEl) {
+    if (!backdropEl) return;
+    if (!targetEl || !targetEl.getBoundingClientRect) {
+      backdropEl.style.clipPath = '';
+      backdropEl.style.webkitClipPath = '';
+      return;
+    }
+    const r = targetEl.getBoundingClientRect();
+    if (r.width <= 0 || r.height <= 0) {
+      backdropEl.style.clipPath = '';
+      backdropEl.style.webkitClipPath = '';
+      return;
+    }
+    const pad = 2;
+    const L = Math.max(0, Math.round(r.left - pad));
+    const T = Math.max(0, Math.round(r.top - pad));
+    const R = Math.round(r.right + pad);
+    const B = Math.round(r.bottom + pad);
+    const poly = `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${L}px ${T}px, ${R}px ${T}px, ${R}px ${B}px, ${L}px ${B}px, ${L}px ${T}px)`;
+    backdropEl.style.clipPath = poly;
+    backdropEl.style.webkitClipPath = poly;
+  }
 
-    if (targetEl) {
+  function positionPopupNearAnchor(targetEl, isRowCard) {
+    if (!sheetEl) return;
+    const vw = window.innerWidth || document.documentElement.clientWidth || 360;
+    const vh = window.innerHeight || document.documentElement.clientHeight || 640;
+    const margin = 12;
+
+    applyBackdropCutout(targetEl);
+
+    let ax = vw / 2;
+    let aLeft = ax;
+    let aRight = ax;
+    let aTop = vh / 2;
+    let aBottom = vh / 2;
+
+    if (targetEl && targetEl.getBoundingClientRect) {
       const r = targetEl.getBoundingClientRect();
       if (r.width > 0 || r.height > 0) {
         aLeft = r.left;
         aRight = r.right;
         aTop = r.top;
         aBottom = r.bottom;
-        ax = (lastPointer.x && Date.now() - lastPointer.ts < 1200) ? lastPointer.x : (r.left + r.width / 2);
-        ay = r.top + r.height / 2;
+        ax = isRowCard ? aRight : (r.left + r.width / 2);
       }
     } else if (lastPointer.x || lastPointer.y) {
       ax = lastPointer.x;
-      ay = lastPointer.y;
       aLeft = ax;
       aRight = ax;
-      aTop = ay;
-      aBottom = ay;
+      aTop = lastPointer.y;
+      aBottom = lastPointer.y;
     }
 
     sheetEl.style.left = '0px';
@@ -182,18 +166,18 @@
     const popW = Math.min(sheetEl.offsetWidth || 216, vw - margin * 2);
     const popH = Math.min(sheetEl.offsetHeight || 200, vh - margin * 2);
 
-    // Alinhamento horizontal: se clicou na metade direita, ancora pela direita; senão pela esquerda
-    let left = (ax > vw * 0.5) ? (aRight - popW) : aLeft;
+    // Em cards/músicas, alinha pela borda direita do card para encaixe limpo no layout
+    let left = (isRowCard || ax > vw * 0.5) ? (aRight - popW) : aLeft;
     left = Math.max(margin, Math.min(vw - popW - margin, left));
 
-    // Alinhamento vertical: abre para baixo por padrão; se estiver muito embaixo, abre para cima
+    // Abre para baixo por padrão; se estiver muito embaixo, abre para cima
     const spaceBelow = vh - aBottom - margin;
     const spaceAbove = aTop - margin;
-    const openUp = spaceBelow < popH + 6 && spaceAbove > spaceBelow;
-    let top = openUp ? (aTop - popH - 6) : (aBottom + 6);
+    const openUp = spaceBelow < popH + 8 && spaceAbove > spaceBelow;
+    let top = openUp ? (aTop - popH - 8) : (aBottom + 8);
     top = Math.max(margin, Math.min(vh - popH - margin, top));
 
-    const originX = Math.max(12, Math.min(popW - 12, ax - left));
+    const originX = isRowCard ? (popW - 18) : Math.max(12, Math.min(popW - 12, ax - left));
     const originY = openUp ? popH : 0;
 
     sheetEl.style.left = `${Math.round(left)}px`;
@@ -218,10 +202,13 @@
     const headerEl = overlayEl.querySelector('#cm-ctx-header');
     const listEl = overlayEl.querySelector('#cm-ctx-list');
 
+    const { targetEl, isRowCard } = resolveTriggerTarget(opts.anchorEl || null);
+
     const titleText = header.title || '';
     const subtitleText = header.subtitle || '';
     const coverHtml = header.coverHtml || '';
-    const showHeader = !!(coverHtml || subtitleText || (titleText && titleText !== 'Opções'));
+    // Em música ou setlist, não exibe cabeçalho no topo do pop-up (o próprio card já fica aceso)
+    const showHeader = !isRowCard && !coverHtml && !subtitleText && !!(titleText && titleText !== 'Opções');
 
     overlayEl.setAttribute('aria-label', titleText || 'Opções');
 
@@ -229,10 +216,8 @@
       headerEl.classList.remove('view-hidden');
       headerEl.innerHTML = `
         <div class="cm-ctx-header-main">
-          ${coverHtml ? `<div class="cm-ctx-cover">${coverHtml}</div>` : ''}
           <div class="cm-ctx-titles">
             <div class="cm-ctx-title">${esc(titleText)}</div>
-            ${subtitleText ? `<div class="cm-ctx-subtitle">${esc(subtitleText)}</div>` : ''}
           </div>
         </div>
       `;
@@ -283,7 +268,7 @@
     listEl.scrollTop = 0;
     overlayEl.classList.remove('is-open');
     overlayEl.classList.remove('view-hidden');
-    positionPopupNearAnchor(opts.anchorEl || null);
+    positionPopupNearAnchor(targetEl, isRowCard);
 
     const wasOpen = isOpen;
     isOpen = true;
