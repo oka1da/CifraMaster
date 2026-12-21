@@ -472,6 +472,9 @@
     saveScrollForTab(currentActiveTab);
     currentActiveTab = tabKey;
     syncDockAndAria(tabKey);
+    if (typeof window._cmSyncHomeHeaderForSlide === 'function') {
+      window._cmSyncHomeHeaderForSlide(getSlideEl(tabKey));
+    }
     isProgrammaticSlide = true;
     swiperInstance.slideTo(idx, instant ? 0 : 300, false);
     isProgrammaticSlide = false;

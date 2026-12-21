@@ -2063,7 +2063,7 @@
                   : ''}`
               : renderCategoryGrid(groupNames);
             html += `
-              <section class="section-block home-custom-tab-toolbar-sec">
+              <section class="section-block home-cat-list-sec">
                 <div class="hub-section-header home-pill-toolbar">
                   ${renderPillSearchField(`Buscar música ou ${getTabLabel(state.activeTab).toLocaleLowerCase('pt-BR')}`, `Filtrar músicas ou ${getTabLabel(state.activeTab).toLocaleLowerCase('pt-BR')} em ${getTabLabel(state.activeTab)}`)}
                   <div class="hub-header-actions">${renderPillSortControl(state.activeTab, state.activeTab === 'Tom' ? [{ id: 'count', label: 'Mais músicas' }, { id: 'az', label: 'Tom (C → B)' }, { id: 'za', label: 'Z–A' }] : [{ id: 'count', label: 'Mais músicas' }, { id: 'az', label: 'A–Z' }, { id: 'za', label: 'Z–A' }], getPillSort(state.activeTab, 'count'))}</div>

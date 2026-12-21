@@ -5828,10 +5828,13 @@ body.is-dragging-home-tab {
 }
 #home-content .hub-pl-mini-card,
 #home-content .song-card,
-#home-content .recent-card,
-#home-content .home-hub-section {
+#home-content .recent-card {
   will-change: auto !important;
   contain: layout style;
+}
+#home-content .home-hub-section {
+  will-change: auto !important;
+  contain: style;
 }
 /* Abertura instantânea e leve do "Ver mais" (sem reflow de grid-template-rows frame a frame) */
 @keyframes homeExtraReveal {
