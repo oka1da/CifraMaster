@@ -5331,21 +5331,25 @@ body.is-queue-picker-open #floating-queue-fab.floating-queue-fab {
   top: 2px;
   left: 2px;
   z-index: 3;
-  width: 12px;
-  height: 12px;
+  width: 14px;
+  height: 14px;
+  padding: 0;
+  line-height: 0;
   border-radius: 999px;
   background: rgba(0, 0, 0, 0.68);
   backdrop-filter: blur(2px);
   -webkit-backdrop-filter: blur(2px);
   color: var(--chord-color, #f59e0b);
-  display: inline-flex;
+  display: flex;
   align-items: center;
   justify-content: center;
   pointer-events: none;
 }
 .cm-song-thumb .cm-song-fav-badge svg {
-  width: 9px !important;
-  height: 9px !important;
+  width: 10px !important;
+  height: 10px !important;
+  margin: 0 !important;
+  flex-shrink: 0;
   display: block;
 }
 
