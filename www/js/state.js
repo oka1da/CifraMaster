@@ -1327,17 +1327,14 @@ Que a flor do campo é o alecrim`
         else if (top === 'playlist-modal') closePlaylistModal(true);
         else if (top === 'setlist-quick-queue' && typeof closeSetlistQuickQueueModal === 'function') closeSetlistQuickQueueModal(true);
         else if (top === 'queue-help-modal' && typeof closeQueueHelpModal === 'function') closeQueueHelpModal(true);
-        else if (top === 'queue-modal') {
-          if (typeof queueDraftState !== 'undefined' && queueDraftState && (queueDraftState.otherPlaylistId || queueDraftState.otherCategoryVal)) {
+        else if (top === 'queue-subview') {
+          if (typeof queueDraftState !== 'undefined' && queueDraftState) {
             queueDraftState.otherPlaylistId = '';
             queueDraftState.otherCategoryVal = '';
-            navStack.push('queue-modal');
-            try { history.pushState({ cmNav: 'queue-modal' }, ''); } catch (e) {}
             if (typeof renderQueueBuilderLists === 'function') renderQueueBuilderLists();
-          } else {
-            closeQueueBuilderModal(true);
           }
         }
+        else if (top === 'queue-modal') closeQueueBuilderModal(true);
         else if (top === 'queue-mode-modal') closeQueuePlayModeModal(true);
         else if (top === 'pl-play-mode-modal') closePlaylistPlayModePopup(true);
         else if (top === 'pl-rename-modal') closePlaylistRenamePopup(true);

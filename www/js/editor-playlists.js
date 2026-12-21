@@ -2577,7 +2577,10 @@
       if (!wasOpen) return;
       if (typeof hideWithAnim === 'function') hideWithAnim(modal, 170);
       else modal.classList.add('view-hidden');
-      if (skipHistory !== true && typeof popNav === 'function') popNav('queue-modal');
+      if (skipHistory !== true && typeof popNav === 'function') {
+        popNav('queue-subview');
+        popNav('queue-modal');
+      }
     }
 
     function renderQueueBuilderLists() {
@@ -3179,7 +3182,9 @@
             if (slideEl && slideEl.dataset.queuePagerTab) {
               queueDraftState.sourceMode = slideEl.dataset.queuePagerTab;
             }
+            const wasInSub = !!(queueDraftState.otherPlaylistId || queueDraftState.otherCategoryVal);
             queueDraftState.otherPlaylistId = pickOtherBtn.dataset.queuePickOther || '';
+            if (!wasInSub && typeof pushNav === 'function') pushNav('queue-subview');
             renderQueueBuilderLists();
             return;
           }
@@ -3187,9 +3192,11 @@
           if (pickCatBtn && hostEl.contains(pickCatBtn)) {
             const slideEl = pickCatBtn.closest('[data-queue-pager-tab]');
             const tabMode = (slideEl && slideEl.dataset.queuePagerTab) ? slideEl.dataset.queuePagerTab : (queueDraftState.sourceMode || 'all');
+            const wasInSub = !!(queueDraftState.otherPlaylistId || queueDraftState.otherCategoryVal);
             queueDraftState.sourceMode = tabMode;
             queueDraftState.otherCategoryMode = tabMode;
             queueDraftState.otherCategoryVal = pickCatBtn.dataset.queuePickCat || '';
+            if (!wasInSub && typeof pushNav === 'function') pushNav('queue-subview');
             renderQueueBuilderLists();
           }
         });
@@ -3212,6 +3219,7 @@
               } else if (String(mode).startsWith('cat:')) {
                 queueDraftState.otherCategoryVal = '';
               }
+              if (typeof popNav === 'function') popNav('queue-subview');
               renderQueueBuilderLists();
             });
           }
