@@ -7741,87 +7741,25 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   background: var(--bg) !important;
   box-shadow: 0 -8px 0 0 var(--bg), -16px 0 0 0 var(--bg), 16px 0 0 0 var(--bg) !important;
 }
-/* Máscara sólida no topo (padding-top do cabeçalho / safe-area) para o cabeçalho se esconder limpo atrás do topo da tela */
-#home-view:not(.is-stage-home)::before {
-  content: "";
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: var(--home-hdr-pad-top, env(safe-area-inset-top, 0px));
-  background: var(--bg);
-  z-index: 45;
-  pointer-events: none;
-}
-
-/* Arquitetura 100% nativa na GPU (CSS Scroll-Driven Animation + position: sticky):
-   - #home-content fica deslocado --home-hdr-max para cima;
-   - Cada .home-pager-slide usa padding-top: 0 + ::before spacer (height: --home-hdr-max);
-   - Em navegadores com scroll-timeline + timeline-scope (Chrome/Android WebView 116+),
-     .home-header é movida diretamente na thread do compositor (GPU) em sincronia exata 1:1 com scrollTop de 0 até --home-hdr-max:
-     cabeçalho, pílulas, barra de pesquisa e músicas sobem juntos sem nenhum atraso ou sobreposição;
-   - A partir de scrollTop >= --home-hdr-max, pílulas e barra de pesquisa travam juntas no topo e as músicas rolam por trás. */
-@keyframes cmHomeHeaderCollapse {
-  from { transform: translate3d(0, 0, 0); }
-  to   { transform: translate3d(0, calc(var(--home-hdr-max, 54px) * -1), 0); }
-}
 #home-view:not(.is-stage-home):not(.is-repertoire-searching) .home-header {
   position: relative !important;
   z-index: 40 !important;
   background: var(--bg) !important;
-  will-change: transform;
+  transform: none !important;
 }
 #home-view:not(.is-stage-home).is-repertoire-searching .home-header {
   z-index: 125 !important;
   transform: none !important;
-  will-change: auto !important;
-  animation: none !important;
-}
-#home-view:not(.is-stage-home).is-hdr-animating .home-header {
-  transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1) !important;
-}
-@supports (timeline-scope: --home-slide-scroll) and (animation-timeline: --home-slide-scroll) {
-  #home-view:not(.is-stage-home):not(.is-repertoire-searching) {
-    timeline-scope: --home-slide-scroll;
-  }
-  #home-view:not(.is-stage-home):not(.is-repertoire-searching) #home-content.is-home-pager-host .home-pager-slide.is-active-scroll-slide {
-    scroll-timeline-name: --home-slide-scroll;
-    scroll-timeline-axis: y;
-  }
-  #home-view:not(.is-stage-home):not(.is-repertoire-searching) .home-header {
-    transition: none !important;
-    animation-name: cmHomeHeaderCollapse !important;
-    animation-duration: auto !important;
-    animation-timing-function: linear !important;
-    animation-fill-mode: both !important;
-    animation-timeline: --home-slide-scroll !important;
-    animation-range: 0px var(--home-hdr-max, 54px) !important;
-  }
-  #home-view:not(.is-stage-home):not(.is-repertoire-searching).is-hdr-forced-collapsed .home-header {
-    animation: none !important;
-    transform: translate3d(0, calc(var(--home-hdr-max, 54px) * -1), 0) !important;
-  }
 }
 #home-view:not(.is-stage-home) #home-content.is-home-pager-host {
   position: relative !important;
   z-index: 10 !important;
-  margin-top: calc(var(--home-hdr-max, 54px) * -1) !important;
+  margin-top: 0 !important;
   transform: none !important;
   margin-bottom: 0 !important;
 }
-#home-view:not(.is-stage-home) #home-content.is-home-pager-host .home-pager-slide {
-  padding-top: 0 !important;
-}
-#home-view:not(.is-stage-home) #home-content.is-home-pager-host .home-pager-slide::before {
-  content: "";
-  display: block;
-  width: 100%;
-  height: var(--home-hdr-max, 54px);
-  flex-shrink: 0;
-  pointer-events: none;
-}
-#home-view:not(.is-stage-home) #home-content.is-home-pager-host .home-pager-slide[data-pager-tab="Todas"]::before {
-  height: calc(var(--home-hdr-max, 54px) + 10px);
+#home-view:not(.is-stage-home) #home-content.is-home-pager-host .home-pager-slide[data-pager-tab="Todas"] {
+  padding-top: 10px !important;
 }
 
 #home-view:not(.is-stage-home) #home-content .home-pill-toolbar h2 {
