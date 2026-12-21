@@ -2824,8 +2824,10 @@
         }
         return sortPickerSongs(songsArr).map(s => {
           const addBtnHtml = `
-            <button type="button" class="btn-sm queue-add-btn" data-queue-add="${escapeHtml(s.id)}" title="Adicionar à fila" aria-label="Adicionar ${escapeHtml(s.title)} à fila">
-              <svg class="ico-svg ico-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
+            <button type="button" class="btn-sm queue-add-btn is-check-circle" data-queue-add="${escapeHtml(s.id)}" title="Adicionar à fila" aria-label="Adicionar ${escapeHtml(s.title)} à fila">
+              <span class="queue-add-circle" aria-hidden="true">
+                <svg class="queue-add-done-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+              </span>
             </button>`;
           if (typeof window.renderUnifiedSongRowInnerHtml === 'function') {
             return `
@@ -3110,8 +3112,18 @@
           const addBtn = e.target.closest('[data-queue-add]');
           if (addBtn && hostEl.contains(addBtn)) {
             e.stopPropagation();
+            if (addBtn.dataset.adding === '1') return;
             const sid = addBtn.dataset.queueAdd;
-            if (sid) addSongIdToDraftQueue(sid);
+            if (!sid) return;
+            addBtn.dataset.adding = '1';
+            addBtn.classList.add('is-done');
+            const rowEl = addBtn.closest('.queue-avail-row');
+            setTimeout(() => {
+              if (rowEl && rowEl.isConnected) rowEl.classList.add('is-removing');
+              setTimeout(() => {
+                if (queueDraftState) addSongIdToDraftQueue(sid);
+              }, 220);
+            }, 260);
             return;
           }
           const addAllBtn = e.target.closest('[data-queue-add-all-pl]');
