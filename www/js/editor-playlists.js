@@ -2582,7 +2582,7 @@
         return;
       }
       if (typeof hideWithAnim === 'function') {
-        hideWithAnim(modal, 190, cleanupAfterClose);
+        hideWithAnim(modal, 240, cleanupAfterClose);
       } else {
         modal.classList.add('view-hidden');
         cleanupAfterClose();

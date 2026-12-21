@@ -1545,8 +1545,14 @@
 .modal-overlay.online-preview-fullscreen.is-closing,
 .modal-overlay.playlist-editor-fullscreen.is-closing,
 .modal-overlay.song-editor-fullscreen.is-closing {
-  animation: fullscreenSheetOut 0.17s cubic-bezier(0.4, 0, 1, 1) forwards !important;
+  animation: fullscreenSheetOut 0.24s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+  animation-duration: 0.24s !important;
   pointer-events: none;
+}
+#queue-builder-modal:has(#queue-add-picker-sheet:not(.view-hidden)) > .modal-box > .pl-editor-header,
+#queue-builder-modal:has(#queue-add-picker-sheet:not(.view-hidden)) > .modal-box > .pl-editor-body,
+#queue-builder-modal:has(#queue-add-picker-sheet:not(.view-hidden)) > .modal-box > .pl-editor-footer {
+  visibility: hidden !important;
 }
 .online-playlist-popover.is-closing {
   animation: modalBoxOut 0.16s cubic-bezier(0.4, 0, 1, 1) forwards !important;
