@@ -2841,9 +2841,31 @@
         const mode = (queueDraftState && queueDraftState.sortMode) || 'az';
         const list = [...arr];
         if (mode === 'za') return list.sort((a, b) => (b.title || '').localeCompare(a.title || '', 'pt-BR'));
+        if (mode === 'freq') {
+          return list.sort((a, b) =>
+            (Number(b.playCount || b.views || 0) - Number(a.playCount || a.views || 0)) ||
+            (a.title || '').localeCompare(b.title || '', 'pt-BR')
+          );
+        }
         if (mode === 'artist') return list.sort((a, b) => (a.artist || '').localeCompare(b.artist || '', 'pt-BR') || (a.title || '').localeCompare(b.title || '', 'pt-BR'));
         if (mode === 'recent') return list.sort((a, b) => (Number(b.updatedAt || b.createdAt || 0) - Number(a.updatedAt || a.createdAt || 0)));
-        if (mode === 'key') return list.sort((a, b) => (a.key || 'C').localeCompare(b.key || 'C', 'pt-BR') || (a.title || '').localeCompare(b.title || '', 'pt-BR'));
+        if (mode === 'key') {
+          const chromaticRank = (rawKey) => {
+            const k = String(rawKey || '').trim();
+            const m = k.match(/^([A-G])([#b]?)(m?)/i);
+            if (!m) return 999;
+            const base = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[m[1].toUpperCase()];
+            if (base === undefined) return 999;
+            const acc = m[2] === '#' ? 1 : (m[2] === 'b' ? -1 : 0);
+            const semi = (base + acc + 12) % 12;
+            const minor = m[3] ? 0.5 : 0;
+            return semi + minor;
+          };
+          return list.sort((a, b) =>
+            (chromaticRank(a.key) - chromaticRank(b.key)) ||
+            (a.title || '').localeCompare(b.title || '', 'pt-BR')
+          );
+        }
         return list.sort((a, b) => (a.title || '').localeCompare(b.title || '', 'pt-BR'));
       };
 
@@ -3273,9 +3295,10 @@
           const opts = [
             { id: 'az', label: 'A–Z' },
             { id: 'za', label: 'Z–A' },
+            { id: 'freq', label: 'Mais tocadas' },
             { id: 'recent', label: 'Mais recentes' },
             { id: 'artist', label: 'Artista (A–Z)' },
-            { id: 'key', label: 'Tom' }
+            { id: 'key', label: 'Tom (C–B)' }
           ];
           if (typeof openContextSheet === 'function') {
             pickerSortBtn.setAttribute('aria-expanded', 'true');

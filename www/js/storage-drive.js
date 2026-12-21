@@ -1145,7 +1145,10 @@
             hideHeaderAll: !!state.hideHeaderAll,
             hideHeaderOnScrollAll: !!state.hideHeaderOnScrollAll,
             playlistPrefs: state.playlistPrefs,
-            stagePrefs: state.stagePrefs || (typeof loadStagePrefs === 'function' ? loadStagePrefs() : undefined)
+            stagePrefs: state.stagePrefs || (typeof loadStagePrefs === 'function' ? loadStagePrefs() : undefined),
+            pillSorts: (state.pillSorts && typeof state.pillSorts === 'object')
+              ? state.pillSorts
+              : (() => { try { return JSON.parse(localStorage.getItem('ciframaster_pill_sorts_v1') || '{}') || {}; } catch (_) { return {}; } })()
           };
         }
         const payload = JSON.stringify(payloadObj, null, 2);
@@ -1467,6 +1470,10 @@
               locTabs.forEach(t => tMap.set(t.id, t));
               state.customTabs = Array.from(tMap.values()).slice(0, 20);
               if (typeof saveCustomTabs === 'function') saveCustomTabs(true);
+            }
+            if (data.prefs.pillSorts && typeof data.prefs.pillSorts === 'object') {
+              state.pillSorts = Object.assign({}, state.pillSorts || {}, data.prefs.pillSorts);
+              try { localStorage.setItem('ciframaster_pill_sorts_v1', JSON.stringify(state.pillSorts)); } catch (e) {}
             }
                         if (data.prefs.themeAccent && THEME_ACCENTS.includes(data.prefs.themeAccent) && data.prefs.themeAccent !== getThemeAccent()) {
               applyThemeAccent(data.prefs.themeAccent, false);
