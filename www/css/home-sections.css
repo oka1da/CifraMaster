@@ -7617,10 +7617,8 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
 #home-view:not(.is-stage-home) .home-header .header-top {
   margin-top: calc(var(--home-hdr-collapse, 0px) * -1) !important;
   opacity: var(--home-hdr-opacity, 1);
-  will-change: margin-top, opacity;
-}
-#home-view:not(.is-stage-home).is-hdr-animating .home-header .header-top {
   transition: margin-top 260ms cubic-bezier(0.22, 1, 0.36, 1), opacity 220ms ease !important;
+  will-change: margin-top, opacity;
 }
 
 #home-view:not(.is-stage-home) #home-content .home-pill-toolbar h2 {

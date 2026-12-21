@@ -979,11 +979,14 @@
 
   window.queueCreatePager = createQueueCreatePager();
 
-  // Cabeçalho colapsável sincronizado com a rolagem vertical (sobe 1:1 ao descer, mantém oculto ao trocar de pílula e retorna suave ao rolar para cima)
+  // Cabeçalho colapsável suave (oculta suavemente ao descer, mantém oculto ao trocar de pílula e retorna suave ao rolar ou puxar para baixo no topo)
   (function initCollapsibleHomeHeader() {
-    let collapsePx = 0;
+    let isCollapsed = false;
     let lastScrollMap = new WeakMap();
-    let animTimer = null;
+    let downAccum = 0;
+    let touchStartY = 0;
+    let touchStartX = 0;
+    let touchTracking = false;
 
     const getHeaderMaxH = () => {
       const topEl = document.querySelector('#home-view:not(.is-stage-home) .home-header .header-top');
@@ -992,23 +995,13 @@
       return h > 0 ? h : 54;
     };
 
-    const applyCollapse = (hv, val, maxH, animate) => {
-      const clamped = Math.max(0, Math.min(maxH, val));
-      collapsePx = clamped;
-      const ratio = maxH > 0 ? (1 - clamped / maxH) : 1;
-      if (animate) {
-        hv.classList.add('is-hdr-animating');
-        if (animTimer) clearTimeout(animTimer);
-        animTimer = setTimeout(() => {
-          hv.classList.remove('is-hdr-animating');
-          animTimer = null;
-        }, 280);
-      } else {
-        if (animTimer) { clearTimeout(animTimer); animTimer = null; }
-        hv.classList.remove('is-hdr-animating');
-      }
-      hv.style.setProperty('--home-hdr-collapse', `${clamped.toFixed(1)}px`);
-      hv.style.setProperty('--home-hdr-opacity', Math.max(0, Math.min(1, ratio)).toFixed(3));
+    const setCollapsed = (hv, collapsed) => {
+      if (isCollapsed === collapsed) return;
+      isCollapsed = collapsed;
+      const maxH = getHeaderMaxH();
+      hv.classList.add('is-hdr-animating');
+      hv.style.setProperty('--home-hdr-collapse', collapsed ? `${maxH}px` : '0px');
+      hv.style.setProperty('--home-hdr-opacity', collapsed ? '0' : '1');
     };
 
     const onScrollCapture = (e) => {
@@ -1025,22 +1018,48 @@
       const dy = curTop - prevTop;
       if (Math.abs(dy) < 0.5) return;
 
-      const maxH = getHeaderMaxH();
-      if (!maxH) return;
-
       if (dy > 0) {
-        // Descendo: cabeçalho sobe exatamente na mesma velocidade da rolagem
-        if (collapsePx < maxH) {
-          applyCollapse(hv, collapsePx + dy, maxH, false);
+        downAccum += dy;
+        if (!isCollapsed && curTop > 16 && downAccum > 14) {
+          downAccum = 0;
+          setCollapsed(hv, true);
         }
       } else if (dy < -4 || curTop <= 2) {
-        // Voltando para cima: cabeçalho reaparece suavemente
-        if (collapsePx > 0) {
-          applyCollapse(hv, 0, maxH, true);
+        downAccum = 0;
+        if (isCollapsed) {
+          setCollapsed(hv, false);
         }
       }
     };
 
+    // Ao trocar para uma pílula no topo (scrollTop === 0), puxar a tela para baixo revela o cabeçalho suavemente
+    document.addEventListener('touchstart', (e) => {
+      if (!isCollapsed || !e.touches || e.touches.length !== 1) {
+        touchTracking = false;
+        return;
+      }
+      const hv = document.getElementById('home-view');
+      if (!hv || hv.classList.contains('is-stage-home') || hv.classList.contains('view-hidden')) return;
+      const hc = document.getElementById('home-content');
+      if (!hc || !hc.contains(e.target)) return;
+      touchStartY = e.touches[0].clientY;
+      touchStartX = e.touches[0].clientX;
+      touchTracking = true;
+    }, { passive: true });
+
+    document.addEventListener('touchmove', (e) => {
+      if (!touchTracking || !isCollapsed || !e.touches || e.touches.length !== 1) return;
+      const dy = e.touches[0].clientY - touchStartY;
+      const dx = e.touches[0].clientX - touchStartX;
+      if (dy > 14 && dy > Math.abs(dx) * 1.2) {
+        const hv = document.getElementById('home-view');
+        if (hv) setCollapsed(hv, false);
+        touchTracking = false;
+      }
+    }, { passive: true });
+
+    document.addEventListener('touchend', () => { touchTracking = false; }, { passive: true });
+    document.addEventListener('touchcancel', () => { touchTracking = false; }, { passive: true });
     document.addEventListener('scroll', onScrollCapture, { capture: true, passive: true });
   })();
 })();
