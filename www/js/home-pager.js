@@ -268,16 +268,17 @@
       }
     }
 
-    // 4. Barra fixa abaixo das pílulas: desliza horizontalmente 1:1 com a 1ª pílula (0 -> 1) e fica fixa nas próximas (>= 1)
+    // 4. Início <-> 1ª pílula (clamped < 0.999): barra faz parte do próprio slide (zero balanço);
+    //    1ª pílula em diante (clamped >= 0.999): barra fica fixa no topo abaixo das pílulas.
+    const hv = document.getElementById('home-view');
     const fixedTbSlot = document.getElementById('home-fixed-pill-toolbar');
+    const inSlideMode = clamped < 0.999;
+    if (hv) {
+      hv.classList.toggle('is-tb-in-slide', inSlideMode);
+    }
     if (fixedTbSlot) {
-      const p = Math.max(0, Math.min(1, clamped));
-      const txPct = (1 - p) * 100;
-      fixedTbSlot.style.transform = `translate3d(${txPct.toFixed(2)}%, 0, 0)`;
-      fixedTbSlot.style.visibility = p <= 0.001 ? 'hidden' : 'visible';
-      const isInteractive = p >= 0.95;
-      fixedTbSlot.classList.toggle('is-tb-interactive', isInteractive);
-      fixedTbSlot.setAttribute('aria-hidden', p <= 0.05 ? 'true' : 'false');
+      fixedTbSlot.classList.toggle('is-tb-interactive', !inSlideMode);
+      fixedTbSlot.setAttribute('aria-hidden', inSlideMode ? 'true' : 'false');
     }
   }
 

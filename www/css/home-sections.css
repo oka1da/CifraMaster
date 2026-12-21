@@ -7584,15 +7584,10 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   z-index: 38;
   padding: 6px 16px 8px;
   background: var(--bg);
-  pointer-events: none;
-  box-sizing: border-box;
-  transform: translate3d(100%, 0, 0);
-  visibility: hidden;
-  will-change: transform;
-}
-#home-view:not(.is-stage-home) #home-fixed-pill-toolbar.is-tb-interactive {
   pointer-events: auto;
+  box-sizing: border-box;
 }
+#home-view:not(.is-stage-home).is-tb-in-slide #home-fixed-pill-toolbar,
 #home-view:not(.is-stage-home) #home-fixed-pill-toolbar.view-hidden {
   display: none !important;
 }
@@ -7609,8 +7604,20 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   background: transparent !important;
   box-shadow: none !important;
 }
-#home-view:not(.is-stage-home) #home-content.is-home-pager-host .home-pager-slide:not([data-pager-tab="Todas"]) {
+#home-view:not(.is-stage-home):not(.is-tb-in-slide) #home-content.is-home-pager-host .home-pager-slide:not([data-pager-tab="Todas"]) {
   padding-top: 50px !important;
+}
+#home-view:not(.is-stage-home).is-tb-in-slide #home-content.is-home-pager-host .home-pager-slide:not([data-pager-tab="Todas"]) .home-pill-toolbar {
+  display: flex !important;
+  padding: 6px 0 8px !important;
+  margin: 0 !important;
+  position: static !important;
+  box-shadow: none !important;
+}
+#home-view:not(.is-stage-home).is-tb-in-slide #home-content.is-home-pager-host .home-pager-slide:not([data-pager-tab="Todas"]) .section-block.home-custom-tab-toolbar-sec {
+  display: block !important;
+  position: static !important;
+  box-shadow: none !important;
 }
 #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-toolbar h2 {
   flex: 0 0 auto;

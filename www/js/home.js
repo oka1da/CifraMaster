@@ -66,6 +66,15 @@
         const prevSearch = isPillToPill ? slot.querySelector('.home-pill-song-search') : null;
         const prevSearchW = prevSearch ? prevSearch.getBoundingClientRect().width : 0;
 
+        // Deixa um espelho visual no slide para que, ao voltar da 1ª pílula -> Início,
+        // a barra deslize como parte nativa do layout do slide sem balançar.
+        const mirror = toolbar.cloneNode(true);
+        mirror.classList.add('home-pill-toolbar-mirror');
+        mirror.setAttribute('aria-hidden', 'true');
+        if (toolbar.parentNode) {
+          toolbar.parentNode.insertBefore(mirror, toolbar);
+        }
+
         slot.replaceChildren(toolbar);
         slot.classList.remove('view-hidden');
 
@@ -78,7 +87,7 @@
               nextSearch.style.flex = '0 0 auto';
               nextSearch.style.width = `${prevSearchW.toFixed(1)}px`;
               void nextSearch.offsetWidth;
-              nextSearch.style.transition = 'width 240ms cubic-bezier(0.22, 1, 0.36, 1)';
+              nextSearch.style.transition = 'width 360ms cubic-bezier(0.22, 1, 0.36, 1)';
               nextSearch.style.width = `${nextSearchW.toFixed(1)}px`;
               let cleaned = false;
               const cleanup = () => {
@@ -89,7 +98,7 @@
                 nextSearch.style.width = '';
               };
               nextSearch.addEventListener('transitionend', cleanup, { once: true });
-              setTimeout(cleanup, 280);
+              setTimeout(cleanup, 400);
             }
           }
         }
