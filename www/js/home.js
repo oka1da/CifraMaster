@@ -54,17 +54,37 @@
       homeView.appendChild(fab);
     }
 
+    let _lastFixedToolbarTab = null;
+
     function syncHomeFixedPillToolbar(scopeEl) {
       const slot = $('home-fixed-pill-toolbar');
       if (!slot) return;
+      const currentTab = (scopeEl && scopeEl.dataset && scopeEl.dataset.pagerTab) || state.activeTab || 'Todas';
       const toolbar = scopeEl && scopeEl.querySelector('.home-pill-toolbar');
       if (toolbar) {
+        const shouldAnimateSwap = !!(_lastFixedToolbarTab && _lastFixedToolbarTab !== 'Todas' && _lastFixedToolbarTab !== currentTab);
         slot.replaceChildren(toolbar);
         slot.classList.remove('view-hidden');
-      } else {
-        slot.replaceChildren();
+        if (shouldAnimateSwap) {
+          toolbar.classList.remove('is-tb-swapping');
+          void toolbar.offsetWidth;
+          toolbar.classList.add('is-tb-swapping');
+        }
+        _lastFixedToolbarTab = currentTab;
+        return;
+      }
+      // Na aba Início (sem toolbar própria), mantém um preview da barra da 1ª pílula
+      // para que ela venha aparecendo suavemente ao deslizar do Início -> 1ª pílula.
+      const host = $('home-content');
+      const firstPillSlide = host && host.querySelector('.home-pager-slide:not([data-pager-tab="Todas"])');
+      const previewTb = firstPillSlide && firstPillSlide.querySelector('.home-pill-toolbar');
+      if (previewTb) {
+        slot.replaceChildren(previewTb.cloneNode(true));
+        slot.classList.remove('view-hidden');
+      } else if (!slot.firstElementChild) {
         slot.classList.add('view-hidden');
       }
+      _lastFixedToolbarTab = currentTab;
     }
 
     function renderHome(opts) {
@@ -2225,6 +2245,9 @@
             }
             return previewHtml;
           });
+          if (state.activeTab === 'Todas') {
+            syncHomeFixedPillToolbar(activeSlide);
+          }
           if (typeof hydrateSetlistsArtInBackground === 'function') {
             hydrateSetlistsArtInBackground();
           }
