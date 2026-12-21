@@ -2817,10 +2817,10 @@
             <button type="button" class="btn-sm queue-add-btn" data-queue-add="${escapeHtml(s.id)}" title="Adicionar à fila" aria-label="Adicionar ${escapeHtml(s.title)} à fila">
               <svg class="ico-svg ico-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
             </button>`;
-          if (typeof renderUnifiedSongRowInnerHtml === 'function') {
+          if (typeof window.renderUnifiedSongRowInnerHtml === 'function') {
             return `
               <div class="pl-avail-row queue-avail-row cm-song-row is-loose-song-card">
-                ${renderUnifiedSongRowInnerHtml(s, {
+                ${window.renderUnifiedSongRowInnerHtml(s, {
                   titleClass: 'song-title',
                   artistClass: 'song-artist',
                   rightClass: '',

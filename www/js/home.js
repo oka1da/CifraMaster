@@ -628,6 +628,7 @@
           ${o.extraActionsHtml ? `<div class="cm-song-right ${o.rightClass || ''}">${o.extraActionsHtml}</div>` : ''}
         `;
       };
+      window.renderUnifiedSongRowInnerHtml = renderUnifiedSongRowInnerHtml;
 
       // 1. ÚLTIMAS TOCADAS — Histórico unificado (Cifras, Setlists e Filas)
       if (((isStageHome && !state.stageHideRecent) || (!isStageHome && hp.showRecent)) && state.activeTab === 'Todas' && !q) {
