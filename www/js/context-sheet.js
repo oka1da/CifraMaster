@@ -130,23 +130,31 @@
     if (r.width <= 0 || r.height <= 0) return;
 
     if (isRowCard && backdropEl) {
-      const pad = 2;
-      const L = Math.max(0, Math.round(r.left - pad));
-      const T = Math.max(0, Math.round(r.top - pad));
-      const R = Math.round(r.right + pad);
-      const B = Math.round(r.bottom + pad);
+      const padX = 8;
+      const padY = 4;
+      const L = Math.max(0, Math.round(r.left - padX));
+      const T = Math.max(0, Math.round(r.top - padY));
+      const R = Math.min(window.innerWidth || 9999, Math.round(r.right + padX));
+      const B = Math.min(window.innerHeight || 9999, Math.round(r.bottom + padY));
       const poly = `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${L}px ${T}px, ${R}px ${T}px, ${R}px ${B}px, ${L}px ${B}px, ${L}px ${T}px)`;
       backdropEl.style.clipPath = poly;
       backdropEl.style.webkitClipPath = poly;
       return;
     }
 
-    // Para botões de ícone (3 pontinhos, ordenar, +), exibe apenas o ícone limpo sem fundo quadrado
+    // Para botões de ícone (3 pontinhos, ordenar, +), exibe apenas o ícone limpo no tamanho exato sem fundo
     if (!isRowCard && iconSpotlightEl) {
       const svg = targetEl.querySelector && targetEl.querySelector('svg');
       if (svg) {
         const cs = window.getComputedStyle(targetEl);
+        const svgCs = window.getComputedStyle(svg);
+        const svgRect = svg.getBoundingClientRect();
         const svgClone = svg.cloneNode(true);
+        if (svgRect.width > 0 && svgRect.height > 0) {
+          svgClone.style.width = `${svgRect.width}px`;
+          svgClone.style.height = `${svgRect.height}px`;
+        }
+        if (svgCs.strokeWidth) svgClone.style.strokeWidth = svgCs.strokeWidth;
         iconSpotlightEl.innerHTML = '';
         iconSpotlightEl.appendChild(svgClone);
         iconSpotlightEl.style.left = `${Math.round(r.left)}px`;
