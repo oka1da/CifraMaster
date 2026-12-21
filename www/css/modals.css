@@ -5287,10 +5287,11 @@ body.is-queue-picker-open #floating-queue-fab.floating-queue-fab {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 8px;
   min-height: 52px;
 }
 .queue-avail-row.cm-song-row .cm-song-thumb {
+  position: relative;
   width: 38px;
   height: 38px;
   min-width: 38px;
@@ -5305,10 +5306,15 @@ body.is-queue-picker-open #floating-queue-fab.floating-queue-fab {
   background: var(--bg-elev, rgba(255, 255, 255, 0.06));
 }
 .queue-avail-row.cm-song-row .cm-song-thumb img {
+  position: absolute;
+  inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
   display: block;
+}
+.queue-avail-row.cm-song-row .cm-song-thumb:not(.is-fallback) .cm-song-thumb-fallback {
+  display: none;
 }
 .queue-avail-row.cm-song-row .cm-song-thumb svg {
   width: 18px;
@@ -5376,7 +5382,7 @@ body.is-queue-picker-open #floating-queue-fab.floating-queue-fab {
   display: flex;
   align-items: center;
   flex-shrink: 0;
-  margin-left: 8px;
+  margin-left: 2px;
 }
 .queue-avail-row.cm-song-row .queue-add-btn {
   flex-shrink: 0;
