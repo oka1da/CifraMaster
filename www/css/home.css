@@ -6533,9 +6533,9 @@ body.is-dragging-home-tab {
   margin-bottom: 0 !important;
 }
 .home-local-pl-play-btn {
-  width: 38px;
-  height: 38px;
-  border-radius: 999px;
+  width: 44px;
+  height: 44px;
+  border-radius: 12px;
   border: 0;
   background: var(--accent, #FFFFFF);
   color: var(--accent-fg, #09090B);

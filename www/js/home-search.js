@@ -3093,12 +3093,16 @@ function initHomeSearchListeners() {
             const plId = playPlBtn.getAttribute('data-local-play-playlist');
             const pl = (state.playlists || []).find(p => p && String(p.id) === String(plId));
             if (pl) {
-              exitRepertoireSearchMode(true, 'replace');
-              const validIds = (pl.songIds || []).filter(id => (state.songs || []).some(s => s && s.id === id));
-              if (validIds.length && typeof openSongAsPlayer === 'function') {
-                openSongAsPlayer(validIds[0], pl.id, 0);
-              } else if (typeof openPlaylistViewModal === 'function') {
-                openPlaylistViewModal(pl.id);
+              if (typeof openPlaylistPlayModePopup === 'function') {
+                openPlaylistPlayModePopup(pl.id);
+              } else {
+                exitRepertoireSearchMode(true, 'replace');
+                const validIds = (pl.songIds || []).filter(id => (state.songs || []).some(s => s && s.id === id));
+                if (validIds.length && typeof openSongAsPlayer === 'function') {
+                  openSongAsPlayer(validIds[0], pl.id, 0);
+                } else if (typeof openPlaylistViewModal === 'function') {
+                  openPlaylistViewModal(pl.id);
+                }
               }
             }
             return;
