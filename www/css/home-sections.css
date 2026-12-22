@@ -9393,3 +9393,91 @@ body:has(input:focus, textarea:focus, [contenteditable="true"]:focus) #queue-bui
 #home-view:not(.is-stage-home) #home-local-search-results .playlists-hub-card.pl-layout-list .hub-pl-mini-card:not(.queue-home-card) .hub-pl-g2-covers {
   display: none !important;
 }
+
+/* Músicas na busca local: exatamente o mesmo layout da pílula Todas */
+#home-view:not(.is-stage-home) #home-local-search-results .songs-grid {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+#home-view:not(.is-stage-home) #home-local-search-results .songs-grid > .song-card.cm-song-row {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 12px !important;
+  padding: 10px 2px !important;
+  min-height: 64px !important;
+  height: auto !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  border-bottom: 1px solid color-mix(in srgb, var(--text) 7%, transparent) !important;
+  box-shadow: none !important;
+  margin: 0 !important;
+}
+#home-view:not(.is-stage-home) #home-local-search-results .songs-grid > .song-card.cm-song-row:last-child {
+  border-bottom: 0 !important;
+}
+#home-view:not(.is-stage-home) #home-local-search-results .songs-grid > .song-card.cm-song-row .cm-song-thumb {
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
+  max-width: 44px !important;
+  max-height: 44px !important;
+  flex: 0 0 44px !important;
+  border-radius: 10px !important;
+  overflow: hidden !important;
+  position: relative !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  box-shadow: none !important;
+}
+#home-view:not(.is-stage-home) #home-local-search-results .songs-grid > .song-card.cm-song-row .cm-song-thumb img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  display: block !important;
+}
+#home-view:not(.is-stage-home) #home-local-search-results .songs-grid > .song-card.cm-song-row .cm-song-body {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  gap: 2px !important;
+}
+#home-view:not(.is-stage-home) #home-local-search-results .songs-grid > .song-card.cm-song-row .cm-song-title,
+#home-view:not(.is-stage-home) #home-local-search-results .songs-grid > .song-card.cm-song-row .song-title {
+  font-size: 15.5px !important;
+  font-weight: 700 !important;
+  line-height: 1.2 !important;
+  color: var(--text) !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+#home-view:not(.is-stage-home) #home-local-search-results .songs-grid > .song-card.cm-song-row .cm-song-artist,
+#home-view:not(.is-stage-home) #home-local-search-results .songs-grid > .song-card.cm-song-row .song-artist {
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  line-height: 1.2 !important;
+  color: var(--text-muted) !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+#home-view:not(.is-stage-home) #home-local-search-results .songs-grid > .song-card.cm-song-row .cm-song-right {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 6px !important;
+  flex-shrink: 0 !important;
+}
+#home-view:not(.is-stage-home) #home-local-search-results .songs-grid > .song-card.cm-song-row .song-card-queue-btn {
+  display: none !important;
+}
