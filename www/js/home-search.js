@@ -490,6 +490,8 @@
           }
         }
         syncHomeSearchViewport();
+        requestAnimationFrame(syncHomeSearchViewport);
+        setTimeout(syncHomeSearchViewport, 150);
         setTimeout(syncHomeSearchViewport, 340);
       }
 

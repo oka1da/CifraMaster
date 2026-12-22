@@ -6280,6 +6280,9 @@ body.is-dragging-home-tab {
 #home-view.is-repertoire-searching.is-local-repertoire-search #home-search-backdrop,
 #home-view.is-repertoire-searching.is-local-repertoire-search #home-search-popup,
 #home-view.is-repertoire-searching.is-local-repertoire-search #home-scoped-search-overlay,
+#home-view.is-repertoire-searching #home-fixed-pill-toolbar,
+#home-view.is-repertoire-searching .home-pill-song-search,
+#home-view.is-repertoire-searching #home-quick-queue-bar,
 #home-view.is-repertoire-searching.is-local-repertoire-search #home-dock-wrap {
   display: none !important;
 }
@@ -6288,14 +6291,14 @@ body.is-dragging-home-tab {
   top: var(--search-top, 112px);
   left: 0;
   right: 0;
-  bottom: var(--kb-inset, 0px);
+  bottom: 0;
   z-index: 120;
   width: 100%;
   overflow-y: auto;
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
   overscroll-behavior-y: contain;
-  padding: 10px 16px calc(24px + env(safe-area-inset-bottom));
+  padding: 10px 16px calc(var(--kb-inset, 0px) + 24px + env(safe-area-inset-bottom));
   background: var(--bg);
 }
 .home-local-search-meta {
