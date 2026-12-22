@@ -1538,17 +1538,19 @@
 
     <div id="reader-controls">
       <div class="controls-inner">
-        <!-- PÍLULAS DE DESFAZER / REFAZER NA EDIÇÃO DIRETA -->
-        <div class="ctrl-row view-hidden" id="direct-undo-row" style="gap:6px;justify-content:center;pointer-events:auto;">
-          <button type="button" class="btn-sm ctrl-pill-btn direct-ico-sq-btn" id="btn-direct-undo" title="Desfazer último ajuste" aria-label="Desfazer" disabled><svg class="ico-svg ico-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/></svg></button>
-          <button type="button" class="btn-sm ctrl-pill-btn direct-ico-sq-btn" id="btn-direct-redo" title="Refazer ajuste" aria-label="Refazer" disabled><svg class="ico-svg ico-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13"/></svg></button>
-        </div>
+        <div id="direct-edit-bottom-bar" class="direct-edit-bottom-bar">
+          <!-- PÍLULAS DE DESFAZER / REFAZER NA EDIÇÃO DIRETA -->
+          <div class="ctrl-row view-hidden" id="direct-undo-row" style="gap:6px;justify-content:center;pointer-events:auto;">
+            <button type="button" class="btn-sm ctrl-pill-btn direct-ico-sq-btn" id="btn-direct-undo" title="Desfazer último ajuste" aria-label="Desfazer" disabled><svg class="ico-svg ico-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/></svg></button>
+            <button type="button" class="btn-sm ctrl-pill-btn direct-ico-sq-btn" id="btn-direct-redo" title="Refazer ajuste" aria-label="Refazer" disabled><svg class="ico-svg ico-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 14 5-5-5-5"/><path d="M20 9H9.5A5.5 5.5 0 0 0 4 14.5A5.5 5.5 0 0 0 9.5 20H13"/></svg></button>
+          </div>
 
-        <!-- PÍLULA DE SALVAR / RESTAURAR FLUTUANTE QUANDO POP-UP ESTÁ FECHADO -->
-        <div class="ctrl-row view-hidden" id="save-live-key-row" style="gap:8px;justify-content:center;width:min(90vw, 316px);max-width:316px;margin:0 auto;pointer-events:auto;">
-          <button type="button" class="btn-sm btn-primary ctrl-pill-btn" id="btn-save-live-key" style="flex:1;justify-content:center;" title="Salvar alterações na cifra">Salvar</button>
-          <button type="button" class="btn-sm ctrl-pill-btn" id="btn-bottom-restore-live" style="flex:1;justify-content:center;" title="Restaurar cifra original" aria-label="Restaurar cifra original"><svg class="ico-svg ico-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span class="restore-btn-lbl">Restaurar</span></button>
-          <button type="button" class="btn-sm btn-danger ctrl-pill-btn view-hidden" id="btn-cancel-direct-edit" style="flex:1;justify-content:center;" title="Cancelar edição">Cancelar</button>
+          <!-- PÍLULA DE SALVAR / RESTAURAR FLUTUANTE QUANDO POP-UP ESTÁ FECHADO -->
+          <div class="ctrl-row view-hidden" id="save-live-key-row" style="gap:8px;justify-content:center;pointer-events:auto;">
+            <button type="button" class="btn-sm btn-primary ctrl-pill-btn" id="btn-save-live-key" style="flex:1;justify-content:center;" title="Salvar alterações na cifra">Salvar</button>
+            <button type="button" class="btn-sm ctrl-pill-btn" id="btn-bottom-restore-live" style="flex:1;justify-content:center;" title="Restaurar cifra original" aria-label="Restaurar cifra original"><svg class="ico-svg ico-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg><span class="restore-btn-lbl">Restaurar</span></button>
+            <button type="button" class="btn-sm btn-danger ctrl-pill-btn view-hidden" id="btn-cancel-direct-edit" style="flex:1;justify-content:center;" title="Cancelar edição">Cancelar</button>
+          </div>
         </div>
 
         <!-- PÍLULA DO METRÔNOMO JUNTO AOS CONTROLES ABERTOS -->

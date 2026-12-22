@@ -3174,23 +3174,33 @@
   font-weight: 500;
 }
 
-#reader-view.is-direct-editing.is-kbd-open #direct-undo-row,
-#reader-view.is-direct-editing.is-kbd-open #btn-save-live-key,
-#reader-view.is-direct-editing.is-kbd-open #btn-cancel-direct-edit {
-  display: none !important;
+.direct-edit-bottom-bar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 7px;
+  width: min(94vw, 380px);
+  max-width: 380px;
+  margin: 0 auto;
 }
 #reader-view.is-direct-editing #reader-controls {
+  transform: none !important;
   pointer-events: none;
 }
-#reader-view.is-direct-editing #reader-controls .controls-inner {
+#reader-view.is-direct-editing #direct-edit-bottom-bar {
   display: flex !important;
   flex-direction: row !important;
   align-items: center !important;
   justify-content: center !important;
   gap: 8px !important;
-  width: min(94vw, 360px) !important;
-  max-width: 360px !important;
+  width: min(94vw, 380px) !important;
+  max-width: 380px !important;
   margin: 0 auto !important;
+}
+#reader-view.is-direct-editing.is-kbd-open #direct-undo-row,
+#reader-view.is-direct-editing.is-kbd-open #btn-save-live-key,
+#reader-view.is-direct-editing.is-kbd-open #btn-cancel-direct-edit {
+  display: none !important;
 }
 #reader-view.is-direct-editing #direct-undo-row:not(.view-hidden) {
   display: inline-flex !important;
@@ -3218,6 +3228,7 @@
 }
 #reader-view.is-direct-editing #save-live-key-row:not(.view-hidden) {
   display: flex !important;
+  align-items: center !important;
   justify-content: center !important;
   width: 100% !important;
   max-width: none !important;
@@ -3243,7 +3254,7 @@
   position: fixed !important;
   top: calc(10px + env(safe-area-inset-top)) !important;
   right: 12px !important;
-  z-index: 120 !important;
+  z-index: 100020 !important;
   flex: 0 0 36px !important;
   width: 36px !important;
   height: 36px !important;
@@ -3269,97 +3280,7 @@
   color: #000000 !important;
   border: 0 !important;
 }
-:root[data-theme="light"] #reader-view.is-direct-editing.is-kbd-open #direct-undo-row,
-#reader-view.is-direct-editing.is-kbd-open #btn-save-live-key,
-#reader-view.is-direct-editing.is-kbd-open #btn-cancel-direct-edit {
-  display: none !important;
-}
-#reader-view.is-direct-editing #reader-controls {
-  pointer-events: none;
-}
-#reader-view.is-direct-editing #reader-controls .controls-inner {
-  display: flex !important;
-  flex-direction: row !important;
-  align-items: center !important;
-  justify-content: center !important;
-  gap: 8px !important;
-  width: min(94vw, 360px) !important;
-  max-width: 360px !important;
-  margin: 0 auto !important;
-}
-#reader-view.is-direct-editing #direct-undo-row:not(.view-hidden) {
-  display: inline-flex !important;
-  width: auto !important;
-  max-width: none !important;
-  margin: 0 !important;
-  flex: 0 0 auto !important;
-  gap: 6px !important;
-  pointer-events: auto !important;
-}
-#reader-view.is-direct-editing .direct-ico-sq-btn {
-  width: 38px !important;
-  height: 38px !important;
-  min-width: 38px !important;
-  flex: 0 0 38px !important;
-  padding: 0 !important;
-  border-radius: 10px !important;
-  border: 0 !important;
-  box-shadow: none !important;
-  background: var(--bg-elev) !important;
-  color: var(--text) !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-}
-#reader-view.is-direct-editing #save-live-key-row:not(.view-hidden) {
-  display: flex !important;
-  justify-content: center !important;
-  width: 100% !important;
-  max-width: none !important;
-  margin: 0 !important;
-  flex: 1 1 auto !important;
-  gap: 8px !important;
-  pointer-events: auto !important;
-}
-#reader-view.is-direct-editing #btn-save-live-key,
-#reader-view.is-direct-editing #btn-cancel-direct-edit {
-  height: 38px !important;
-  min-height: 38px !important;
-  min-width: 0 !important;
-  max-width: none !important;
-  padding: 0 14px !important;
-  border-radius: 10px !important;
-  border: 0 !important;
-  font-size: 0.86rem !important;
-  font-weight: 700 !important;
-  flex: 1 1 0 !important;
-}
-#reader-view.is-direct-editing #btn-bottom-restore-live:not(.view-hidden) {
-  position: fixed !important;
-  top: calc(10px + env(safe-area-inset-top)) !important;
-  right: 12px !important;
-  z-index: 120 !important;
-  flex: 0 0 36px !important;
-  width: 36px !important;
-  height: 36px !important;
-  min-width: 36px !important;
-  min-height: 36px !important;
-  padding: 0 !important;
-  border-radius: 10px !important;
-  border: 0 !important;
-  box-shadow: none !important;
-  background: var(--bg-elev) !important;
-  color: var(--text) !important;
-  display: inline-flex !important;
-  align-items: center !important;
-  justify-content: center !important;
-  pointer-events: auto !important;
-}
-#reader-view.is-direct-editing #btn-bottom-restore-live .restore-btn-lbl {
-  display: none !important;
-}
-
-#btn-save-live-key {
+:root[data-theme="light"] #btn-save-live-key {
   background: #18181B !important;
   color: #FFFFFF !important;
 }
