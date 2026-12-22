@@ -8802,11 +8802,11 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   align-self: stretch !important;
   display: flex !important;
   flex-direction: column !important;
-  justify-content: flex-end !important;
+  justify-content: center !important;
   align-items: flex-end !important;
   white-space: nowrap !important;
   margin-left: calc(var(--cm-song-meta-gap, 8px) - 14px) !important;
-  padding: 0 0 1px 0 !important;
+  padding: 0 !important;
 }
 .cm-song-sub {
   display: flex !important;
