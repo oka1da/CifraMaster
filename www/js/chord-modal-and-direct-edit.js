@@ -2181,9 +2181,55 @@
         if (wasEditing && skipHistory !== true && typeof popNav === 'function') popNav('direct-edit');
         if (state.directEditReturnToHome) {
           state.directEditReturnToHome = false;
-          syncEditButtonAppearance();
+          const readerViewEl = $('reader-view');
+      if (readerViewEl) {
+        readerViewEl.classList.toggle('is-direct-editing', !!state.directEditMode);
+        if (!state.directEditMode) readerViewEl.classList.remove('is-kbd-open');
+        if (!readerViewEl.dataset.cmDirectKbdBound) {
+          readerViewEl.dataset.cmDirectKbdBound = '1';
+          const syncKbdState = () => {
+            if (!state.directEditMode) {
+              readerViewEl.classList.remove('is-kbd-open');
+              return;
+            }
+            const ae = document.activeElement;
+            const isEditingField = !!(ae && readerViewEl.contains(ae) && (ae.isContentEditable || ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA'));
+            const vvShrink = !!(window.visualViewport && window.innerHeight && window.visualViewport.height < window.innerHeight * 0.8);
+            readerViewEl.classList.toggle('is-kbd-open', isEditingField || vvShrink);
+          };
+          readerViewEl.addEventListener('focusin', syncKbdState);
+          readerViewEl.addEventListener('focusout', () => setTimeout(syncKbdState, 80));
+          if (window.visualViewport) {
+            window.visualViewport.addEventListener('resize', syncKbdState);
+          }
+        }
+      }
+      syncEditButtonAppearance();
           if (typeof closeReader === 'function') closeReader(skipHistory === true);
           return;
+        }
+      }
+      const readerViewEl = $('reader-view');
+      if (readerViewEl) {
+        readerViewEl.classList.toggle('is-direct-editing', !!state.directEditMode);
+        if (!state.directEditMode) readerViewEl.classList.remove('is-kbd-open');
+        if (!readerViewEl.dataset.cmDirectKbdBound) {
+          readerViewEl.dataset.cmDirectKbdBound = '1';
+          const syncKbdState = () => {
+            if (!state.directEditMode) {
+              readerViewEl.classList.remove('is-kbd-open');
+              return;
+            }
+            const ae = document.activeElement;
+            const isEditingField = !!(ae && readerViewEl.contains(ae) && (ae.isContentEditable || ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA'));
+            const vvShrink = !!(window.visualViewport && window.innerHeight && window.visualViewport.height < window.innerHeight * 0.8);
+            readerViewEl.classList.toggle('is-kbd-open', isEditingField || vvShrink);
+          };
+          readerViewEl.addEventListener('focusin', syncKbdState);
+          readerViewEl.addEventListener('focusout', () => setTimeout(syncKbdState, 80));
+          if (window.visualViewport) {
+            window.visualViewport.addEventListener('resize', syncKbdState);
+          }
         }
       }
       syncEditButtonAppearance();

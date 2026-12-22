@@ -2362,6 +2362,7 @@
         state.directEditMode = null;
         const shouldReturnHome = !!state.directEditReturnToHome;
         state.directEditReturnToHome = false;
+        if ($('reader-view')) $('reader-view').classList.remove('is-direct-editing', 'is-kbd-open');
         hidePencilPopups();
         syncEditButtonAppearance();
         saveData();
