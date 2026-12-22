@@ -3202,12 +3202,16 @@
   pointer-events: auto !important;
 }
 #reader-view.is-direct-editing .direct-ico-sq-btn {
-  width: 36px !important;
-  height: 36px !important;
-  min-width: 36px !important;
-  flex: 0 0 36px !important;
+  width: 38px !important;
+  height: 38px !important;
+  min-width: 38px !important;
+  flex: 0 0 38px !important;
   padding: 0 !important;
   border-radius: 10px !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  background: var(--bg-elev) !important;
+  color: var(--text) !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -3215,37 +3219,49 @@
 #reader-view.is-direct-editing #save-live-key-row:not(.view-hidden) {
   display: flex !important;
   justify-content: center !important;
-  width: auto !important;
+  width: 100% !important;
   max-width: none !important;
   margin: 0 !important;
   flex: 1 1 auto !important;
-  gap: 6px !important;
+  gap: 8px !important;
   pointer-events: auto !important;
 }
 #reader-view.is-direct-editing #btn-save-live-key,
 #reader-view.is-direct-editing #btn-cancel-direct-edit {
-  height: 36px !important;
-  min-height: 36px !important;
-  min-width: 96px !important;
+  height: 38px !important;
+  min-height: 38px !important;
+  min-width: 0 !important;
+  max-width: none !important;
   padding: 0 14px !important;
   border-radius: 10px !important;
-  font-size: 0.84rem !important;
+  border: 0 !important;
+  font-size: 0.86rem !important;
+  font-weight: 700 !important;
   flex: 1 1 0 !important;
-  max-width: 160px !important;
 }
 #reader-view.is-direct-editing #btn-bottom-restore-live:not(.view-hidden) {
   position: fixed !important;
   top: calc(10px + env(safe-area-inset-top)) !important;
   right: 12px !important;
   z-index: 120 !important;
-  flex: 0 0 auto !important;
-  width: auto !important;
-  height: 34px !important;
-  min-height: 34px !important;
-  padding: 0 12px !important;
+  flex: 0 0 36px !important;
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  min-height: 36px !important;
+  padding: 0 !important;
   border-radius: 10px !important;
-  font-size: 0.8rem !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  background: var(--bg-elev) !important;
+  color: var(--text) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
   pointer-events: auto !important;
+}
+#reader-view.is-direct-editing #btn-bottom-restore-live .restore-btn-lbl {
+  display: none !important;
 }
 
 #btn-save-live-key {
@@ -3281,12 +3297,16 @@
   pointer-events: auto !important;
 }
 #reader-view.is-direct-editing .direct-ico-sq-btn {
-  width: 36px !important;
-  height: 36px !important;
-  min-width: 36px !important;
-  flex: 0 0 36px !important;
+  width: 38px !important;
+  height: 38px !important;
+  min-width: 38px !important;
+  flex: 0 0 38px !important;
   padding: 0 !important;
   border-radius: 10px !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  background: var(--bg-elev) !important;
+  color: var(--text) !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
@@ -3294,37 +3314,49 @@
 #reader-view.is-direct-editing #save-live-key-row:not(.view-hidden) {
   display: flex !important;
   justify-content: center !important;
-  width: auto !important;
+  width: 100% !important;
   max-width: none !important;
   margin: 0 !important;
   flex: 1 1 auto !important;
-  gap: 6px !important;
+  gap: 8px !important;
   pointer-events: auto !important;
 }
 #reader-view.is-direct-editing #btn-save-live-key,
 #reader-view.is-direct-editing #btn-cancel-direct-edit {
-  height: 36px !important;
-  min-height: 36px !important;
-  min-width: 96px !important;
+  height: 38px !important;
+  min-height: 38px !important;
+  min-width: 0 !important;
+  max-width: none !important;
   padding: 0 14px !important;
   border-radius: 10px !important;
-  font-size: 0.84rem !important;
+  border: 0 !important;
+  font-size: 0.86rem !important;
+  font-weight: 700 !important;
   flex: 1 1 0 !important;
-  max-width: 160px !important;
 }
 #reader-view.is-direct-editing #btn-bottom-restore-live:not(.view-hidden) {
   position: fixed !important;
   top: calc(10px + env(safe-area-inset-top)) !important;
   right: 12px !important;
   z-index: 120 !important;
-  flex: 0 0 auto !important;
-  width: auto !important;
-  height: 34px !important;
-  min-height: 34px !important;
-  padding: 0 12px !important;
+  flex: 0 0 36px !important;
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  min-height: 36px !important;
+  padding: 0 !important;
   border-radius: 10px !important;
-  font-size: 0.8rem !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  background: var(--bg-elev) !important;
+  color: var(--text) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
   pointer-events: auto !important;
+}
+#reader-view.is-direct-editing #btn-bottom-restore-live .restore-btn-lbl {
+  display: none !important;
 }
 
 #btn-save-live-key {
