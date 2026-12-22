@@ -225,14 +225,10 @@
       <div id="home-fixed-pill-toolbar" class="home-fixed-pill-toolbar view-hidden"></div>
     </header>
 
-    <div id="home-quick-queue-bar" class="home-qq-bar">
-      <button type="button" class="home-qq-toggle-btn" id="btn-create-quick-queue" title="Fila rápida">
-        <svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h12"/><path d="M4 12h12"/><path d="M4 18h7"/><path d="M16 15v6"/><path d="M13 18h6"/></svg>
-        <span>Fila rápida</span>
-      </button>
-      <button type="button" class="home-qq-toggle-btn" id="btn-header-stage-mode" title="Ativar Modo Palco">
-        <svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-        <span>Modo palco</span>
+    <div id="home-quick-queue-bar" class="home-qq-bar is-search-bar">
+      <button type="button" class="home-pill-song-search home-main-search-trigger" id="btn-home-search" title="Buscar cifras" aria-label="Buscar cifras">
+        <svg class="ico-svg" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+        <span class="home-main-search-placeholder">Buscar músicas, artistas ou tons</span>
       </button>
     </div>
 
@@ -471,9 +467,9 @@
           <svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 10 9-7 9 7"/><path d="M5 9v10a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V9"/><path d="M9 21v-6a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v6"/></svg>
           <span class="dock-label">Início</span>
         </button>
-        <button type="button" class="dock-item" id="btn-home-search" title="Buscar cifras" aria-label="Buscar cifras">
-          <svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
-          <span class="dock-label">Buscar</span>
+        <button type="button" class="dock-item" id="btn-create-quick-queue" title="Fila rápida" aria-label="Fila rápida">
+          <svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h12"/><path d="M4 12h12"/><path d="M4 18h7"/><path d="M16 15v6"/><path d="M13 18h6"/></svg>
+          <span class="dock-label">Fila rápida</span>
         </button>
         <button type="button" class="dock-item" id="btn-home-tuner" title="Afinador" aria-label="Afinador">
           <svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 3v7a3 3 0 0 0 6 0V3"/><path d="M12 13v8"/><path d="M9 21h6"/></svg>
