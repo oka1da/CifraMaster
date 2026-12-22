@@ -4231,6 +4231,7 @@
           const sid = btn.dataset.editSong;
           if (sid && typeof openSongAsPlayer === 'function') {
             openSongAsPlayer(sid, null, 0);
+            state.directEditReturnToHome = true;
             if (typeof setDirectEditMode === 'function') setDirectEditMode('lyrics');
           } else {
             openSongModal(sid);

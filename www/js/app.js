@@ -1692,6 +1692,7 @@
       }
       if ($('btn-adjust-edit-direct')) {
         $('btn-adjust-edit-direct').addEventListener('click', (e) => {
+          state.directEditReturnToHome = false;
           e.stopPropagation();
           stopAutoScroll();
           if (document.fullscreenElement) {
@@ -2359,10 +2360,18 @@
         state.directRedoStack = [];
         state.activeDirectChord = null;
         state.directEditMode = null;
+        const shouldReturnHome = !!state.directEditReturnToHome;
+        state.directEditReturnToHome = false;
         hidePencilPopups();
         syncEditButtonAppearance();
         saveData();
-        renderReader();
+        if (shouldReturnHome && typeof closeReader === 'function') {
+          if (typeof popNav === 'function') popNav('direct-edit');
+          closeReader(false);
+          if (typeof renderHome === 'function') renderHome({ skipEntryAnim: true });
+        } else {
+          renderReader();
+        }
         showToast(`Salvo: "${song.title}" em ${song.key}${song.capo > 0 ? ' (Capo ' + song.capo + 'ª)' : ''}`);
       }
       $('btn-save-live-key').addEventListener('click', handleBottomSave);

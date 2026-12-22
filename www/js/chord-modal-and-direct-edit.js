@@ -2179,6 +2179,12 @@
         }
         hidePencilPopups(true);
         if (wasEditing && skipHistory !== true && typeof popNav === 'function') popNav('direct-edit');
+        if (state.directEditReturnToHome) {
+          state.directEditReturnToHome = false;
+          syncEditButtonAppearance();
+          if (typeof closeReader === 'function') closeReader(skipHistory === true);
+          return;
+        }
       }
       syncEditButtonAppearance();
       renderReader();
