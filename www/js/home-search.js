@@ -505,15 +505,23 @@
         }
         if (homeView) homeView.classList.add('has-local-search-query');
         container.classList.remove('view-hidden');
+        const isSingleChar = normQ.length === 1;
         const allPlaylists = Array.isArray(state.playlists) ? state.playlists : [];
         const filteredPlaylists = allPlaylists
-          .filter(pl => pl && homeNorm(pl.name || '').includes(normQ))
+          .filter(pl => {
+            if (!pl) return false;
+            const plName = homeNorm(pl.name || '');
+            return isSingleChar ? plName.startsWith(normQ) : plName.includes(normQ);
+          })
           .sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'pt-BR', { sensitivity: 'base' }));
 
         const allSongs = Array.isArray(state.songs) ? state.songs : [];
         const filtered = allSongs
           .filter(s => {
             if (!s) return false;
+            if (isSingleChar) {
+              return homeNorm(s.title || '').startsWith(normQ) || homeNorm(s.artist || '').startsWith(normQ);
+            }
             const hay = homeNorm(`${s.title || ''} ${s.artist || ''}`);
             return hay.includes(normQ);
           })
@@ -606,14 +614,20 @@
               }
             }
             const ranges = [];
-            let pos = 0;
-            while (pos < normStr.length) {
-              const found = normStr.indexOf(needle, pos);
-              if (found === -1) break;
-              const origStart = mapOrigIdx[found];
-              const origEnd = mapOrigIdx[found + needle.length - 1] + 1;
-              ranges.push([origStart, origEnd]);
-              pos = found + needle.length;
+            if (needle.length === 1) {
+              if (normStr.startsWith(needle)) {
+                ranges.push([mapOrigIdx[0], mapOrigIdx[0] + 1]);
+              }
+            } else {
+              let pos = 0;
+              while (pos < normStr.length) {
+                const found = normStr.indexOf(needle, pos);
+                if (found === -1) break;
+                const origStart = mapOrigIdx[found];
+                const origEnd = mapOrigIdx[found + needle.length - 1] + 1;
+                ranges.push([origStart, origEnd]);
+                pos = found + needle.length;
+              }
             }
             if (!ranges.length) return;
             const frag = document.createDocumentFragment();
