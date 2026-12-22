@@ -9515,20 +9515,27 @@ body:has(input:focus, textarea:focus, [contenteditable="true"]:focus) #queue-bui
 #home-view:not(.is-stage-home) .home-top-pills-row {
   display: flex !important;
   align-items: center !important;
-  gap: 8px !important;
+  gap: 6px !important;
   width: 100% !important;
   min-width: 0 !important;
-  padding: 0 12px 4px !important;
+  padding: 0 16px 4px !important;
   box-sizing: border-box !important;
 }
 #home-view:not(.is-stage-home) .home-top-pills-row .btn-header-menu {
   flex: 0 0 auto !important;
-  width: 38px !important;
-  height: 38px !important;
+  width: 28px !important;
+  height: 36px !important;
+  padding: 0 !important;
   display: inline-flex !important;
   align-items: center !important;
-  justify-content: center !important;
+  justify-content: flex-start !important;
   margin: 0 !important;
+}
+#home-view:not(.is-stage-home) .home-top-pills-row .tabs-bar,
+#home-view:not(.is-stage-home) .home-top-pills-row .tabs-smart-shell,
+#home-view:not(.is-stage-home) .home-top-pills-row .tabs-primary-row {
+  padding-left: 0 !important;
+  margin-left: 0 !important;
 }
 #home-view:not(.is-stage-home) .home-top-pills-row .tabs-bar {
   flex: 1 1 auto !important;
