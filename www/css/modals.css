@@ -4830,7 +4830,7 @@
   align-items: center;
   justify-content: space-between;
   gap: 12px;
-  padding: 10px 16px max(12px, env(safe-area-inset-bottom));
+  padding: 10px 16px;
   background: color-mix(in srgb, var(--bg-elev) 88%, transparent);
   backdrop-filter: blur(16px);
   -webkit-backdrop-filter: blur(16px);
@@ -5902,7 +5902,7 @@ body.is-queue-picker-open #floating-queue-fab.floating-queue-fab {
   overflow-y: auto !important;
   overflow-x: hidden !important;
   -webkit-overflow-scrolling: touch;
-  padding: 0 16px calc(92px + env(safe-area-inset-bottom)) !important;
+  padding: 0 16px 20px !important;
   box-sizing: border-box !important;
   overscroll-behavior-y: contain;
   contain: layout style;

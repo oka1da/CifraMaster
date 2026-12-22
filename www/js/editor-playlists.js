@@ -2466,10 +2466,11 @@
       if (typeof cancelHideAnim === 'function') cancelHideAnim(modal);
       const wasOpen = !!(modal && !modal.classList.contains('view-hidden'));
       if (modal) modal.classList.remove('view-hidden');
-      const dockEl = $('home-dock-wrap');
-      if (dockEl) {
-        const dh = Math.round(dockEl.getBoundingClientRect().height);
-        if (dh > 0) document.documentElement.style.setProperty('--cm-dock-h', `${dh}px`);
+      const dockBar = document.querySelector('#home-dock-wrap .home-dock') || $('home-dock-wrap');
+      if (dockBar) {
+        const dockRect = dockBar.getBoundingClientRect();
+        const dockFromBottom = Math.max(0, Math.round(window.innerHeight - dockRect.top));
+        if (dockFromBottom > 0) document.documentElement.style.setProperty('--cm-dock-h', `${dockFromBottom}px`);
       }
       document.body.classList.add('is-queue-builder-open');
       if (!createPlaylistMode && !customTabTargetId) {
