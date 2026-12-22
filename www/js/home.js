@@ -66,6 +66,11 @@
     function syncHomeFixedPillToolbar(scopeEl) {
       const slot = $('home-fixed-pill-toolbar');
       if (!slot) return;
+      const existingHomeSearch = slot.querySelector('#btn-home-search');
+      const homeSearchParking = $('home-quick-queue-bar');
+      if (existingHomeSearch && homeSearchParking) {
+        homeSearchParking.appendChild(existingHomeSearch);
+      }
       const currentTab = (scopeEl && scopeEl.dataset && scopeEl.dataset.pagerTab) || state.activeTab || 'Todas';
       const toolbar = scopeEl && scopeEl.querySelector('.home-pill-toolbar');
       if (toolbar) {
@@ -83,24 +88,25 @@
         _lastFixedToolbarTab = currentTab;
         return;
       }
-      if (currentTab !== 'Todas') {
-        slot.replaceChildren();
-        slot.classList.add('view-hidden');
+      if (currentTab === 'Todas') {
+        const homeSearchTrigger = $('btn-home-search');
+        if (homeSearchTrigger) {
+          const tbWrap = document.createElement('div');
+          tbWrap.className = 'hub-section-header home-pill-toolbar';
+          tbWrap.appendChild(homeSearchTrigger);
+          slot.replaceChildren(tbWrap);
+          slot.classList.remove('view-hidden');
+        } else {
+          slot.replaceChildren();
+          slot.classList.add('view-hidden');
+        }
         _lastFixedToolbarTab = currentTab;
         return;
       }
-      // Na aba Início (sem toolbar própria), mantém um preview da barra da 1ª pílula
-      // para que ela venha aparecendo suavemente ao deslizar do Início -> 1ª pílula.
-      const host = $('home-content');
-      const firstPillSlide = host && host.querySelector('.home-pager-slide:not([data-pager-tab="Todas"])');
-      const previewTb = firstPillSlide && firstPillSlide.querySelector('.home-pill-toolbar');
-      if (previewTb) {
-        slot.replaceChildren(previewTb.cloneNode(true));
-        slot.classList.remove('view-hidden');
-      } else if (!slot.firstElementChild) {
-        slot.classList.add('view-hidden');
-      }
+      slot.replaceChildren();
+      slot.classList.add('view-hidden');
       _lastFixedToolbarTab = currentTab;
+      return;
     }
 
     function renderHome(opts) {

@@ -274,7 +274,7 @@
     const fixedTbSlot = document.getElementById('home-fixed-pill-toolbar');
     const inSlideMode = clamped < 0.999;
     if (hv) {
-      hv.classList.toggle('is-tb-in-slide', inSlideMode);
+      hv.classList.remove('is-tb-in-slide');
     }
     if (fixedTbSlot) {
       fixedTbSlot.classList.toggle('is-tb-interactive', !inSlideMode);
