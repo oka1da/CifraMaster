@@ -9218,9 +9218,9 @@ body.is-queue-picker-open #queue-builder-modal > .modal-box {
 }
 body.is-queue-picker-open #queue-add-picker-sheet {
   top: 0 !important;
-  bottom: var(--cm-dock-h, 58px) !important;
-  height: auto !important;
-  max-height: calc(100dvh - var(--cm-dock-h, 58px)) !important;
+  bottom: 0 !important;
+  height: 100% !important;
+  max-height: 100% !important;
   padding-bottom: 0 !important;
   overflow: hidden !important;
   box-sizing: border-box !important;
