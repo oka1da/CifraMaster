@@ -9515,20 +9515,22 @@ body:has(input:focus, textarea:focus, [contenteditable="true"]:focus) #queue-bui
 #home-view:not(.is-stage-home) .home-top-pills-row {
   display: flex !important;
   align-items: center !important;
-  gap: 20px !important;
+  gap: 4px !important;
   width: 100% !important;
   min-width: 0 !important;
-  padding: 0 16px 4px !important;
+  padding: 0 0 4px !important;
   box-sizing: border-box !important;
   overflow: hidden !important;
 }
 #home-view:not(.is-stage-home) .home-top-pills-row .btn-header-menu {
   flex: 0 0 auto !important;
-  width: calc(22px * (1 - var(--menu-push, 0))) !important;
+  width: calc(24px * (1 - var(--menu-push, 0))) !important;
   min-width: 0 !important;
   height: 36px !important;
   padding: 0 !important;
-  margin: 0 calc(-20px * var(--menu-push, 0)) 0 0 !important;
+  margin: 0 calc(-4px * var(--menu-push, 0)) 0 0 !important;
+  background: transparent !important;
+  border: 0 !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: flex-start !important;
