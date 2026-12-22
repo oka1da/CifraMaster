@@ -94,7 +94,7 @@
         }
       }
       closeTimer = null;
-    }, 150);
+    }, 240);
 
     if (!fromPopState && window.history && window.history.state && window.history.state.cmNav === 'cm-context-sheet') {
       try { window.history.back(); } catch (_) {}
@@ -358,6 +358,7 @@
     const wasOpen = isOpen;
     isOpen = true;
 
+    void sheetEl.offsetWidth;
     requestAnimationFrame(() => {
       if (isOpen && overlayEl) overlayEl.classList.add('is-open');
     });

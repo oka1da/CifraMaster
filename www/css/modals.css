@@ -5109,7 +5109,7 @@ body.is-queue-picker-open #floating-queue-fab.floating-queue-fab {
   display: block;
   opacity: 0;
   pointer-events: none;
-  transition: opacity 160ms ease;
+  transition: opacity 220ms ease;
 }
 
 .cm-ctx-backdrop {
@@ -5158,8 +5158,8 @@ body.is-queue-picker-open #floating-queue-fab.floating-queue-fab {
   overflow: hidden;
   padding: 4px 0;
   opacity: 0;
-  transform: scale(0.84);
-  transition: transform 130ms cubic-bezier(0.4, 0, 1, 1), opacity 110ms ease-in;
+  transform: scale(0.16);
+  transition: transform 220ms cubic-bezier(0.4, 0, 0.2, 1), opacity 180ms ease-in;
   will-change: transform, opacity;
   color: var(--text, #F9FAFB);
 }
@@ -5171,7 +5171,7 @@ body.is-queue-picker-open #floating-queue-fab.floating-queue-fab {
 .cm-ctx-overlay.is-open .cm-ctx-sheet {
   opacity: 1;
   transform: scale(1);
-  transition: transform 200ms cubic-bezier(0.2, 0.9, 0.25, 1), opacity 150ms ease-out;
+  transition: transform 280ms cubic-bezier(0.22, 1.08, 0.32, 1), opacity 180ms ease-out;
 }
 
 .cm-ctx-header {
