@@ -2466,6 +2466,11 @@
       if (typeof cancelHideAnim === 'function') cancelHideAnim(modal);
       const wasOpen = !!(modal && !modal.classList.contains('view-hidden'));
       if (modal) modal.classList.remove('view-hidden');
+      const dockEl = $('home-dock-wrap');
+      if (dockEl) {
+        const dh = Math.round(dockEl.getBoundingClientRect().height);
+        if (dh > 0) document.documentElement.style.setProperty('--cm-dock-h', `${dh}px`);
+      }
       document.body.classList.add('is-queue-builder-open');
       if (!createPlaylistMode && !customTabTargetId) {
         if (typeof tunerState !== 'undefined' && tunerState.open && typeof closeTunerView === 'function') closeTunerView(true);
