@@ -514,7 +514,7 @@
         const filtered = allSongs
           .filter(s => {
             if (!s) return false;
-            const hay = homeNorm(`${s.title || ''} ${s.artist || ''} ${s.key || ''} ${s.style || ''}`);
+            const hay = homeNorm(`${s.title || ''} ${s.artist || ''}`);
             return hay.includes(normQ);
           })
           .sort((a, b) => String(a.title || '').localeCompare(String(b.title || ''), 'pt-BR', { sensitivity: 'base' }));
