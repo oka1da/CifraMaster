@@ -559,7 +559,7 @@
         if (filteredPlaylists.length) {
           const plLabel = filteredPlaylists.length === 1 ? '1 setlist' : `${filteredPlaylists.length} setlists`;
           const plCardsHtml = (typeof window._renderHomePlaylistCardItem === 'function')
-            ? `<div class="playlists-hub-card pl-layout-list home-local-pl-hub">${filteredPlaylists.map(pl => window._renderHomePlaylistCardItem(pl)).join('')}</div>`
+            ? `<div class="playlists-hub-card can-cols-2 pl-layout-list home-local-pl-hub"><div class="hub-pl-cards">${filteredPlaylists.map(pl => window._renderHomePlaylistCardItem(pl)).join('')}</div></div>`
             : `<div class="songs-grid">${filteredPlaylists.map(renderLocalPlaylistRow).join('')}</div>`;
           html += `<div class="home-local-search-meta">${plLabel}</div>${plCardsHtml}`;
         }
