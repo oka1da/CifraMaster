@@ -7578,13 +7578,14 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
 
 #home-view:not(.is-stage-home) #home-fixed-pill-toolbar {
   position: absolute;
-  top: calc(100% + 1px);
+  top: 100%;
   left: 0;
   right: 0;
   z-index: 38;
   height: 50px;
   padding: 6px 16px 8px;
   background: var(--bg);
+  box-shadow: 0 -2px 0 0 var(--bg);
   pointer-events: auto;
   box-sizing: border-box;
   display: flex;
