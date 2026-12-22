@@ -221,6 +221,10 @@
           <button type="button" class="home-search-cancel view-hidden" id="home-cancel-search">Cancelar</button>
         </div>
       </div>
+      <div class="home-search-mode-bar" id="home-search-mode-bar" role="tablist" aria-label="Tipo de busca">
+        <button type="button" class="home-search-mode-btn active" id="btn-search-mode-online" data-search-target="online" role="tab" aria-selected="true">Online</button>
+        <button type="button" class="home-search-mode-btn" id="btn-search-mode-repertoire" data-search-target="repertoire" role="tab" aria-selected="false">Repertório</button>
+      </div>
       <nav class="tabs-bar" id="style-tabs"></nav>
       <div id="home-fixed-pill-toolbar" class="home-fixed-pill-toolbar view-hidden"></div>
     </header>
@@ -232,6 +236,7 @@
       </button>
     </div>
 
+    <section id="home-local-search-results" class="home-local-search-results view-hidden" aria-label="Resultados no repertório"></section>
     <main class="home-main" id="home-content"></main>
 
     <!-- ONBOARDING / PRIMEIRO USO (DESIGN NATIVO MODERNO) -->

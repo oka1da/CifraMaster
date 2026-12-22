@@ -52,6 +52,7 @@
       let homeSearchAbort = null;
       let homeSearchRequestId = 0;
       let homeSearchMode = 'top';
+      let homeSearchTarget = 'online'; // 'online' | 'repertoire'
       let homeSuggestApiItems = [];
       let homeSuggestApiQuery = '';
       let homeSuggestTimer = null;
@@ -358,6 +359,10 @@
       function syncHomeSearchPlaceholder() {
         const inp = $('home-search');
         if (!inp) return;
+        if (homeSearchTarget === 'repertoire') {
+          inp.placeholder = 'Filtrar músicas do repertório...';
+          return;
+        }
         const scope = getActiveSearchScope();
         inp.placeholder = scope ? scope.placeholder : 'Buscar cifra, artista ou tom...';
       }
@@ -407,17 +412,130 @@
       function enterRepertoireSearchMode() {
         const homeView = $('home-view');
         const wasSearching = homeView.classList.contains('is-repertoire-searching');
+        const triggerEl = $('btn-home-search');
+        const fromRect = (!wasSearching && triggerEl) ? triggerEl.getBoundingClientRect() : null;
+
         homeView.classList.add('is-repertoire-searching');
-        $('home-search-backdrop').classList.remove('view-hidden');
+        if (homeSearchTarget !== 'repertoire') {
+          $('home-search-backdrop').classList.remove('view-hidden');
+        }
         $('home-cancel-search').classList.remove('view-hidden');
-        $('home-search').setAttribute('aria-expanded', 'true');
+        $('home-search').setAttribute('aria-expanded', homeSearchTarget === 'repertoire' ? 'false' : 'true');
         syncHomeSearchPlaceholder();
         if ($('btn-home-search')) $('btn-home-search').classList.add('active');
         if ($('btn-home-dock-home')) $('btn-home-dock-home').classList.remove('active');
-        if (!wasSearching && typeof pushNav === 'function') {
-          pushNav('home-search');
+
+        if (!wasSearching) {
+          const dualWrap = homeView.querySelector('.search-dual-wrap');
+          if (dualWrap && fromRect && fromRect.height > 0) {
+            const toRect = dualWrap.getBoundingClientRect();
+            const dy = Math.round(fromRect.top - toRect.top);
+            if (Math.abs(dy) > 2) {
+              dualWrap.style.transition = 'none';
+              dualWrap.style.transform = `translateY(${dy}px)`;
+              dualWrap.style.opacity = '0.88';
+              dualWrap.getBoundingClientRect();
+              dualWrap.style.transition = 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease';
+              dualWrap.style.transform = 'translateY(0)';
+              dualWrap.style.opacity = '1';
+              setTimeout(() => {
+                dualWrap.style.transition = '';
+                dualWrap.style.transform = '';
+                dualWrap.style.opacity = '';
+              }, 300);
+            }
+          }
+          if (typeof pushNav === 'function') {
+            pushNav('home-search');
+          }
         }
         syncHomeSearchViewport();
+        setTimeout(syncHomeSearchViewport, 280);
+      }
+
+      function renderLocalRepertoireSearchResults(query) {
+        const container = $('home-local-search-results');
+        if (!container) return;
+        const normQ = homeNorm(query);
+        const allSongs = Array.isArray(state.songs) ? state.songs : [];
+        const filtered = allSongs
+          .filter(s => {
+            if (!s) return false;
+            if (!normQ) return true;
+            const hay = homeNorm(`${s.title || ''} ${s.artist || ''} ${s.key || ''} ${s.style || ''}`);
+            return hay.includes(normQ);
+          })
+          .sort((a, b) => String(a.title || '').localeCompare(String(b.title || ''), 'pt-BR', { sensitivity: 'base' }));
+
+        if (!filtered.length) {
+          container.innerHTML = `<div class="home-local-search-empty">${normQ ? 'Nenhuma música encontrada no repertório.' : 'Nenhuma música salva no repertório.'}</div>`;
+          return;
+        }
+
+        const countLabel = filtered.length === 1 ? '1 música no repertório' : `${filtered.length} músicas no repertório`;
+        const rowsHtml = filtered.map(s => {
+          const coverUrl = typeof _lookupCachedSongCoverUrl === 'function' ? _lookupCachedSongCoverUrl(s) : '';
+          const thumbHtml = coverUrl
+            ? `<div class="home-local-song-thumb"><img src="${escapeHtml(coverUrl)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()" /></div>`
+            : `<div class="home-local-song-thumb">${HOME_ICONS.song}</div>`;
+          const keyBadge = s.key ? `<span class="home-local-song-key">${escapeHtml(typeof formatKeyDisplay === 'function' ? formatKeyDisplay(s.key) : s.key)}</span>` : '';
+          const subParts = [s.artist, s.style].filter(Boolean).join(' · ');
+          return `
+            <button type="button" class="home-local-song-row" data-local-song-id="${escapeHtml(String(s.id))}">
+              ${thumbHtml}
+              <div class="home-local-song-info">
+                <span class="home-local-song-title">${escapeHtml(s.title || 'Sem título')}</span>
+                ${subParts ? `<span class="home-local-song-sub">${escapeHtml(subParts)}</span>` : ''}
+              </div>
+              ${keyBadge}
+            </button>`;
+        }).join('');
+
+        container.innerHTML = `<div class="home-local-search-meta">${countLabel}</div><div class="home-local-search-list">${rowsHtml}</div>`;
+      }
+
+      function setHomeSearchTarget(target) {
+        const nextTarget = target === 'repertoire' ? 'repertoire' : 'online';
+        homeSearchTarget = nextTarget;
+        const homeView = $('home-view');
+        const btnOnline = $('btn-search-mode-online');
+        const btnRep = $('btn-search-mode-repertoire');
+        const localEl = $('home-local-search-results');
+        const popupEl = $('home-search-popup');
+        const backdropEl = $('home-search-backdrop');
+        const inp = $('home-search');
+
+        if (btnOnline) {
+          btnOnline.classList.toggle('active', nextTarget === 'online');
+          btnOnline.setAttribute('aria-selected', nextTarget === 'online' ? 'true' : 'false');
+        }
+        if (btnRep) {
+          btnRep.classList.toggle('active', nextTarget === 'repertoire');
+          btnRep.setAttribute('aria-selected', nextTarget === 'repertoire' ? 'true' : 'false');
+        }
+        if (homeView) {
+          homeView.classList.toggle('is-local-repertoire-search', nextTarget === 'repertoire');
+        }
+        syncHomeSearchPlaceholder();
+
+        if (nextTarget === 'repertoire') {
+          beginHomeSearchRequest();
+          cancelHomeSuggest();
+          closeHomeScopedSearchOverlay(false, true);
+          if (popupEl) popupEl.classList.add('view-hidden');
+          if (backdropEl) backdropEl.classList.add('view-hidden');
+          if (inp) inp.setAttribute('aria-expanded', 'false');
+          if (localEl) localEl.classList.remove('view-hidden');
+          renderLocalRepertoireSearchResults(inp ? inp.value : '');
+        } else {
+          if (localEl) localEl.classList.add('view-hidden');
+          if (homeView && homeView.classList.contains('is-repertoire-searching')) {
+            if (backdropEl) backdropEl.classList.remove('view-hidden');
+            if (inp) inp.setAttribute('aria-expanded', 'true');
+            onHomeSearchTyped(true);
+            syncHomeSearchViewport();
+          }
+        }
       }
 
       function exitRepertoireSearchMode(clearInput, skipHistory) {
@@ -426,6 +544,20 @@
         beginHomeSearchRequest();
         cancelHomeSuggest();
         homeView.classList.remove('is-repertoire-searching');
+        homeView.classList.remove('is-local-repertoire-search');
+        homeSearchTarget = 'online';
+        if ($('btn-search-mode-online')) {
+          $('btn-search-mode-online').classList.add('active');
+          $('btn-search-mode-online').setAttribute('aria-selected', 'true');
+        }
+        if ($('btn-search-mode-repertoire')) {
+          $('btn-search-mode-repertoire').classList.remove('active');
+          $('btn-search-mode-repertoire').setAttribute('aria-selected', 'false');
+        }
+        if ($('home-local-search-results')) {
+          $('home-local-search-results').classList.add('view-hidden');
+          $('home-local-search-results').innerHTML = '';
+        }
         $('home-search-backdrop').classList.add('view-hidden');
         if ($('btn-home-search')) $('btn-home-search').classList.remove('active');
         if ($('btn-home-dock-home')) $('btn-home-dock-home').classList.toggle('active', state.activeTab === 'Todas');
@@ -2305,8 +2437,12 @@
 
       function onHomeSearchTyped(isFromFocus) {
         enterRepertoireSearchMode();
-        const scope = getActiveSearchScope();
         const query = ($('home-search').value || '').trim();
+        if (homeSearchTarget === 'repertoire') {
+          renderLocalRepertoireSearchResults(query);
+          return;
+        }
+        const scope = getActiveSearchScope();
 
         // Nos 3 contextos (Estilo músicas, Estilo por cantor, Cantor),
         // tocar/digitar na busca NUNCA fecha a tela atual nem reseta o estado: apenas abre o filtro por cima!
@@ -2631,6 +2767,10 @@ function initHomeSearchListeners() {
           rows[homeNavIdx].scrollIntoView({ block: 'nearest' });
         } else if (e.key === 'Enter') {
           e.preventDefault();
+          if (homeSearchTarget === 'repertoire') {
+            $('home-search').blur();
+            return;
+          }
           const scope = getActiveSearchScope();
           if (scope) {
             $('home-search').blur();
@@ -2686,13 +2826,43 @@ function initHomeSearchListeners() {
         }
         exitRepertoireSearchMode(true);
       });
+      const btnSearchModeOnline = $('btn-search-mode-online');
+      const btnSearchModeRepertoire = $('btn-search-mode-repertoire');
+      if (btnSearchModeOnline) {
+        btnSearchModeOnline.addEventListener('click', (e) => {
+          e.stopPropagation();
+          setHomeSearchTarget('online');
+          const inp = $('home-search');
+          if (inp) inp.focus();
+        });
+      }
+      if (btnSearchModeRepertoire) {
+        btnSearchModeRepertoire.addEventListener('click', (e) => {
+          e.stopPropagation();
+          setHomeSearchTarget('repertoire');
+          const inp = $('home-search');
+          if (inp) inp.focus();
+        });
+      }
+      const localSearchResultsEl = $('home-local-search-results');
+      if (localSearchResultsEl) {
+        localSearchResultsEl.addEventListener('click', (e) => {
+          const row = e.target.closest('[data-local-song-id]');
+          if (!row) return;
+          const songId = row.getAttribute('data-local-song-id');
+          if (!songId) return;
+          exitRepertoireSearchMode(true, 'replace');
+          openSongAsPlayer(songId, null, 0);
+        });
+      }
+
       document.addEventListener('click', (e) => {
         if (!e.target || !e.target.isConnected) return;
         const previewModal = $('online-preview-modal');
         if (previewModal && !previewModal.classList.contains('view-hidden')) return;
         const updateModal = $('app-update-modal');
         if (updateModal && !updateModal.classList.contains('view-hidden')) return;
-        if (e.target.closest('#floating-queue-fab, #floating-queue-trash, #setlist-quick-queue-modal, #queue-builder-modal, #home-scoped-search-overlay, #online-preview-modal, #chord-modal, #app-update-modal, #home-dock-wrap, #btn-home-search, #inline-tap-pills, #inline-chord-picker, #direct-chord-mover, #online-playlist-popover, #online-pl-backdrop, #online-direct-bottom-bar')) return;
+        if (e.target.closest('#floating-queue-fab, #floating-queue-trash, #setlist-quick-queue-modal, #queue-builder-modal, #home-scoped-search-overlay, #home-search-mode-bar, #home-local-search-results, #online-preview-modal, #chord-modal, #app-update-modal, #home-dock-wrap, #btn-home-search, #inline-tap-pills, #inline-chord-picker, #direct-chord-mover, #online-playlist-popover, #online-pl-backdrop, #online-direct-bottom-bar')) return;
         if (!e.target.closest('#home-search-wrap') && $('home-view').classList.contains('is-repertoire-searching')) {
           exitRepertoireSearchMode(true);
         }
