@@ -9260,13 +9260,13 @@ body:has(input:focus, textarea:focus, [contenteditable="true"]:focus) #queue-bui
 #home-view:not(.is-stage-home) #home-local-search-results .playlists-hub-card.pl-layout-list:not(.pl-no-cover) .hub-pl-mini-card:not(.queue-home-card),
 #home-view:not(.is-stage-home) #home-local-search-results .playlists-hub-card.pl-layout-list .hub-pl-mini-card:not(.queue-home-card) {
   display: grid !important;
-  grid-template-columns: 44px minmax(0, 1fr) 40px !important;
+  grid-template-columns: 40px minmax(0, 1fr) 36px !important;
   grid-template-rows: auto auto !important;
   align-items: center !important;
-  column-gap: 12px !important;
-  row-gap: 2px !important;
-  padding: 10px 2px !important;
-  min-height: 64px !important;
+  column-gap: 11px !important;
+  row-gap: 1px !important;
+  padding: 7px 2px !important;
+  min-height: 54px !important;
   height: auto !important;
   background: transparent !important;
   border: 0 !important;
@@ -9284,13 +9284,13 @@ body:has(input:focus, textarea:focus, [contenteditable="true"]:focus) #queue-bui
 #home-view:not(.is-stage-home) #home-local-search-results .playlists-hub-card.pl-layout-list:not(.pl-no-cover) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-art-card {
   grid-column: 1 !important;
   grid-row: 1 / span 2 !important;
-  width: 44px !important;
-  height: 44px !important;
-  min-width: 44px !important;
-  min-height: 44px !important;
-  max-width: 44px !important;
-  max-height: 44px !important;
-  border-radius: 10px !important;
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  min-height: 40px !important;
+  max-width: 40px !important;
+  max-height: 40px !important;
+  border-radius: 9px !important;
   overflow: hidden !important;
   position: relative !important;
   margin: 0 !important;
@@ -9317,7 +9317,7 @@ body:has(input:focus, textarea:focus, [contenteditable="true"]:focus) #queue-bui
   text-align: left !important;
 }
 #home-view:not(.is-stage-home) #home-local-search-results .playlists-hub-card.pl-layout-list .hub-pl-mini-card:not(.queue-home-card) .hub-pl-mini-name {
-  font-size: 15.5px !important;
+  font-size: 14.5px !important;
   font-weight: 700 !important;
   line-height: 1.2 !important;
   color: var(--text) !important;
@@ -9348,7 +9348,7 @@ body:has(input:focus, textarea:focus, [contenteditable="true"]:focus) #queue-bui
 #home-view:not(.is-stage-home) #home-local-search-results .playlists-hub-card.pl-layout-list:not(.pl-no-cover) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-meta-sep,
 #home-view:not(.is-stage-home) #home-local-search-results .playlists-hub-card.pl-layout-list:not(.pl-no-cover) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-meta-dur {
   display: inline !important;
-  font-size: 13px !important;
+  font-size: 12.5px !important;
   font-weight: 400 !important;
   color: var(--text-muted) !important;
   margin: 0 !important;
@@ -9365,13 +9365,13 @@ body:has(input:focus, textarea:focus, [contenteditable="true"]:focus) #queue-bui
   padding: 0 !important;
 }
 #home-view:not(.is-stage-home) #home-local-search-results .playlists-hub-card.pl-layout-list .hub-pl-mini-card:not(.queue-home-card) .hub-pl-rect-play {
-  width: 40px !important;
-  height: 40px !important;
-  min-width: 40px !important;
-  max-width: 40px !important;
-  min-height: 40px !important;
-  max-height: 40px !important;
-  border-radius: 12px !important;
+  width: 36px !important;
+  height: 36px !important;
+  min-width: 36px !important;
+  max-width: 36px !important;
+  min-height: 36px !important;
+  max-height: 36px !important;
+  border-radius: 10px !important;
   background: var(--accent, #FFFFFF) !important;
   color: var(--accent-fg, #09090B) !important;
   border: 0 !important;
@@ -9383,8 +9383,8 @@ body:has(input:focus, textarea:focus, [contenteditable="true"]:focus) #queue-bui
   justify-content: center !important;
 }
 #home-view:not(.is-stage-home) #home-local-search-results .playlists-hub-card.pl-layout-list .hub-pl-mini-card:not(.queue-home-card) .hub-pl-rect-play svg {
-  width: 14px !important;
-  height: 14px !important;
+  width: 13px !important;
+  height: 13px !important;
   fill: currentColor !important;
   transform: translateX(1px);
 }
@@ -9406,9 +9406,9 @@ body:has(input:focus, textarea:focus, [contenteditable="true"]:focus) #queue-bui
   display: flex !important;
   flex-direction: row !important;
   align-items: center !important;
-  gap: 12px !important;
-  padding: 10px 2px !important;
-  min-height: 64px !important;
+  gap: 11px !important;
+  padding: 7px 2px !important;
+  min-height: 54px !important;
   height: auto !important;
   width: 100% !important;
   box-sizing: border-box !important;
@@ -9423,14 +9423,14 @@ body:has(input:focus, textarea:focus, [contenteditable="true"]:focus) #queue-bui
   border-bottom: 0 !important;
 }
 #home-view:not(.is-stage-home) #home-local-search-results .songs-grid > .song-card.cm-song-row .cm-song-thumb {
-  width: 44px !important;
-  height: 44px !important;
-  min-width: 44px !important;
-  min-height: 44px !important;
-  max-width: 44px !important;
-  max-height: 44px !important;
-  flex: 0 0 44px !important;
-  border-radius: 10px !important;
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  min-height: 40px !important;
+  max-width: 40px !important;
+  max-height: 40px !important;
+  flex: 0 0 40px !important;
+  border-radius: 9px !important;
   overflow: hidden !important;
   position: relative !important;
   margin: 0 !important;
@@ -9449,11 +9449,11 @@ body:has(input:focus, textarea:focus, [contenteditable="true"]:focus) #queue-bui
   display: flex !important;
   flex-direction: column !important;
   justify-content: center !important;
-  gap: 2px !important;
+  gap: 1px !important;
 }
 #home-view:not(.is-stage-home) #home-local-search-results .songs-grid > .song-card.cm-song-row .cm-song-title,
 #home-view:not(.is-stage-home) #home-local-search-results .songs-grid > .song-card.cm-song-row .song-title {
-  font-size: 15.5px !important;
+  font-size: 14.5px !important;
   font-weight: 700 !important;
   line-height: 1.2 !important;
   color: var(--text) !important;
@@ -9463,7 +9463,7 @@ body:has(input:focus, textarea:focus, [contenteditable="true"]:focus) #queue-bui
 }
 #home-view:not(.is-stage-home) #home-local-search-results .songs-grid > .song-card.cm-song-row .cm-song-artist,
 #home-view:not(.is-stage-home) #home-local-search-results .songs-grid > .song-card.cm-song-row .song-artist {
-  font-size: 13px !important;
+  font-size: 12.5px !important;
   font-weight: 400 !important;
   line-height: 1.2 !important;
   color: var(--text-muted) !important;
