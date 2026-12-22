@@ -6522,20 +6522,37 @@ body.is-dragging-home-tab {
   display: none !important;
 }
 #home-local-search-results .home-local-pl-row {
-  background: var(--bg-card) !important;
-  border-radius: 14px !important;
-  border-bottom: 0 !important;
-  padding: 10px 12px !important;
-  margin-bottom: 8px !important;
-  min-height: 64px !important;
+  background: transparent !important;
+  border-radius: 0 !important;
+  border-bottom: 1px solid color-mix(in srgb, var(--text) 7%, transparent) !important;
+  padding: 10px 4px !important;
+  margin-bottom: 0 !important;
+  min-height: 68px !important;
 }
 #home-local-search-results .home-local-pl-row:last-child {
-  margin-bottom: 0 !important;
+  border-bottom: 0 !important;
+}
+#home-local-search-results .home-local-pl-row .cm-song-thumb {
+  width: 48px !important;
+  height: 48px !important;
+  min-width: 48px !important;
+  min-height: 48px !important;
+  max-width: 48px !important;
+  max-height: 48px !important;
+  flex: 0 0 48px !important;
+  border-radius: 10px !important;
+}
+#home-local-search-results .home-local-pl-row .cm-song-title {
+  font-size: 16px !important;
+  font-weight: 700 !important;
+}
+#home-local-search-results .home-local-pl-row .cm-song-artist {
+  font-size: 13.5px !important;
 }
 .home-local-pl-play-btn {
   width: 44px;
   height: 44px;
-  border-radius: 12px;
+  border-radius: 14px;
   border: 0;
   background: var(--accent, #FFFFFF);
   color: var(--accent-fg, #09090B);
