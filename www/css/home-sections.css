@@ -9515,7 +9515,7 @@ body:has(input:focus, textarea:focus, [contenteditable="true"]:focus) #queue-bui
 #home-view:not(.is-stage-home) .home-top-pills-row {
   display: flex !important;
   align-items: center !important;
-  gap: 6px !important;
+  gap: 8px !important;
   width: 100% !important;
   min-width: 0 !important;
   padding: 0 0 2px !important;
@@ -9523,8 +9523,8 @@ body:has(input:focus, textarea:focus, [contenteditable="true"]:focus) #queue-bui
 }
 #home-view:not(.is-stage-home) .home-top-pills-row .btn-header-menu {
   flex: 0 0 auto !important;
-  width: 26px !important;
-  height: 34px !important;
+  width: 22px !important;
+  height: 36px !important;
   padding: 0 !important;
   margin: 0 !important;
   background: transparent !important;
@@ -9532,6 +9532,7 @@ body:has(input:focus, textarea:focus, [contenteditable="true"]:focus) #queue-bui
   display: inline-flex !important;
   align-items: center !important;
   justify-content: flex-start !important;
+  align-self: center !important;
   opacity: 1 !important;
   transform: none !important;
   pointer-events: auto !important;
@@ -9540,6 +9541,17 @@ body:has(input:focus, textarea:focus, [contenteditable="true"]:focus) #queue-bui
   flex: 0 0 22px !important;
   width: 22px !important;
   height: 22px !important;
+  display: block !important;
+}
+#home-view:not(.is-stage-home) .home-top-pills-row .tabs-bar,
+#home-view:not(.is-stage-home) .home-top-pills-row .tabs-smart-shell,
+#home-view:not(.is-stage-home) .home-top-pills-row .tabs-scroll-wrap,
+#home-view:not(.is-stage-home) .home-top-pills-row .tabs-primary-row {
+  padding: 0 !important;
+  margin: 0 !important;
+}
+#home-view:not(.is-stage-home) .home-top-pills-row #style-tabs .tabs-sliding-indicator {
+  top: 0 !important;
 }
 #home-view:not(.is-stage-home):not(.is-repertoire-searching) #home-fixed-pill-toolbar {
   padding-top: 2px !important;
