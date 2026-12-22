@@ -2659,16 +2659,17 @@
   color: var(--accent);
 }
 .pl-view-act-btn.is-primary {
-  background: var(--accent-fill, var(--accent-soft));
-  border-color: var(--accent-border, var(--accent));
-  color: var(--accent);
+  background: var(--action-bg, var(--accent));
+  border-color: transparent;
+  color: var(--action-fg, var(--accent-fg));
   font-weight: 800;
   box-shadow: none;
 }
 .pl-view-act-btn.is-primary:hover:not(:disabled) {
-  background: var(--accent-fill, var(--accent-soft));
-  border-color: var(--accent);
-  color: var(--accent);
+  background: var(--action-bg, var(--accent));
+  border-color: transparent;
+  color: var(--action-fg, var(--accent-fg));
+  opacity: 0.92;
 }
 .pl-view-act-btn:active:not(:disabled) {
   transform: scale(0.96);
