@@ -9500,3 +9500,6 @@ body:has(input:focus, textarea:focus, [contenteditable="true"]:focus) #queue-bui
   display: none !important;
   transition: none !important;
 }
+#home-view.is-search-kb-closing #home-dock-wrap {
+  display: none !important;
+}
