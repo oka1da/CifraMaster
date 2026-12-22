@@ -3293,6 +3293,22 @@
   background: #18181B !important;
   color: #FFFFFF !important;
 }
+#restore-confirm-pop:not(.view-hidden) {
+  position: fixed !important;
+  top: 50% !important;
+  left: 50% !important;
+  bottom: auto !important;
+  right: auto !important;
+  transform: translate(-50%, -50%) !important;
+  width: min(88vw, 340px) !important;
+  margin: 0 !important;
+  z-index: 100030 !important;
+}
+#reader-view:has(#restore-confirm-pop:not(.view-hidden)) #ctrl-pop-backdrop {
+  background: var(--ctx-scrim, rgba(0, 0, 0, 0.72)) !important;
+  backdrop-filter: blur(2px);
+  -webkit-backdrop-filter: blur(2px);
+}
 #btn-confirm-restore-yes {
   color: #ef4444 !important;
 }
