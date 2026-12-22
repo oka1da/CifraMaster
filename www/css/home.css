@@ -6212,6 +6212,13 @@ body.is-dragging-home-tab {
 /* ==========================================================================
    BUSCA DA HOME: TRANSIÇÃO SUAVE PARA O TOPO + SELETOR ONLINE / REPERTÓRIO
    ========================================================================== */
+#home-view.is-repertoire-searching #home-search-wrap,
+#home-view.is-repertoire-searching #home-search {
+  border-radius: 999px !important;
+}
+#home-view.is-repertoire-searching .search-dual-wrap {
+  will-change: transform;
+}
 #home-view .home-search-mode-bar {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -6266,8 +6273,16 @@ body.is-dragging-home-tab {
 #home-view.is-repertoire-searching.is-local-repertoire-search #home-search-popup,
 #home-view.is-repertoire-searching.is-local-repertoire-search #home-scoped-search-overlay,
 #home-view.is-repertoire-searching #home-fixed-pill-toolbar,
-#home-view.is-repertoire-searching .home-pill-song-search {
+#home-view.is-repertoire-searching .home-pill-song-search,
+#home-view.is-repertoire-searching.is-local-repertoire-search #home-dock-wrap {
   display: none !important;
+}
+#home-view.is-repertoire-searching.is-local-repertoire-search #home-content {
+  padding-top: 8px !important;
+  padding-bottom: 16px !important;
+}
+#home-view.is-repertoire-searching.is-local-repertoire-search #home-content.is-home-pager-host .home-pager-slide[data-pager-tab="Todas"] {
+  padding-top: 6px !important;
 }
 #home-view.is-repertoire-searching.is-local-repertoire-search.has-local-search-query #home-content {
   display: none !important;
