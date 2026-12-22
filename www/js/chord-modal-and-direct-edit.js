@@ -2670,7 +2670,30 @@
         displaySegment = displaySegment.padEnd(Math.min(fullWidthCols, 180), ' ');
       }
       editable.textContent = displaySegment;
-      editable.focus();
+      editable.focus({ preventScroll: true });
+
+      const scrollEditableIntoSafeView = (smooth) => {
+        if (!editable.isConnected) return;
+        const scrollArea = $('reader-scroll-area');
+        if (!scrollArea) return;
+        const vvH = (window.visualViewport && window.visualViewport.height) || window.innerHeight || 640;
+        const headerEl = document.querySelector('#reader-view .reader-header, #reader-floating-top');
+        const topSafe = headerEl ? Math.max(56, Math.round(headerEl.getBoundingClientRect().bottom) + 12) : 64;
+        const controlsReserve = 104;
+        const usableH = Math.max(120, vvH - topSafe - controlsReserve);
+        const targetScreenY = topSafe + Math.round(usableH * 0.42);
+        const elRect = editable.getBoundingClientRect();
+        const delta = elRect.top - targetScreenY;
+        if (Math.abs(delta) < 10) return;
+        const nextTop = Math.max(0, Math.round(scrollArea.scrollTop + delta));
+        try {
+          scrollArea.scrollTo({ top: nextTop, behavior: smooth ? 'smooth' : 'auto' });
+        } catch (_) {
+          scrollArea.scrollTop = nextTop;
+        }
+      };
+      requestAnimationFrame(() => scrollEditableIntoSafeView(true));
+      setTimeout(() => scrollEditableIntoSafeView(true), 240);
 
       // Position cursor directly at the tapped spot (even in the right corner)
       try {
