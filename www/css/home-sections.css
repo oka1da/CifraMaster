@@ -9487,3 +9487,16 @@ body:has(input:focus, textarea:focus, [contenteditable="true"]:focus) #queue-bui
   font-weight: 700 !important;
   padding: 0 !important;
 }
+
+/* Garante ocultação total da barra duplicada (#home-fixed-pill-toolbar / #btn-home-search) na busca
+   e ocultação imediata do seletor Repertório|Online ao cancelar (sem flash visual) */
+#home-view.is-repertoire-searching #home-fixed-pill-toolbar,
+#home-view.is-repertoire-searching #home-quick-queue-bar,
+#home-view.is-repertoire-searching #btn-home-search,
+#home-view.is-repertoire-searching .home-main-search-trigger {
+  display: none !important;
+}
+#home-view:not(.is-repertoire-searching) #home-search-mode-bar {
+  display: none !important;
+  transition: none !important;
+}
