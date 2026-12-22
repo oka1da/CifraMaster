@@ -66,6 +66,9 @@
     function syncHomeFixedPillToolbar(scopeEl) {
       const slot = $('home-fixed-pill-toolbar');
       if (!slot) return;
+      const prevTab = _lastFixedToolbarTab;
+      const prevActionsEl = slot.querySelector('.hub-header-actions:not(.is-actions-ghost)');
+      const prevActionsClone = (prevActionsEl && prevActionsEl.children.length > 0) ? prevActionsEl.cloneNode(true) : null;
       const existingHomeSearch = slot.querySelector('#btn-home-search');
       const homeSearchParking = $('home-quick-queue-bar');
       if (existingHomeSearch && homeSearchParking) {
@@ -83,8 +86,19 @@
           toolbar.parentNode.insertBefore(mirror, toolbar);
         }
 
+        const nextActions = toolbar.querySelector('.hub-header-actions');
+        const shouldAnimateIn = (prevTab === 'Todas' && nextActions && nextActions.children.length > 0);
+        if (shouldAnimateIn) {
+          nextActions.classList.add('is-actions-collapsed');
+        }
         slot.replaceChildren(toolbar);
         slot.classList.remove('view-hidden');
+        if (shouldAnimateIn) {
+          void nextActions.offsetWidth;
+          requestAnimationFrame(() => {
+            if (nextActions.isConnected) nextActions.classList.remove('is-actions-collapsed');
+          });
+        }
         _lastFixedToolbarTab = currentTab;
         return;
       }
@@ -94,8 +108,23 @@
           const tbWrap = document.createElement('div');
           tbWrap.className = 'hub-section-header home-pill-toolbar';
           tbWrap.appendChild(homeSearchTrigger);
-          slot.replaceChildren(tbWrap);
-          slot.classList.remove('view-hidden');
+          if (prevTab && prevTab !== 'Todas' && prevActionsClone) {
+            prevActionsClone.classList.add('is-actions-ghost');
+            prevActionsClone.setAttribute('aria-hidden', 'true');
+            tbWrap.appendChild(prevActionsClone);
+            slot.replaceChildren(tbWrap);
+            slot.classList.remove('view-hidden');
+            void prevActionsClone.offsetWidth;
+            requestAnimationFrame(() => {
+              if (prevActionsClone.isConnected) prevActionsClone.classList.add('is-actions-collapsed');
+            });
+            setTimeout(() => {
+              if (prevActionsClone.isConnected) prevActionsClone.remove();
+            }, 340);
+          } else {
+            slot.replaceChildren(tbWrap);
+            slot.classList.remove('view-hidden');
+          }
         } else {
           slot.replaceChildren();
           slot.classList.add('view-hidden');

@@ -7660,17 +7660,30 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   box-shadow: none;
   color: var(--text);
   font: inherit;
-  font-size: 0.8rem;
+  font-size: 0.86rem;
 }
 #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-song-search input::placeholder {
   color: var(--text-muted);
-  opacity: 0.8;
+  opacity: 0.85;
 }
 #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-toolbar .hub-header-actions {
   display: flex;
   align-items: center;
   flex: 0 0 auto;
   gap: 4px;
+  max-width: 96px;
+  opacity: 1;
+  transform: scale(1);
+  transform-origin: right center;
+  overflow: hidden;
+  transition: max-width 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), margin-left 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+}
+#home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-toolbar .hub-header-actions.is-actions-collapsed {
+  max-width: 0 !important;
+  opacity: 0 !important;
+  transform: scale(0.84) !important;
+  margin-left: -6px !important;
+  pointer-events: none !important;
 }
 #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-toolbar .hub-header-actions:empty,
 #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-toolbar .hub-header-actions:not(:has(*)) {
@@ -9165,7 +9178,7 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   background: var(--bg-card) !important;
   box-shadow: none !important;
   color: var(--text-muted) !important;
-  font-size: 0.84rem !important;
+  font-size: 0.86rem !important;
   font-weight: 500 !important;
   text-align: left !important;
   cursor: pointer;
