@@ -9195,10 +9195,27 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   text-overflow: ellipsis;
 }
 body.is-queue-builder-open #queue-builder-modal,
-body.is-queue-picker-open #queue-builder-modal,
-body.is-queue-picker-open #queue-add-picker-sheet {
-  bottom: calc(74px + env(safe-area-inset-bottom)) !important;
+body.is-queue-picker-open #queue-builder-modal {
+  top: 0 !important;
+  bottom: calc(68px + env(safe-area-inset-bottom)) !important;
   height: auto !important;
+  max-height: calc(100dvh - 68px - env(safe-area-inset-bottom)) !important;
   padding-bottom: 0 !important;
+  overflow: hidden !important;
+  box-sizing: border-box !important;
+}
+body.is-queue-builder-open #queue-builder-modal > .modal-box,
+body.is-queue-picker-open #queue-builder-modal > .modal-box {
+  height: 100% !important;
+  max-height: 100% !important;
+  min-height: 0 !important;
+}
+body.is-queue-picker-open #queue-add-picker-sheet {
+  top: 0 !important;
+  bottom: calc(68px + env(safe-area-inset-bottom)) !important;
+  height: auto !important;
+  max-height: calc(100dvh - 68px - env(safe-area-inset-bottom)) !important;
+  padding-bottom: 0 !important;
+  overflow: hidden !important;
   box-sizing: border-box !important;
 }
