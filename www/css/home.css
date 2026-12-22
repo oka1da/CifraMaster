@@ -6402,9 +6402,9 @@ body.is-dragging-home-tab {
   display: flex !important;
   flex-direction: row !important;
   align-items: center !important;
-  gap: 14px !important;
-  padding: 10px 4px !important;
-  min-height: 76px !important;
+  gap: 10px !important;
+  padding: 7px 4px !important;
+  min-height: 54px !important;
   width: 100% !important;
   box-sizing: border-box !important;
   background: transparent !important;
@@ -6422,13 +6422,15 @@ body.is-dragging-home-tab {
   background: color-mix(in srgb, var(--text) 5%, transparent) !important;
 }
 #home-local-search-results .cm-song-thumb {
-  width: 56px !important;
-  height: 56px !important;
-  min-width: 56px !important;
-  min-height: 56px !important;
-  border-radius: 12px !important;
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  min-height: 40px !important;
+  max-width: 40px !important;
+  max-height: 40px !important;
+  border-radius: 10px !important;
   overflow: hidden !important;
-  flex-shrink: 0 !important;
+  flex: 0 0 40px !important;
   position: relative !important;
   background: color-mix(in srgb, var(--text) 6%, var(--bg)) !important;
   border: 0 !important;
@@ -6449,6 +6451,10 @@ body.is-dragging-home-tab {
   color: var(--text) !important;
   opacity: 0.4 !important;
 }
+#home-local-search-results .cm-song-thumb-fallback svg {
+  width: 18px !important;
+  height: 18px !important;
+}
 #home-local-search-results .cm-song-thumb.is-fallback .cm-song-thumb-fallback {
   display: flex !important;
 }
@@ -6458,11 +6464,11 @@ body.is-dragging-home-tab {
   display: flex !important;
   flex-direction: column !important;
   justify-content: center !important;
-  gap: 4px !important;
+  gap: 2px !important;
 }
 #home-local-search-results .cm-song-title,
 #home-local-search-results .cm-song-row .song-title {
-  font-size: 16px !important;
+  font-size: 14px !important;
   font-weight: 500 !important;
   line-height: 1.25 !important;
   letter-spacing: -0.01em !important;
@@ -6475,12 +6481,12 @@ body.is-dragging-home-tab {
 #home-local-search-results .cm-song-sub {
   display: flex !important;
   align-items: center !important;
-  gap: 6px !important;
+  gap: 5px !important;
   min-width: 0 !important;
 }
 #home-local-search-results .cm-song-artist,
 #home-local-search-results .cm-song-row .song-artist {
-  font-size: 13.5px !important;
+  font-size: 12px !important;
   font-weight: 400 !important;
   line-height: 1.25 !important;
   color: color-mix(in srgb, var(--text) 60%, transparent) !important;
