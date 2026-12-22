@@ -77,8 +77,7 @@
       const currentTab = (scopeEl && scopeEl.dataset && scopeEl.dataset.pagerTab) || state.activeTab || 'Todas';
       const toolbar = scopeEl && scopeEl.querySelector('.home-pill-toolbar');
       if (toolbar) {
-        // Deixa um espelho visual no slide para que, ao voltar da 1ª pílula -> Início,
-        // a barra deslize como parte nativa do layout do slide sem balançar.
+        // Deixa um espelho visual no slide para consistência estrutural
         const mirror = toolbar.cloneNode(true);
         mirror.classList.add('home-pill-toolbar-mirror');
         mirror.setAttribute('aria-hidden', 'true');
@@ -86,11 +85,6 @@
           toolbar.parentNode.insertBefore(mirror, toolbar);
         }
 
-        const nextActions = toolbar.querySelector('.hub-header-actions');
-        const shouldAnimateIn = (prevTab === 'Todas' && nextActions && nextActions.children.length > 0);
-        if (shouldAnimateIn) {
-          nextActions.classList.add('is-anim-in');
-        }
         slot.replaceChildren(toolbar);
         slot.classList.remove('view-hidden');
         _lastFixedToolbarTab = currentTab;
@@ -102,20 +96,19 @@
           const tbWrap = document.createElement('div');
           tbWrap.className = 'hub-section-header home-pill-toolbar';
           tbWrap.appendChild(homeSearchTrigger);
-          if (prevTab && prevTab !== 'Todas' && prevActionsClone) {
-            prevActionsClone.classList.remove('is-anim-in');
-            prevActionsClone.classList.add('is-actions-ghost', 'is-anim-out');
-            prevActionsClone.setAttribute('aria-hidden', 'true');
-            tbWrap.appendChild(prevActionsClone);
-            slot.replaceChildren(tbWrap);
-            slot.classList.remove('view-hidden');
-            setTimeout(() => {
-              if (prevActionsClone.isConnected) prevActionsClone.remove();
-            }, 320);
-          } else {
-            slot.replaceChildren(tbWrap);
-            slot.classList.remove('view-hidden');
+          const host = $('home-content');
+          const firstPillSlide = host && host.querySelector('.home-pager-slide:not([data-pager-tab="Todas"])');
+          const firstActions = firstPillSlide && firstPillSlide.querySelector('.hub-header-actions');
+          const ghostActions = (firstActions && firstActions.children.length > 0)
+            ? firstActions.cloneNode(true)
+            : (prevActionsClone || null);
+          if (ghostActions) {
+            ghostActions.classList.add('is-actions-ghost');
+            ghostActions.setAttribute('aria-hidden', 'true');
+            tbWrap.appendChild(ghostActions);
           }
+          slot.replaceChildren(tbWrap);
+          slot.classList.remove('view-hidden');
         } else {
           slot.replaceChildren();
           slot.classList.add('view-hidden');

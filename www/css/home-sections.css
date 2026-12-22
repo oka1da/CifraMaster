@@ -7679,41 +7679,14 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   gap: 4px;
   overflow: hidden;
   transform-origin: right center;
+  max-width: calc(var(--tb-p, 1) * 76px);
+  opacity: var(--tb-p, 1);
+  margin-left: calc((1 - var(--tb-p, 1)) * -6px);
+  transform: translate3d(calc((1 - var(--tb-p, 1)) * 14px), 0, 0) scale(calc(0.86 + var(--tb-p, 1) * 0.14));
+  will-change: max-width, opacity, transform;
 }
-#home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-toolbar .hub-header-actions.is-anim-in {
-  animation: cmToolbarActionsIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) both !important;
-}
-#home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-toolbar .hub-header-actions.is-anim-out {
-  animation: cmToolbarActionsOut 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
+#home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-toolbar .hub-header-actions.is-actions-ghost {
   pointer-events: none !important;
-}
-@keyframes cmToolbarActionsIn {
-  0% {
-    max-width: 0;
-    opacity: 0;
-    transform: scale(0.84);
-    margin-left: -6px;
-  }
-  100% {
-    max-width: 96px;
-    opacity: 1;
-    transform: scale(1);
-    margin-left: 0;
-  }
-}
-@keyframes cmToolbarActionsOut {
-  0% {
-    max-width: 96px;
-    opacity: 1;
-    transform: scale(1);
-    margin-left: 0;
-  }
-  100% {
-    max-width: 0;
-    opacity: 0;
-    transform: scale(0.84);
-    margin-left: -6px;
-  }
 }
 #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-toolbar .hub-header-actions:empty,
 #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-toolbar .hub-header-actions:not(:has(*)) {

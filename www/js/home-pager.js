@@ -272,13 +272,14 @@
     //    1ª pílula em diante (clamped >= 0.999): barra fica fixa no topo abaixo das pílulas.
     const hv = document.getElementById('home-view');
     const fixedTbSlot = document.getElementById('home-fixed-pill-toolbar');
-    const inSlideMode = clamped < 0.999;
+    const tbProgress = Math.max(0, Math.min(1, clamped));
     if (hv) {
       hv.classList.remove('is-tb-in-slide');
     }
     if (fixedTbSlot) {
-      fixedTbSlot.classList.toggle('is-tb-interactive', !inSlideMode);
-      fixedTbSlot.setAttribute('aria-hidden', inSlideMode ? 'true' : 'false');
+      fixedTbSlot.style.setProperty('--tb-p', tbProgress.toFixed(4));
+      fixedTbSlot.classList.add('is-tb-interactive');
+      fixedTbSlot.setAttribute('aria-hidden', 'false');
     }
   }
 
