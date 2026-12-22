@@ -118,17 +118,31 @@
     </div>
     <div class="drawer-content">
       <div id="drawer-view-main" class="drawer-subview">
-        <button type="button" class="drawer-item drawer-nav-card drawer-account-card" id="btn-home-account" title="Conta Google" aria-label="Conta Google">
-          <span class="drawer-nav-left">
-            <span class="home-dock-avatar-slot drawer-account-avatar-slot">
-              <svg class="ico-svg" id="home-dock-account-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>
-              <img id="home-dock-account-avatar" class="home-dock-avatar view-hidden" alt="Foto da conta Google" referrerpolicy="no-referrer" />
-              <span id="home-dock-account-alert" class="home-dock-account-alert view-hidden" aria-hidden="true">!</span>
+        <div class="drawer-account-accordion" id="drawer-account-accordion">
+          <button type="button" class="drawer-item drawer-nav-card drawer-account-card" id="btn-home-account" title="Conta Google" aria-label="Conta Google" aria-expanded="false" aria-controls="drawer-account-panel">
+            <span class="drawer-nav-left">
+              <span class="home-dock-avatar-slot drawer-account-avatar-slot">
+                <svg class="ico-svg" id="home-dock-account-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>
+                <img id="home-dock-account-avatar" class="home-dock-avatar view-hidden" alt="Foto da conta Google" referrerpolicy="no-referrer" />
+                <span id="home-dock-account-alert" class="home-dock-account-alert view-hidden" aria-hidden="true">!</span>
+              </span>
+              <span>Conta Google</span>
             </span>
-            <span>Conta Google</span>
-          </span>
-          <svg class="ico-svg drawer-nav-chev" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
-        </button>
+            <svg class="ico-svg drawer-nav-chev drawer-account-chev" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+          <div class="drawer-account-panel" id="drawer-account-panel" aria-hidden="true">
+            <div class="drawer-account-panel-inner">
+              <div class="drawer-account-info-row">
+                <div class="drawer-account-name" id="drawer-account-name">Entrar com Google</div>
+                <div class="drawer-account-sub" id="drawer-account-sub">Sincronize cifras e setlists no Drive</div>
+              </div>
+              <div class="drawer-account-actions">
+                <button type="button" class="drawer-acc-action-btn is-primary" id="btn-drawer-acc-primary">Conectar</button>
+                <button type="button" class="drawer-acc-action-btn" id="btn-drawer-acc-details">Gerenciar</button>
+              </div>
+            </div>
+          </div>
+        </div>
         <button type="button" class="drawer-item drawer-nav-card" id="drawer-nav-add-import">
           <span class="drawer-nav-left"><svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg><span>Adicionar ou importar</span></span>
           <svg class="ico-svg drawer-nav-chev" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>

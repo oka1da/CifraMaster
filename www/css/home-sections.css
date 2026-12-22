@@ -9563,3 +9563,90 @@ body:has(input:focus, textarea:focus, [contenteditable="true"]:focus) #queue-bui
   border-radius: 999px;
   object-fit: cover;
 }
+
+/* Menu lateral: acordeão Conta Google compacto + títulos maiores + linhas separadoras 1px */
+#side-drawer .drawer-nav-card,
+#side-drawer #drawer-view-main > .drawer-item {
+  font-size: 0.96rem !important;
+  font-weight: 600 !important;
+  border-radius: 0 !important;
+  border-bottom: 1px solid var(--divider, rgba(255, 255, 255, 0.08)) !important;
+}
+#side-drawer .drawer-section-label {
+  font-size: 0.86rem !important;
+  font-weight: 700 !important;
+  letter-spacing: 0.03em !important;
+  padding: 14px 14px 6px !important;
+  margin-top: 4px !important;
+  border-bottom: 1px solid var(--divider, rgba(255, 255, 255, 0.08)) !important;
+}
+.drawer-account-accordion {
+  border-bottom: 1px solid var(--divider, rgba(255, 255, 255, 0.08));
+}
+.drawer-account-accordion .drawer-account-card {
+  border-bottom: 0 !important;
+}
+.drawer-account-chev {
+  transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1) !important;
+}
+.drawer-account-accordion.is-expanded .drawer-account-chev {
+  transform: rotate(-90deg) !important;
+}
+.drawer-account-panel {
+  max-height: 0;
+  opacity: 0;
+  overflow: hidden;
+  transition: max-height 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+}
+.drawer-account-accordion.is-expanded .drawer-account-panel {
+  max-height: 140px;
+  opacity: 1;
+}
+.drawer-account-panel-inner {
+  padding: 4px 14px 12px 46px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.drawer-account-info-row {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.drawer-account-name {
+  font-size: 0.88rem;
+  font-weight: 700;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.drawer-account-sub {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.drawer-account-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.drawer-acc-action-btn {
+  height: 30px;
+  padding: 0 12px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text);
+  font-size: 0.78rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+.drawer-acc-action-btn.is-primary {
+  background: var(--action-bg, var(--accent));
+  color: var(--action-fg, var(--accent-fg));
+  border-color: transparent;
+}

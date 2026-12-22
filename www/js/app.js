@@ -968,10 +968,51 @@
         });
       }
       if ($('btn-home-account')) {
+        const syncDrawerAccountPanel = () => {
+          const primaryBtn = $('btn-drawer-acc-primary');
+          const hasAcc = !!(typeof gdriveState !== 'undefined' && (gdriveState.accessToken || gdriveState.userEmail));
+          if (primaryBtn) {
+            primaryBtn.textContent = hasAcc ? 'Sincronizar' : 'Conectar';
+          }
+          if (typeof updateGoogleDriveUI === 'function') {
+            try { updateGoogleDriveUI(); } catch (_) {}
+          }
+        };
         $('btn-home-account').addEventListener('click', () => {
-          if (typeof closeDrawer === 'function') closeDrawer();
-          openAccountModal();
+          const accWrap = $('drawer-account-accordion');
+          const panel = $('drawer-account-panel');
+          if (!accWrap || !panel) {
+            if (typeof closeDrawer === 'function') closeDrawer();
+            openAccountModal();
+            return;
+          }
+          const nextOpen = !accWrap.classList.contains('is-expanded');
+          accWrap.classList.toggle('is-expanded', nextOpen);
+          $('btn-home-account').setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
+          panel.setAttribute('aria-hidden', nextOpen ? 'false' : 'true');
+          if (nextOpen) syncDrawerAccountPanel();
         });
+        if ($('btn-drawer-acc-primary')) {
+          $('btn-drawer-acc-primary').addEventListener('click', (e) => {
+            e.stopPropagation();
+            const hasAcc = !!(typeof gdriveState !== 'undefined' && (gdriveState.accessToken || gdriveState.userEmail));
+            if (hasAcc && typeof syncGoogleDriveNow === 'function') {
+              syncGoogleDriveNow();
+            } else if (typeof connectGoogleDrive === 'function') {
+              connectGoogleDrive(false);
+            } else {
+              if (typeof closeDrawer === 'function') closeDrawer();
+              openAccountModal();
+            }
+          });
+        }
+        if ($('btn-drawer-acc-details')) {
+          $('btn-drawer-acc-details').addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (typeof closeDrawer === 'function') closeDrawer();
+            openAccountModal();
+          });
+        }
       }
       if ($('btn-close-account-modal')) {
         $('btn-close-account-modal').addEventListener('click', closeAccountModal);
