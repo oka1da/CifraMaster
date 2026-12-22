@@ -9067,6 +9067,11 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   visibility: hidden !important;
   pointer-events: none !important;
 }
+#home-view.is-creating-custom-tab #home-dock-wrap,
+#home-view:has(input:focus, textarea:focus, [contenteditable="true"]:focus) #home-dock-wrap,
+body:has(input:focus, textarea:focus, [contenteditable="true"]:focus) #home-dock-wrap {
+  display: none !important;
+}
 #home-tabs-primary-row.is-creating-custom-tab > :not(.tab-pill-inline-create) {
   display: none !important;
 }
