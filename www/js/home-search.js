@@ -733,14 +733,15 @@
         if ($('btn-home-dock-home')) $('btn-home-dock-home').classList.toggle('active', state.activeTab === 'Todas');
         $('home-cancel-search').classList.add('view-hidden');
         const searchEl = $('home-search');
-        const wasInputFocused = document.activeElement === searchEl;
         searchEl.setAttribute('aria-expanded', 'false');
-        if (wasInputFocused) {
+        if (wasSearching) {
           homeView.classList.add('is-search-kb-closing');
           clearTimeout(homeView._kbCloseTimer);
           homeView._kbCloseTimer = setTimeout(() => {
             homeView.classList.remove('is-search-kb-closing');
           }, 280);
+        }
+        if (document.activeElement === searchEl) {
           searchEl.blur();
         }
         closeHomeScopedSearchOverlay(false, true);
