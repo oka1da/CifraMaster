@@ -2037,13 +2037,18 @@
           renderReader();
         }
 
-        // Re-locate the exact clicked block (matching slice if wrapped)
-        let selector = `.cifra-row-block[data-raw-line="${rawLineIdx}"]`;
-        if (sliceStart !== undefined && sliceEnd !== undefined) {
-          selector += `[data-slice-start="${sliceStart}"][data-slice-end="${sliceEnd}"]`;
+        // Re-locate the exact clicked block (matching lineKind & slice if wrapped)
+        let freshBlock = block;
+        if (needsRerender || !block.isConnected) {
+          let selector = `.cifra-row-block[data-raw-line="${rawLineIdx}"][data-line-kind="${lineKind}"]`;
+          if (sliceStart !== undefined && sliceEnd !== undefined) {
+            selector += `[data-slice-start="${sliceStart}"][data-slice-end="${sliceEnd}"]`;
+          }
+          freshBlock = $('cifra-content').querySelector(selector) ||
+            $('cifra-content').querySelector(`.cifra-row-block[data-raw-line="${rawLineIdx}"][data-line-kind="${lineKind}"]`) ||
+            $('cifra-content').querySelector(`.cifra-row-block[data-raw-line="${rawLineIdx}"]:not([data-line-kind="chord-slot"])`) ||
+            block;
         }
-        const freshBlock = $('cifra-content').querySelector(selector) ||
-          $('cifra-content').querySelector(`.cifra-row-block[data-raw-line="${rawLineIdx}"]`) || block;
         const isChordArea = (lineKind === 'chord' || lineKind === 'empty' || lineKind === 'chord-slot');
 
         if (isChordArea) {

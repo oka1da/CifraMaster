@@ -3137,10 +3137,12 @@
 #direct-meta-row.direct-meta-header {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  align-items: flex-start;
+  gap: 5px;
   margin: 0 0 14px 0;
   width: 100%;
   box-sizing: border-box;
+  text-align: left;
 }
 #direct-meta-row .direct-meta-input {
   width: 100%;
@@ -3151,18 +3153,19 @@
   border-radius: 10px;
   background: var(--bg-elev);
   padding: 0 12px;
+  text-align: left !important;
 }
 #direct-meta-row .direct-meta-input.is-title {
-  height: 44px;
+  height: 38px;
   color: var(--text);
-  font-size: 1.25rem;
-  font-weight: 800;
-  letter-spacing: -0.02em;
+  font-size: 1.02rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
 }
 #direct-meta-row .direct-meta-input.is-artist {
-  height: 36px;
+  height: 32px;
   color: var(--text-muted);
-  font-size: 0.94rem;
+  font-size: 0.86rem;
   font-weight: 600;
 }
 #direct-meta-row .direct-meta-input::placeholder {
