@@ -6521,3 +6521,21 @@ body.is-dragging-home-tab {
 #home-local-search-results .song-card-queue-btn {
   display: none !important;
 }
+.home-local-pl-play-btn {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  border: 0;
+  background: var(--accent, #FFFFFF);
+  color: var(--accent-fg, #09090B);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  cursor: pointer;
+  transition: transform 0.12s ease, opacity 0.15s ease;
+}
+.home-local-pl-play-btn:active {
+  transform: scale(0.93);
+  opacity: 0.85;
+}

@@ -542,6 +542,9 @@
                   <span class="cm-song-artist song-artist">Setlist · ${countTxt}</span>
                 </div>
               </div>
+              <button type="button" class="home-local-pl-play-btn" data-local-play-playlist="${escapeHtml(String(pl.id))}" title="Tocar setlist" aria-label="Tocar ${escapeHtml(pl.name || 'Setlist')}">
+                <svg viewBox="0 0 24 24" width="16" height="16" fill="currentColor" stroke="none" aria-hidden="true"><path d="M7 5.5c0-1.05 1.15-1.7 2.05-1.15l10 6.15c.88.54.88 1.82 0 2.36l-10 6.15C8.15 19.56 7 18.91 7 17.86V5.5z"/></svg>
+              </button>
             </article>`;
         };
 
@@ -2944,7 +2947,155 @@ function initHomeSearchListeners() {
       }
       const localSearchResultsEl = $('home-local-search-results');
       if (localSearchResultsEl) {
+        let localLpTimer = null;
+        let localLpFired = false;
+        let localLpStartX = 0;
+        let localLpStartY = 0;
+
+        const clearLocalLp = () => {
+          if (localLpTimer) {
+            clearTimeout(localLpTimer);
+            localLpTimer = null;
+          }
+        };
+
+        localSearchResultsEl.addEventListener('pointerdown', (e) => {
+          if (e.button && e.button !== 0) return;
+          if (e.target.closest('button')) return;
+          const row = e.target.closest('[data-open-song], [data-open-local-playlist]');
+          if (!row) return;
+          localLpFired = false;
+          localLpStartX = e.clientX || 0;
+          localLpStartY = e.clientY || 0;
+          clearLocalLp();
+          localLpTimer = setTimeout(() => {
+            localLpTimer = null;
+            localLpFired = true;
+            if (typeof openContextSheet !== 'function') return;
+            const songId = row.getAttribute('data-open-song');
+            const plId = row.getAttribute('data-open-local-playlist');
+            if (songId) {
+              const song = (state.songs || []).find(s => s && String(s.id) === String(songId));
+              if (!song) return;
+              const isFav = typeof isFavoriteSong === 'function' ? isFavoriteSong(song.id) : false;
+              const inQueue = typeof isSongInFloatingQuickQueue === 'function' ? isSongInFloatingQuickQueue(song.id) : false;
+              openContextSheet({
+                title: song.title || 'Música',
+                subtitle: song.artist || '',
+                items: [
+                  {
+                    label: inQueue ? 'Remover da fila rápida' : 'Adicionar à fila rápida',
+                    onClick: () => {
+                      if (typeof toggleFloatingQuickQueueSong === 'function') toggleFloatingQuickQueueSong(song.id);
+                    }
+                  },
+                  {
+                    label: isFav ? 'Remover das favoritas' : 'Adicionar às favoritas',
+                    onClick: () => {
+                      if (typeof toggleFavoriteSong === 'function') toggleFavoriteSong(song.id);
+                    }
+                  },
+                  {
+                    label: 'Editar cifra',
+                    onClick: () => {
+                      exitRepertoireSearchMode(true, 'replace');
+                      if (typeof openEditor === 'function') openEditor(song.id);
+                    }
+                  },
+                  {
+                    label: 'Mover para setlist',
+                    onClick: () => {
+                      if (typeof openMoveSongToPlaylistModal === 'function') openMoveSongToPlaylistModal(song.id);
+                    }
+                  },
+                  {
+                    label: 'Excluir cifra',
+                    danger: true,
+                    onClick: () => {
+                      if (typeof deleteSongById === 'function') {
+                        deleteSongById(song.id);
+                        renderLocalRepertoireSearchResults($('home-search') ? $('home-search').value : '');
+                      }
+                    }
+                  }
+                ]
+              });
+            } else if (plId) {
+              const pl = (state.playlists || []).find(p => p && String(p.id) === String(plId));
+              if (!pl) return;
+              openContextSheet({
+                title: pl.name || 'Setlist',
+                subtitle: 'Setlist',
+                items: [
+                  {
+                    label: 'Tocar setlist',
+                    onClick: () => {
+                      exitRepertoireSearchMode(true, 'replace');
+                      if (typeof openPlaylistPlayModePopup === 'function') openPlaylistPlayModePopup(pl.id);
+                      else if (typeof openPlaylistViewModal === 'function') openPlaylistViewModal(pl.id);
+                    }
+                  },
+                  {
+                    label: 'Abrir / editar setlist',
+                    onClick: () => {
+                      exitRepertoireSearchMode(true, 'replace');
+                      if (typeof openPlaylistViewModal === 'function') openPlaylistViewModal(pl.id);
+                      else if (typeof openPlaylistModal === 'function') openPlaylistModal(pl.id);
+                    }
+                  },
+                  {
+                    label: 'Renomear setlist',
+                    onClick: () => {
+                      if (typeof openPlaylistRenamePopup === 'function') {
+                        openPlaylistRenamePopup(pl.name, 'Nome do setlist...', (clean) => {
+                          pl.name = clean;
+                          if (typeof saveState === 'function') saveState();
+                          renderLocalRepertoireSearchResults($('home-search') ? $('home-search').value : '');
+                        });
+                      }
+                    }
+                  }
+                ]
+              });
+            }
+          }, 420);
+        }, { passive: true });
+
+        localSearchResultsEl.addEventListener('pointermove', (e) => {
+          if (!localLpTimer) return;
+          const dx = Math.abs((e.clientX || 0) - localLpStartX);
+          const dy = Math.abs((e.clientY || 0) - localLpStartY);
+          if (dx > 10 || dy > 10) clearLocalLp();
+        }, { passive: true });
+        localSearchResultsEl.addEventListener('pointerup', clearLocalLp, { passive: true });
+        localSearchResultsEl.addEventListener('pointercancel', clearLocalLp, { passive: true });
+        localSearchResultsEl.addEventListener('contextmenu', (e) => {
+          if (e.target.closest('[data-open-song], [data-open-local-playlist]')) e.preventDefault();
+        });
+
         localSearchResultsEl.addEventListener('click', (e) => {
+          if (localLpFired) {
+            localLpFired = false;
+            e.preventDefault();
+            e.stopPropagation();
+            return;
+          }
+          const playPlBtn = e.target.closest('[data-local-play-playlist]');
+          if (playPlBtn) {
+            e.stopPropagation();
+            const plId = playPlBtn.getAttribute('data-local-play-playlist');
+            const pl = (state.playlists || []).find(p => p && String(p.id) === String(plId));
+            if (pl) {
+              exitRepertoireSearchMode(true, 'replace');
+              const validIds = (pl.songIds || []).filter(id => (state.songs || []).some(s => s && s.id === id));
+              if (validIds.length && typeof openSongAsPlayer === 'function') {
+                openSongAsPlayer(validIds[0], pl.id, 0);
+              } else if (typeof openPlaylistViewModal === 'function') {
+                openPlaylistViewModal(pl.id);
+              }
+            }
+            return;
+          }
           const queueBtn = e.target.closest('[data-loose-add-queue]');
           if (queueBtn && typeof toggleFloatingQuickQueueSong === 'function') {
             e.stopPropagation();
@@ -2980,7 +3131,7 @@ function initHomeSearchListeners() {
         if (previewModal && !previewModal.classList.contains('view-hidden')) return;
         const updateModal = $('app-update-modal');
         if (updateModal && !updateModal.classList.contains('view-hidden')) return;
-        if (e.target.closest('#floating-queue-fab, #floating-queue-trash, #setlist-quick-queue-modal, #queue-builder-modal, #home-scoped-search-overlay, #home-search-mode-bar, #home-local-search-results, #online-preview-modal, #chord-modal, #app-update-modal, #home-dock-wrap, #btn-home-search, #inline-tap-pills, #inline-chord-picker, #direct-chord-mover, #online-playlist-popover, #online-pl-backdrop, #online-direct-bottom-bar')) return;
+        if (e.target.closest('#floating-queue-fab, #floating-queue-trash, #setlist-quick-queue-modal, #queue-builder-modal, #home-scoped-search-overlay, #home-search-mode-bar, #home-local-search-results, #cm-context-sheet, .cm-context-sheet-overlay, #online-preview-modal, #chord-modal, #app-update-modal, #home-dock-wrap, #btn-home-search, #inline-tap-pills, #inline-chord-picker, #direct-chord-mover, #online-playlist-popover, #online-pl-backdrop, #online-direct-bottom-bar')) return;
         if (!e.target.closest('#home-search-wrap') && $('home-view').classList.contains('is-repertoire-searching')) {
           exitRepertoireSearchMode(true);
         }
