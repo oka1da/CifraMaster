@@ -6261,11 +6261,15 @@ body.is-dragging-home-tab {
   border-color: transparent;
 }
 
-/* Modo Repertório (local): sem popup/backdrop, lista filtrada inline */
+/* Modo Repertório (local): sem popup/backdrop; mantém conteúdo da Home quando vazio e filtra ao digitar */
 #home-view.is-repertoire-searching.is-local-repertoire-search #home-search-backdrop,
 #home-view.is-repertoire-searching.is-local-repertoire-search #home-search-popup,
 #home-view.is-repertoire-searching.is-local-repertoire-search #home-scoped-search-overlay,
-#home-view.is-repertoire-searching.is-local-repertoire-search #home-content {
+#home-view.is-repertoire-searching #home-fixed-pill-toolbar,
+#home-view.is-repertoire-searching .home-pill-song-search {
+  display: none !important;
+}
+#home-view.is-repertoire-searching.is-local-repertoire-search.has-local-search-query #home-content {
   display: none !important;
 }
 .home-local-search-results {

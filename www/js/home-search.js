@@ -436,8 +436,9 @@
         if (isLocal) {
           $('home-search-backdrop').classList.add('view-hidden');
           if ($('home-search-popup')) $('home-search-popup').classList.add('view-hidden');
-          if ($('home-local-search-results')) $('home-local-search-results').classList.remove('view-hidden');
+          renderLocalRepertoireSearchResults($('home-search') ? $('home-search').value : '');
         } else {
+          homeView.classList.remove('has-local-search-query');
           $('home-search-backdrop').classList.remove('view-hidden');
           if ($('home-local-search-results')) $('home-local-search-results').classList.add('view-hidden');
         }
@@ -493,13 +494,21 @@
 
       function renderLocalRepertoireSearchResults(query) {
         const container = $('home-local-search-results');
+        const homeView = $('home-view');
         if (!container) return;
         const normQ = homeNorm(query);
+        if (!normQ) {
+          if (homeView) homeView.classList.remove('has-local-search-query');
+          container.classList.add('view-hidden');
+          container.innerHTML = '';
+          return;
+        }
+        if (homeView) homeView.classList.add('has-local-search-query');
+        container.classList.remove('view-hidden');
         const allSongs = Array.isArray(state.songs) ? state.songs : [];
         const filtered = allSongs
           .filter(s => {
             if (!s) return false;
-            if (!normQ) return true;
             const hay = homeNorm(`${s.title || ''} ${s.artist || ''} ${s.key || ''} ${s.style || ''}`);
             return hay.includes(normQ);
           })
@@ -563,9 +572,9 @@
           if (popupEl) popupEl.classList.add('view-hidden');
           if (backdropEl) backdropEl.classList.add('view-hidden');
           if (inp) inp.setAttribute('aria-expanded', 'false');
-          if (localEl) localEl.classList.remove('view-hidden');
           renderLocalRepertoireSearchResults(inp ? inp.value : '');
         } else {
+          if (homeView) homeView.classList.remove('has-local-search-query');
           if (localEl) localEl.classList.add('view-hidden');
           if (homeView && homeView.classList.contains('is-repertoire-searching')) {
             if (backdropEl) backdropEl.classList.remove('view-hidden');
@@ -583,6 +592,7 @@
         cancelHomeSuggest();
         homeView.classList.remove('is-repertoire-searching');
         homeView.classList.remove('is-local-repertoire-search');
+        homeView.classList.remove('has-local-search-query');
         homeSearchTarget = 'repertoire';
         if ($('btn-search-mode-repertoire')) {
           $('btn-search-mode-repertoire').classList.add('active');
