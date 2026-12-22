@@ -9483,7 +9483,7 @@ body:has(input:focus, textarea:focus, [contenteditable="true"]:focus) #queue-bui
 }
 #home-view:not(.is-stage-home) #home-local-search-results .home-local-match-hl {
   background: transparent !important;
-  color: var(--home-amber, #f59e0b) !important;
-  font-weight: inherit !important;
+  color: #f59e0b !important;
+  font-weight: 700 !important;
   padding: 0 !important;
 }
