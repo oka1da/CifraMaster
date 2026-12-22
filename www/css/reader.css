@@ -3134,6 +3134,30 @@
 #reader-view:not(.view-hidden) {
   animation: readerViewEnter 0.22s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
+#direct-meta-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#direct-meta-row .direct-meta-input {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 34px;
+  padding: 0 11px;
+  border: 0 !important;
+  outline: none !important;
+  box-shadow: none !important;
+  border-radius: 10px;
+  background: var(--bg-elev);
+  color: var(--text);
+  font-size: 0.82rem;
+  font-weight: 600;
+}
+#direct-meta-row .direct-meta-input::placeholder {
+  color: var(--text-muted);
+  font-weight: 500;
+}
+
 #reader-view.is-closing {
   animation: readerViewExit 0.17s cubic-bezier(0.4, 0, 1, 1) both !important;
   pointer-events: none;

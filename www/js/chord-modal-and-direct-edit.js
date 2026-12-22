@@ -2149,6 +2149,12 @@
       const wasEditing = !!state.directEditMode;
       state.directEditMode = mode || null;
       if (state.directEditMode) {
+        const metaRow = $('direct-meta-row');
+        const titleInp = $('direct-edit-title-inp');
+        const artistInp = $('direct-edit-artist-inp');
+        if (metaRow) metaRow.classList.remove('view-hidden');
+        if (titleInp) titleInp.value = song.title || '';
+        if (artistInp) artistInp.value = song.artist || '';
         if (typeof setReaderZenMode === 'function' && state.zenMode) setReaderZenMode(false);
         if (state.directDraftContent === null) {
           state.directDraftContent = song.content || '';
@@ -2161,6 +2167,8 @@
         if (!wasEditing && typeof pushNav === 'function') pushNav('direct-edit');
         showToast('Modo de edição ativado', 'info');
       } else {
+        const metaRow = $('direct-meta-row');
+        if (metaRow) metaRow.classList.add('view-hidden');
         state.inlineEditingLineIdx = null;
         state.activeDirectChord = null;
         if (cancelChanges) {

@@ -2318,6 +2318,16 @@
         if (e) { e.preventDefault(); e.stopPropagation(); }
         const song = state.songs.find(s => s.id === state.currentSongId);
         if (!song) return;
+        const metaRow = $('direct-meta-row');
+        if (metaRow && !metaRow.classList.contains('view-hidden')) {
+          const titleInp = $('direct-edit-title-inp');
+          const artistInp = $('direct-edit-artist-inp');
+          const nextTitle = titleInp ? titleInp.value.trim() : '';
+          const nextArtist = artistInp ? artistInp.value.trim() : '';
+          if (nextTitle) song.title = nextTitle;
+          if (artistInp) song.artist = nextArtist;
+          metaRow.classList.add('view-hidden');
+        }
         if (state.directDirty && state.directDraftContent !== null) {
           song.content = state.directDraftContent;
         }

@@ -1534,6 +1534,12 @@
 
     <div id="reader-controls">
       <div class="controls-inner">
+        <!-- CAMPOS DE TÍTULO E CANTOR NA EDIÇÃO DIRETA -->
+        <div class="ctrl-row view-hidden" id="direct-meta-row" style="gap:8px;justify-content:center;width:min(90vw, 316px);max-width:316px;margin:0 auto;pointer-events:auto;">
+          <input type="text" id="direct-edit-title-inp" class="direct-meta-input" placeholder="Nome da música" aria-label="Nome da música" autocomplete="off">
+          <input type="text" id="direct-edit-artist-inp" class="direct-meta-input" placeholder="Cantor / Artista" aria-label="Cantor ou artista" autocomplete="off">
+        </div>
+
         <!-- PÍLULAS DE DESFAZER / REFAZER NA EDIÇÃO DIRETA -->
         <div class="ctrl-row view-hidden" id="direct-undo-row" style="gap:8px;justify-content:center;width:min(90vw, 316px);max-width:316px;margin:0 auto;pointer-events:auto;">
           <button type="button" class="btn-sm ctrl-pill-btn" id="btn-direct-undo" style="flex:1;justify-content:center;" title="Desfazer último ajuste" disabled><svg class="ico-svg ico-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5a5.5 5.5 0 0 1-5.5 5.5H11"/></svg> Desfazer</button>

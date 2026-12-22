@@ -4228,7 +4228,13 @@
         btn.addEventListener('click', (e) => {
           e.stopPropagation();
           closeAllSongMenus(null);
-          openSongModal(btn.dataset.editSong);
+          const sid = btn.dataset.editSong;
+          if (sid && typeof openSongAsPlayer === 'function') {
+            openSongAsPlayer(sid, null, 0);
+            if (typeof setDirectEditMode === 'function') setDirectEditMode('lyrics');
+          } else {
+            openSongModal(sid);
+          }
         });
       });
 
