@@ -2468,6 +2468,10 @@
       if (modal) modal.classList.remove('view-hidden');
       document.body.classList.add('is-queue-builder-open');
       if (!createPlaylistMode && !customTabTargetId) {
+        if (typeof tunerState !== 'undefined' && tunerState.open && typeof closeTunerView === 'function') closeTunerView(true);
+        if (typeof metronomeState !== 'undefined' && metronomeState.open && typeof closeMetronomeView === 'function') closeMetronomeView(true);
+        if ($('btn-home-tuner')) $('btn-home-tuner').classList.remove('active');
+        if ($('btn-home-metronome')) $('btn-home-metronome').classList.remove('active');
         if ($('btn-create-quick-queue')) $('btn-create-quick-queue').classList.add('active');
         if ($('btn-home-dock-home')) $('btn-home-dock-home').classList.remove('active');
       }
@@ -2557,9 +2561,11 @@
       if (!wasOpen && typeof pushNav === 'function') pushNav('queue-mode-modal');
     }
 
-    function closeQueueBuilderModal(skipHistory) {
+    function closeQueueBuilderModal(skipHistory, instantSwitch) {
       closeQueuePlayModeModal(true);
       if (typeof closeQueueHelpModal === 'function') closeQueueHelpModal(true);
+      if ($('btn-create-quick-queue')) $('btn-create-quick-queue').classList.remove('active');
+      if (!instantSwitch && $('btn-home-dock-home')) $('btn-home-dock-home').classList.add('active');
       if (queueDraftState && queueDraftState._fromFloatingQuickQueue) {
         if (!queueDraftState.customTabTargetId && !queueDraftState.createPlaylistMode && typeof setFloatingQuickQueueIds === 'function') {
           setFloatingQuickQueueIds(Array.isArray(queueDraftState.songIds) ? queueDraftState.songIds : []);
@@ -2580,14 +2586,12 @@
         }
         document.body.classList.remove('is-queue-picker-open');
         document.body.classList.remove('is-queue-builder-open');
-        if ($('btn-create-quick-queue')) $('btn-create-quick-queue').classList.remove('active');
-        if ($('btn-home-dock-home')) $('btn-home-dock-home').classList.add('active');
       };
       if (!wasOpen) {
         cleanupAfterClose();
         return;
       }
-      if (typeof hideWithAnim === 'function') {
+      if (!instantSwitch && typeof hideWithAnim === 'function') {
         hideWithAnim(modal, 240, cleanupAfterClose);
       } else {
         modal.classList.add('view-hidden');

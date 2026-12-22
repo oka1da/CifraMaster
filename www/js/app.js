@@ -875,9 +875,13 @@
           if (typeof metronomeState !== 'undefined' && metronomeState.open && typeof closeMetronomeView === 'function') {
             closeMetronomeView(true);
           }
+          if ($('queue-builder-modal') && !$('queue-builder-modal').classList.contains('view-hidden') && typeof closeQueueBuilderModal === 'function') {
+            closeQueueBuilderModal(false, true);
+          }
           navigateToHomeAllTab();
           if ($('btn-home-tuner')) $('btn-home-tuner').classList.remove('active');
           if ($('btn-home-metronome')) $('btn-home-metronome').classList.remove('active');
+          if ($('btn-create-quick-queue')) $('btn-create-quick-queue').classList.remove('active');
           if ($('btn-home-search')) $('btn-home-search').classList.remove('active');
           if ($('btn-home-dock-home')) $('btn-home-dock-home').classList.add('active');
           const homeTabsRail = $('home-tabs-primary-row');
@@ -935,6 +939,10 @@
       if ($('btn-home-tuner')) {
         $('btn-home-tuner').addEventListener('click', () => {
           if ($('btn-home-dock-home')) $('btn-home-dock-home').classList.remove('active');
+          if ($('btn-create-quick-queue')) $('btn-create-quick-queue').classList.remove('active');
+          if ($('queue-builder-modal') && !$('queue-builder-modal').classList.contains('view-hidden') && typeof closeQueueBuilderModal === 'function') {
+            closeQueueBuilderModal(false, true);
+          }
           if ($('home-view') && $('home-view').classList.contains('is-repertoire-searching') && typeof exitRepertoireSearchMode === 'function') {
             exitRepertoireSearchMode(true, true);
           }
@@ -946,6 +954,10 @@
       if ($('btn-home-metronome')) {
         $('btn-home-metronome').addEventListener('click', () => {
           if ($('btn-home-dock-home')) $('btn-home-dock-home').classList.remove('active');
+          if ($('btn-create-quick-queue')) $('btn-create-quick-queue').classList.remove('active');
+          if ($('queue-builder-modal') && !$('queue-builder-modal').classList.contains('view-hidden') && typeof closeQueueBuilderModal === 'function') {
+            closeQueueBuilderModal(false, true);
+          }
           if ($('home-view') && $('home-view').classList.contains('is-repertoire-searching') && typeof exitRepertoireSearchMode === 'function') {
             exitRepertoireSearchMode(true, true);
           }
