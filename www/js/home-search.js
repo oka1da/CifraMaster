@@ -505,6 +505,11 @@
         }
         if (homeView) homeView.classList.add('has-local-search-query');
         container.classList.remove('view-hidden');
+        const allPlaylists = Array.isArray(state.playlists) ? state.playlists : [];
+        const filteredPlaylists = allPlaylists
+          .filter(pl => pl && homeNorm(pl.name || '').includes(normQ))
+          .sort((a, b) => String(a.name || '').localeCompare(String(b.name || ''), 'pt-BR', { sensitivity: 'base' }));
+
         const allSongs = Array.isArray(state.songs) ? state.songs : [];
         const filtered = allSongs
           .filter(s => {
@@ -514,33 +519,53 @@
           })
           .sort((a, b) => String(a.title || '').localeCompare(String(b.title || ''), 'pt-BR', { sensitivity: 'base' }));
 
-        if (!filtered.length) {
-          container.innerHTML = `<div class="home-local-search-empty">${normQ ? 'Nenhuma música encontrada no repertório.' : 'Nenhuma música salva no repertório.'}</div>`;
+        if (!filteredPlaylists.length && !filtered.length) {
+          container.innerHTML = `<div class="home-local-search-empty">Nenhum resultado encontrado no repertório.</div>`;
           return;
         }
 
-        const countLabel = filtered.length === 1 ? '1 música no repertório' : `${filtered.length} músicas no repertório`;
-        const rowsHtml = (typeof window._renderHomeSongCardItem === 'function')
-          ? `<div class="songs-grid can-cols-2 home-custom-tab-songs">${filtered.map(s => window._renderHomeSongCardItem(s)).join('')}</div>`
-          : `<div class="home-local-search-list">${filtered.map(s => {
-              const coverUrl = typeof _lookupCachedSongCoverUrl === 'function' ? _lookupCachedSongCoverUrl(s) : '';
-              const thumbHtml = coverUrl
-                ? `<div class="home-local-song-thumb"><img src="${escapeHtml(coverUrl)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()" /></div>`
-                : `<div class="home-local-song-thumb">${HOME_ICONS.song}</div>`;
-              const keyBadge = s.key ? `<span class="home-local-song-key">${escapeHtml(typeof formatKeyDisplay === 'function' ? formatKeyDisplay(s.key) : s.key)}</span>` : '';
-              const subParts = [s.artist, s.style].filter(Boolean).join(' · ');
-              return `
-                <button type="button" class="home-local-song-row" data-open-song="${escapeHtml(String(s.id))}">
-                  ${thumbHtml}
-                  <div class="home-local-song-info">
-                    <span class="home-local-song-title">${escapeHtml(s.title || 'Sem título')}</span>
-                    ${subParts ? `<span class="home-local-song-sub">${escapeHtml(subParts)}</span>` : ''}
-                  </div>
-                  ${keyBadge}
-                </button>`;
-            }).join('')}</div>`;
+        const playlistIconSvg = `<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15V6"/><path d="M18.5 18a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z"/><path d="M12 12H3"/><path d="M16 6H3"/><path d="M12 18H3"/></svg>`;
+        const renderLocalPlaylistRow = (pl) => {
+          const songIds = Array.isArray(pl.songIds) ? pl.songIds : [];
+          const validSongs = songIds.map(id => allSongs.find(s => s && s.id === id)).filter(Boolean);
+          const firstCover = (pl.cover || '').trim() || (validSongs.length && typeof _lookupCachedSongCoverUrl === 'function' ? _lookupCachedSongCoverUrl(validSongs[0]) : '');
+          const thumbHtml = firstCover
+            ? `<div class="cm-song-thumb" aria-hidden="true"><img src="${escapeHtml(firstCover)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('is-fallback');this.remove()" /><span class="cm-song-thumb-fallback">${playlistIconSvg}</span></div>`
+            : `<div class="cm-song-thumb is-fallback" aria-hidden="true"><span class="cm-song-thumb-fallback">${playlistIconSvg}</span></div>`;
+          const countTxt = validSongs.length === 1 ? '1 música' : `${validSongs.length} músicas`;
+          return `
+            <article class="song-card cm-song-row" data-open-local-playlist="${escapeHtml(String(pl.id))}">
+              ${thumbHtml}
+              <div class="cm-song-body">
+                <div class="cm-song-title song-title">${escapeHtml(pl.name || 'Setlist')}</div>
+                <div class="cm-song-sub">
+                  <span class="cm-song-artist song-artist">Setlist · ${countTxt}</span>
+                </div>
+              </div>
+            </article>`;
+        };
 
-        container.innerHTML = `<div class="home-local-search-meta">${countLabel}</div>${rowsHtml}`;
+        let html = '';
+        if (filteredPlaylists.length) {
+          const plLabel = filteredPlaylists.length === 1 ? '1 setlist' : `${filteredPlaylists.length} setlists`;
+          html += `<div class="home-local-search-meta">${plLabel}</div><div class="songs-grid">${filteredPlaylists.map(renderLocalPlaylistRow).join('')}</div>`;
+        }
+        if (filtered.length) {
+          const countLabel = filtered.length === 1 ? '1 música' : `${filtered.length} músicas`;
+          const rowsHtml = (typeof window._renderHomeSongCardItem === 'function')
+            ? `<div class="songs-grid can-cols-2 home-custom-tab-songs">${filtered.map(s => window._renderHomeSongCardItem(s)).join('')}</div>`
+            : `<div class="home-local-search-list">${filtered.map(s => `
+                <article class="song-card cm-song-row" data-open-song="${escapeHtml(String(s.id))}">
+                  <div class="cm-song-thumb is-fallback" aria-hidden="true"><span class="cm-song-thumb-fallback">${HOME_ICONS.song}</span></div>
+                  <div class="cm-song-body">
+                    <div class="cm-song-title song-title">${escapeHtml(s.title || 'Sem título')}</div>
+                    <div class="cm-song-sub"><span class="cm-song-artist song-artist">${escapeHtml(s.artist || '')}</span></div>
+                  </div>
+                </article>`).join('')}</div>`;
+          html += `<div class="home-local-search-meta" style="${filteredPlaylists.length ? 'margin-top:14px;' : ''}">${countLabel}</div>${rowsHtml}`;
+        }
+
+        container.innerHTML = html;
       }
 
       function setHomeSearchTarget(target) {
@@ -2927,6 +2952,16 @@ function initHomeSearchListeners() {
             if (qId) {
               toggleFloatingQuickQueueSong(qId);
               renderLocalRepertoireSearchResults($('home-search') ? $('home-search').value : '');
+            }
+            return;
+          }
+          const plCard = e.target.closest('[data-open-local-playlist]');
+          if (plCard) {
+            const plId = plCard.getAttribute('data-open-local-playlist');
+            if (plId) {
+              exitRepertoireSearchMode(true, 'replace');
+              if (typeof openPlaylistViewModal === 'function') openPlaylistViewModal(plId);
+              else if (typeof openPlaylistModal === 'function') openPlaylistModal(plId);
             }
             return;
           }
