@@ -5528,6 +5528,7 @@ body.is-queue-picker-open #floating-queue-fab.floating-queue-fab {
 }
 .queue-avail-row.cm-song-row .queue-add-btn {
   flex-shrink: 0;
+  margin-left: 10px;
 }
 .queue-row-item.cm-song-row .queue-rem-btn {
   flex-shrink: 0;
