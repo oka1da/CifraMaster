@@ -2806,6 +2806,46 @@
       });
 
       editable.addEventListener('keydown', (ev) => {
+        if (ev.key === 'Backspace' && idx > 0) {
+          const sel = window.getSelection();
+          let atStart = false;
+          if (sel && sel.isCollapsed && sel.rangeCount > 0) {
+            try {
+              const r = sel.getRangeAt(0);
+              const pre = document.createRange();
+              pre.selectNodeContents(editable);
+              pre.setEnd(r.startContainer, r.startOffset);
+              atStart = pre.toString().length === 0;
+            } catch (_) {}
+          }
+          if (atStart) {
+            ev.preventDefault();
+            let curSeg = (editable.textContent || '').replace(/\u00a0/g, ' ');
+            if (isChordArea) curSeg = curSeg.replace(/\s+$/, '');
+            const curFull = buildUpdatedLine(curSeg);
+            const prevIdx = idx - 1;
+            const prevLine = normalizeLineChars(lines[prevIdx] || '').replace(/\s+$/, '');
+            lines[prevIdx] = prevLine + (curFull.trim() ? curFull : '');
+            lines.splice(idx, 1);
+            const nextDraft = lines.join('\n');
+            pushDirectUndoSnapshot(initialDraftSnapshot);
+            state.directDraftContent = nextDraft;
+            state.directDirty = (nextDraft !== (song.content || ''));
+            updateFloatingActionRowVisibility();
+            committed = true;
+            activeInlineCommit = null;
+            state.inlineEditingLineIdx = null;
+            renderReader();
+            const cifraEl = $('cifra-content');
+            const prevBlock = cifraEl && cifraEl.querySelector(`.cifra-row-block[data-raw-line="${prevIdx}"]:not([data-line-kind="chord-slot"])`);
+            if (prevBlock) {
+              const prevKind = prevBlock.dataset.lineKind || 'lyric';
+              const prevIsChord = (prevKind === 'chord' || prevKind === 'empty');
+              openInlineLineEditor(prevIdx, prevBlock, undefined, prevIsChord, onCaretMove);
+            }
+            return;
+          }
+        }
         if (ev.key === 'Enter') {
           ev.preventDefault();
           editable.blur();
