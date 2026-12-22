@@ -2300,15 +2300,23 @@
         state.liveCapo = origCapo;
         state.liveModified = false;
         state.directDirty = false;
-        state.directDraftContent = null;
         state.directUndoStack = [];
         state.directRedoStack = [];
         state.activeDirectChord = null;
         const wasDirectEdit = !!state.directEditMode;
-        state.directEditMode = null;
-        hidePencilPopups(wasDirectEdit);
-        if (wasDirectEdit && typeof popNavTo === 'function') popNavTo('direct-edit');
-        else if (wasDirectEdit && typeof popNav === 'function') popNav('direct-edit');
+        if (wasDirectEdit) {
+          state.directDraftContent = song.content || '';
+          const titleInp = $('direct-edit-title-inp');
+          const artistInp = $('direct-edit-artist-inp');
+          if (titleInp) titleInp.value = song.title || '';
+          if (artistInp) artistInp.value = song.artist || '';
+          closeCtrlPops();
+          hidePencilPopups(true);
+        } else {
+          state.directDraftContent = null;
+          state.directEditMode = null;
+          hidePencilPopups(false);
+        }
         syncEditButtonAppearance();
         saveData();
         renderReader();

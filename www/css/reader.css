@@ -3174,6 +3174,22 @@
   font-weight: 500;
 }
 
+#btn-save-live-key {
+  background: #FFFFFF !important;
+  color: #000000 !important;
+  border: 0 !important;
+}
+:root[data-theme="light"] #btn-save-live-key {
+  background: #18181B !important;
+  color: #FFFFFF !important;
+}
+#btn-confirm-restore-yes {
+  color: #ef4444 !important;
+}
+:root[data-theme="light"] #btn-confirm-restore-yes {
+  color: #dc2626 !important;
+}
+
 #reader-view.is-closing {
   animation: readerViewExit 0.17s cubic-bezier(0.4, 0, 1, 1) both !important;
   pointer-events: none;
