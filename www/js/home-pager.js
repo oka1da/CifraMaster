@@ -275,6 +275,8 @@
     const tbProgress = Math.max(0, Math.min(1, clamped));
     if (hv) {
       hv.classList.remove('is-tb-in-slide');
+      hv.style.setProperty('--menu-push', tbProgress.toFixed(4));
+      hv.classList.toggle('is-menu-pushed', tbProgress > 0.92);
     }
     if (fixedTbSlot) {
       fixedTbSlot.style.setProperty('--tb-p', tbProgress.toFixed(4));

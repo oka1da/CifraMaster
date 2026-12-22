@@ -9515,21 +9515,35 @@ body:has(input:focus, textarea:focus, [contenteditable="true"]:focus) #queue-bui
 #home-view:not(.is-stage-home) .home-top-pills-row {
   display: flex !important;
   align-items: center !important;
-  gap: 6px !important;
+  gap: 8px !important;
   width: 100% !important;
   min-width: 0 !important;
   padding: 0 16px 4px !important;
   box-sizing: border-box !important;
+  overflow: hidden !important;
 }
 #home-view:not(.is-stage-home) .home-top-pills-row .btn-header-menu {
   flex: 0 0 auto !important;
-  width: 28px !important;
+  width: calc(24px * (1 - var(--menu-push, 0))) !important;
+  min-width: 0 !important;
   height: 36px !important;
   padding: 0 !important;
+  margin: 0 calc(-8px * var(--menu-push, 0)) 0 0 !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: flex-start !important;
-  margin: 0 !important;
+  overflow: hidden !important;
+  opacity: calc(1 - var(--menu-push, 0)) !important;
+  transform: translate3d(calc(-16px * var(--menu-push, 0)), 0, 0) !important;
+  will-change: transform, opacity, width;
+}
+#home-view:not(.is-stage-home) .home-top-pills-row .btn-header-menu svg {
+  flex: 0 0 22px !important;
+  width: 22px !important;
+  height: 22px !important;
+}
+#home-view:not(.is-stage-home).is-menu-pushed .home-top-pills-row .btn-header-menu {
+  pointer-events: none !important;
 }
 #home-view:not(.is-stage-home) .home-top-pills-row .tabs-bar,
 #home-view:not(.is-stage-home) .home-top-pills-row .tabs-smart-shell,
