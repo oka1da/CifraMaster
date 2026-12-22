@@ -300,14 +300,15 @@
       function syncHomeSearchViewport() {
         const popup = $('home-search-popup');
         const scopedEl = $('home-scoped-search-overlay');
-        if (!popup && !scopedEl) return;
+        const localEl = $('home-local-search-results');
+        if (!popup && !scopedEl && !localEl) return;
         const header = document.querySelector('#home-view .home-header');
         const topVal = header ? (Math.round(header.getBoundingClientRect().bottom) + 'px') : null;
         const vv = window.visualViewport;
         const kbVal = vv
           ? (Math.max(0, Math.round(window.innerHeight - vv.height - vv.offsetTop)) + 'px')
           : '0px';
-        [popup, scopedEl].forEach(el => {
+        [popup, scopedEl, localEl].forEach(el => {
           if (!el) return;
           if (topVal) el.style.setProperty('--search-top', topVal);
           el.style.setProperty('--kb-inset', kbVal);
@@ -497,14 +498,13 @@
         const homeView = $('home-view');
         if (!container) return;
         const normQ = homeNorm(query);
+        container.classList.remove('view-hidden');
         if (!normQ) {
           if (homeView) homeView.classList.remove('has-local-search-query');
-          container.classList.add('view-hidden');
           container.innerHTML = '';
           return;
         }
         if (homeView) homeView.classList.add('has-local-search-query');
-        container.classList.remove('view-hidden');
         const isSingleChar = normQ.length === 1;
         const allPlaylists = Array.isArray(state.playlists) ? state.playlists : [];
         const filteredPlaylists = allPlaylists
@@ -695,7 +695,6 @@
         const wasSearching = homeView.classList.contains('is-repertoire-searching');
         beginHomeSearchRequest();
         cancelHomeSuggest();
-        const wasLocalQuery = homeView.classList.contains('has-local-search-query');
         homeView.classList.remove('is-repertoire-searching');
         homeView.classList.remove('is-local-repertoire-search');
         homeView.classList.remove('has-local-search-query');
@@ -711,15 +710,8 @@
           modeBar.style.transform = '';
           modeBar.style.opacity = '';
         }
-        if (wasSearching) {
-          requestAnimationFrame(() => {
-            if (typeof syncSlidingTabIndicator === 'function') syncSlidingTabIndicator(false);
-            if (wasLocalQuery && typeof renderHome === 'function') {
-              renderHome({ skipEntryAnim: true });
-            } else {
-              window.dispatchEvent(new Event('resize'));
-            }
-          });
+        if (wasSearching && typeof syncSlidingTabIndicator === 'function') {
+          requestAnimationFrame(() => syncSlidingTabIndicator(false));
         }
         homeSearchTarget = 'repertoire';
         if ($('btn-search-mode-repertoire')) {
