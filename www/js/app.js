@@ -2117,7 +2117,7 @@
       // Forward clicks anywhere from edge to edge of #reader-scroll-area (margins, zoom overflow, gaps)
       $('reader-scroll-area').addEventListener('click', (e) => {
         if (!state.directEditMode) return;
-        if (e.target.closest('.cifra-row-block') || e.target.closest('.inline-direct-editable')) return;
+        if (e.target.closest('#direct-meta-row, input, textarea, .cifra-row-block, .inline-direct-editable')) return;
         const blocks = Array.from($('cifra-content').querySelectorAll('.cifra-row-block'));
         if (!blocks.length) return;
         let best = null;
