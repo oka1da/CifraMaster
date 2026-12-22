@@ -1338,6 +1338,7 @@
             </div>
           `;
         };
+        window._renderHomePlaylistCardItem = renderHubMiniCard;
 
         const hiddenStagePls = isStageHome
           ? state.playlists.filter(pl => stageHiddenSet.has(pl.id))

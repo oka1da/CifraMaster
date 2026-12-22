@@ -558,7 +558,10 @@
         let html = '';
         if (filteredPlaylists.length) {
           const plLabel = filteredPlaylists.length === 1 ? '1 setlist' : `${filteredPlaylists.length} setlists`;
-          html += `<div class="home-local-search-meta">${plLabel}</div><div class="songs-grid">${filteredPlaylists.map(renderLocalPlaylistRow).join('')}</div>`;
+          const plCardsHtml = (typeof window._renderHomePlaylistCardItem === 'function')
+            ? `<div class="playlists-hub-card pl-layout-list home-local-pl-hub">${filteredPlaylists.map(pl => window._renderHomePlaylistCardItem(pl)).join('')}</div>`
+            : `<div class="songs-grid">${filteredPlaylists.map(renderLocalPlaylistRow).join('')}</div>`;
+          html += `<div class="home-local-search-meta">${plLabel}</div>${plCardsHtml}`;
         }
         if (filtered.length) {
           const countLabel = filtered.length === 1 ? '1 música' : `${filtered.length} músicas`;
@@ -2968,8 +2971,8 @@ function initHomeSearchListeners() {
 
         localSearchResultsEl.addEventListener('pointerdown', (e) => {
           if (e.button && e.button !== 0) return;
-          if (e.target.closest('button')) return;
-          const row = e.target.closest('[data-open-song], [data-open-local-playlist]');
+          if (e.target.closest('button:not(.hub-pl-mini-open)')) return;
+          const row = e.target.closest('[data-open-song], [data-open-local-playlist], [data-mini-pl-card]');
           if (!row) return;
           localLpFired = false;
           localLpStartX = e.clientX || 0;
@@ -2980,7 +2983,7 @@ function initHomeSearchListeners() {
             localLpFired = true;
             if (typeof openContextSheet !== 'function') return;
             const songId = row.getAttribute('data-open-song');
-            const plId = row.getAttribute('data-open-local-playlist');
+            const plId = row.getAttribute('data-open-local-playlist') || row.getAttribute('data-mini-pl-card');
             if (songId) {
               const song = (state.songs || []).find(s => s && String(s.id) === String(songId));
               if (!song) return;
@@ -3087,10 +3090,10 @@ function initHomeSearchListeners() {
             e.stopPropagation();
             return;
           }
-          const playPlBtn = e.target.closest('[data-local-play-playlist]');
+          const playPlBtn = e.target.closest('[data-local-play-playlist], [data-mini-play-toggle]');
           if (playPlBtn) {
             e.stopPropagation();
-            const plId = playPlBtn.getAttribute('data-local-play-playlist');
+            const plId = playPlBtn.getAttribute('data-local-play-playlist') || playPlBtn.getAttribute('data-mini-play-toggle');
             const pl = (state.playlists || []).find(p => p && String(p.id) === String(plId));
             if (pl) {
               if (typeof openPlaylistPlayModePopup === 'function') {
@@ -3117,9 +3120,9 @@ function initHomeSearchListeners() {
             }
             return;
           }
-          const plCard = e.target.closest('[data-open-local-playlist]');
+          const plCard = e.target.closest('[data-open-local-playlist], [data-open-hub-pl], [data-mini-pl-card]');
           if (plCard) {
-            const plId = plCard.getAttribute('data-open-local-playlist');
+            const plId = plCard.getAttribute('data-open-local-playlist') || plCard.getAttribute('data-open-hub-pl') || plCard.getAttribute('data-mini-pl-card');
             if (plId) {
               exitRepertoireSearchMode(true, 'replace');
               if (typeof openPlaylistViewModal === 'function') openPlaylistViewModal(plId);
