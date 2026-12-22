@@ -89,16 +89,10 @@
         const nextActions = toolbar.querySelector('.hub-header-actions');
         const shouldAnimateIn = (prevTab === 'Todas' && nextActions && nextActions.children.length > 0);
         if (shouldAnimateIn) {
-          nextActions.classList.add('is-actions-collapsed');
+          nextActions.classList.add('is-anim-in');
         }
         slot.replaceChildren(toolbar);
         slot.classList.remove('view-hidden');
-        if (shouldAnimateIn) {
-          void nextActions.offsetWidth;
-          requestAnimationFrame(() => {
-            if (nextActions.isConnected) nextActions.classList.remove('is-actions-collapsed');
-          });
-        }
         _lastFixedToolbarTab = currentTab;
         return;
       }
@@ -109,18 +103,15 @@
           tbWrap.className = 'hub-section-header home-pill-toolbar';
           tbWrap.appendChild(homeSearchTrigger);
           if (prevTab && prevTab !== 'Todas' && prevActionsClone) {
-            prevActionsClone.classList.add('is-actions-ghost');
+            prevActionsClone.classList.remove('is-anim-in');
+            prevActionsClone.classList.add('is-actions-ghost', 'is-anim-out');
             prevActionsClone.setAttribute('aria-hidden', 'true');
             tbWrap.appendChild(prevActionsClone);
             slot.replaceChildren(tbWrap);
             slot.classList.remove('view-hidden');
-            void prevActionsClone.offsetWidth;
-            requestAnimationFrame(() => {
-              if (prevActionsClone.isConnected) prevActionsClone.classList.add('is-actions-collapsed');
-            });
             setTimeout(() => {
               if (prevActionsClone.isConnected) prevActionsClone.remove();
-            }, 340);
+            }, 320);
           } else {
             slot.replaceChildren(tbWrap);
             slot.classList.remove('view-hidden');

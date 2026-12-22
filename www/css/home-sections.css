@@ -7635,11 +7635,11 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   display: flex;
   align-items: center;
   flex: 1 1 auto;
-  gap: 6px;
+  gap: 8px !important;
   min-width: 56px;
   height: 34px;
   box-sizing: border-box;
-  padding: 0 9px;
+  padding: 0 11px !important;
   border: 0 !important;
   border-radius: 10px;
   background: var(--bg-card) !important;
@@ -7648,6 +7648,8 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
 }
 #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-song-search svg {
   flex: 0 0 auto;
+  width: 15px !important;
+  height: 15px !important;
 }
 #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-song-search input {
   flex: 1 1 auto;
@@ -7659,31 +7661,59 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   background: transparent;
   box-shadow: none;
   color: var(--text);
-  font: inherit;
-  font-size: 0.86rem;
+  font-family: inherit !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  line-height: 1.2 !important;
 }
 #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-song-search input::placeholder {
-  color: var(--text-muted);
-  opacity: 0.85;
+  color: var(--text-muted) !important;
+  font-size: 14px !important;
+  font-weight: 500 !important;
+  opacity: 1 !important;
 }
 #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-toolbar .hub-header-actions {
   display: flex;
   align-items: center;
   flex: 0 0 auto;
   gap: 4px;
-  max-width: 96px;
-  opacity: 1;
-  transform: scale(1);
-  transform-origin: right center;
   overflow: hidden;
-  transition: max-width 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.24s ease, transform 0.3s cubic-bezier(0.22, 1, 0.36, 1), margin-left 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+  transform-origin: right center;
 }
-#home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-toolbar .hub-header-actions.is-actions-collapsed {
-  max-width: 0 !important;
-  opacity: 0 !important;
-  transform: scale(0.84) !important;
-  margin-left: -6px !important;
+#home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-toolbar .hub-header-actions.is-anim-in {
+  animation: cmToolbarActionsIn 0.36s cubic-bezier(0.22, 1, 0.36, 1) both !important;
+}
+#home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-toolbar .hub-header-actions.is-anim-out {
+  animation: cmToolbarActionsOut 0.3s cubic-bezier(0.22, 1, 0.36, 1) forwards !important;
   pointer-events: none !important;
+}
+@keyframes cmToolbarActionsIn {
+  0% {
+    max-width: 0;
+    opacity: 0;
+    transform: scale(0.84);
+    margin-left: -6px;
+  }
+  100% {
+    max-width: 96px;
+    opacity: 1;
+    transform: scale(1);
+    margin-left: 0;
+  }
+}
+@keyframes cmToolbarActionsOut {
+  0% {
+    max-width: 96px;
+    opacity: 1;
+    transform: scale(1);
+    margin-left: 0;
+  }
+  100% {
+    max-width: 0;
+    opacity: 0;
+    transform: scale(0.84);
+    margin-left: -6px;
+  }
 }
 #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-toolbar .hub-header-actions:empty,
 #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-toolbar .hub-header-actions:not(:has(*)) {
@@ -9178,8 +9208,10 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   background: var(--bg-card) !important;
   box-shadow: none !important;
   color: var(--text-muted) !important;
-  font-size: 0.86rem !important;
+  font-family: inherit !important;
+  font-size: 14px !important;
   font-weight: 500 !important;
+  line-height: 1.2 !important;
   text-align: left !important;
   cursor: pointer;
 }
