@@ -52,7 +52,7 @@
       let homeSearchAbort = null;
       let homeSearchRequestId = 0;
       let homeSearchMode = 'top';
-      let homeSearchTarget = 'online'; // 'online' | 'repertoire'
+      let homeSearchTarget = 'repertoire'; // 'repertoire' | 'online'
       let homeSuggestApiItems = [];
       let homeSuggestApiQuery = '';
       let homeSuggestTimer = null;
@@ -415,34 +415,72 @@
         const triggerEl = $('btn-home-search');
         const fromRect = (!wasSearching && triggerEl) ? triggerEl.getBoundingClientRect() : null;
 
-        homeView.classList.add('is-repertoire-searching');
-        if (homeSearchTarget !== 'repertoire') {
-          $('home-search-backdrop').classList.remove('view-hidden');
+        if (!wasSearching) {
+          homeSearchTarget = 'repertoire';
         }
+        const isLocal = homeSearchTarget === 'repertoire';
+        homeView.classList.add('is-repertoire-searching');
+        homeView.classList.toggle('is-local-repertoire-search', isLocal);
+
+        const btnOnline = $('btn-search-mode-online');
+        const btnRep = $('btn-search-mode-repertoire');
+        if (btnRep) {
+          btnRep.classList.toggle('active', isLocal);
+          btnRep.setAttribute('aria-selected', isLocal ? 'true' : 'false');
+        }
+        if (btnOnline) {
+          btnOnline.classList.toggle('active', !isLocal);
+          btnOnline.setAttribute('aria-selected', !isLocal ? 'true' : 'false');
+        }
+
+        if (isLocal) {
+          $('home-search-backdrop').classList.add('view-hidden');
+          if ($('home-search-popup')) $('home-search-popup').classList.add('view-hidden');
+          if ($('home-local-search-results')) $('home-local-search-results').classList.remove('view-hidden');
+        } else {
+          $('home-search-backdrop').classList.remove('view-hidden');
+          if ($('home-local-search-results')) $('home-local-search-results').classList.add('view-hidden');
+        }
+
         $('home-cancel-search').classList.remove('view-hidden');
-        $('home-search').setAttribute('aria-expanded', homeSearchTarget === 'repertoire' ? 'false' : 'true');
+        $('home-search').setAttribute('aria-expanded', isLocal ? 'false' : 'true');
         syncHomeSearchPlaceholder();
         if ($('btn-home-search')) $('btn-home-search').classList.add('active');
         if ($('btn-home-dock-home')) $('btn-home-dock-home').classList.remove('active');
 
         if (!wasSearching) {
           const dualWrap = homeView.querySelector('.search-dual-wrap');
+          const modeBar = $('home-search-mode-bar');
           if (dualWrap && fromRect && fromRect.height > 0) {
             const toRect = dualWrap.getBoundingClientRect();
             const dy = Math.round(fromRect.top - toRect.top);
             if (Math.abs(dy) > 2) {
               dualWrap.style.transition = 'none';
               dualWrap.style.transform = `translateY(${dy}px)`;
-              dualWrap.style.opacity = '0.88';
+              if (modeBar) {
+                modeBar.style.transition = 'none';
+                modeBar.style.opacity = '0';
+                modeBar.style.transform = `translateY(${Math.min(dy, 48)}px)`;
+              }
               dualWrap.getBoundingClientRect();
-              dualWrap.style.transition = 'transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease';
-              dualWrap.style.transform = 'translateY(0)';
-              dualWrap.style.opacity = '1';
+              requestAnimationFrame(() => {
+                dualWrap.style.transition = 'transform 0.32s cubic-bezier(0.22, 1, 0.36, 1)';
+                dualWrap.style.transform = 'translateY(0)';
+                if (modeBar) {
+                  modeBar.style.transition = 'transform 0.32s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.26s ease';
+                  modeBar.style.opacity = '1';
+                  modeBar.style.transform = 'translateY(0)';
+                }
+              });
               setTimeout(() => {
                 dualWrap.style.transition = '';
                 dualWrap.style.transform = '';
-                dualWrap.style.opacity = '';
-              }, 300);
+                if (modeBar) {
+                  modeBar.style.transition = '';
+                  modeBar.style.opacity = '';
+                  modeBar.style.transform = '';
+                }
+              }, 350);
             }
           }
           if (typeof pushNav === 'function') {
@@ -450,7 +488,7 @@
           }
         }
         syncHomeSearchViewport();
-        setTimeout(syncHomeSearchViewport, 280);
+        setTimeout(syncHomeSearchViewport, 340);
       }
 
       function renderLocalRepertoireSearchResults(query) {
@@ -545,14 +583,14 @@
         cancelHomeSuggest();
         homeView.classList.remove('is-repertoire-searching');
         homeView.classList.remove('is-local-repertoire-search');
-        homeSearchTarget = 'online';
-        if ($('btn-search-mode-online')) {
-          $('btn-search-mode-online').classList.add('active');
-          $('btn-search-mode-online').setAttribute('aria-selected', 'true');
-        }
+        homeSearchTarget = 'repertoire';
         if ($('btn-search-mode-repertoire')) {
-          $('btn-search-mode-repertoire').classList.remove('active');
-          $('btn-search-mode-repertoire').setAttribute('aria-selected', 'false');
+          $('btn-search-mode-repertoire').classList.add('active');
+          $('btn-search-mode-repertoire').setAttribute('aria-selected', 'true');
+        }
+        if ($('btn-search-mode-online')) {
+          $('btn-search-mode-online').classList.remove('active');
+          $('btn-search-mode-online').setAttribute('aria-selected', 'false');
         }
         if ($('home-local-search-results')) {
           $('home-local-search-results').classList.add('view-hidden');
