@@ -9236,3 +9236,7 @@ body.is-queue-picker-open #queue-picker-bottom-bar {
 body.is-queue-picker-open #queue-add-picker-sheet.is-pl-create-pager .queue-pager-slide {
   padding-bottom: 24px !important;
 }
+body:has(input:focus, textarea:focus, [contenteditable="true"]:focus) #queue-builder-modal {
+  bottom: 0 !important;
+  max-height: 100dvh !important;
+}
