@@ -9481,3 +9481,9 @@ body:has(input:focus, textarea:focus, [contenteditable="true"]:focus) #queue-bui
 #home-view:not(.is-stage-home) #home-local-search-results .songs-grid > .song-card.cm-song-row .song-card-queue-btn {
   display: none !important;
 }
+#home-view:not(.is-stage-home) #home-local-search-results .home-local-match-hl {
+  background: transparent !important;
+  color: var(--home-amber, #f59e0b) !important;
+  font-weight: inherit !important;
+  padding: 0 !important;
+}

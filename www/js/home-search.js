@@ -579,6 +579,57 @@
         }
 
         container.innerHTML = html;
+        highlightLocalSearchMatches(container, query);
+      }
+
+      function highlightLocalSearchMatches(rootEl, rawQuery) {
+        const needle = homeNorm(rawQuery);
+        if (!rootEl || !needle) return;
+        const targets = rootEl.querySelectorAll('.cm-song-title, .song-title, .cm-song-artist, .song-artist, .hub-pl-mini-name');
+        targets.forEach(el => {
+          const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
+          const textNodes = [];
+          let n;
+          while ((n = walker.nextNode())) {
+            if (n.nodeValue && n.nodeValue.trim()) textNodes.push(n);
+          }
+          textNodes.forEach(node => {
+            const orig = node.nodeValue || '';
+            // Mapeia cada caractere normalizado (sem acento, minúsculo) de volta ao índice original
+            const mapOrigIdx = [];
+            let normStr = '';
+            for (let i = 0; i < orig.length; i++) {
+              const chNorm = orig[i].normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+              for (let k = 0; k < chNorm.length; k++) {
+                normStr += chNorm[k];
+                mapOrigIdx.push(i);
+              }
+            }
+            const ranges = [];
+            let pos = 0;
+            while (pos < normStr.length) {
+              const found = normStr.indexOf(needle, pos);
+              if (found === -1) break;
+              const origStart = mapOrigIdx[found];
+              const origEnd = mapOrigIdx[found + needle.length - 1] + 1;
+              ranges.push([origStart, origEnd]);
+              pos = found + needle.length;
+            }
+            if (!ranges.length) return;
+            const frag = document.createDocumentFragment();
+            let cursor = 0;
+            ranges.forEach(([s, e]) => {
+              if (s > cursor) frag.appendChild(document.createTextNode(orig.slice(cursor, s)));
+              const mark = document.createElement('mark');
+              mark.className = 'home-local-match-hl';
+              mark.textContent = orig.slice(s, e);
+              frag.appendChild(mark);
+              cursor = e;
+            });
+            if (cursor < orig.length) frag.appendChild(document.createTextNode(orig.slice(cursor)));
+            if (node.parentNode) node.parentNode.replaceChild(frag, node);
+          });
+        });
       }
 
       function setHomeSearchTarget(target) {
