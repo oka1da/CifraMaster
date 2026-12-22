@@ -3174,8 +3174,13 @@
   font-weight: 500;
 }
 
-#reader-view.is-direct-editing.is-kbd-open #reader-controls {
+#reader-view.is-direct-editing.is-kbd-open #direct-undo-row,
+#reader-view.is-direct-editing.is-kbd-open #btn-save-live-key,
+#reader-view.is-direct-editing.is-kbd-open #btn-cancel-direct-edit {
   display: none !important;
+}
+#reader-view.is-direct-editing #reader-controls {
+  pointer-events: none;
 }
 #reader-view.is-direct-editing #reader-controls .controls-inner {
   display: flex !important;
@@ -3194,6 +3199,7 @@
   margin: 0 !important;
   flex: 0 0 auto !important;
   gap: 6px !important;
+  pointer-events: auto !important;
 }
 #reader-view.is-direct-editing .direct-ico-sq-btn {
   width: 36px !important;
@@ -3208,22 +3214,26 @@
 }
 #reader-view.is-direct-editing #save-live-key-row:not(.view-hidden) {
   display: flex !important;
+  justify-content: center !important;
   width: auto !important;
   max-width: none !important;
   margin: 0 !important;
   flex: 1 1 auto !important;
   gap: 6px !important;
+  pointer-events: auto !important;
 }
 #reader-view.is-direct-editing #btn-save-live-key,
 #reader-view.is-direct-editing #btn-cancel-direct-edit {
   height: 36px !important;
   min-height: 36px !important;
-  padding: 0 12px !important;
+  min-width: 96px !important;
+  padding: 0 14px !important;
   border-radius: 10px !important;
   font-size: 0.84rem !important;
   flex: 1 1 0 !important;
+  max-width: 160px !important;
 }
-#reader-view.is-direct-editing #btn-bottom-restore-live {
+#reader-view.is-direct-editing #btn-bottom-restore-live:not(.view-hidden) {
   position: fixed !important;
   top: calc(10px + env(safe-area-inset-top)) !important;
   right: 12px !important;
@@ -3235,6 +3245,7 @@
   padding: 0 12px !important;
   border-radius: 10px !important;
   font-size: 0.8rem !important;
+  pointer-events: auto !important;
 }
 
 #btn-save-live-key {
@@ -3242,8 +3253,13 @@
   color: #000000 !important;
   border: 0 !important;
 }
-:root[data-theme="light"] #reader-view.is-direct-editing.is-kbd-open #reader-controls {
+:root[data-theme="light"] #reader-view.is-direct-editing.is-kbd-open #direct-undo-row,
+#reader-view.is-direct-editing.is-kbd-open #btn-save-live-key,
+#reader-view.is-direct-editing.is-kbd-open #btn-cancel-direct-edit {
   display: none !important;
+}
+#reader-view.is-direct-editing #reader-controls {
+  pointer-events: none;
 }
 #reader-view.is-direct-editing #reader-controls .controls-inner {
   display: flex !important;
@@ -3262,6 +3278,7 @@
   margin: 0 !important;
   flex: 0 0 auto !important;
   gap: 6px !important;
+  pointer-events: auto !important;
 }
 #reader-view.is-direct-editing .direct-ico-sq-btn {
   width: 36px !important;
@@ -3276,22 +3293,26 @@
 }
 #reader-view.is-direct-editing #save-live-key-row:not(.view-hidden) {
   display: flex !important;
+  justify-content: center !important;
   width: auto !important;
   max-width: none !important;
   margin: 0 !important;
   flex: 1 1 auto !important;
   gap: 6px !important;
+  pointer-events: auto !important;
 }
 #reader-view.is-direct-editing #btn-save-live-key,
 #reader-view.is-direct-editing #btn-cancel-direct-edit {
   height: 36px !important;
   min-height: 36px !important;
-  padding: 0 12px !important;
+  min-width: 96px !important;
+  padding: 0 14px !important;
   border-radius: 10px !important;
   font-size: 0.84rem !important;
   flex: 1 1 0 !important;
+  max-width: 160px !important;
 }
-#reader-view.is-direct-editing #btn-bottom-restore-live {
+#reader-view.is-direct-editing #btn-bottom-restore-live:not(.view-hidden) {
   position: fixed !important;
   top: calc(10px + env(safe-area-inset-top)) !important;
   right: 12px !important;
@@ -3303,6 +3324,7 @@
   padding: 0 12px !important;
   border-radius: 10px !important;
   font-size: 0.8rem !important;
+  pointer-events: auto !important;
 }
 
 #btn-save-live-key {
