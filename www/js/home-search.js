@@ -520,25 +520,27 @@
         }
 
         const countLabel = filtered.length === 1 ? '1 música no repertório' : `${filtered.length} músicas no repertório`;
-        const rowsHtml = filtered.map(s => {
-          const coverUrl = typeof _lookupCachedSongCoverUrl === 'function' ? _lookupCachedSongCoverUrl(s) : '';
-          const thumbHtml = coverUrl
-            ? `<div class="home-local-song-thumb"><img src="${escapeHtml(coverUrl)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()" /></div>`
-            : `<div class="home-local-song-thumb">${HOME_ICONS.song}</div>`;
-          const keyBadge = s.key ? `<span class="home-local-song-key">${escapeHtml(typeof formatKeyDisplay === 'function' ? formatKeyDisplay(s.key) : s.key)}</span>` : '';
-          const subParts = [s.artist, s.style].filter(Boolean).join(' · ');
-          return `
-            <button type="button" class="home-local-song-row" data-local-song-id="${escapeHtml(String(s.id))}">
-              ${thumbHtml}
-              <div class="home-local-song-info">
-                <span class="home-local-song-title">${escapeHtml(s.title || 'Sem título')}</span>
-                ${subParts ? `<span class="home-local-song-sub">${escapeHtml(subParts)}</span>` : ''}
-              </div>
-              ${keyBadge}
-            </button>`;
-        }).join('');
+        const rowsHtml = (typeof window._renderHomeSongCardItem === 'function')
+          ? `<div class="songs-grid can-cols-2 home-custom-tab-songs">${filtered.map(s => window._renderHomeSongCardItem(s)).join('')}</div>`
+          : `<div class="home-local-search-list">${filtered.map(s => {
+              const coverUrl = typeof _lookupCachedSongCoverUrl === 'function' ? _lookupCachedSongCoverUrl(s) : '';
+              const thumbHtml = coverUrl
+                ? `<div class="home-local-song-thumb"><img src="${escapeHtml(coverUrl)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()" /></div>`
+                : `<div class="home-local-song-thumb">${HOME_ICONS.song}</div>`;
+              const keyBadge = s.key ? `<span class="home-local-song-key">${escapeHtml(typeof formatKeyDisplay === 'function' ? formatKeyDisplay(s.key) : s.key)}</span>` : '';
+              const subParts = [s.artist, s.style].filter(Boolean).join(' · ');
+              return `
+                <button type="button" class="home-local-song-row" data-open-song="${escapeHtml(String(s.id))}">
+                  ${thumbHtml}
+                  <div class="home-local-song-info">
+                    <span class="home-local-song-title">${escapeHtml(s.title || 'Sem título')}</span>
+                    ${subParts ? `<span class="home-local-song-sub">${escapeHtml(subParts)}</span>` : ''}
+                  </div>
+                  ${keyBadge}
+                </button>`;
+            }).join('')}</div>`;
 
-        container.innerHTML = `<div class="home-local-search-meta">${countLabel}</div><div class="home-local-search-list">${rowsHtml}</div>`;
+        container.innerHTML = `<div class="home-local-search-meta">${countLabel}</div>${rowsHtml}`;
       }
 
       function setHomeSearchTarget(target) {
@@ -590,9 +592,32 @@
         const wasSearching = homeView.classList.contains('is-repertoire-searching');
         beginHomeSearchRequest();
         cancelHomeSuggest();
+        const wasLocalQuery = homeView.classList.contains('has-local-search-query');
         homeView.classList.remove('is-repertoire-searching');
         homeView.classList.remove('is-local-repertoire-search');
         homeView.classList.remove('has-local-search-query');
+        const dualWrap = homeView.querySelector('.search-dual-wrap');
+        if (dualWrap) {
+          dualWrap.style.transition = '';
+          dualWrap.style.transform = '';
+          dualWrap.style.opacity = '';
+        }
+        const modeBar = $('home-search-mode-bar');
+        if (modeBar) {
+          modeBar.style.transition = '';
+          modeBar.style.transform = '';
+          modeBar.style.opacity = '';
+        }
+        if (wasSearching) {
+          requestAnimationFrame(() => {
+            if (typeof syncSlidingTabIndicator === 'function') syncSlidingTabIndicator(false);
+            if (wasLocalQuery && typeof renderHome === 'function') {
+              renderHome({ skipEntryAnim: true });
+            } else {
+              window.dispatchEvent(new Event('resize'));
+            }
+          });
+        }
         homeSearchTarget = 'repertoire';
         if ($('btn-search-mode-repertoire')) {
           $('btn-search-mode-repertoire').classList.add('active');
@@ -2895,9 +2920,19 @@ function initHomeSearchListeners() {
       const localSearchResultsEl = $('home-local-search-results');
       if (localSearchResultsEl) {
         localSearchResultsEl.addEventListener('click', (e) => {
-          const row = e.target.closest('[data-local-song-id]');
-          if (!row) return;
-          const songId = row.getAttribute('data-local-song-id');
+          const queueBtn = e.target.closest('[data-loose-add-queue]');
+          if (queueBtn && typeof toggleFloatingQuickQueueSong === 'function') {
+            e.stopPropagation();
+            const qId = queueBtn.getAttribute('data-loose-add-queue');
+            if (qId) {
+              toggleFloatingQuickQueueSong(qId);
+              renderLocalRepertoireSearchResults($('home-search') ? $('home-search').value : '');
+            }
+            return;
+          }
+          const card = e.target.closest('[data-open-song], [data-local-song-id]');
+          if (!card) return;
+          const songId = card.getAttribute('data-open-song') || card.getAttribute('data-local-song-id');
           if (!songId) return;
           exitRepertoireSearchMode(true, 'replace');
           openSongAsPlayer(songId, null, 0);

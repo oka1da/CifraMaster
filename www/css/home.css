@@ -6216,6 +6216,14 @@ body.is-dragging-home-tab {
 #home-view.is-repertoire-searching #home-search {
   border-radius: 999px !important;
 }
+#home-search::-webkit-search-cancel-button,
+#home-search::-webkit-search-decoration,
+#home-search::-webkit-search-results-button,
+#home-search::-webkit-search-results-decoration {
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  display: none !important;
+}
 #home-view.is-repertoire-searching .search-dual-wrap {
   will-change: transform;
 }

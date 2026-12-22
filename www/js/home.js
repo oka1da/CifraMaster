@@ -1530,6 +1530,7 @@
               </div>
             </article>`;
         };
+        window._renderHomeSongCardItem = renderSongCardItem;
 
         if (String(state.activeTab || '').startsWith('custom:')) {
           const activeCustomId = String(state.activeTab).slice(7);
