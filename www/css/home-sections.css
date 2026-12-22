@@ -9515,7 +9515,7 @@ body:has(input:focus, textarea:focus, [contenteditable="true"]:focus) #queue-bui
 #home-view:not(.is-stage-home) .home-top-pills-row {
   display: flex !important;
   align-items: center !important;
-  gap: 6px !important;
+  gap: 2px !important;
   width: 100% !important;
   min-width: 0 !important;
   padding: 0 0 2px !important;
@@ -9523,7 +9523,7 @@ body:has(input:focus, textarea:focus, [contenteditable="true"]:focus) #queue-bui
 }
 #home-view:not(.is-stage-home) .home-top-pills-row .btn-header-menu {
   flex: 0 0 auto !important;
-  width: 26px !important;
+  width: 22px !important;
   height: 34px !important;
   padding: 0 !important;
   margin: 0 !important;
@@ -9533,7 +9533,7 @@ body:has(input:focus, textarea:focus, [contenteditable="true"]:focus) #queue-bui
   align-items: center !important;
   justify-content: flex-start !important;
   opacity: 1 !important;
-  transform: none !important;
+  transform: translateY(2px) !important;
   pointer-events: auto !important;
 }
 #home-view:not(.is-stage-home) .home-top-pills-row .btn-header-menu svg {
