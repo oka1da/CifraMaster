@@ -9549,12 +9549,12 @@ body:has(input:focus, textarea:focus, [contenteditable="true"]:focus) #queue-bui
   height: 22px !important;
 }
 #home-view:not(.is-stage-home):not(.is-repertoire-searching) #home-fixed-pill-toolbar {
-  padding-top: 2px !important;
+  padding-top: 0 !important;
   padding-bottom: 4px !important;
-  margin-top: -2px !important;
+  margin-top: -4px !important;
 }
 #home-view:not(.is-stage-home):not(.is-repertoire-searching) .home-qq-bar {
-  padding-top: 4px !important;
+  padding-top: 2px !important;
   padding-bottom: 4px !important;
 }
 #home-view:not(.is-stage-home) .home-top-pills-row .tabs-bar,
