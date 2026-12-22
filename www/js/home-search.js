@@ -528,18 +528,25 @@
         const renderLocalPlaylistRow = (pl) => {
           const songIds = Array.isArray(pl.songIds) ? pl.songIds : [];
           const validSongs = songIds.map(id => allSongs.find(s => s && s.id === id)).filter(Boolean);
+          const cnt = validSongs.length;
+          const durTxt = (cnt > 0 && typeof formatPlaylistTotalDuration === 'function') ? formatPlaylistTotalDuration(validSongs) : '';
+          const durClean = durTxt ? durTxt.replace(/^~\s*/, '') : '';
+          const songsWord = cnt === 1 ? 'música' : 'músicas';
+          const countLabel = `${cnt} ${songsWord}`;
+          const summaryTxt = cnt > 0
+            ? (durClean ? `${countLabel} • ${durClean}` : countLabel)
+            : '0 músicas';
           const firstCover = (pl.cover || '').trim() || (validSongs.length && typeof _lookupCachedSongCoverUrl === 'function' ? _lookupCachedSongCoverUrl(validSongs[0]) : '');
           const thumbHtml = firstCover
             ? `<div class="cm-song-thumb" aria-hidden="true"><img src="${escapeHtml(firstCover)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.parentNode.classList.add('is-fallback');this.remove()" /><span class="cm-song-thumb-fallback">${playlistIconSvg}</span></div>`
             : `<div class="cm-song-thumb is-fallback" aria-hidden="true"><span class="cm-song-thumb-fallback">${playlistIconSvg}</span></div>`;
-          const countTxt = validSongs.length === 1 ? '1 música' : `${validSongs.length} músicas`;
           return `
-            <article class="song-card cm-song-row" data-open-local-playlist="${escapeHtml(String(pl.id))}">
+            <article class="song-card cm-song-row home-local-pl-row" data-open-local-playlist="${escapeHtml(String(pl.id))}">
               ${thumbHtml}
               <div class="cm-song-body">
                 <div class="cm-song-title song-title">${escapeHtml(pl.name || 'Setlist')}</div>
                 <div class="cm-song-sub">
-                  <span class="cm-song-artist song-artist">Setlist · ${countTxt}</span>
+                  <span class="cm-song-artist song-artist">${escapeHtml(summaryTxt)}</span>
                 </div>
               </div>
               <button type="button" class="home-local-pl-play-btn" data-local-play-playlist="${escapeHtml(String(pl.id))}" title="Tocar setlist" aria-label="Tocar ${escapeHtml(pl.name || 'Setlist')}">
