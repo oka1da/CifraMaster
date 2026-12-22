@@ -1125,12 +1125,50 @@ function initSettingsListeners() {
 
       if ($('drawer-settings')) {
         $('drawer-settings').addEventListener('click', () => {
+          const wrap = $('drawer-settings-accordion');
+          const panel = $('drawer-panel-settings');
+          const mainView = $('drawer-view-main');
+          if (!wrap || !panel) {
+            swapDrawerInstant(() => {
+              closeSideDrawer('replace');
+              openSettingsModal();
+            });
+            return;
+          }
+          const nextOpen = !wrap.classList.contains('is-expanded');
+          document.querySelectorAll('#drawer-view-main .drawer-account-accordion.is-expanded, #drawer-view-main .drawer-accordion.is-expanded').forEach(el => {
+            if (el !== wrap) {
+              el.classList.remove('is-expanded');
+              const b = el.querySelector('[aria-expanded]');
+              const p = el.querySelector('[aria-hidden]');
+              if (b) b.setAttribute('aria-expanded', 'false');
+              if (p) p.setAttribute('aria-hidden', 'true');
+            }
+          });
+          wrap.classList.toggle('is-expanded', nextOpen);
+          $('drawer-settings').setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
+          panel.setAttribute('aria-hidden', nextOpen ? 'false' : 'true');
+          if (mainView) mainView.classList.toggle('is-settings-focus', nextOpen);
+          if (nextOpen) {
+            const content = document.querySelector('#side-drawer .drawer-content');
+            if (content) content.scrollTop = 0;
+          }
+        });
+      }
+      document.querySelectorAll('[data-drawer-cfg-target]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const targetId = btn.getAttribute('data-drawer-cfg-target');
           swapDrawerInstant(() => {
             closeSideDrawer('replace');
             openSettingsModal();
+            if (targetId && $(targetId)) {
+              setTimeout(() => {
+                try { $(targetId).click(); } catch (_) {}
+              }, 20);
+            }
           });
         });
-      }
+      });
       if ($('btn-close-settings-modal')) {
         $('btn-close-settings-modal').addEventListener('click', closeSettingsModal);
       }

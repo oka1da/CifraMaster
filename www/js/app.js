@@ -1068,11 +1068,43 @@
         const sd = $('side-drawer');
         if (sd) sd.classList.toggle('is-in-subview', viewId !== 'drawer-view-main');
       };
+      const toggleDrawerAccordion = (wrapId, triggerId, panelId, isSettingsFocus) => {
+        const wrap = $(wrapId);
+        const trigger = $(triggerId);
+        const panel = $(panelId);
+        const mainView = $('drawer-view-main');
+        if (!wrap || !trigger || !panel) return;
+        const nextOpen = !wrap.classList.contains('is-expanded');
+        // Fecha outros acordeões para manter o menu limpo
+        document.querySelectorAll('#drawer-view-main .drawer-account-accordion.is-expanded, #drawer-view-main .drawer-accordion.is-expanded').forEach(el => {
+          if (el !== wrap) {
+            el.classList.remove('is-expanded');
+            const b = el.querySelector('[aria-expanded]');
+            const p = el.querySelector('[aria-hidden]');
+            if (b) b.setAttribute('aria-expanded', 'false');
+            if (p) p.setAttribute('aria-hidden', 'true');
+          }
+        });
+        wrap.classList.toggle('is-expanded', nextOpen);
+        trigger.setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
+        panel.setAttribute('aria-hidden', nextOpen ? 'false' : 'true');
+        if (mainView) {
+          mainView.classList.toggle('is-settings-focus', !!(isSettingsFocus && nextOpen));
+        }
+        if (isSettingsFocus && nextOpen) {
+          const content = document.querySelector('#side-drawer .drawer-content');
+          if (content) content.scrollTop = 0;
+        }
+      };
       if ($('drawer-nav-add-import')) {
-        $('drawer-nav-add-import').addEventListener('click', () => showDrawerSubview('drawer-view-add-import'));
+        $('drawer-nav-add-import').addEventListener('click', () => {
+          toggleDrawerAccordion('drawer-add-import-accordion', 'drawer-nav-add-import', 'drawer-panel-add-import', false);
+        });
       }
       if ($('drawer-nav-backup')) {
-        $('drawer-nav-backup').addEventListener('click', () => showDrawerSubview('drawer-view-backup'));
+        $('drawer-nav-backup').addEventListener('click', () => {
+          toggleDrawerAccordion('drawer-backup-accordion', 'drawer-nav-backup', 'drawer-panel-backup', false);
+        });
       }
       document.querySelectorAll('[data-drawer-back]').forEach(btn => {
         btn.addEventListener('click', () => showDrawerSubview('drawer-view-main'));
