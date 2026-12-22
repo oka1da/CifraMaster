@@ -2193,21 +2193,29 @@
         if (!state.directEditMode) readerViewEl.classList.remove('is-kbd-open');
         if (!readerViewEl.dataset.cmDirectKbdBound) {
           readerViewEl.dataset.cmDirectKbdBound = '1';
+          let maxKnownH = window.innerHeight || (window.visualViewport ? window.visualViewport.height : 0) || 640;
           const syncKbdState = () => {
             if (!state.directEditMode) {
               readerViewEl.classList.remove('is-kbd-open');
               return;
             }
-            const ae = document.activeElement;
-            const isEditingField = !!(ae && readerViewEl.contains(ae) && (ae.isContentEditable || ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA'));
-            const vvShrink = !!(window.visualViewport && window.innerHeight && window.visualViewport.height < window.innerHeight * 0.8);
-            readerViewEl.classList.toggle('is-kbd-open', isEditingField || vvShrink);
+            const curH = window.visualViewport ? window.visualViewport.height : window.innerHeight;
+            if (curH > maxKnownH) maxKnownH = curH;
+            if (window.visualViewport) {
+              const kbdOpen = curH < maxKnownH - 110;
+              readerViewEl.classList.toggle('is-kbd-open', kbdOpen);
+            } else {
+              const ae = document.activeElement;
+              const isEditingField = !!(ae && readerViewEl.contains(ae) && (ae.isContentEditable || ae.tagName === 'INPUT' || ae.tagName === 'TEXTAREA'));
+              readerViewEl.classList.toggle('is-kbd-open', isEditingField);
+            }
           };
-          readerViewEl.addEventListener('focusin', syncKbdState);
-          readerViewEl.addEventListener('focusout', () => setTimeout(syncKbdState, 80));
+          readerViewEl.addEventListener('focusin', () => setTimeout(syncKbdState, 120));
+          readerViewEl.addEventListener('focusout', () => setTimeout(syncKbdState, 100));
           if (window.visualViewport) {
             window.visualViewport.addEventListener('resize', syncKbdState);
           }
+          window.addEventListener('resize', syncKbdState);
           const onMetaInput = () => {
             if (!state.directEditMode) return;
             state.directDirty = true;
