@@ -969,6 +969,7 @@
       }
       if ($('btn-home-account')) {
         $('btn-home-account').addEventListener('click', () => {
+          if (typeof closeDrawer === 'function') closeDrawer();
           openAccountModal();
         });
       }

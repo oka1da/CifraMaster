@@ -9503,3 +9503,63 @@ body:has(input:focus, textarea:focus, [contenteditable="true"]:focus) #queue-bui
 #home-view.is-search-kb-closing #home-dock-wrap {
   display: none !important;
 }
+
+/* Cabeçalho compacto: menu 3 riscos + pílulas na mesma linha no topo com 14px de folga */
+#home-view:not(.is-stage-home) .home-header {
+  padding-top: calc(14px + env(safe-area-inset-top)) !important;
+}
+#home-view:not(.is-stage-home) .home-header .header-top {
+  padding-top: 0 !important;
+  gap: 0 !important;
+}
+#home-view:not(.is-stage-home) .home-top-pills-row {
+  display: flex !important;
+  align-items: center !important;
+  gap: 8px !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  padding: 0 12px 4px !important;
+  box-sizing: border-box !important;
+}
+#home-view:not(.is-stage-home) .home-top-pills-row .btn-header-menu {
+  flex: 0 0 auto !important;
+  width: 38px !important;
+  height: 38px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  margin: 0 !important;
+}
+#home-view:not(.is-stage-home) .home-top-pills-row .tabs-bar {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  padding: 0 !important;
+  margin: 0 !important;
+}
+#home-view:not(.is-stage-home) .home-top-pills-row .header-offline-only {
+  flex: 0 0 auto !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  gap: 4px !important;
+}
+#home-view:not(.is-stage-home) .home-top-pills-row .header-offline-only:not(:has(> :not(.view-hidden))) {
+  display: none !important;
+}
+#home-view.is-repertoire-searching .home-top-pills-row {
+  display: none !important;
+}
+.drawer-account-avatar-slot {
+  width: 24px;
+  height: 24px;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.drawer-account-avatar-slot .home-dock-avatar {
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  object-fit: cover;
+}

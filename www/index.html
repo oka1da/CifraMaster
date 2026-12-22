@@ -118,6 +118,17 @@
     </div>
     <div class="drawer-content">
       <div id="drawer-view-main" class="drawer-subview">
+        <button type="button" class="drawer-item drawer-nav-card drawer-account-card" id="btn-home-account" title="Conta Google" aria-label="Conta Google">
+          <span class="drawer-nav-left">
+            <span class="home-dock-avatar-slot drawer-account-avatar-slot">
+              <svg class="ico-svg" id="home-dock-account-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>
+              <img id="home-dock-account-avatar" class="home-dock-avatar view-hidden" alt="Foto da conta Google" referrerpolicy="no-referrer" />
+              <span id="home-dock-account-alert" class="home-dock-account-alert view-hidden" aria-hidden="true">!</span>
+            </span>
+            <span>Conta Google</span>
+          </span>
+          <svg class="ico-svg drawer-nav-chev" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
         <button type="button" class="drawer-item drawer-nav-card" id="drawer-nav-add-import">
           <span class="drawer-nav-left"><svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg><span>Adicionar ou importar</span></span>
           <svg class="ico-svg drawer-nav-chev" viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
@@ -182,16 +193,12 @@
     <div id="home-search-backdrop" class="view-hidden" aria-hidden="true"></div>
     <header class="home-header">
       <div class="header-top">
-        <div class="header-brand-row">
-          <div class="header-left-group">
-            <button type="button" class="btn-header-menu" id="btn-open-drawer" title="Abrir menu" aria-label="Abrir menu">
-              <svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
-            </button>
-            <div class="brand">
-              <span>CifraMaster</span>
-            </div>
-          </div>
-          <div class="header-right-actions">
+        <div class="home-top-pills-row">
+          <button type="button" class="btn-header-menu" id="btn-open-drawer" title="Abrir menu" aria-label="Abrir menu">
+            <svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+          </button>
+          <nav class="tabs-bar" id="style-tabs"></nav>
+          <div class="header-right-actions header-offline-only">
             <span id="home-offline-badge" class="offline-badge view-hidden" role="status" aria-live="polite">Offline</span>
             <div class="offline-top-wrap view-hidden" id="home-offline-pending-wrap">
               <button type="button" class="btn-header-offline-pending" id="btn-home-offline-pending" aria-label="Músicas indisponíveis offline: 0">
@@ -202,13 +209,6 @@
               </button>
               <div class="offline-pending-tip view-hidden" id="offline-pending-tip" role="status">Músicas indisponíveis offline</div>
             </div>
-            <button type="button" class="btn-header-account" id="btn-home-account" title="Conta Google" aria-label="Conta Google">
-              <span class="home-dock-avatar-slot">
-                <svg class="ico-svg" id="home-dock-account-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 0 0-16 0"/></svg>
-                <img id="home-dock-account-avatar" class="home-dock-avatar view-hidden" alt="Foto da conta Google" referrerpolicy="no-referrer" />
-                <span id="home-dock-account-alert" class="home-dock-account-alert view-hidden" aria-hidden="true">!</span>
-              </span>
-            </button>
           </div>
         </div>
         <div class="search-dual-wrap">
@@ -225,7 +225,6 @@
         <button type="button" class="home-search-mode-btn active" id="btn-search-mode-repertoire" data-search-target="repertoire" role="tab" aria-selected="true">Repertório</button>
         <button type="button" class="home-search-mode-btn" id="btn-search-mode-online" data-search-target="online" role="tab" aria-selected="false">Online</button>
       </div>
-      <nav class="tabs-bar" id="style-tabs"></nav>
       <div id="home-fixed-pill-toolbar" class="home-fixed-pill-toolbar view-hidden"></div>
     </header>
 
