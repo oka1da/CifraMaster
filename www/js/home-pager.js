@@ -443,6 +443,9 @@
             if (typeof window._cmSyncHomeHeaderForSlide === 'function') {
               window._cmSyncHomeHeaderForSlide(getSlideEl(newTab));
             }
+            if (typeof window._cmSyncFixedToolbarEarly === 'function') {
+              window._cmSyncFixedToolbarEarly(getSlideEl(newTab));
+            }
             this._cmPendingHydrateTab = !isProgrammaticSlide ? newTab : null;
           },
           slideChangeTransitionEnd: function () {
@@ -491,6 +494,9 @@
     syncDockAndAria(tabKey);
     if (typeof window._cmSyncHomeHeaderForSlide === 'function') {
       window._cmSyncHomeHeaderForSlide(getSlideEl(tabKey));
+    }
+    if (typeof window._cmSyncFixedToolbarEarly === 'function') {
+      window._cmSyncFixedToolbarEarly(getSlideEl(tabKey));
     }
     const dist = Math.abs(idx - swiperInstance.activeIndex);
     const useInstant = !!instant || dist > 1;

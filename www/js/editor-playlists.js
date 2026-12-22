@@ -2467,6 +2467,10 @@
       const wasOpen = !!(modal && !modal.classList.contains('view-hidden'));
       if (modal) modal.classList.remove('view-hidden');
       document.body.classList.add('is-queue-builder-open');
+      if (!createPlaylistMode && !customTabTargetId) {
+        if ($('btn-create-quick-queue')) $('btn-create-quick-queue').classList.add('active');
+        if ($('btn-home-dock-home')) $('btn-home-dock-home').classList.remove('active');
+      }
       if (!wasOpen && typeof pushNav === 'function') pushNav('queue-modal');
     }
 
@@ -2576,6 +2580,8 @@
         }
         document.body.classList.remove('is-queue-picker-open');
         document.body.classList.remove('is-queue-builder-open');
+        if ($('btn-create-quick-queue')) $('btn-create-quick-queue').classList.remove('active');
+        if ($('btn-home-dock-home')) $('btn-home-dock-home').classList.add('active');
       };
       if (!wasOpen) {
         cleanupAfterClose();

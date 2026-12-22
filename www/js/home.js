@@ -128,6 +128,7 @@
       _lastFixedToolbarTab = currentTab;
       return;
     }
+    window._cmSyncFixedToolbarEarly = syncHomeFixedPillToolbar;
 
     function renderHome(opts) {
       updateStyleDatalist();
