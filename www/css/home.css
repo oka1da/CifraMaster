@@ -6391,3 +6391,126 @@ body.is-dragging-home-tab {
   color: var(--text-muted);
   font-size: 0.9rem;
 }
+
+/* Reaproveita exatamente o layout nativo de item de música (.cm-song-row) nos resultados locais */
+#home-local-search-results .songs-grid {
+  display: flex !important;
+  flex-direction: column !important;
+  gap: 0 !important;
+}
+#home-local-search-results .cm-song-row {
+  display: flex !important;
+  flex-direction: row !important;
+  align-items: center !important;
+  gap: 14px !important;
+  padding: 10px 4px !important;
+  min-height: 76px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+  background: transparent !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  border-bottom: 1px solid color-mix(in srgb, var(--text) 7%, transparent) !important;
+  box-shadow: none !important;
+  margin: 0 !important;
+  cursor: pointer;
+}
+#home-local-search-results .cm-song-row:last-child {
+  border-bottom: 0 !important;
+}
+#home-local-search-results .cm-song-row:active {
+  background: color-mix(in srgb, var(--text) 5%, transparent) !important;
+}
+#home-local-search-results .cm-song-thumb {
+  width: 56px !important;
+  height: 56px !important;
+  min-width: 56px !important;
+  min-height: 56px !important;
+  border-radius: 12px !important;
+  overflow: hidden !important;
+  flex-shrink: 0 !important;
+  position: relative !important;
+  background: color-mix(in srgb, var(--text) 6%, var(--bg)) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+}
+#home-local-search-results .cm-song-thumb img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  display: block !important;
+}
+#home-local-search-results .cm-song-thumb-fallback {
+  position: absolute !important;
+  inset: 0 !important;
+  display: none;
+  align-items: center !important;
+  justify-content: center !important;
+  color: var(--text) !important;
+  opacity: 0.4 !important;
+}
+#home-local-search-results .cm-song-thumb.is-fallback .cm-song-thumb-fallback {
+  display: flex !important;
+}
+#home-local-search-results .cm-song-body {
+  flex: 1 1 auto !important;
+  min-width: 0 !important;
+  display: flex !important;
+  flex-direction: column !important;
+  justify-content: center !important;
+  gap: 4px !important;
+}
+#home-local-search-results .cm-song-title,
+#home-local-search-results .cm-song-row .song-title {
+  font-size: 16px !important;
+  font-weight: 500 !important;
+  line-height: 1.25 !important;
+  letter-spacing: -0.01em !important;
+  color: color-mix(in srgb, var(--text) 92%, transparent) !important;
+  display: block !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+}
+#home-local-search-results .cm-song-sub {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  min-width: 0 !important;
+}
+#home-local-search-results .cm-song-artist,
+#home-local-search-results .cm-song-row .song-artist {
+  font-size: 13.5px !important;
+  font-weight: 400 !important;
+  line-height: 1.25 !important;
+  color: color-mix(in srgb, var(--text) 60%, transparent) !important;
+  white-space: nowrap !important;
+  overflow: hidden !important;
+  text-overflow: ellipsis !important;
+  min-width: 0 !important;
+}
+#home-local-search-results .cm-song-capo-chip {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  height: 18px !important;
+  padding: 0 6px !important;
+  border-radius: 6px !important;
+  background: color-mix(in srgb, var(--text) 8%, transparent) !important;
+  color: color-mix(in srgb, var(--text) 66%, transparent) !important;
+  font-family: var(--mono) !important;
+  font-size: 11px !important;
+  font-weight: 500 !important;
+  line-height: 1 !important;
+  flex-shrink: 0 !important;
+}
+#home-local-search-results .cm-song-right {
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  gap: 8px !important;
+  flex-shrink: 0 !important;
+}
+#home-local-search-results .song-card-queue-btn {
+  display: none !important;
+}
