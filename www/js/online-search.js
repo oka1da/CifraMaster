@@ -1966,6 +1966,8 @@
       if (statusEl) statusEl.textContent = 'Arquivo importado. Revise, edite se quiser e toque em Salvar.';
     }
 
+    window.openImportedCifraPreview = openImportedCifraPreview;
+
     function loadOnlineCifraByUrl(url, fallbackMeta) {
       ++onlineCifraLoadReqId;
       const statusEl = $('online-status-msg');

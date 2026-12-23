@@ -1102,9 +1102,8 @@
       });
       const DRAWER_RECENT_KEY = 'ciframaster_drawer_recent_v1';
       const DRAWER_RECENT_CATALOG = {
-        'drawer-new-song': { label: 'Nova Cifra', cfgSection: null },
-        'drawer-new-playlist': { label: 'Novo Setlist', cfgSection: null },
-        'drawer-import-file': { label: 'Importar PDF / TXT', cfgSection: null },
+        'drawer-new-song': { label: 'Colar cifra', cfgSection: null },
+        'drawer-import-file': { label: 'Importar cifras em PDF / TXT', cfgSection: null },
         'drawer-export-json': { label: 'Exportar Backup JSON', cfgSection: null },
         'drawer-export-zip': { label: 'Exportar Cifras (.ZIP de TXT)', cfgSection: null },
         'drawer-import-json': { label: 'Importar Backup JSON', cfgSection: null },
@@ -1292,11 +1291,96 @@
         }
       });
 
-      $('drawer-new-song').addEventListener('click', () => { closeSideDrawer('replace'); openSongModal(null); });
-      if ($('btn-header-new-song')) {
-        $('btn-header-new-song').addEventListener('click', () => openSongModal(null));
+      const openPasteCifraModal = () => {
+        const modal = $('paste-cifra-modal');
+        if (!modal) { openSongModal(null); return; }
+        if ($('paste-cifra-title')) $('paste-cifra-title').value = '';
+        if ($('paste-cifra-artist')) $('paste-cifra-artist').value = '';
+        if ($('paste-cifra-text')) $('paste-cifra-text').value = '';
+        modal.classList.remove('view-hidden');
+        setTimeout(() => {
+          if ($('paste-cifra-text')) $('paste-cifra-text').focus();
+        }, 60);
+      };
+      const closePasteCifraModal = () => {
+        const modal = $('paste-cifra-modal');
+        if (modal) modal.classList.add('view-hidden');
+      };
+      const submitPastedCifraToOnlinePreview = (rawText) => {
+        const content = String(rawText || '').trim();
+        if (!content) {
+          showToast('Cole a cifra antes de continuar.', 'info');
+          return;
+        }
+        let title = $('paste-cifra-title') ? $('paste-cifra-title').value.trim() : '';
+        let artist = $('paste-cifra-artist') ? $('paste-cifra-artist').value.trim() : '';
+        // Tenta extrair título/artista das primeiras linhas caso o usuário não tenha preenchido
+        if (!title) {
+          const firstLines = content.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+          const candidate = firstLines.find(l => !/^\[.*\]$/.test(l) && !/^(tom|capo|capotraste|afina[çc][ãa]o)\s*:/i.test(l) && l.length <= 80);
+          if (candidate) {
+            const parts = candidate.split(/\s+[-–—]\s+/);
+            if (parts.length >= 2 && !artist) {
+              title = parts[0].trim();
+              artist = parts.slice(1).join(' - ').trim();
+            } else {
+              title = candidate;
+            }
+          }
+        }
+        closePasteCifraModal();
+        if (typeof window.openImportedCifraPreview === 'function') {
+          window.openImportedCifraPreview({
+            title: title || 'Nova cifra',
+            artist: artist || '',
+            content
+          });
+        } else {
+          openSongModal(null);
+        }
+      };
+      if ($('btn-close-paste-cifra')) $('btn-close-paste-cifra').addEventListener('click', closePasteCifraModal);
+      if ($('btn-cancel-paste-cifra')) $('btn-cancel-paste-cifra').addEventListener('click', closePasteCifraModal);
+      if ($('paste-cifra-modal')) {
+        $('paste-cifra-modal').addEventListener('click', (e) => {
+          if (e.target === $('paste-cifra-modal')) closePasteCifraModal();
+        });
       }
-      $('drawer-new-playlist').addEventListener('click', () => { closeSideDrawer('replace'); openPlaylistModal(null); });
+      if ($('btn-confirm-paste-cifra')) {
+        $('btn-confirm-paste-cifra').addEventListener('click', () => {
+          submitPastedCifraToOnlinePreview($('paste-cifra-text') ? $('paste-cifra-text').value : '');
+        });
+      }
+      if ($('btn-paste-cifra-clip')) {
+        $('btn-paste-cifra-clip').addEventListener('click', async () => {
+          try {
+            const clip = navigator.clipboard && navigator.clipboard.readText ? await navigator.clipboard.readText() : '';
+            if (!clip || !clip.trim()) {
+              showToast('Área de transferência vazia.', 'info');
+              return;
+            }
+            if ($('paste-cifra-text')) $('paste-cifra-text').value = clip;
+            submitPastedCifraToOnlinePreview(clip);
+          } catch (_) {
+            showToast('Cole manualmente no campo abaixo.', 'info');
+            if ($('paste-cifra-text')) $('paste-cifra-text').focus();
+          }
+        });
+      }
+      if ($('drawer-new-song')) {
+        $('drawer-new-song').addEventListener('click', () => {
+          showDrawerSubview('drawer-view-main', { skipHistory: true });
+          if (typeof popNavTo === 'function') popNavTo('drawer');
+          closeSideDrawer(true);
+          openPasteCifraModal();
+        });
+      }
+      if ($('btn-header-new-song')) {
+        $('btn-header-new-song').addEventListener('click', () => openPasteCifraModal());
+      }
+      if ($('drawer-new-playlist')) {
+        $('drawer-new-playlist').addEventListener('click', () => { closeSideDrawer('replace'); openPlaylistModal(null); });
+      }
 
       let importIntoEditor = false;
       $('drawer-import-file').addEventListener('click', () => {

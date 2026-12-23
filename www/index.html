@@ -100,6 +100,30 @@
 <body>
   <div id="cm-print-sheet" aria-hidden="true"></div>
   <div id="toast-container"></div>
+  <!-- MODAL COLAR CIFRA (USA O MESMO PARSER/PREVIEW DA BUSCA ONLINE) -->
+  <div id="paste-cifra-modal" class="modal-overlay view-hidden" style="z-index:100080;" role="dialog" aria-modal="true" aria-labelledby="paste-cifra-modal-title">
+    <div class="modal-box paste-cifra-box">
+      <div class="modal-header">
+        <h3 id="paste-cifra-modal-title">Colar cifra</h3>
+        <button type="button" class="btn-icon btn-ghost" id="btn-close-paste-cifra" title="Fechar" aria-label="Fechar"><svg class="ico-svg ico-svg-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg></button>
+      </div>
+      <div class="modal-body paste-cifra-body">
+        <div class="paste-cifra-meta-grid">
+          <input type="text" id="paste-cifra-title" class="paste-cifra-input" placeholder="Nome da música (opcional)" autocomplete="off" />
+          <input type="text" id="paste-cifra-artist" class="paste-cifra-input" placeholder="Artista (opcional)" autocomplete="off" />
+        </div>
+        <button type="button" class="paste-cifra-clip-btn" id="btn-paste-cifra-clip">
+          <svg class="ico-svg ico-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
+          <span>Colar da área de transferência</span>
+        </button>
+        <textarea id="paste-cifra-text" class="paste-cifra-textarea" placeholder="Cole aqui a cifra completa (ex: Cifra Club, Letras ou bloco de notas)..." spellcheck="false" autocomplete="off"></textarea>
+      </div>
+      <div class="modal-footer paste-cifra-footer">
+        <button type="button" class="btn-ghost" id="btn-cancel-paste-cifra">Cancelar</button>
+        <button type="button" class="btn-primary" id="btn-confirm-paste-cifra">Ajustar e abrir</button>
+      </div>
+    </div>
+  </div>
   <input type="file" id="file-import-input" accept=".txt,.pdf,text/plain,application/pdf" class="view-hidden" />
   <input type="file" id="json-import-input" accept=".json,application/json,text/plain" class="view-hidden" />
 
@@ -189,9 +213,8 @@
             <svg class="ico-svg ico-svg-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
           </button>
         </div>
-        <button class="drawer-item" id="drawer-new-song"><svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg> Nova Cifra</button>
-        <button class="drawer-item" id="drawer-new-playlist"><svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15V6"/><path d="M18.5 18a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z"/><path d="M12 12H3"/><path d="M16 6H3"/><path d="M12 18H3"/></svg> Novo Setlist</button>
-        <button class="drawer-item" id="drawer-import-file"><svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg> Importar PDF / TXT</button>
+        <button class="drawer-item" id="drawer-new-song"><svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg> Colar cifra</button>
+        <button class="drawer-item" id="drawer-import-file"><svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg> Importar cifras em PDF / TXT</button>
       </div>
 
       <div id="drawer-view-backup" class="drawer-subview view-hidden">
