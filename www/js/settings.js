@@ -1155,11 +1155,24 @@ function initSettingsListeners() {
           openSettingsModal(sec);
         });
       });
+      const closeSettingsAndDrawerAll = () => {
+        const sdOpen = !!($('side-drawer') && $('side-drawer').classList.contains('open'));
+        if (sdOpen) {
+          closeSettingsModal(true);
+          if (typeof window.showDrawerSubview === 'function') {
+            window.showDrawerSubview('drawer-view-main', { skipHistory: true });
+          }
+          if (typeof popNavTo === 'function') popNavTo('drawer');
+          if (typeof closeSideDrawer === 'function') closeSideDrawer(true);
+          return;
+        }
+        closeSettingsModal();
+      };
       if ($('btn-close-settings-modal')) {
-        $('btn-close-settings-modal').addEventListener('click', closeSettingsModal);
+        $('btn-close-settings-modal').addEventListener('click', closeSettingsAndDrawerAll);
       }
       if ($('settings-backdrop')) {
-        $('settings-backdrop').addEventListener('click', closeSettingsModal);
+        $('settings-backdrop').addEventListener('click', closeSettingsAndDrawerAll);
       }
       if ($('cfg-auto-scroll-open')) {
         syncSettingsModalUI();
