@@ -8638,7 +8638,8 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
 /* 3) Card de setlist: título em 1 linha com ellipsis e espaço fixo para Play + indicador à direita */
 #home-view:not(.is-stage-home) #home-content .playlists-hub-card.pl-layout-list:not(.pl-cols-2):not(.pl-no-cover) .hub-pl-mini-card:not(.queue-home-card),
 #home-view:not(.is-stage-home) #home-content .playlists-hub-card.pl-layout-list:not(.pl-cols-2) .hub-pl-mini-card:not(.queue-home-card) {
-  grid-template-columns: 40px minmax(0, 1fr) minmax(44px, auto) !important;
+  grid-template-columns: 52px minmax(0, 1fr) minmax(44px, auto) !important;
+  column-gap: 12px !important;
 }
 #home-view:not(.is-stage-home) #home-content .playlists-hub-card.pl-layout-list.pl-no-cover:not(.pl-cols-2) .hub-pl-mini-card:not(.queue-home-card) {
   grid-template-columns: minmax(0, 1fr) minmax(44px, auto) !important;
