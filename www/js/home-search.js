@@ -3261,7 +3261,7 @@ function initHomeSearchListeners() {
         if (previewModal && !previewModal.classList.contains('view-hidden')) return;
         const updateModal = $('app-update-modal');
         if (updateModal && !updateModal.classList.contains('view-hidden')) return;
-        if (e.target.closest('#floating-queue-fab, #floating-queue-trash, #setlist-quick-queue-modal, #queue-builder-modal, #home-scoped-search-overlay, #home-search-mode-bar, #home-local-search-results, #cm-context-sheet, .cm-context-sheet-overlay, #online-preview-modal, #chord-modal, #app-update-modal, #home-dock-wrap, #btn-home-search, #inline-tap-pills, #inline-chord-picker, #direct-chord-mover, #online-playlist-popover, #online-pl-backdrop, #online-direct-bottom-bar')) return;
+        if (e.target.closest('#floating-queue-fab, #floating-queue-trash, #setlist-quick-queue-modal, #queue-builder-modal, #home-search-popup, #home-scoped-search-overlay, #home-search-mode-bar, #home-local-search-results, #cm-context-sheet, .cm-context-sheet-overlay, #online-preview-modal, #chord-modal, #app-update-modal, #home-dock-wrap, #btn-home-search, #inline-tap-pills, #inline-chord-picker, #direct-chord-mover, #online-playlist-popover, #online-pl-backdrop, #online-direct-bottom-bar')) return;
         if (!e.target.closest('#home-search-wrap') && $('home-view').classList.contains('is-repertoire-searching')) {
           exitRepertoireSearchMode(true);
         }

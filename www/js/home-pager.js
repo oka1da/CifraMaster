@@ -1382,7 +1382,7 @@
       const c = document.getElementById('home-fixed-pill-toolbar');
       return c ? c.querySelector('#home-pill-song-search') : null;
     },
-    getCollapsedSize: () => 36,
+    getCollapsedSize: () => 52,
     isDisabled: () => {
       const hv = document.getElementById('home-view');
       return !hv || hv.classList.contains('is-stage-home') || hv.classList.contains('is-repertoire-searching') || hv.classList.contains('is-creating-custom-tab');
@@ -1405,7 +1405,7 @@
     getContainer: () => document.querySelector('#home-view .search-dual-wrap'),
     getBar: () => document.getElementById('home-search-wrap'),
     getInput: () => document.getElementById('home-search'),
-    getCollapsedSize: () => 46,
+    getCollapsedSize: () => 52,
     isDisabled: () => {
       const hv = document.getElementById('home-view');
       return !hv || !hv.classList.contains('is-repertoire-searching');
@@ -1421,7 +1421,27 @@
     }
   });
 
+  function syncHomeDockHeightVar() {
+    const dock = document.getElementById('home-dock-wrap');
+    if (!dock) return;
+    const h = Math.round(dock.getBoundingClientRect().height || 0);
+    if (h > 0) {
+      document.documentElement.style.setProperty('--cm-home-dock-h', `${h}px`);
+    }
+  }
+
   function bindFallbackHomeContentScroll() {
+    syncHomeDockHeightVar();
+    requestAnimationFrame(syncHomeDockHeightVar);
+    const dock = document.getElementById('home-dock-wrap');
+    if (dock && dock.dataset.cmDockRoBound !== '1') {
+      dock.dataset.cmDockRoBound = '1';
+      if (typeof window.ResizeObserver === 'function') {
+        const ro = new window.ResizeObserver(() => syncHomeDockHeightVar());
+        ro.observe(dock);
+      }
+      window.addEventListener('resize', syncHomeDockHeightVar, { passive: true });
+    }
     const contentEl = document.getElementById('home-content');
     if (contentEl && contentEl.dataset.cmScrollCollapseBound !== '1') {
       contentEl.dataset.cmScrollCollapseBound = '1';
