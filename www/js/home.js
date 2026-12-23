@@ -69,8 +69,6 @@
       const prevTab = _lastFixedToolbarTab;
       const wasHomeCollapseAnim = !!(window.cmSearchCollapse && window.cmSearchCollapse.isHomeCollapsedOrAnimating && window.cmSearchCollapse.isHomeCollapsedOrAnimating());
       const prevBarLiveW = wasHomeCollapseAnim && window.cmSearchCollapse.getHomeLiveWidth ? window.cmSearchCollapse.getHomeLiveWidth() : 0;
-      const prevActionsEl = slot.querySelector('.hub-header-actions:not(.is-actions-ghost)');
-      const prevActionsClone = (prevActionsEl && prevActionsEl.children.length > 0) ? prevActionsEl.cloneNode(true) : null;
       const existingHomeSearch = slot.querySelector('#btn-home-search');
       const homeSearchParking = $('home-quick-queue-bar');
       if (existingHomeSearch && homeSearchParking) {
@@ -86,6 +84,14 @@
         mirror.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
         if (toolbar.parentNode) {
           toolbar.parentNode.insertBefore(mirror, toolbar);
+        }
+
+        // Move menus dropdown para fora do .home-pill-song-search (overflow: hidden) para abrirem para cima sem corte
+        const searchBar = toolbar.querySelector('.home-pill-song-search');
+        if (searchBar) {
+          searchBar.querySelectorAll('.custom-tab-top-menu').forEach(menuEl => {
+            toolbar.appendChild(menuEl);
+          });
         }
 
         slot.replaceChildren(toolbar);
@@ -110,17 +116,6 @@
           const tbWrap = document.createElement('div');
           tbWrap.className = 'hub-section-header home-pill-toolbar';
           tbWrap.appendChild(homeSearchTrigger);
-          const host = $('home-content');
-          const firstPillSlide = host && host.querySelector('.home-pager-slide:not([data-pager-tab="Todas"])');
-          const firstActions = firstPillSlide && firstPillSlide.querySelector('.hub-header-actions');
-          const ghostActions = (firstActions && firstActions.children.length > 0)
-            ? firstActions.cloneNode(true)
-            : (prevActionsClone || null);
-          if (ghostActions) {
-            ghostActions.classList.add('is-actions-ghost');
-            ghostActions.setAttribute('aria-hidden', 'true');
-            tbWrap.appendChild(ghostActions);
-          }
           slot.replaceChildren(tbWrap);
           slot.classList.remove('view-hidden');
         } else {
@@ -672,11 +667,21 @@
         .toLowerCase()
         .trim();
       const pillSearchQuery = normalizePillSearch(state.homeGroupSearchQuery);
-      const renderPillSearchField = (placeholder, ariaLabel) => `
-        <label class="home-pill-song-search">
-          <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+      const renderPillSearchField = (placeholder, ariaLabel, inlineActionsHtml = '') => {
+        const hasActions = !!(inlineActionsHtml && String(inlineActionsHtml).trim());
+        const hasQuery = String(state.homeGroupSearchQuery || '').length > 0;
+        return `
+        <div class="home-pill-song-search${hasActions ? ' has-inline-actions' : ''}">
+          <button type="button" class="home-pill-search-ico-btn" tabindex="-1" aria-label="${escapeHtml(ariaLabel)}">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+          </button>
           <input type="search" id="home-pill-song-search" value="${escapeHtml(state.homeGroupSearchQuery || '')}" placeholder="${escapeHtml(placeholder)}" aria-label="${escapeHtml(ariaLabel)}" autocomplete="off" enterkeyhint="search" />
-        </label>`;
+          <button type="button" class="home-pill-clear-btn${hasQuery ? '' : ' view-hidden'}" id="btn-home-pill-clear" title="Limpar busca" aria-label="Limpar busca">
+            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+          ${hasActions ? `<span class="home-pill-inline-divider" aria-hidden="true"></span><div class="home-pill-inline-actions">${inlineActionsHtml}</div>` : ''}
+        </div>`;
+      };
       const filteredSongs = homeSongs.filter(s => {
         if (!q) return true;
         return (s.title || '').toLowerCase().includes(q) ||
@@ -1376,12 +1381,11 @@
           <section class="home-hub-section" aria-label="Setlists">
             ${showAllPlaylistsTab ? `
               <div class="hub-section-header home-pill-toolbar">
-                ${renderPillSearchField('Buscar setlist ou música', 'Buscar setlist ou música')}
-                <div class="hub-header-actions">
+                ${renderPillSearchField('Buscar setlist ou música', 'Buscar setlist ou música', `
                   ${renderPillSortControl('Setlists', SETLIST_SORT_OPTIONS, getPillSort('Setlists', 'freq'))}
                   <div class="recent-menu-wrap custom-tab-menu-wrap custom-tab-top-menu-wrap">
                     <button type="button" class="home-pill-kebab-btn" id="btn-custom-tab-kebab" title="Opções de Setlists" aria-label="Opções de Setlists" aria-haspopup="menu" aria-expanded="false">
-                      <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" stroke="none" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+                      <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" stroke="none" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
                     </button>
                     <div class="recent-kebab-menu custom-tab-top-menu view-hidden" id="custom-tab-kebab-menu" role="menu">
                       <button type="button" class="recent-kebab-item" id="btn-hub-new-playlist" role="menuitem">
@@ -1394,7 +1398,7 @@
                       </button>
                     </div>
                   </div>
-                </div>
+                `)}
               </div>
             ` : ''}
             ${(isStageHome || !showAllPlaylistsTab) ? `
@@ -1638,11 +1642,10 @@
               html += `
                 <section class="section-block home-custom-tab-toolbar-sec">
                   <div class="hub-section-header home-pill-toolbar">
-                    ${renderPillSearchField('Buscar músicas ou setlists', 'Buscar músicas ou setlists')}
-                    <div class="hub-header-actions">
+                    ${renderPillSearchField('Buscar músicas ou setlists', 'Buscar músicas ou setlists', `
                       ${renderPillSortControl(customSortKey, SONG_SORT_OPTIONS, customSortMode)}
                       ${customTabKebabHtml}
-                    </div>
+                    `)}
                   </div>
                 </section>`;
             }
@@ -1774,12 +1777,11 @@
           html += `
             <section class="section-block home-custom-tab-toolbar-sec">
               <div class="hub-section-header home-pill-toolbar">
-                ${renderPillSearchField('Buscar músicas', 'Buscar músicas')}
-                <div class="hub-header-actions">
+                ${renderPillSearchField('Buscar músicas', 'Buscar músicas', `
                   ${renderPillSortControl('TodasMusicas', SONG_SORT_OPTIONS, sortMode)}
                   <div class="recent-menu-wrap custom-tab-menu-wrap custom-tab-top-menu-wrap">
                     <button type="button" class="home-pill-kebab-btn" id="btn-custom-tab-kebab" title="Opções de Todas" aria-label="Opções de Todas" aria-haspopup="menu" aria-expanded="false">
-                      <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" stroke="none" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+                      <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" stroke="none" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
                     </button>
                     <div class="recent-kebab-menu custom-tab-top-menu view-hidden" id="custom-tab-kebab-menu" role="menu">
                       ${allSongsIdsCsv ? `
@@ -1802,7 +1804,7 @@
                       `}
                     </div>
                   </div>
-                </div>
+                `)}
               </div>
             </section>`;
           if (allSongsFiltered.length === 0) {
@@ -1837,12 +1839,11 @@
           html += `
             <section class="section-block home-custom-tab-toolbar-sec">
               <div class="hub-section-header home-pill-toolbar">
-                ${renderPillSearchField('Buscar nas favoritas', 'Buscar nas favoritas')}
-                <div class="hub-header-actions">
+                ${renderPillSearchField('Buscar nas favoritas', 'Buscar nas favoritas', `
                   ${renderPillSortControl('Favoritas', SONG_SORT_OPTIONS, favSortMode)}
                   <div class="recent-menu-wrap custom-tab-menu-wrap custom-tab-top-menu-wrap">
                     <button type="button" class="home-pill-kebab-btn" id="btn-custom-tab-kebab" title="Opções das favoritas" aria-label="Opções das favoritas" aria-haspopup="menu" aria-expanded="false">
-                      <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" stroke="none" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+                      <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" stroke="none" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
                     </button>
                     <div class="recent-kebab-menu custom-tab-top-menu view-hidden" id="custom-tab-kebab-menu" role="menu">
                       ${favSongsSorted.length > 0 ? `
@@ -1865,7 +1866,7 @@
                       `}
                     </div>
                   </div>
-                </div>
+                `)}
               </div>
             </section>`;
 
@@ -2009,12 +2010,11 @@
             html += `
               <section class="section-block home-custom-tab-toolbar-sec">
                 <div class="hub-section-header home-pill-toolbar">
-                  ${renderPillSearchField(`Buscar em ${selTitle}`, `Buscar músicas em ${selTitle}`)}
-                  <div class="hub-header-actions">
+                  ${renderPillSearchField(`Buscar em ${selTitle}`, `Buscar músicas em ${selTitle}`, `
                     ${renderPillSortControl(detailSortKey, SONG_SORT_OPTIONS, detailSortMode)}
                     <div class="recent-menu-wrap custom-tab-menu-wrap custom-tab-top-menu-wrap">
                       <button type="button" class="home-pill-kebab-btn" id="btn-custom-tab-kebab" title="Opções de ${escapeHtml(selTitle)}" aria-label="Opções de ${escapeHtml(selTitle)}" aria-haspopup="menu" aria-expanded="false">
-                        <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" stroke="none" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" stroke="none" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
                       </button>
                       <div class="recent-kebab-menu custom-tab-top-menu view-hidden" id="custom-tab-kebab-menu" role="menu">
                         ${selIdsCsv ? `
@@ -2037,7 +2037,7 @@
                         `}
                       </div>
                     </div>
-                  </div>
+                  `)}
                 </div>
               </section>
               <section class="section-block">
@@ -2112,12 +2112,11 @@
             html += `
               <section class="section-block home-cat-list-sec">
                 <div class="hub-section-header home-pill-toolbar">
-                  ${renderPillSearchField(`Buscar música ou ${catTabLabel.toLocaleLowerCase('pt-BR')}`, `Filtrar músicas ou ${catTabLabel.toLocaleLowerCase('pt-BR')} em ${catTabLabel}`)}
-                  <div class="hub-header-actions">
+                  ${renderPillSearchField(`Buscar música ou ${catTabLabel.toLocaleLowerCase('pt-BR')}`, `Filtrar músicas ou ${catTabLabel.toLocaleLowerCase('pt-BR')} em ${catTabLabel}`, `
                     ${renderPillSortControl(state.activeTab, state.activeTab === 'Tom' ? [{ id: 'count', label: 'Mais músicas' }, { id: 'az', label: 'Tom (C → B)' }, { id: 'za', label: 'Z–A' }] : [{ id: 'count', label: 'Mais músicas' }, { id: 'az', label: 'A–Z' }, { id: 'za', label: 'Z–A' }], getPillSort(state.activeTab, 'count'))}
                     <div class="recent-menu-wrap custom-tab-menu-wrap custom-tab-top-menu-wrap">
                       <button type="button" class="home-pill-kebab-btn" id="btn-custom-tab-kebab" title="Opções de ${escapeHtml(catTabLabel)}" aria-label="Opções de ${escapeHtml(catTabLabel)}" aria-haspopup="menu" aria-expanded="false">
-                        <svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" stroke="none" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+                        <svg viewBox="0 0 24 24" width="20" height="20" fill="currentColor" stroke="none" aria-hidden="true"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
                       </button>
                       <div class="recent-kebab-menu custom-tab-top-menu view-hidden" id="custom-tab-kebab-menu" role="menu">
                         ${catAllIdsCsv ? `
@@ -2140,7 +2139,7 @@
                         `}
                       </div>
                     </div>
-                  </div>
+                  `)}
                 </div>
                 ${searchResultsHtml}
               </section>`;
@@ -2578,8 +2577,7 @@
           const fixedSlot = $('home-fixed-pill-toolbar');
           const toolbar = (fixedSlot && fixedSlot.querySelector('.home-pill-toolbar')) || contentEl.querySelector('.home-pill-toolbar');
           const searchField = toolbar && toolbar.querySelector('.home-pill-song-search');
-          const actions = toolbar && toolbar.querySelector('.hub-header-actions');
-          if (!toolbar || !searchField || !actions) return;
+          if (!toolbar || !searchField) return;
           const inp = document.createElement('input');
           inp.type = 'text';
           inp.className = 'home-custom-tab-rename-input';
@@ -2587,7 +2585,7 @@
           inp.maxLength = 28;
           inp.setAttribute('aria-label', 'Renomear seção');
           searchField.classList.add('view-hidden');
-          toolbar.insertBefore(inp, actions);
+          toolbar.appendChild(inp);
           let done = false;
           const finishRename = (commit) => {
             if (done) return;
@@ -2899,6 +2897,24 @@
               updatedInput.setSelectionRange(selectionStart, selectionEnd);
             }
           }
+        });
+      }
+      const categorySearchClear = contentEl.querySelector('#btn-home-pill-clear');
+      if (categorySearchClear) {
+        categorySearchClear.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          state.homeGroupSearchQuery = '';
+          renderHome({ skipEntryAnim: true });
+          const updatedInput = document.querySelector('#home-fixed-pill-toolbar #home-pill-song-search') || contentEl.querySelector('#home-pill-song-search');
+          if (updatedInput) updatedInput.focus({ preventScroll: true });
+        });
+      }
+      const categorySearchIco = contentEl.querySelector('.home-pill-search-ico-btn');
+      if (categorySearchIco && categorySearchInput) {
+        categorySearchIco.addEventListener('click', (e) => {
+          e.preventDefault();
+          categorySearchInput.focus({ preventScroll: true });
         });
       }
 

@@ -570,12 +570,6 @@
           }
         } catch (_) {}
       });
-      if (currentActiveTab === 'Todas' && typeof window._cmSyncFixedToolbarEarly === 'function') {
-        const fixedSlot = document.getElementById('home-fixed-pill-toolbar');
-        if (fixedSlot && !fixedSlot.querySelector('.hub-header-actions.is-actions-ghost')) {
-          window._cmSyncFixedToolbarEarly(getSlideEl('Todas'));
-        }
-      }
     };
     preloadTimer = setTimeout(runPreload, 45);
   }
@@ -1105,12 +1099,7 @@
       if (toolbar) {
         const tbW = Math.round(toolbar.clientWidth || 0);
         if (tbW <= 0) return lastExpandedW || 0;
-        if (isInputFocused()) return Math.max(collapsedSize, tbW);
-        const actions = toolbar.querySelector('.hub-header-actions:not(.is-actions-ghost)');
-        const btnCount = actions ? actions.children.length : 0;
-        const actsW = btnCount > 0 ? Math.min(84, btnCount * 38 + Math.max(0, btnCount - 1) * 4) : 0;
-        const actionsSpace = actsW > 0 ? actsW + 8 : 0;
-        return Math.max(collapsedSize, tbW - actionsSpace);
+        return Math.max(collapsedSize, tbW);
       }
       if (container.classList.contains('search-dual-wrap')) {
         const cw = Math.round(container.clientWidth || 0);
@@ -1120,19 +1109,6 @@
         if (cw > 0) return Math.max(collapsedSize, cw - cancelW - gap);
       }
       return lastExpandedW || 0;
-    }
-
-    function measureActionsSpace(bar) {
-      if (isInputFocused()) return 0;
-      const toolbar = bar && bar.closest ? bar.closest('.home-pill-toolbar') : null;
-      if (!toolbar) return 0;
-      const actions = toolbar.querySelector('.hub-header-actions:not(.is-actions-ghost)');
-      if (!actions || !actions.children.length) return 0;
-      const measuredW = Math.round(actions.getBoundingClientRect().width || 0);
-      const actsW = measuredW > 0
-        ? measuredW
-        : Math.min(84, actions.children.length * 38 + Math.max(0, actions.children.length - 1) * 4);
-      return actsW > 0 ? actsW + 8 : 0;
     }
 
     function finishExpandCleanup() {
@@ -1453,7 +1429,17 @@
       const c = document.getElementById('home-fixed-pill-toolbar');
       return c ? c.querySelector('#home-pill-song-search') : null;
     },
-    getCollapsedSize: () => 48,
+    getCollapsedSize: () => {
+      const c = document.getElementById('home-fixed-pill-toolbar');
+      const bar = c ? c.querySelector('.home-pill-song-search') : null;
+      if (bar && bar.classList.contains('has-inline-actions')) {
+        const acts = bar.querySelector('.home-pill-inline-actions');
+        const count = acts ? acts.querySelectorAll('button.home-pill-kebab-btn, button.home-pill-sort-btn, button.home-pill-add-pl-btn').length : 2;
+        return 12 + 44 + Math.max(1, count) * 44;
+      }
+      return 48;
+    },
+    shouldIgnoreTap: (e) => !!(e && e.target && e.target.closest && e.target.closest('.home-pill-inline-actions, .home-pill-clear-btn')),
     isDisabled: () => {
       const hv = document.getElementById('home-view');
       return !hv || hv.classList.contains('is-stage-home') || hv.classList.contains('is-repertoire-searching') || hv.classList.contains('is-creating-custom-tab');
@@ -1465,10 +1451,10 @@
       }
       e.preventDefault();
       e.stopPropagation();
+      ctx.expand();
       if (ctx.input) {
         ctx.input.focus({ preventScroll: true });
       }
-      ctx.expand();
     }
   });
 

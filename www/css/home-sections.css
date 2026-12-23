@@ -7669,21 +7669,41 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   color: var(--text-muted);
   overflow: hidden;
   pointer-events: auto !important;
-  transition: width 200ms ease-out, padding 200ms ease-out, gap 200ms ease-out;
+  transition: width 200ms ease-out;
+}
+#home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-song-search.has-inline-actions {
+  padding: 0 4px;
+  gap: 0;
 }
 :root[data-theme="light"] #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-song-search {
   box-shadow: 0 3px 12px rgba(15, 23, 42, 0.14);
 }
-#home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-song-search svg {
+#home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-song-search .home-pill-search-ico-btn {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  flex: 0 0 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  padding: 0;
+  margin: 0;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+#home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-song-search .home-pill-search-ico-btn svg,
+#home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-song-search > svg {
   flex: 0 0 auto;
-  width: 15px !important;
-  height: 15px !important;
+  width: 16px !important;
+  height: 16px !important;
 }
 #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-song-search input {
-  flex: 1 1 auto;
-  width: 100%;
+  flex: 1 1 0;
+  width: 0;
   min-width: 0;
-  padding: 0;
+  padding: 0 6px 0 0;
   border: 0;
   outline: 0;
   background: transparent;
@@ -7694,44 +7714,81 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   font-weight: 500 !important;
   line-height: 1.2 !important;
 }
+#home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-song-search input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
+}
 #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-song-search input::placeholder {
   color: var(--text-muted) !important;
   font-size: 14px !important;
   font-weight: 500 !important;
   opacity: 1 !important;
 }
-#home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-toolbar .hub-header-actions {
+#home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-song-search .home-pill-clear-btn {
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  flex: 0 0 32px;
+  margin: 0 4px 0 0;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+}
+#home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-song-search .home-pill-clear-btn.view-hidden {
+  display: none !important;
+}
+#home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-song-search .home-pill-clear-btn svg {
+  width: 16px !important;
+  height: 16px !important;
+}
+#home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-song-search .home-pill-inline-divider {
+  width: 1px;
+  height: 20px;
+  flex: 0 0 1px;
+  margin: 0;
+  background: rgba(255, 255, 255, 0.10);
+  opacity: 1;
+  transition: opacity 80ms ease-out 120ms;
+}
+:root[data-theme="light"] #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-song-search .home-pill-inline-divider {
+  background: rgba(15, 23, 42, 0.12);
+}
+#home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-song-search .home-pill-inline-actions {
   display: flex;
   align-items: center;
   flex: 0 0 auto;
-  gap: 4px;
-  overflow: hidden;
-  transform-origin: right center;
-  max-width: calc(var(--tb-p, 1) * 84px);
-  opacity: var(--tb-p, 1);
-  margin-left: calc((1 - var(--tb-p, 1)) * -8px);
-  transform: translate3d(calc((1 - var(--tb-p, 1)) * 14px), 0, 0) scale(calc(0.86 + var(--tb-p, 1) * 0.14));
-  will-change: max-width, opacity, transform;
+  gap: 0;
+  margin: 0;
+  padding: 0;
   pointer-events: auto;
 }
-#home-view:not(.is-stage-home) #home-fixed-pill-toolbar.is-tb-swiping .home-pill-toolbar .hub-header-actions,
-#home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-toolbar .hub-header-actions.is-actions-ghost {
-  overflow: hidden;
+#home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-song-search .home-pill-inline-actions .recent-menu-wrap {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
 }
-#home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-toolbar .hub-header-actions.is-actions-ghost {
-  pointer-events: none !important;
-}
-#home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-toolbar .hub-header-actions:empty,
-#home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-toolbar .hub-header-actions:not(:has(*)) {
-  display: none !important;
+#home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-toolbar > .custom-tab-top-menu {
+  top: auto !important;
+  bottom: calc(100% + 8px) !important;
+  right: 0 !important;
+  left: auto !important;
+  pointer-events: auto !important;
+  z-index: 60 !important;
 }
 #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-toolbar .home-pill-add-pl-btn,
 #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-kebab-btn,
 #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-sort-btn {
-  width: 38px;
-  height: 48px;
-  min-width: 38px;
-  border-radius: 24px;
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  border-radius: 22px;
   background: transparent !important;
   opacity: 1 !important;
   backdrop-filter: none !important;
@@ -7743,15 +7800,15 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  flex-shrink: 0;
+  flex: 0 0 44px;
   cursor: pointer;
 }
 #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-toolbar .home-pill-add-pl-btn svg,
 #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-kebab-btn svg,
 #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-sort-btn svg {
-  width: 24px !important;
-  height: 24px !important;
-  stroke-width: 2.2 !important;
+  width: 20px !important;
+  height: 20px !important;
+  stroke-width: 2 !important;
 }
 /* Oculta a toolbar duplicada dentro dos slides quando o pager está ativo (ela fica fixa abaixo das pílulas) */
 #home-view:not(.is-stage-home) #home-content.is-home-pager-host .home-pager-slide .home-pill-toolbar,
@@ -10125,34 +10182,7 @@ body:has(input:focus, textarea:focus, [contenteditable="true"]:focus) #queue-bui
    ========================================================================== */
 #home-view:not(.is-stage-home) #home-fixed-pill-toolbar.is-slow-expand .home-pill-song-search,
 #home-view:not(.is-stage-home) #home-fixed-pill-toolbar.is-slow-expand .home-main-search-trigger {
-  transition: width 360ms cubic-bezier(0.22, 1, 0.36, 1), padding 360ms cubic-bezier(0.22, 1, 0.36, 1), gap 360ms cubic-bezier(0.22, 1, 0.36, 1);
-}
-#home-view:not(.is-stage-home) #home-fixed-pill-toolbar:has(#home-pill-song-search:focus) .home-pill-toolbar {
-  gap: 0;
-}
-#home-view:not(.is-stage-home) #home-fixed-pill-toolbar:has(#home-pill-song-search:focus) .home-pill-toolbar .hub-header-actions {
-  max-width: 0 !important;
-  opacity: 0 !important;
-  margin-left: 0 !important;
-  overflow: hidden !important;
-  pointer-events: none !important;
-  transition: max-width 200ms ease-out, opacity 80ms ease-out, margin-left 200ms ease-out;
-}
-#home-view:not(.is-stage-home) #home-fixed-pill-toolbar.is-scroll-transitioning .home-pill-toolbar {
-  transition: gap 200ms ease-out;
-}
-#home-view:not(.is-stage-home) #home-fixed-pill-toolbar.is-scroll-transitioning .home-pill-toolbar .hub-header-actions {
-  transition: max-width 200ms ease-out, margin-left 200ms ease-out, opacity 80ms ease-out 120ms;
-}
-#home-view:not(.is-stage-home) #home-fixed-pill-toolbar.is-search-collapsed .home-pill-toolbar {
-  gap: 0;
-}
-#home-view:not(.is-stage-home) #home-fixed-pill-toolbar.is-search-collapsed .home-pill-toolbar .hub-header-actions {
-  max-width: 0 !important;
-  opacity: 0 !important;
-  margin-left: 0 !important;
-  pointer-events: none !important;
-  transition: max-width 200ms ease-out, margin-left 200ms ease-out, opacity 80ms ease-out;
+  transition: width 360ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-song-search input,
 #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-main-search-placeholder {
@@ -10161,7 +10191,8 @@ body:has(input:focus, textarea:focus, [contenteditable="true"]:focus) #queue-bui
   opacity: 1;
   transition: opacity 80ms ease-out 120ms;
 }
-#home-view:not(.is-stage-home) #home-fixed-pill-toolbar.is-search-collapsed .home-pill-song-search,
+/* Telas SEM botões internos (ex.: Tela Inicial): encolhe para círculo de 48px */
+#home-view:not(.is-stage-home) #home-fixed-pill-toolbar.is-search-collapsed .home-pill-song-search:not(.has-inline-actions),
 #home-view:not(.is-stage-home) #home-fixed-pill-toolbar.is-search-collapsed .home-main-search-trigger {
   width: 48px;
   min-width: 48px;
@@ -10174,7 +10205,7 @@ body:has(input:focus, textarea:focus, [contenteditable="true"]:focus) #queue-bui
   justify-content: center;
   cursor: pointer;
 }
-#home-view:not(.is-stage-home) #home-fixed-pill-toolbar.is-search-collapsed .home-pill-song-search input,
+#home-view:not(.is-stage-home) #home-fixed-pill-toolbar.is-search-collapsed .home-pill-song-search:not(.has-inline-actions) input,
 #home-view:not(.is-stage-home) #home-fixed-pill-toolbar.is-search-collapsed .home-main-search-placeholder {
   flex: 0 0 0 !important;
   width: 0 !important;
@@ -10186,6 +10217,36 @@ body:has(input:focus, textarea:focus, [contenteditable="true"]:focus) #queue-bui
   pointer-events: none;
   text-overflow: clip;
   transition: opacity 80ms ease-out;
+}
+/* Telas COM botões internos (Músicas / pílulas): encolhe para pílula de 144px × 48px com lupa + ordenar + menu */
+#home-view:not(.is-stage-home) #home-fixed-pill-toolbar.is-search-collapsed .home-pill-song-search.has-inline-actions {
+  width: 144px;
+  min-width: 144px;
+  height: 48px;
+  border-radius: 24px;
+  padding: 0 4px;
+  gap: 0;
+  justify-content: flex-start;
+  cursor: pointer;
+}
+#home-view:not(.is-stage-home) #home-fixed-pill-toolbar.is-search-collapsed .home-pill-song-search.has-inline-actions input {
+  flex: 1 1 0;
+  width: 0;
+  min-width: 0;
+  padding: 0;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+  text-overflow: clip;
+  transition: opacity 80ms ease-out;
+}
+#home-view:not(.is-stage-home) #home-fixed-pill-toolbar.is-search-collapsed .home-pill-song-search.has-inline-actions .home-pill-inline-divider {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 80ms ease-out;
+}
+#home-view:not(.is-stage-home) #home-fixed-pill-toolbar.is-search-collapsed .home-pill-song-search.has-inline-actions .home-pill-clear-btn {
+  display: none !important;
 }
 
 /* Busca Repertório / Online (#home-search-wrap) */
@@ -10254,10 +10315,10 @@ body:has(input:focus, textarea:focus, [contenteditable="true"]:focus) #queue-bui
   #home-view:not(.is-stage-home) .home-dock .dock-item svg,
   #home-view:not(.is-stage-home) .home-dock .dock-item span,
   #home-view:not(.is-stage-home) #home-fixed-pill-toolbar::before,
-  #home-view:not(.is-stage-home) #home-fixed-pill-toolbar.is-actions-floating .home-pill-toolbar .hub-header-actions,
   #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-song-search,
   #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-main-search-trigger,
   #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-song-search input,
+  #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-song-search .home-pill-inline-divider,
   #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-main-search-placeholder,
   #home-view:not(.is-stage-home).is-repertoire-searching .home-header::before,
   #home-view.is-repertoire-searching #home-search-wrap,
