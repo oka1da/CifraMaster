@@ -1141,11 +1141,10 @@
       animating = false;
       const container = cfg.getContainer();
       const bar = cfg.getBar();
-      if (container) container.classList.remove('is-scroll-transitioning', 'is-actions-floating', 'is-slow-expand');
+      if (container) container.classList.remove('is-scroll-transitioning', 'is-slow-expand');
       if (bar) {
         bar.style.width = '';
         bar.style.flex = '';
-        bar.style.marginRight = '';
         bar.style.transition = '';
       }
     }
@@ -1217,22 +1216,14 @@
         if (curW <= collapsedSize + 4) return;
         lastExpandedW = curW;
         lastContainerW = Math.round(container.clientWidth || 0);
-        lastActionsSpace = measureActionsSpace(bar);
         if (!reduced) {
           bar.style.transition = 'none';
           bar.style.flex = '0 0 auto';
-          if (lastActionsSpace > 0) {
-            container.classList.add('is-actions-floating');
-            bar.style.marginRight = `${lastActionsSpace}px`;
-          }
           bar.style.width = `${curW}px`;
           void bar.offsetWidth;
           bar.style.transition = '';
         } else {
           bar.style.flex = '0 0 auto';
-          if (lastActionsSpace > 0) {
-            container.classList.add('is-actions-floating');
-          }
         }
       }
 
@@ -1242,9 +1233,6 @@
         container.classList.add('is-scroll-transitioning');
       }
       container.classList.add('is-search-collapsed');
-      if (lastActionsSpace > 0) {
-        bar.style.marginRight = '0px';
-      }
       bar.style.width = `${collapsedSize}px`;
     }
 
@@ -1264,10 +1252,9 @@
       ensureContainerListeners();
       const reduced = prefersReducedMotion();
       if (reduced) {
-        container.classList.remove('is-search-collapsed', 'is-scroll-transitioning', 'is-actions-floating', 'is-slow-expand');
+        container.classList.remove('is-search-collapsed', 'is-scroll-transitioning', 'is-slow-expand');
         bar.style.width = '';
         bar.style.flex = '';
-        bar.style.marginRight = '';
         bar.style.transition = '';
         animating = false;
         return;
@@ -1278,16 +1265,12 @@
       const targetW = focusedNow
         ? measureTargetExpandedWidth()
         : ((lastExpandedW > 0 && cw === lastContainerW && !isSlow) ? lastExpandedW : measureTargetExpandedWidth());
-      const targetActionsSpace = focusedNow
-        ? 0
-        : ((lastActionsSpace > 0 && cw === lastContainerW && !isSlow) ? lastActionsSpace : measureActionsSpace(bar));
 
       if (targetW > 0 && bar.style.width) {
         animating = true;
         container.classList.add('is-scroll-transitioning');
         container.classList.toggle('is-slow-expand', isSlow);
         container.classList.remove('is-search-collapsed');
-        bar.style.marginRight = targetActionsSpace > 0 ? `${targetActionsSpace}px` : '0px';
         bar.style.width = `${targetW}px`;
         cleanupTimer = setTimeout(finishExpandCleanup, isSlow ? 390 : TRANSITION_CLEANUP_MS);
       } else {
@@ -1315,9 +1298,8 @@
       animating = true;
       bar.style.transition = 'none';
       bar.style.flex = '0 0 auto';
-      bar.style.marginRight = '0px';
       bar.style.width = `${startW}px`;
-      container.classList.remove('is-search-collapsed', 'is-actions-floating');
+      container.classList.remove('is-search-collapsed');
       container.classList.add('is-scroll-transitioning', 'is-slow-expand');
       void bar.offsetWidth;
       bar.style.transition = '';
@@ -1379,20 +1361,13 @@
           resetExpanded(true);
           return;
         }
-        const actsSpace = measureActionsSpace(bar);
-        if (actsSpace > 0) {
-          lastActionsSpace = actsSpace;
-          container.classList.add('is-actions-floating');
-          bar.style.marginRight = '0px';
-        }
         container.classList.add('is-search-collapsed');
         bar.style.flex = '0 0 auto';
         bar.style.width = `${cfg.getCollapsedSize()}px`;
       } else if (!animating) {
-        container.classList.remove('is-search-collapsed', 'is-scroll-transitioning', 'is-actions-floating');
+        container.classList.remove('is-search-collapsed', 'is-scroll-transitioning', 'is-slow-expand');
         bar.style.width = '';
         bar.style.flex = '';
-        bar.style.marginRight = '';
       }
     }
 
