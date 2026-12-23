@@ -3430,6 +3430,32 @@
       </div>
     </div>
 
+    <!-- BOTTOM SHEET: COMPLETAR NOME / ARTISTA APÓS COLAR CIFRA -->
+    <div id="paste-meta-sheet-overlay" class="paste-meta-sheet-overlay view-hidden" role="dialog" aria-modal="true" aria-labelledby="paste-meta-sheet-title">
+      <div class="paste-meta-sheet" id="paste-meta-sheet">
+        <div class="paste-meta-sheet-handle" aria-hidden="true"></div>
+        <div class="paste-meta-sheet-head">
+          <strong id="paste-meta-sheet-title">Completar informações da cifra</strong>
+          <button type="button" class="btn-icon btn-ghost" id="btn-close-paste-meta-sheet" aria-label="Fechar">
+            <svg class="ico-svg ico-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+          </button>
+        </div>
+        <div class="paste-meta-sheet-body">
+          <div class="paste-meta-field" id="paste-meta-title-field">
+            <label for="paste-meta-title-inp">Nome da música</label>
+            <input type="text" id="paste-meta-title-inp" placeholder="Digite o nome da música..." autocomplete="off" />
+          </div>
+          <div class="paste-meta-field" id="paste-meta-artist-field">
+            <label for="paste-meta-artist-inp">Artista / Cantor</label>
+            <input type="text" id="paste-meta-artist-inp" placeholder="Digite o nome do artista..." autocomplete="off" />
+          </div>
+        </div>
+        <div class="paste-meta-sheet-footer">
+          <button type="button" class="btn-primary paste-meta-confirm-btn" id="btn-paste-meta-confirm">Confirmar</button>
+        </div>
+      </div>
+    </div>
+
     <!-- POP-UP RÁPIDO (1 TOQUE): ESCOLHER ONDE SALVAR A CIFRA -->
     <div id="online-pl-backdrop" class="online-pl-backdrop view-hidden" aria-hidden="true"></div>
     <div id="online-playlist-popover" class="online-playlist-popover view-hidden" role="dialog" aria-label="Escolher local para salvar">

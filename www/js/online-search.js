@@ -2020,25 +2020,124 @@
       }
     }
 
+    function openPasteMetaSheet(missingTitle, missingArtist) {
+      const ov = $('paste-meta-sheet-overlay');
+      const titleField = $('paste-meta-title-field');
+      const artistField = $('paste-meta-artist-field');
+      const titleInp = $('paste-meta-title-inp');
+      const artistInp = $('paste-meta-artist-inp');
+      if (!ov || !titleInp || !artistInp) return;
+
+      const curTitle = (onlinePreviewSong && onlinePreviewSong.title && onlinePreviewSong.title !== 'Nova cifra' && onlinePreviewSong.title !== 'Colar cifra')
+        ? onlinePreviewSong.title
+        : '';
+      const curArtist = (onlinePreviewSong && onlinePreviewSong.artist) ? onlinePreviewSong.artist : '';
+
+      titleInp.value = curTitle;
+      artistInp.value = curArtist;
+      if (titleField) titleField.classList.toggle('view-hidden', !missingTitle);
+      if (artistField) artistField.classList.toggle('view-hidden', !missingArtist);
+
+      ov.classList.remove('view-hidden');
+      setTimeout(() => {
+        if (missingTitle) titleInp.focus();
+        else if (missingArtist) artistInp.focus();
+      }, 80);
+    }
+
+    function closePasteMetaSheet() {
+      const ov = $('paste-meta-sheet-overlay');
+      if (ov) ov.classList.add('view-hidden');
+    }
+
+    function confirmPasteMetaSheet() {
+      const titleInp = $('paste-meta-title-inp');
+      const artistInp = $('paste-meta-artist-inp');
+      const nextTitle = titleInp ? titleInp.value.trim() : '';
+      const nextArtist = artistInp ? artistInp.value.trim() : '';
+      if (onlinePreviewSong) {
+        if (nextTitle) {
+          onlinePreviewSong.title = nextTitle;
+          if ($('online-prev-title')) $('online-prev-title').textContent = nextTitle;
+        }
+        if (nextArtist) {
+          onlinePreviewSong.artist = nextArtist;
+          if ($('online-prev-artist')) $('online-prev-artist').textContent = nextArtist;
+        }
+        if (typeof resolveSongStyle === 'function' && !onlinePreviewSong.style) {
+          onlinePreviewSong.style = resolveSongStyle('', onlinePreviewSong.artist, onlinePreviewSong.title);
+        }
+      }
+      syncOnlinePreviewArtistField();
+      closePasteMetaSheet();
+    }
+
+    if ($('btn-paste-meta-confirm')) $('btn-paste-meta-confirm').addEventListener('click', confirmPasteMetaSheet);
+    if ($('btn-close-paste-meta-sheet')) $('btn-close-paste-meta-sheet').addEventListener('click', closePasteMetaSheet);
+    if ($('paste-meta-sheet-overlay')) {
+      $('paste-meta-sheet-overlay').addEventListener('click', (e) => {
+        if (e.target === $('paste-meta-sheet-overlay')) closePasteMetaSheet();
+      });
+    }
+    ['paste-meta-title-inp', 'paste-meta-artist-inp'].forEach(id => {
+      const el = $(id);
+      if (el) {
+        el.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            if (id === 'paste-meta-title-inp' && $('paste-meta-artist-field') && !$('paste-meta-artist-field').classList.contains('view-hidden')) {
+              $('paste-meta-artist-inp').focus();
+            } else {
+              confirmPasteMetaSheet();
+            }
+          }
+        });
+      }
+    });
+
+    function extractPastedTitleArtist(rawText) {
+      const lines = String(rawText || '').split(/\r?\n/).map(l => l.trim());
+      const headerCandidates = [];
+      for (let i = 0; i < lines.length && headerCandidates.length < 2; i++) {
+        const l = lines[i];
+        if (!l) {
+          if (headerCandidates.length > 0) break;
+          continue;
+        }
+        // Para ao encontrar seção [Intro]/[Verso], metadados ou linha de acordes
+        if (/^\[.*\]$/.test(l)) break;
+        if (typeof isChordLine === 'function' && isChordLine(l)) break;
+        if (/^(tom|capo|capotraste|afina[çc][ãa]o|cifra\s*club|vers[ãa]o)\b/i.test(l)) continue;
+        if (l.length > 80) break;
+        headerCandidates.push(l);
+      }
+      let title = '';
+      let artist = '';
+      if (headerCandidates.length >= 1) {
+        const parts = headerCandidates[0].split(/\s+[-–—]\s+/);
+        if (parts.length >= 2) {
+          title = parts[0].trim();
+          artist = parts.slice(1).join(' - ').trim();
+        } else {
+          title = headerCandidates[0];
+          if (headerCandidates.length >= 2) {
+            artist = headerCandidates[1];
+          }
+        }
+      }
+      return { title, artist };
+    }
+
     function applyRawPastedCifraText(rawText) {
       const content = String(rawText || '').trim();
       if (!content) {
         showToast('Nenhuma cifra encontrada na área de transferência.', 'info');
         return;
       }
-      let title = '';
-      let artist = ($('online-prev-artist-input') && $('online-prev-artist-input').value.trim()) || '';
-      const firstLines = content.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
-      const candidate = firstLines.find(l => !/^\[.*\]$/.test(l) && !/^(tom|capo|capotraste|afina[çc][ãa]o)\s*:/i.test(l) && l.length <= 80);
-      if (candidate) {
-        const parts = candidate.split(/\s+[-–—]\s+/);
-        if (parts.length >= 2) {
-          title = parts[0].trim();
-          if (!artist) artist = parts.slice(1).join(' - ').trim();
-        } else {
-          title = candidate;
-        }
-      }
+      const extracted = extractPastedTitleArtist(content);
+      const title = extracted.title;
+      const artist = extracted.artist || (($('online-prev-artist-input') && $('online-prev-artist-input').value.trim()) || '');
+
       if ($('online-paste-empty-box')) $('online-paste-empty-box').classList.add('view-hidden');
       if ($('btn-save-online-song')) $('btn-save-online-song').disabled = false;
       openImportedCifraPreview({
@@ -2047,6 +2146,12 @@
         content
       });
       syncOnlinePreviewArtistField();
+
+      const missingTitle = !title;
+      const missingArtist = !artist;
+      if (missingTitle || missingArtist) {
+        openPasteMetaSheet(missingTitle, missingArtist);
+      }
     }
 
     if ($('btn-online-center-paste')) {
