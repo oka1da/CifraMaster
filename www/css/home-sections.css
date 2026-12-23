@@ -10574,7 +10574,7 @@ html:root #home-view:not(.is-stage-home) #home-dock-wrap .home-dock {
   justify-content: space-between;
   width: 100%;
   height: 52px;
-  padding: 0 4px;
+  padding: 0 4px 0 0;
   box-sizing: border-box;
 }
 #home-view:not(.is-stage-home) .home-yt-left {
@@ -10687,7 +10687,7 @@ html:root #home-view:not(.is-stage-home) #home-dock-wrap .home-dock {
   align-items: center !important;
   width: 100% !important;
   min-width: 0 !important;
-  padding: 2px 12px 8px !important;
+  padding: 2px 16px 8px !important;
   margin: 0 !important;
   box-sizing: border-box !important;
 }
@@ -10739,7 +10739,7 @@ html:root #home-view:not(.is-stage-home) #home-dock-wrap .home-dock {
   justify-content: flex-end !important;
   position: absolute !important;
   top: 50% !important;
-  right: 12px !important;
+  right: 16px !important;
   left: auto !important;
   transform: translateY(-50%) !important;
   width: 44px !important;
@@ -10747,16 +10747,19 @@ html:root #home-view:not(.is-stage-home) #home-dock-wrap .home-dock {
   margin: 0 !important;
   padding: 0 !important;
   opacity: 0 !important;
+  visibility: hidden !important;
   pointer-events: none !important;
   overflow: hidden !important;
   z-index: 25 !important;
-  transition: width 200ms ease-out, opacity 140ms ease-out !important;
+  transition: width 200ms ease-out, opacity 140ms ease-out, visibility 0ms linear 200ms !important;
 }
 #home-view:not(.is-stage-home).is-repertoire-searching .home-yt-header .search-dual-wrap,
 #home-view:not(.is-stage-home).is-pill-searching .home-yt-header .home-yt-pill-search-overlay {
-  width: calc(100% - 24px) !important;
+  width: calc(100% - 32px) !important;
   opacity: 1 !important;
+  visibility: visible !important;
   pointer-events: auto !important;
+  transition: width 200ms ease-out, opacity 140ms ease-out, visibility 0ms linear 0ms !important;
 }
 
 #home-view:not(.is-stage-home) .home-yt-header #home-search-wrap,
@@ -10777,6 +10780,10 @@ html:root #home-view:not(.is-stage-home) #home-dock-wrap .home-dock {
   -webkit-backdrop-filter: none !important;
   box-sizing: border-box !important;
   overflow: hidden !important;
+  pointer-events: none !important;
+}
+#home-view:not(.is-stage-home).is-repertoire-searching .home-yt-header #home-search-wrap,
+#home-view:not(.is-stage-home).is-pill-searching .home-yt-header .home-yt-pill-search-pill {
   pointer-events: auto !important;
 }
 
