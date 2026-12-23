@@ -1009,7 +1009,6 @@
         if ($('btn-drawer-acc-details')) {
           $('btn-drawer-acc-details').addEventListener('click', (e) => {
             e.stopPropagation();
-            if (typeof closeDrawer === 'function') closeDrawer();
             openAccountModal();
           });
         }
@@ -1060,14 +1059,26 @@
           if ($('home-dock-account-icon')) $('home-dock-account-icon').classList.remove('view-hidden');
         });
       }
-      const showDrawerSubview = (viewId) => {
-        ['drawer-view-main', 'drawer-view-add-import', 'drawer-view-backup'].forEach(id => {
+      let currentDrawerSubview = 'drawer-view-main';
+      const showDrawerSubview = (viewId, opts) => {
+        const skipHistory = !!(opts && opts.skipHistory);
+        const prevView = currentDrawerSubview;
+        currentDrawerSubview = viewId || 'drawer-view-main';
+        ['drawer-view-main', 'drawer-view-add-import', 'drawer-view-backup', 'drawer-view-settings'].forEach(id => {
           const el = $(id);
-          if (el) el.classList.toggle('view-hidden', id !== viewId);
+          if (el) el.classList.toggle('view-hidden', id !== currentDrawerSubview);
         });
         const sd = $('side-drawer');
-        if (sd) sd.classList.toggle('is-in-subview', viewId !== 'drawer-view-main');
+        if (sd) sd.classList.toggle('is-in-subview', currentDrawerSubview !== 'drawer-view-main');
+        if (!skipHistory) {
+          if (currentDrawerSubview !== 'drawer-view-main' && prevView === 'drawer-view-main') {
+            if (typeof pushNav === 'function') pushNav('drawer-subview');
+          } else if (currentDrawerSubview === 'drawer-view-main' && prevView !== 'drawer-view-main') {
+            if (typeof popNav === 'function') popNav('drawer-subview');
+          }
+        }
       };
+      window.showDrawerSubview = showDrawerSubview;
       if ($('drawer-nav-add-import')) {
         $('drawer-nav-add-import').addEventListener('click', () => showDrawerSubview('drawer-view-add-import'));
       }
@@ -1079,15 +1090,24 @@
       });
       document.querySelectorAll('[data-drawer-close]').forEach(btn => {
         btn.addEventListener('click', () => {
-          showDrawerSubview('drawer-view-main');
-          closeSideDrawer(false);
+          showDrawerSubview('drawer-view-main', { skipHistory: true });
+          if (typeof popNavTo === 'function') popNavTo('drawer');
+          closeSideDrawer(true);
         });
       });
       if ($('btn-open-drawer')) {
-        $('btn-open-drawer').addEventListener('click', () => showDrawerSubview('drawer-view-main'));
+        $('btn-open-drawer').addEventListener('click', () => showDrawerSubview('drawer-view-main', { skipHistory: true }));
       }
-      $('btn-close-drawer').addEventListener('click', () => { showDrawerSubview('drawer-view-main'); closeSideDrawer(false); });
-      $('drawer-backdrop').addEventListener('click', () => { showDrawerSubview('drawer-view-main'); closeSideDrawer(false); });
+      $('btn-close-drawer').addEventListener('click', () => {
+        showDrawerSubview('drawer-view-main', { skipHistory: true });
+        if (typeof popNavTo === 'function') popNavTo('drawer');
+        closeSideDrawer(true);
+      });
+      $('drawer-backdrop').addEventListener('click', () => {
+        showDrawerSubview('drawer-view-main', { skipHistory: true });
+        if (typeof popNavTo === 'function') popNavTo('drawer');
+        closeSideDrawer(true);
+      });
       document.addEventListener('keydown', (e) => {
         if (e.key === 'Escape') {
           if ($('cm-dialog-modal') && !$('cm-dialog-modal').classList.contains('view-hidden')) {

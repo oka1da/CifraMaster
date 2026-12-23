@@ -1308,7 +1308,14 @@ Que a flor do campo é o alecrim`
         else if (top === 'metronome') closeMetronomeView(true);
         else if (top === 'tuner') closeTunerView(true);
         else if (top === 'account-modal') closeAccountModal(true);
+        else if (top === 'settings-section') {
+          if (typeof setSettingsSection === 'function') setSettingsSection('main', 'back', true);
+          if (typeof syncSettingsModalUI === 'function') syncSettingsModalUI();
+        }
         else if (top === 'settings') closeSettingsModal(true);
+        else if (top === 'drawer-subview') {
+          if (typeof window.showDrawerSubview === 'function') window.showDrawerSubview('drawer-view-main', { skipHistory: true });
+        }
         else if (top === 'drawer') closeSideDrawer(true);
         else if (top === 'home-search-scoped') {
           if (typeof closeHomeScopedSearchOverlay === 'function') closeHomeScopedSearchOverlay(true, true);

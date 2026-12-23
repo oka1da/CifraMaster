@@ -731,6 +731,11 @@ function initSettingsListeners() {
       };
       if ($('btn-cfg-back')) {
         $('btn-cfg-back').addEventListener('click', () => {
+          const sdOpen = !!($('side-drawer') && $('side-drawer').classList.contains('open'));
+          if (sdOpen) {
+            if (typeof closeSettingsModal === 'function') closeSettingsModal(false);
+            return;
+          }
           if (currentSettingsSection === 'main') {
             swapDrawerInstant(() => {
               if (typeof closeSettingsModal === 'function') closeSettingsModal('replace');
@@ -1125,28 +1130,26 @@ function initSettingsListeners() {
 
       if ($('drawer-settings')) {
         $('drawer-settings').addEventListener('click', () => {
-          if (typeof showDrawerSubview === 'function' && $('drawer-view-settings')) {
-            showDrawerSubview('drawer-view-settings');
+          if (typeof window.showDrawerSubview === 'function' && $('drawer-view-settings')) {
+            window.showDrawerSubview('drawer-view-settings');
             return;
           }
-          swapDrawerInstant(() => {
-            closeSideDrawer('replace');
-            openSettingsModal();
-          });
+          openSettingsModal();
         });
       }
       document.querySelectorAll('[data-drawer-cfg-target]').forEach(btn => {
         btn.addEventListener('click', () => {
           const targetId = btn.getAttribute('data-drawer-cfg-target');
-          swapDrawerInstant(() => {
-            closeSideDrawer('replace');
-            openSettingsModal();
-            if (targetId && $(targetId)) {
-              setTimeout(() => {
-                try { $(targetId).click(); } catch (_) {}
-              }, 20);
-            }
-          });
+          const secMap = {
+            'btn-cfg-cat-home': 'home',
+            'btn-cfg-cat-theme': 'theme',
+            'btn-cfg-cat-appearance': 'appearance',
+            'btn-cfg-cat-player': 'player',
+            'btn-cfg-cat-autoscroll': 'autoscroll',
+            'btn-cfg-cat-mic': 'mic'
+          };
+          const sec = secMap[targetId] || 'main';
+          openSettingsModal(sec);
         });
       });
       if ($('btn-close-settings-modal')) {
