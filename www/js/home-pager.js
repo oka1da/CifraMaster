@@ -1094,14 +1094,14 @@
         if (tbW <= 0) return lastExpandedW || 0;
         const actions = toolbar.querySelector('.hub-header-actions:not(.is-actions-ghost)');
         const btnCount = actions ? actions.children.length : 0;
-        const actsW = btnCount > 0 ? Math.min(76, btnCount * 36 + Math.max(0, btnCount - 1) * 4) : 0;
+        const actsW = btnCount > 0 ? Math.min(102, btnCount * 48 + Math.max(0, btnCount - 1) * 6) : 0;
         const actionsSpace = actsW > 0 ? actsW + 8 : 0;
         return Math.max(collapsedSize, tbW - actionsSpace);
       }
       if (container.classList.contains('search-dual-wrap')) {
         const cw = Math.round(container.clientWidth || 0);
         const cancelBtn = container.querySelector('#home-cancel-search:not(.view-hidden)');
-        const cancelW = cancelBtn ? Math.round(cancelBtn.getBoundingClientRect().width || 44) : 0;
+        const cancelW = cancelBtn ? Math.round(cancelBtn.getBoundingClientRect().width || 48) : 0;
         const gap = cancelW > 0 ? 10 : 0;
         if (cw > 0) return Math.max(collapsedSize, cw - cancelW - gap);
       }
@@ -1116,7 +1116,7 @@
       const measuredW = Math.round(actions.getBoundingClientRect().width || 0);
       const actsW = measuredW > 0
         ? measuredW
-        : Math.min(76, actions.children.length * 36 + Math.max(0, actions.children.length - 1) * 4);
+        : Math.min(102, actions.children.length * 48 + Math.max(0, actions.children.length - 1) * 6);
       return actsW > 0 ? actsW + 8 : 0;
     }
 
@@ -1425,7 +1425,7 @@
       const c = document.getElementById('home-fixed-pill-toolbar');
       return c ? c.querySelector('#home-pill-song-search') : null;
     },
-    getCollapsedSize: () => 52,
+    getCollapsedSize: () => 48,
     isDisabled: () => {
       const hv = document.getElementById('home-view');
       return !hv || hv.classList.contains('is-stage-home') || hv.classList.contains('is-repertoire-searching') || hv.classList.contains('is-creating-custom-tab');
@@ -1448,7 +1448,7 @@
     getContainer: () => document.querySelector('#home-view .search-dual-wrap'),
     getBar: () => document.getElementById('home-search-wrap'),
     getInput: () => document.getElementById('home-search'),
-    getCollapsedSize: () => 52,
+    getCollapsedSize: () => 48,
     isDisabled: () => {
       const hv = document.getElementById('home-view');
       return !hv || !hv.classList.contains('is-repertoire-searching');

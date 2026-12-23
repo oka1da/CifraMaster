@@ -7613,7 +7613,7 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   left: 0;
   right: 0;
   bottom: -4px;
-  height: 72px;
+  height: 82px;
   z-index: 0;
   background: linear-gradient(
     to bottom,
@@ -7635,7 +7635,7 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   gap: 8px;
   width: 100%;
   max-width: 1100px;
-  min-height: 36px;
+  min-height: 48px;
   min-width: 0;
   margin: 0 auto !important;
   padding: 0 !important;
@@ -7675,25 +7675,25 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   display: flex;
   align-items: center;
   flex: 1 1 auto;
-  gap: 8px;
-  min-width: 52px;
-  height: 36px;
+  gap: 10px;
+  min-width: 48px;
+  height: 48px;
   box-sizing: border-box;
-  padding: 0 11px;
+  padding: 0 16.5px;
   border: 0 !important;
-  border-radius: 10px;
+  border-radius: 24px;
   background: var(--bg-card) !important;
   opacity: 1 !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.30);
   color: var(--text-muted);
   overflow: hidden;
   pointer-events: auto !important;
-  transition: width 200ms ease-out, height 200ms ease-out, margin-right 200ms ease-out, border-radius 200ms ease-out, padding 200ms ease-out, gap 200ms ease-out, box-shadow 200ms ease-out;
+  transition: width 200ms ease-out, margin-right 200ms ease-out;
 }
 :root[data-theme="light"] #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-song-search {
-  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.12);
+  box-shadow: 0 3px 12px rgba(15, 23, 42, 0.14);
 }
 #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-song-search svg {
   flex: 0 0 auto;
@@ -7725,12 +7725,12 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   display: flex;
   align-items: center;
   flex: 0 0 auto;
-  gap: 4px;
+  gap: 6px;
   overflow: visible;
   transform-origin: right center;
-  max-width: calc(var(--tb-p, 1) * 76px);
+  max-width: calc(var(--tb-p, 1) * 102px);
   opacity: var(--tb-p, 1);
-  margin-left: calc((1 - var(--tb-p, 1)) * -6px);
+  margin-left: calc((1 - var(--tb-p, 1)) * -8px);
   transform: translate3d(calc((1 - var(--tb-p, 1)) * 14px), 0, 0) scale(calc(0.86 + var(--tb-p, 1) * 0.14));
   will-change: max-width, opacity, transform;
   pointer-events: auto;
@@ -7749,15 +7749,15 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
 #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-toolbar .home-pill-add-pl-btn,
 #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-kebab-btn,
 #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-sort-btn {
-  width: 36px;
-  height: 36px;
-  min-width: 36px;
-  border-radius: 10px;
+  width: 48px;
+  height: 48px;
+  min-width: 48px;
+  border-radius: 24px;
   background: var(--bg-card) !important;
   opacity: 1 !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.30);
   color: var(--text);
   border: 0;
   padding: 0;
@@ -7770,7 +7770,7 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
 :root[data-theme="light"] #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-toolbar .home-pill-add-pl-btn,
 :root[data-theme="light"] #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-kebab-btn,
 :root[data-theme="light"] #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-sort-btn {
-  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.12);
+  box-shadow: 0 3px 12px rgba(15, 23, 42, 0.14);
 }
 #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-toolbar .home-pill-add-pl-btn svg,
 #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-kebab-btn svg,
@@ -9245,18 +9245,18 @@ body:has(input:focus, textarea:focus, [contenteditable="true"]:focus) #home-dock
   align-items: center !important;
   justify-content: flex-start !important;
   flex: 1 1 auto;
-  gap: 8px;
+  gap: 10px;
   width: auto;
-  min-width: 52px;
-  height: 36px;
-  padding: 0 11px;
+  min-width: 48px;
+  height: 48px;
+  padding: 0 16.5px;
   border: 0 !important;
-  border-radius: 10px;
+  border-radius: 24px;
   background: var(--bg-card) !important;
   opacity: 1 !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.30);
   color: var(--text-muted) !important;
   font-family: inherit !important;
   font-size: 14px !important;
@@ -9266,10 +9266,10 @@ body:has(input:focus, textarea:focus, [contenteditable="true"]:focus) #home-dock
   cursor: pointer;
   overflow: hidden;
   pointer-events: auto !important;
-  transition: width 200ms ease-out, height 200ms ease-out, margin-right 200ms ease-out, border-radius 200ms ease-out, padding 200ms ease-out, gap 200ms ease-out, box-shadow 200ms ease-out;
+  transition: width 200ms ease-out, margin-right 200ms ease-out;
 }
 :root[data-theme="light"] #home-fixed-pill-toolbar .home-main-search-trigger {
-  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.12);
+  box-shadow: 0 3px 12px rgba(15, 23, 42, 0.14);
 }
 #home-fixed-pill-toolbar .home-main-search-trigger svg {
   width: 15px;
@@ -9955,45 +9955,50 @@ body:has(input:focus, textarea:focus, [contenteditable="true"]:focus) #queue-bui
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
   border: 1px solid var(--home-amber-border, var(--border)) !important;
-  border-radius: 999px !important;
+  border-radius: 24px !important;
   padding-right: 6px;
-  height: 46px;
+  height: 48px;
   box-sizing: border-box !important;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.28);
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.30);
   pointer-events: auto !important;
-  transition: width 200ms ease-out, height 200ms ease-out, padding-right 200ms ease-out, box-shadow 200ms ease-out;
+  transition: width 200ms ease-out;
 }
 :root[data-theme="light"] #home-view.is-repertoire-searching #home-search-wrap {
-  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.12);
+  box-shadow: 0 3px 12px rgba(15, 23, 42, 0.14);
+}
+#home-view.is-repertoire-searching #home-search-wrap .search-ico-svg {
+  left: 16.5px;
 }
 #home-view.is-repertoire-searching #home-search {
   flex: 1 1 auto !important;
   min-width: 0 !important;
   width: auto !important;
-  height: 44px !important;
+  height: 46px !important;
   background: transparent !important;
   border: 0 !important;
+  padding-left: 42px !important;
   padding-right: 8px !important;
   box-shadow: none !important;
 }
 #home-view.is-repertoire-searching .home-search-cancel-icon {
-  width: 44px !important;
-  height: 44px !important;
-  min-width: 44px !important;
+  width: 48px !important;
+  height: 48px !important;
+  min-width: 48px !important;
   padding: 0 !important;
-  border-radius: 999px !important;
+  border-radius: 24px !important;
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
   background: var(--home-oled-card, var(--bg-card)) !important;
+  opacity: 1 !important;
   border: 1px solid var(--border) !important;
-  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.24);
+  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.30);
   color: var(--text) !important;
   flex-shrink: 0 !important;
   pointer-events: auto !important;
 }
 :root[data-theme="light"] #home-view.is-repertoire-searching .home-search-cancel-icon {
-  box-shadow: 0 2px 10px rgba(15, 23, 42, 0.12);
+  box-shadow: 0 3px 12px rgba(15, 23, 42, 0.14);
 }
 #home-view.is-repertoire-searching .home-search-cancel-icon svg {
   width: 20px !important;
@@ -10091,12 +10096,12 @@ body:has(input:focus, textarea:focus, [contenteditable="true"]:focus) #queue-bui
   max-width: none !important;
   margin-left: 0 !important;
   opacity: 1;
-  transform: translate3d(0, 0, 0) scale(1);
+  transform: translate3d(0, 0, 0);
   transition: opacity 180ms ease-out 30ms, transform 200ms ease-out;
 }
 #home-view:not(.is-stage-home) #home-fixed-pill-toolbar.is-actions-floating.is-search-collapsed .home-pill-toolbar .hub-header-actions {
   opacity: 0 !important;
-  transform: translate3d(6px, 0, 0) scale(0.9) !important;
+  transform: translate3d(6px, 0, 0) !important;
   pointer-events: none !important;
   transition: opacity 110ms ease-out, transform 160ms ease-out;
 }
@@ -10115,17 +10120,8 @@ body:has(input:focus, textarea:focus, [contenteditable="true"]:focus) #queue-bui
 }
 #home-view:not(.is-stage-home) #home-fixed-pill-toolbar.is-search-collapsed .home-pill-song-search,
 #home-view:not(.is-stage-home) #home-fixed-pill-toolbar.is-search-collapsed .home-main-search-trigger {
-  height: 52px;
-  border-radius: 26px;
-  padding: 0 18.5px;
   gap: 0;
-  background: var(--bg-card) !important;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.34);
   cursor: pointer;
-}
-:root[data-theme="light"] #home-view:not(.is-stage-home) #home-fixed-pill-toolbar.is-search-collapsed .home-pill-song-search,
-:root[data-theme="light"] #home-view:not(.is-stage-home) #home-fixed-pill-toolbar.is-search-collapsed .home-main-search-trigger {
-  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.16);
 }
 #home-view:not(.is-stage-home) #home-fixed-pill-toolbar.is-search-collapsed .home-pill-song-search input {
   opacity: 0;
@@ -10143,9 +10139,6 @@ body:has(input:focus, textarea:focus, [contenteditable="true"]:focus) #queue-bui
 }
 
 /* Busca Repertório / Online (#home-search-wrap) */
-#home-view.is-repertoire-searching #home-search-wrap .search-ico-svg {
-  transition: left 200ms ease-out;
-}
 #home-view.is-repertoire-searching #home-search {
   white-space: nowrap;
   opacity: 1;
@@ -10163,17 +10156,8 @@ body:has(input:focus, textarea:focus, [contenteditable="true"]:focus) #queue-bui
   transition: opacity 160ms ease-out, max-width 200ms ease-out, padding 200ms ease-out;
 }
 #home-view.is-repertoire-searching .search-dual-wrap.is-search-collapsed #home-search-wrap {
-  height: 52px;
   padding-right: 0;
-  background: var(--home-oled-card, var(--bg-card)) !important;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.34);
   cursor: pointer;
-}
-:root[data-theme="light"] #home-view.is-repertoire-searching .search-dual-wrap.is-search-collapsed #home-search-wrap {
-  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.16);
-}
-#home-view.is-repertoire-searching .search-dual-wrap.is-search-collapsed #home-search-wrap .search-ico-svg {
-  left: 18.5px;
 }
 #home-view.is-repertoire-searching .search-dual-wrap.is-search-collapsed #home-search {
   opacity: 0 !important;
