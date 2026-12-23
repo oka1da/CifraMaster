@@ -10608,15 +10608,36 @@ html:root #home-view:not(.is-stage-home) #home-dock-wrap .home-dock {
   align-items: center;
   flex: 0 0 auto;
 }
-#home-view:not(.is-stage-home) .home-yt-pill-actions {
+#home-view:not(.is-stage-home) .home-yt-pill-bar {
   display: none;
   align-items: center;
+  flex: 1 1 auto;
+  min-width: 0;
+  height: 44px;
+  margin: 0 12px 0 2px;
+  padding: 0 4px 0 14px;
+  border: 0;
+  border-radius: 22px;
+  background: var(--bg-card);
+  box-sizing: border-box;
+  overflow: hidden;
+}
+#home-view:not(.is-stage-home) .home-yt-pill-bar-ico {
+  width: 20px !important;
+  height: 20px !important;
+  stroke-width: 2 !important;
+  flex: 0 0 20px !important;
+  color: var(--text-muted);
+  margin-right: 8px;
+}
+#home-view:not(.is-stage-home).is-pill-tab-active .home-yt-left {
   flex: 0 0 auto;
 }
-#home-view:not(.is-stage-home).is-pill-tab-active .home-yt-home-actions {
-  display: none;
+#home-view:not(.is-stage-home).is-pill-tab-active .home-yt-brand,
+#home-view:not(.is-stage-home).is-pill-tab-active .home-yt-right {
+  display: none !important;
 }
-#home-view:not(.is-stage-home).is-pill-tab-active .home-yt-pill-actions {
+#home-view:not(.is-stage-home).is-pill-tab-active .home-yt-pill-bar {
   display: flex;
 }
 #home-view:not(.is-stage-home) .home-yt-pill-extra-actions {
@@ -10628,6 +10649,31 @@ html:root #home-view:not(.is-stage-home) #home-dock-wrap .home-dock {
   display: inline-flex;
   align-items: center;
   flex: 0 0 auto;
+}
+#home-view:not(.is-stage-home) .home-yt-pill-bar .home-pill-sort-btn,
+#home-view:not(.is-stage-home) .home-yt-pill-bar .home-pill-kebab-btn,
+#home-view:not(.is-stage-home) .home-yt-pill-bar .home-pill-add-pl-btn {
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  flex: 0 0 40px !important;
+}
+#home-view:not(.is-stage-home) .home-yt-pill-bar .home-pill-sort-btn svg,
+#home-view:not(.is-stage-home) .home-yt-pill-bar .home-pill-kebab-btn svg,
+#home-view:not(.is-stage-home) .home-yt-pill-bar .home-pill-add-pl-btn svg {
+  width: 20px !important;
+  height: 20px !important;
+  stroke-width: 2 !important;
+  flex: 0 0 20px !important;
+}
+#home-view:not(.is-stage-home) .home-yt-pill-bar .home-yt-pill-cancel-btn {
+  display: none !important;
+}
+#home-view:not(.is-stage-home).is-pill-searching .home-yt-pill-bar .home-yt-pill-extra-actions {
+  display: none !important;
+}
+#home-view:not(.is-stage-home).is-pill-searching .home-yt-pill-bar .home-yt-pill-cancel-btn {
+  display: inline-flex !important;
 }
 
 /* Botões do cabeçalho: sem fundo/borda, ícones de 24px, área de toque 48px */
@@ -10723,11 +10769,9 @@ html:root #home-view:not(.is-stage-home) #home-dock-wrap .home-dock {
   --pill-active-fg: #0F172A;
 }
 
-/* Busca expansível no cabeçalho (200ms, expande da direita para a esquerda, fundo sólido em pílula, sem borda) */
+/* Busca expansível no cabeçalho da tela inicial (200ms, expande da direita para a esquerda, fundo sólido em pílula, sem borda) */
 #home-view:not(.is-stage-home).is-repertoire-searching .home-yt-left,
-#home-view:not(.is-stage-home).is-repertoire-searching .home-yt-right,
-#home-view:not(.is-stage-home).is-pill-searching .home-yt-left,
-#home-view:not(.is-stage-home).is-pill-searching .home-yt-right {
+#home-view:not(.is-stage-home).is-repertoire-searching .home-yt-right {
   opacity: 0;
   pointer-events: none;
 }

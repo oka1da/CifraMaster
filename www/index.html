@@ -296,6 +296,14 @@
             </button>
             <span class="home-yt-brand">CifraMaster</span>
           </div>
+          <div class="home-yt-pill-bar" id="home-header-pill-bar">
+            <svg class="ico-svg home-yt-pill-bar-ico" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+            <input type="search" id="home-pill-song-search" placeholder="Buscar músicas" aria-label="Buscar músicas" autocomplete="off" enterkeyhint="search" />
+            <div class="home-yt-pill-extra-actions" id="home-header-pill-extra-actions"></div>
+            <button type="button" class="home-yt-search-clear-btn home-yt-pill-cancel-btn" id="btn-header-pill-search-cancel" title="Cancelar busca" aria-label="Cancelar busca">
+              <svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+            </button>
+          </div>
           <div class="home-yt-right">
             <div class="header-right-actions header-offline-only">
               <span id="home-offline-badge" class="offline-badge view-hidden" role="status" aria-live="polite">Offline</span>
@@ -321,12 +329,6 @@
                 <svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
               </button>
             </div>
-            <div class="home-yt-pill-actions" id="home-yt-pill-actions">
-              <button type="button" class="home-yt-icon-btn" id="btn-header-pill-search" title="Buscar nesta aba" aria-label="Buscar nesta aba">
-                <svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
-              </button>
-              <div class="home-yt-pill-extra-actions" id="home-header-pill-extra-actions"></div>
-            </div>
           </div>
 
           <div class="search-dual-wrap" id="home-header-search-overlay">
@@ -342,18 +344,6 @@
               <button type="button" class="home-search-switch-btn" id="btn-home-search-switch" title="Alternar entre busca no repertório e busca online" aria-label="Alternar para busca online">
                 <svg class="ico-svg home-search-switch-ico" viewBox="0 0 24 24" aria-hidden="true"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></svg>
                 <span id="home-search-switch-lbl">Online</span>
-              </button>
-            </div>
-          </div>
-
-          <div class="home-yt-pill-search-overlay" id="home-header-pill-search-bar">
-            <div class="home-yt-pill-search-pill">
-              <button type="button" class="home-yt-search-back-btn" id="btn-header-pill-search-back" title="Voltar" aria-label="Fechar busca">
-                <svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
-              </button>
-              <input type="search" id="home-pill-song-search" placeholder="Buscar músicas" aria-label="Buscar músicas" autocomplete="off" enterkeyhint="search" />
-              <button type="button" class="home-yt-search-clear-btn view-hidden" id="btn-header-pill-search-clear" title="Limpar busca" aria-label="Limpar busca">
-                <svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
               </button>
             </div>
           </div>

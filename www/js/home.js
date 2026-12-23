@@ -64,26 +64,18 @@
     let _lastFixedToolbarTab = null;
     let _headerPillSearchBound = false;
 
-    function syncHeaderPillClearBtn() {
-      const inp = $('home-pill-song-search');
-      const clearBtn = $('btn-header-pill-search-clear');
-      if (clearBtn) {
-        clearBtn.classList.toggle('view-hidden', !(inp && inp.value.length > 0));
-      }
-    }
-
     function openHeaderPillSearch() {
       const hv = $('home-view');
       const inp = $('home-pill-song-search');
       if (!hv || !inp) return;
       const wasOpen = hv.classList.contains('is-pill-searching');
       hv.classList.add('is-pill-searching');
-      inp.value = state.homeGroupSearchQuery || '';
-      syncHeaderPillClearBtn();
       if (!wasOpen && typeof pushNav === 'function') {
         pushNav('home-pill-search');
       }
-      inp.focus({ preventScroll: true });
+      if (document.activeElement !== inp) {
+        inp.focus({ preventScroll: true });
+      }
     }
 
     function closeHeaderPillSearch(skipHistory) {
@@ -97,7 +89,6 @@
       if (hadQuery) {
         state.homeGroupSearchQuery = '';
         if (inp) inp.value = '';
-        syncHeaderPillClearBtn();
         if (typeof renderHome === 'function') renderHome({ skipEntryAnim: true });
       }
       if (wasOpen && !skipHistory && typeof popNav === 'function') {
@@ -109,40 +100,29 @@
 
     function ensureHeaderPillSearchBound() {
       if (_headerPillSearchBound) return;
-      const openBtn = $('btn-header-pill-search');
-      const backBtn = $('btn-header-pill-search-back');
-      const clearBtn = $('btn-header-pill-search-clear');
+      const pillBar = $('home-header-pill-bar');
+      const cancelBtn = $('btn-header-pill-search-cancel');
       const inp = $('home-pill-song-search');
-      if (!openBtn || !backBtn || !inp) return;
+      if (!pillBar || !cancelBtn || !inp) return;
       _headerPillSearchBound = true;
 
-      openBtn.addEventListener('click', (e) => {
-        e.preventDefault();
-        e.stopPropagation();
+      pillBar.addEventListener('click', (e) => {
+        if (e.target.closest('#home-header-pill-extra-actions, #btn-header-pill-search-cancel')) return;
         openHeaderPillSearch();
       });
-      backBtn.addEventListener('click', (e) => {
+      inp.addEventListener('focus', () => {
+        openHeaderPillSearch();
+      });
+      cancelBtn.addEventListener('click', (e) => {
         e.preventDefault();
         e.stopPropagation();
         closeHeaderPillSearch(false);
       });
-      if (clearBtn) {
-        clearBtn.addEventListener('click', (e) => {
-          e.preventDefault();
-          e.stopPropagation();
-          state.homeGroupSearchQuery = '';
-          inp.value = '';
-          syncHeaderPillClearBtn();
-          if (typeof renderHome === 'function') renderHome({ skipEntryAnim: true });
-          inp.focus({ preventScroll: true });
-        });
-      }
       inp.addEventListener('input', () => {
         const value = inp.value;
         const selectionStart = inp.selectionStart;
         const selectionEnd = inp.selectionEnd;
         state.homeGroupSearchQuery = value;
-        syncHeaderPillClearBtn();
         if (typeof renderHome === 'function') renderHome({ skipEntryAnim: true });
         if (document.activeElement !== inp) inp.focus({ preventScroll: true });
         if (Number.isInteger(selectionStart) && Number.isInteger(selectionEnd)) {
@@ -189,7 +169,6 @@
           if (document.activeElement !== pillSearchInput) {
             pillSearchInput.value = state.homeGroupSearchQuery || '';
           }
-          syncHeaderPillClearBtn();
         }
         const actionsWrap = toolbar.querySelector('.home-pill-inline-actions');
         if (actionsWrap) {
