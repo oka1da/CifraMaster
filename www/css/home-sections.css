@@ -10771,6 +10771,7 @@ html:root #home-view:not(.is-stage-home) #home-dock-wrap .home-dock {
   gap: 0 !important;
 }
 #home-view:not(.is-stage-home) #home-tabs-sliding-indicator {
+  height: 34px !important;
   background: var(--focus-bg, #EDEDEF) !important;
   border: 0 !important;
   box-shadow: none !important;
@@ -10782,7 +10783,8 @@ html:root #home-view:not(.is-stage-home) #home-dock-wrap .home-dock {
 #home-view:not(.is-stage-home) #style-tabs .tab-pill[data-tab] {
   --pill-active-fg: var(--focus-fg, #0E0E10);
   --pill-covered-color: color-mix(in srgb, var(--pill-active-fg) calc(var(--pill-cover-alpha, 1) * 100%), var(--text-muted));
-  height: 32px !important;
+  height: 34px !important;
+  min-height: 34px !important;
   padding: 0 10px !important;
   background-color: transparent !important;
   border: 0 !important;
