@@ -10605,7 +10605,7 @@ html:root #home-view:not(.is-stage-home) #home-dock-wrap .home-dock {
   flex-shrink: 0;
   line-height: 1.2;
   transform: none;
-  opacity: clamp(0, calc(1 - (var(--pill-hdr-p, 0) - 0.45) / 0.35), 1);
+  opacity: clamp(0, calc(1 - (var(--pill-hdr-p, 0) - 0.45) / 0.29), 1);
   will-change: opacity;
 }
 #home-view:not(.is-stage-home) .home-yt-right {
@@ -10617,11 +10617,11 @@ html:root #home-view:not(.is-stage-home) #home-dock-wrap .home-dock {
   opacity: 1;
 }
 #home-view:not(.is-stage-home) .home-yt-header #btn-home-search {
-  opacity: clamp(0, calc(1 - var(--pill-hdr-p, 0) / 0.25), 1);
+  opacity: clamp(0, calc(1 - var(--pill-hdr-p, 0) / 0.22), 1);
   will-change: opacity;
 }
 #home-view:not(.is-stage-home) .home-yt-header #btn-header-account {
-  opacity: clamp(0, calc(1 - (var(--pill-hdr-p, 0) - 0.22) / 0.28), 1);
+  opacity: clamp(0, calc(1 - (var(--pill-hdr-p, 0) - 0.14) / 0.22), 1);
   will-change: opacity;
 }
 #home-view:not(.is-stage-home).is-pill-tab-active .home-yt-header:not(.is-pill-hdr-swiping) .home-yt-brand,
