@@ -62,84 +62,146 @@
     }
 
     let _lastFixedToolbarTab = null;
+    let _headerPillSearchBound = false;
+
+    function syncHeaderPillClearBtn() {
+      const inp = $('home-pill-song-search');
+      const clearBtn = $('btn-header-pill-search-clear');
+      if (clearBtn) {
+        clearBtn.classList.toggle('view-hidden', !(inp && inp.value.length > 0));
+      }
+    }
+
+    function openHeaderPillSearch() {
+      const hv = $('home-view');
+      const inp = $('home-pill-song-search');
+      if (!hv || !inp) return;
+      const wasOpen = hv.classList.contains('is-pill-searching');
+      hv.classList.add('is-pill-searching');
+      inp.value = state.homeGroupSearchQuery || '';
+      syncHeaderPillClearBtn();
+      if (!wasOpen && typeof pushNav === 'function') {
+        pushNav('home-pill-search');
+      }
+      inp.focus({ preventScroll: true });
+    }
+
+    function closeHeaderPillSearch(skipHistory) {
+      const hv = $('home-view');
+      const inp = $('home-pill-song-search');
+      if (!hv) return;
+      const wasOpen = hv.classList.contains('is-pill-searching');
+      hv.classList.remove('is-pill-searching');
+      if (inp && document.activeElement === inp) inp.blur();
+      const hadQuery = !!(state.homeGroupSearchQuery && String(state.homeGroupSearchQuery).length > 0);
+      if (hadQuery) {
+        state.homeGroupSearchQuery = '';
+        if (inp) inp.value = '';
+        syncHeaderPillClearBtn();
+        if (typeof renderHome === 'function') renderHome({ skipEntryAnim: true });
+      }
+      if (wasOpen && !skipHistory && typeof popNav === 'function') {
+        popNav('home-pill-search');
+      }
+    }
+    window.openHeaderPillSearch = openHeaderPillSearch;
+    window.closeHeaderPillSearch = closeHeaderPillSearch;
+
+    function ensureHeaderPillSearchBound() {
+      if (_headerPillSearchBound) return;
+      const openBtn = $('btn-header-pill-search');
+      const backBtn = $('btn-header-pill-search-back');
+      const clearBtn = $('btn-header-pill-search-clear');
+      const inp = $('home-pill-song-search');
+      if (!openBtn || !backBtn || !inp) return;
+      _headerPillSearchBound = true;
+
+      openBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        openHeaderPillSearch();
+      });
+      backBtn.addEventListener('click', (e) => {
+        e.preventDefault();
+        e.stopPropagation();
+        closeHeaderPillSearch(false);
+      });
+      if (clearBtn) {
+        clearBtn.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          state.homeGroupSearchQuery = '';
+          inp.value = '';
+          syncHeaderPillClearBtn();
+          if (typeof renderHome === 'function') renderHome({ skipEntryAnim: true });
+          inp.focus({ preventScroll: true });
+        });
+      }
+      inp.addEventListener('input', () => {
+        const value = inp.value;
+        const selectionStart = inp.selectionStart;
+        const selectionEnd = inp.selectionEnd;
+        state.homeGroupSearchQuery = value;
+        syncHeaderPillClearBtn();
+        if (typeof renderHome === 'function') renderHome({ skipEntryAnim: true });
+        if (document.activeElement !== inp) inp.focus({ preventScroll: true });
+        if (Number.isInteger(selectionStart) && Number.isInteger(selectionEnd)) {
+          try { inp.setSelectionRange(selectionStart, selectionEnd); } catch (_) {}
+        }
+      });
+      inp.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          e.preventDefault();
+          closeHeaderPillSearch(false);
+        }
+      });
+    }
 
     function syncHomeFixedPillToolbar(scopeEl) {
+      ensureHeaderPillSearchBound();
       const slot = $('home-fixed-pill-toolbar');
-      if (!slot) return;
+      if (slot) {
+        slot.replaceChildren();
+        slot.classList.add('view-hidden');
+      }
+      const hv = $('home-view');
+      const extraSlot = $('home-header-pill-extra-actions');
+      const pillSearchInput = $('home-pill-song-search');
       const prevTab = _lastFixedToolbarTab;
-      const wasHomeCollapseAnim = !!(window.cmSearchCollapse && window.cmSearchCollapse.isHomeCollapsedOrAnimating && window.cmSearchCollapse.isHomeCollapsedOrAnimating());
-      const prevBarLiveW = wasHomeCollapseAnim && window.cmSearchCollapse.getHomeLiveWidth ? window.cmSearchCollapse.getHomeLiveWidth() : 0;
-      const existingHomeSearch = slot.querySelector('#btn-home-search');
-      const homeSearchParking = $('home-quick-queue-bar');
-      if (existingHomeSearch && homeSearchParking) {
-        homeSearchParking.appendChild(existingHomeSearch);
-      }
       const currentTab = (scopeEl && scopeEl.dataset && scopeEl.dataset.pagerTab) || state.activeTab || 'Todas';
-      const toolbar = scopeEl && scopeEl.querySelector('.home-pill-toolbar');
-      if (toolbar) {
-        // Deixa um espelho visual no slide para consistência estrutural (sem IDs duplicados)
-        const mirror = toolbar.cloneNode(true);
-        mirror.classList.add('home-pill-toolbar-mirror');
-        mirror.setAttribute('aria-hidden', 'true');
-        mirror.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
-        if (toolbar.parentNode) {
-          toolbar.parentNode.insertBefore(mirror, toolbar);
-        }
+      const isPillTab = currentTab !== 'Todas';
 
-        // Move menus dropdown para fora do .home-pill-song-search (overflow: hidden) para abrirem para cima sem corte
-        const searchBar = toolbar.querySelector('.home-pill-song-search');
-        if (searchBar) {
-          searchBar.querySelectorAll('.custom-tab-top-menu').forEach(menuEl => {
-            toolbar.appendChild(menuEl);
-          });
-        }
+      if (prevTab !== null && prevTab !== currentTab && hv && hv.classList.contains('is-pill-searching')) {
+        closeHeaderPillSearch(true);
+      }
 
-        slot.replaceChildren(toolbar);
-        slot.classList.remove('view-hidden');
-        _lastFixedToolbarTab = currentTab;
-        if (window.cmSearchCollapse) {
-          if (prevTab !== currentTab) {
-            if (wasHomeCollapseAnim && prevBarLiveW > 0 && window.cmSearchCollapse.continueHomeSlowExpand) {
-              window.cmSearchCollapse.continueHomeSlowExpand(prevBarLiveW, scopeEl);
-            } else {
-              window.cmSearchCollapse.resetHome(true, scopeEl);
-            }
-          } else {
-            window.cmSearchCollapse.syncHomeDom();
-          }
-        }
-        return;
-      }
-      if (currentTab === 'Todas') {
-        const homeSearchTrigger = $('btn-home-search');
-        if (homeSearchTrigger) {
-          const tbWrap = document.createElement('div');
-          tbWrap.className = 'hub-section-header home-pill-toolbar';
-          tbWrap.appendChild(homeSearchTrigger);
-          slot.replaceChildren(tbWrap);
-          slot.classList.remove('view-hidden');
-        } else {
-          slot.replaceChildren();
-          slot.classList.add('view-hidden');
-        }
-        _lastFixedToolbarTab = currentTab;
-        if (window.cmSearchCollapse) {
-          if (prevTab !== currentTab) {
-            if (wasHomeCollapseAnim && prevBarLiveW > 0 && window.cmSearchCollapse.continueHomeSlowExpand) {
-              window.cmSearchCollapse.continueHomeSlowExpand(prevBarLiveW, scopeEl);
-            } else {
-              window.cmSearchCollapse.resetHome(true, scopeEl);
-            }
-          } else {
-            window.cmSearchCollapse.syncHomeDom();
-          }
-        }
-        return;
-      }
-      slot.replaceChildren();
-      slot.classList.add('view-hidden');
+      if (hv) hv.classList.toggle('is-pill-tab-active', isPillTab);
       _lastFixedToolbarTab = currentTab;
-      return;
+
+      const toolbar = scopeEl && scopeEl.querySelector('.home-pill-toolbar');
+      if (isPillTab && toolbar && extraSlot) {
+        const searchCarrier = toolbar.querySelector('.home-pill-song-search');
+        if (searchCarrier && pillSearchInput) {
+          const ph = searchCarrier.dataset.pillSearchPlaceholder || 'Buscar músicas';
+          const ar = searchCarrier.dataset.pillSearchAria || ph;
+          pillSearchInput.placeholder = ph;
+          pillSearchInput.setAttribute('aria-label', ar);
+          if (document.activeElement !== pillSearchInput) {
+            pillSearchInput.value = state.homeGroupSearchQuery || '';
+          }
+          syncHeaderPillClearBtn();
+        }
+        const actionsWrap = toolbar.querySelector('.home-pill-inline-actions');
+        if (actionsWrap) {
+          extraSlot.replaceChildren(...Array.from(actionsWrap.children));
+        } else {
+          extraSlot.replaceChildren();
+        }
+        return;
+      }
+      if (extraSlot) {
+        extraSlot.replaceChildren();
+      }
     }
     window._cmSyncFixedToolbarEarly = syncHomeFixedPillToolbar;
 
@@ -667,21 +729,10 @@
         .toLowerCase()
         .trim();
       const pillSearchQuery = normalizePillSearch(state.homeGroupSearchQuery);
-      const renderPillSearchField = (placeholder, ariaLabel, inlineActionsHtml = '') => {
-        const hasActions = !!(inlineActionsHtml && String(inlineActionsHtml).trim());
-        const hasQuery = String(state.homeGroupSearchQuery || '').length > 0;
-        return `
-        <div class="home-pill-song-search${hasActions ? ' has-inline-actions' : ''}">
-          <button type="button" class="home-pill-search-ico-btn" tabindex="-1" aria-label="${escapeHtml(ariaLabel)}">
-            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
-          </button>
-          <input type="search" id="home-pill-song-search" value="${escapeHtml(state.homeGroupSearchQuery || '')}" placeholder="${escapeHtml(placeholder)}" aria-label="${escapeHtml(ariaLabel)}" autocomplete="off" enterkeyhint="search" />
-          <button type="button" class="home-pill-clear-btn${hasQuery ? '' : ' view-hidden'}" id="btn-home-pill-clear" title="Limpar busca" aria-label="Limpar busca">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-          </button>
-          ${hasActions ? `<span class="home-pill-inline-divider" aria-hidden="true"></span><div class="home-pill-inline-actions">${inlineActionsHtml}</div>` : ''}
+      const renderPillSearchField = (placeholder, ariaLabel, inlineActionsHtml = '') => `
+        <div class="home-pill-song-search" data-pill-search-placeholder="${escapeHtml(placeholder)}" data-pill-search-aria="${escapeHtml(ariaLabel)}">
+          <div class="home-pill-inline-actions">${inlineActionsHtml || ''}</div>
         </div>`;
-      };
       const filteredSongs = homeSongs.filter(s => {
         if (!q) return true;
         return (s.title || '').toLowerCase().includes(q) ||
@@ -2568,51 +2619,21 @@
       }
 
       contentEl.querySelectorAll('[data-rename-custom-tab]').forEach(btn => {
-        btn.addEventListener('click', (e) => {
+        btn.addEventListener('click', async (e) => {
           e.stopPropagation();
           if (customTabKebabMenu) customTabKebabMenu.classList.add('view-hidden');
           const cid = btn.dataset.renameCustomTab;
           const target = (Array.isArray(state.customTabs) ? state.customTabs : []).find(t => t && t.id === cid);
           if (!target) return;
-          const fixedSlot = $('home-fixed-pill-toolbar');
-          const toolbar = (fixedSlot && fixedSlot.querySelector('.home-pill-toolbar')) || contentEl.querySelector('.home-pill-toolbar');
-          const searchField = toolbar && toolbar.querySelector('.home-pill-song-search');
-          if (!toolbar || !searchField) return;
-          const inp = document.createElement('input');
-          inp.type = 'text';
-          inp.className = 'home-custom-tab-rename-input';
-          inp.value = target.name || '';
-          inp.maxLength = 28;
-          inp.setAttribute('aria-label', 'Renomear seção');
-          searchField.classList.add('view-hidden');
-          toolbar.appendChild(inp);
-          let done = false;
-          const finishRename = (commit) => {
-            if (done) return;
-            done = true;
-            const clean = (inp.value || '').trim();
-            inp.remove();
-            searchField.classList.remove('view-hidden');
-            if (commit && clean && clean !== target.name) {
-              target.name = clean;
-              if (typeof saveCustomTabs === 'function') saveCustomTabs(false);
-              renderHome({ skipEntryAnim: true });
-            }
-          };
-          inp.addEventListener('keydown', (ev) => {
-            if (ev.key === 'Enter') {
-              ev.preventDefault();
-              finishRename(true);
-            } else if (ev.key === 'Escape') {
-              ev.preventDefault();
-              finishRename(false);
-            }
-          });
-          inp.addEventListener('blur', () => finishRename(true));
-          requestAnimationFrame(() => {
-            inp.focus();
-            inp.select();
-          });
+          const nextName = typeof cmPrompt === 'function'
+            ? await cmPrompt('Renomear seção', target.name || '', { placeholder: 'Nome da seção', maxLength: 28 })
+            : window.prompt('Renomear seção:', target.name || '');
+          const clean = String(nextName || '').trim().slice(0, 28);
+          if (clean && clean !== target.name) {
+            target.name = clean;
+            if (typeof saveCustomTabs === 'function') saveCustomTabs(false);
+            renderHome({ skipEntryAnim: true });
+          }
         });
       });
 

@@ -1065,6 +1065,17 @@
           if ($('home-dock-account-icon')) $('home-dock-account-icon').classList.remove('view-hidden');
         });
       }
+      if ($('header-account-avatar')) {
+        $('header-account-avatar').addEventListener('error', () => {
+          $('header-account-avatar').classList.add('view-hidden');
+          if ($('header-account-icon')) $('header-account-icon').classList.remove('view-hidden');
+        });
+      }
+      if ($('btn-header-account')) {
+        $('btn-header-account').addEventListener('click', () => {
+          if (typeof openAccountModal === 'function') openAccountModal();
+        });
+      }
       let currentDrawerSubview = 'drawer-view-main';
       const showDrawerSubview = (viewId, opts) => {
         const skipHistory = !!(opts && opts.skipHistory);

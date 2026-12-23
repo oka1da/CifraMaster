@@ -6556,7 +6556,7 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   overflow-x: hidden;
   -webkit-overflow-scrolling: touch;
   box-sizing: border-box;
-  padding: 8px 16px calc(152px + env(safe-area-inset-bottom, 0px));
+  padding: 8px 16px calc(96px + env(safe-area-inset-bottom, 0px));
   touch-action: pan-y;
   contain: style;
   transform: none !important;
@@ -10452,7 +10452,7 @@ body:has(input:focus, textarea:focus, [contenteditable="true"]:focus) #queue-bui
 }
 
 /* ==========================================================================
-   CAMADA DE BLUR FORTE ATRÁS DA BARRA DE BUSCA E DO DOCK + PEÇAS A 80%
+   CAMADA DE BLUR FORTE ATRÁS DO DOCK + DOCK COM VIDRO FOSCO
    ========================================================================== */
 #home-bottom-blur-scrim {
   display: none;
@@ -10464,7 +10464,7 @@ body:has(input:focus, textarea:focus, [contenteditable="true"]:focus) #queue-bui
   right: 0;
   bottom: 0;
   width: 100%;
-  height: calc(152px + env(safe-area-inset-bottom, 0px));
+  height: calc(96px + env(safe-area-inset-bottom, 0px));
   z-index: 42;
   pointer-events: none !important;
   background: linear-gradient(
@@ -10472,20 +10472,9 @@ body:has(input:focus, textarea:focus, [contenteditable="true"]:focus) #queue-bui
     transparent 0%,
     color-mix(in srgb, var(--bg) 90%, transparent) 100%
   );
-  transform: translate3d(0, 0, 0);
-  transition: transform 200ms ease-out;
-  will-change: transform;
-}
-#home-view:not(.is-stage-home):not(.is-repertoire-searching):has(#home-fixed-pill-toolbar.is-search-collapsed) #home-bottom-blur-scrim {
-  transform: translate3d(0, 56px, 0);
 }
 #home-view:not(.is-stage-home):not(.is-repertoire-searching):has(input:focus, textarea:focus, [contenteditable="true"]:focus) #home-bottom-blur-scrim {
-  transform: translate3d(0, 72px, 0);
-}
-@media (prefers-reduced-motion: reduce) {
-  #home-view:not(.is-stage-home) #home-bottom-blur-scrim {
-    transition: none !important;
-  }
+  display: none;
 }
 
 html:root #home-view:not(.is-stage-home) #home-dock-wrap {
@@ -10497,7 +10486,7 @@ html:root #home-view:not(.is-stage-home) #home-dock-wrap {
   -webkit-backdrop-filter: none !important;
 }
 
-/* Peças com vidro fosco: fallback 96% opaco sem backdrop-filter */
+/* Dock com vidro fosco: fallback 96% opaco sem backdrop-filter */
 html:root #home-view:not(.is-stage-home) #home-dock-wrap .home-dock {
   position: relative;
   z-index: 1;
@@ -10508,57 +10497,352 @@ html:root #home-view:not(.is-stage-home) #home-dock-wrap .home-dock {
   outline: none !important;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25) !important;
 }
-
-:root #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-song-search,
-:root #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-main-search-trigger,
-:root #home-view.is-repertoire-searching #home-search-wrap,
-:root #home-view.is-repertoire-searching .home-search-cancel-icon {
-  overflow: hidden !important;
-  isolation: isolate;
-  background: color-mix(in srgb, var(--bg-card) 96%, transparent) !important;
-  border: 1px solid rgba(255, 255, 255, 0.05) !important;
-  outline: none !important;
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25) !important;
-}
-:root #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-song-search:focus-within,
-:root #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-main-search-trigger:focus,
-:root #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-main-search-trigger:focus-visible,
-:root #home-view.is-repertoire-searching #home-search-wrap:focus-within,
-:root #home-view.is-repertoire-searching .home-search-cancel-icon:focus,
-:root #home-view.is-repertoire-searching .home-search-cancel-icon:focus-visible,
 :root #home-view:not(.is-stage-home) #home-dock-wrap .dock-item:focus,
-:root #home-view:not(.is-stage-home) #home-dock-wrap .dock-item:focus-visible,
-:root #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-toolbar button:focus,
-:root #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-toolbar button:focus-visible {
+:root #home-view:not(.is-stage-home) #home-dock-wrap .dock-item:focus-visible {
   outline: none !important;
 }
 
-/* Com suporte a backdrop-filter: camada blur(20px) + degradê 0% -> 75% (topo do dock) -> 95% (base) + peças a 80% */
+/* Com suporte a backdrop-filter: camada blur(20px) só atrás do dock + dock a 80% */
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   #home-view:not(.is-stage-home):not(.is-repertoire-searching):not(.is-creating-custom-tab):not(.is-search-kb-closing) #home-bottom-blur-scrim {
     background: linear-gradient(
       to bottom,
       transparent 0px,
-      color-mix(in srgb, var(--bg) 75%, transparent) 80px,
-      color-mix(in srgb, var(--bg) 95%, transparent) 104px,
+      color-mix(in srgb, var(--bg) 75%, transparent) 24px,
+      color-mix(in srgb, var(--bg) 95%, transparent) 48px,
       color-mix(in srgb, var(--bg) 95%, transparent) 100%
     );
     backdrop-filter: blur(20px);
     -webkit-backdrop-filter: blur(20px);
-    mask-image: linear-gradient(to bottom, transparent 0px, black 40px);
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0px, black 40px);
+    mask-image: linear-gradient(to bottom, transparent 0px, black 24px);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0px, black 24px);
   }
   html:root #home-view:not(.is-stage-home) #home-dock-wrap .home-dock {
     background: color-mix(in srgb, var(--dock-bg, var(--bg-card)) 80%, transparent) !important;
     backdrop-filter: blur(16px) saturate(140%) !important;
     -webkit-backdrop-filter: blur(16px) saturate(140%) !important;
   }
-  :root #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-song-search,
-  :root #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-main-search-trigger,
-  :root #home-view.is-repertoire-searching #home-search-wrap,
-  :root #home-view.is-repertoire-searching .home-search-cancel-icon {
-    background: color-mix(in srgb, var(--bg-card) 80%, transparent) !important;
-    backdrop-filter: blur(16px) saturate(140%) !important;
-    -webkit-backdrop-filter: blur(16px) saturate(140%) !important;
+}
+
+/* ==========================================================================
+   CABEÇALHO NO TOPO ESTILO YOUTUBE + PÍLULAS ABAIXO + BUSCA EXPANSÍVEL
+   ========================================================================== */
+#home-view:not(.is-stage-home) #home-fixed-pill-toolbar,
+#home-view:not(.is-stage-home) #home-quick-queue-bar {
+  display: none !important;
+}
+
+#home-view:not(.is-stage-home) .home-header {
+  position: relative !important;
+  top: auto !important;
+  left: auto !important;
+  right: auto !important;
+  z-index: 40 !important;
+  background: var(--bg) !important;
+  border-bottom: 0 !important;
+  box-shadow: none !important;
+  padding: calc(env(safe-area-inset-top, 0px) + 2px) 0 0 !important;
+  pointer-events: auto !important;
+}
+#home-view:not(.is-stage-home).is-repertoire-searching .home-header {
+  position: relative !important;
+  z-index: 128 !important;
+  background: var(--bg) !important;
+  pointer-events: auto !important;
+}
+#home-view:not(.is-stage-home).is-repertoire-searching .home-header::before {
+  display: none !important;
+  content: none !important;
+}
+#home-view:not(.is-stage-home) .home-header .header-top {
+  display: flex !important;
+  flex-direction: column !important;
+  align-items: stretch !important;
+  gap: 0 !important;
+  width: 100% !important;
+  max-width: 1100px !important;
+  margin: 0 auto !important;
+  padding: 0 !important;
+  pointer-events: auto !important;
+}
+
+/* Barra superior estilo YouTube */
+#home-view:not(.is-stage-home) .home-yt-header {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  height: 52px;
+  padding: 0 4px;
+  box-sizing: border-box;
+}
+#home-view:not(.is-stage-home) .home-yt-left {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  min-width: 0;
+  flex: 1 1 auto;
+  opacity: 1;
+  transition: opacity 140ms ease-out;
+}
+#home-view:not(.is-stage-home) .home-yt-brand {
+  font-size: 1.15rem;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  white-space: nowrap;
+  flex-shrink: 0;
+  line-height: 1.2;
+}
+#home-view:not(.is-stage-home) .home-yt-right {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+  gap: 0;
+  opacity: 1;
+  transition: opacity 140ms ease-out;
+}
+#home-view:not(.is-stage-home) .home-yt-home-actions {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+}
+#home-view:not(.is-stage-home) .home-yt-pill-actions {
+  display: none;
+  align-items: center;
+  flex: 0 0 auto;
+}
+#home-view:not(.is-stage-home).is-pill-tab-active .home-yt-home-actions {
+  display: none;
+}
+#home-view:not(.is-stage-home).is-pill-tab-active .home-yt-pill-actions {
+  display: flex;
+}
+#home-view:not(.is-stage-home) .home-yt-pill-extra-actions {
+  display: flex;
+  align-items: center;
+  flex: 0 0 auto;
+}
+#home-view:not(.is-stage-home) .home-yt-pill-extra-actions .recent-menu-wrap {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+}
+
+/* Botões do cabeçalho: sem fundo/borda, ícones de 24px, área de toque 48px */
+#home-view:not(.is-stage-home) .home-yt-header .home-yt-icon-btn,
+#home-view:not(.is-stage-home) .home-yt-header .btn-header-menu,
+#home-view:not(.is-stage-home) .home-yt-header .home-pill-sort-btn,
+#home-view:not(.is-stage-home) .home-yt-header .home-pill-kebab-btn,
+#home-view:not(.is-stage-home) .home-yt-header .home-pill-add-pl-btn {
+  width: 48px !important;
+  height: 48px !important;
+  min-width: 48px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+  color: var(--text) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 48px !important;
+  cursor: pointer;
+  position: relative;
+}
+#home-view:not(.is-stage-home) .home-yt-header .home-yt-icon-btn svg,
+#home-view:not(.is-stage-home) .home-yt-header .btn-header-menu svg,
+#home-view:not(.is-stage-home) .home-yt-header .home-pill-sort-btn svg,
+#home-view:not(.is-stage-home) .home-yt-header .home-pill-kebab-btn svg,
+#home-view:not(.is-stage-home) .home-yt-header .home-pill-add-pl-btn svg {
+  width: 24px !important;
+  height: 24px !important;
+  stroke-width: 2 !important;
+  flex: 0 0 24px !important;
+}
+#home-view:not(.is-stage-home) .home-yt-avatar-slot {
+  position: relative;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+#home-view:not(.is-stage-home) .home-yt-avatar-img {
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  object-fit: cover;
+  display: block;
+}
+
+/* Linha de pílulas abaixo do cabeçalho: só a ativa tem fundo branco 10% sem borda */
+#home-view:not(.is-stage-home) .home-top-pills-row {
+  display: flex !important;
+  align-items: center !important;
+  width: 100% !important;
+  min-width: 0 !important;
+  padding: 2px 12px 8px !important;
+  margin: 0 !important;
+  box-sizing: border-box !important;
+}
+#home-view:not(.is-stage-home).is-repertoire-searching .home-top-pills-row {
+  display: none !important;
+}
+#home-view:not(.is-stage-home) #home-tabs-sliding-indicator {
+  background: rgba(255, 255, 255, 0.10) !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  border-radius: 999px !important;
+}
+:root[data-theme="light"] #home-view:not(.is-stage-home) #home-tabs-sliding-indicator {
+  background: rgba(15, 23, 42, 0.09) !important;
+}
+#home-view:not(.is-stage-home) #style-tabs .tab-pill[data-tab] {
+  --pill-active-fg: #FFFFFF;
+  --pill-covered-color: color-mix(in srgb, var(--pill-active-fg) calc(var(--pill-cover-alpha, 1) * 100%), var(--text-muted));
+  background-color: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  background-image: linear-gradient(
+    90deg,
+    var(--text-muted) 0%,
+    var(--text-muted) var(--pill-cover-start),
+    var(--pill-covered-color) var(--pill-cover-start),
+    var(--pill-covered-color) var(--pill-cover-end),
+    var(--text-muted) var(--pill-cover-end),
+    var(--text-muted) 100%
+  ) !important;
+}
+:root[data-theme="light"] #home-view:not(.is-stage-home) #style-tabs .tab-pill[data-tab] {
+  --pill-active-fg: #0F172A;
+}
+
+/* Busca expansível no cabeçalho (200ms, expande da direita para a esquerda, fundo sólido em pílula, sem borda) */
+#home-view:not(.is-stage-home).is-repertoire-searching .home-yt-left,
+#home-view:not(.is-stage-home).is-repertoire-searching .home-yt-right,
+#home-view:not(.is-stage-home).is-pill-searching .home-yt-left,
+#home-view:not(.is-stage-home).is-pill-searching .home-yt-right {
+  opacity: 0;
+  pointer-events: none;
+}
+
+#home-view:not(.is-stage-home) .home-yt-header .search-dual-wrap,
+#home-view:not(.is-stage-home) .home-yt-header .home-yt-pill-search-overlay {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: flex-end !important;
+  position: absolute !important;
+  top: 50% !important;
+  right: 12px !important;
+  left: auto !important;
+  transform: translateY(-50%) !important;
+  width: 44px !important;
+  height: 44px !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  opacity: 0 !important;
+  pointer-events: none !important;
+  overflow: hidden !important;
+  z-index: 25 !important;
+  transition: width 200ms ease-out, opacity 140ms ease-out !important;
+}
+#home-view:not(.is-stage-home).is-repertoire-searching .home-yt-header .search-dual-wrap,
+#home-view:not(.is-stage-home).is-pill-searching .home-yt-header .home-yt-pill-search-overlay {
+  width: calc(100% - 24px) !important;
+  opacity: 1 !important;
+  pointer-events: auto !important;
+}
+
+#home-view:not(.is-stage-home) .home-yt-header #home-search-wrap,
+#home-view:not(.is-stage-home) .home-yt-header .home-yt-pill-search-pill {
+  display: flex !important;
+  align-items: center !important;
+  width: 100% !important;
+  height: 44px !important;
+  min-height: 44px !important;
+  padding: 0 4px !important;
+  margin: 0 !important;
+  gap: 0 !important;
+  border: 0 !important;
+  border-radius: 22px !important;
+  background: var(--bg-card) !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-sizing: border-box !important;
+  overflow: hidden !important;
+  pointer-events: auto !important;
+}
+
+#home-view:not(.is-stage-home) .home-yt-search-back-btn,
+#home-view:not(.is-stage-home) .home-yt-search-clear-btn {
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  flex: 0 0 40px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+  color: var(--text) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  cursor: pointer;
+}
+#home-view:not(.is-stage-home) .home-yt-search-clear-btn.view-hidden {
+  display: none !important;
+}
+#home-view:not(.is-stage-home) .home-yt-search-back-btn svg {
+  width: 22px !important;
+  height: 22px !important;
+  stroke-width: 2.2 !important;
+}
+#home-view:not(.is-stage-home) .home-yt-search-clear-btn svg {
+  width: 18px !important;
+  height: 18px !important;
+  stroke-width: 2.2 !important;
+}
+
+#home-view:not(.is-stage-home) .home-yt-header #home-search,
+#home-view:not(.is-stage-home) .home-yt-header #home-pill-song-search {
+  flex: 1 1 0 !important;
+  width: 0 !important;
+  min-width: 0 !important;
+  height: 100% !important;
+  padding: 0 6px !important;
+  margin: 0 !important;
+  border: 0 !important;
+  outline: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  color: var(--text) !important;
+  font-family: inherit !important;
+  font-size: 15px !important;
+  font-weight: 500 !important;
+  line-height: 1.2 !important;
+}
+#home-view:not(.is-stage-home) .home-yt-header #home-search::-webkit-search-cancel-button,
+#home-view:not(.is-stage-home) .home-yt-header #home-pill-song-search::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  appearance: none;
+  display: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #home-view:not(.is-stage-home) .home-yt-left,
+  #home-view:not(.is-stage-home) .home-yt-right,
+  #home-view:not(.is-stage-home) .home-yt-header .search-dual-wrap,
+  #home-view:not(.is-stage-home) .home-yt-header .home-yt-pill-search-overlay {
+    transition: none !important;
   }
 }

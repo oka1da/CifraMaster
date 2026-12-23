@@ -282,35 +282,42 @@
       }
 
       const dockAccBtn = $('btn-home-account');
-      const dockAccIcon = $('home-dock-account-icon');
-      const dockAccAvatar = $('home-dock-account-avatar');
-      if (dockAccIcon && dockAccAvatar) {
+      const avatarPairs = [
+        { icon: $('home-dock-account-icon'), img: $('home-dock-account-avatar') },
+        { icon: $('header-account-icon'), img: $('header-account-avatar') }
+      ];
+      avatarPairs.forEach(({ icon, img }) => {
+        if (!icon || !img) return;
         if (hasAccount && gdriveState.userPicture) {
-          if (dockAccAvatar.getAttribute('src') !== gdriveState.userPicture) {
-            dockAccAvatar.src = gdriveState.userPicture;
+          if (img.getAttribute('src') !== gdriveState.userPicture) {
+            img.src = gdriveState.userPicture;
           }
-          dockAccAvatar.alt = gdriveState.userName ? `Foto de ${gdriveState.userName}` : 'Foto da conta Google';
-          dockAccIcon.classList.add('view-hidden');
-          dockAccAvatar.classList.remove('view-hidden');
+          img.alt = gdriveState.userName ? `Foto de ${gdriveState.userName}` : 'Foto da conta Google';
+          icon.classList.add('view-hidden');
+          img.classList.remove('view-hidden');
         } else {
-          dockAccAvatar.classList.add('view-hidden');
-          dockAccAvatar.removeAttribute('src');
-          dockAccIcon.classList.remove('view-hidden');
-          if (hasToken && !gdriveState.userPicture && !gdriveState._fetchingPicture) {
-            gdriveState._fetchingPicture = true;
-            fetchGoogleUserInfo().then(() => {
-              gdriveState._fetchingPicture = false;
-              if (gdriveState.userPicture) updateGoogleDriveUI();
-            }).catch(() => {
-              gdriveState._fetchingPicture = false;
-            });
-          }
+          img.classList.add('view-hidden');
+          img.removeAttribute('src');
+          icon.classList.remove('view-hidden');
         }
+      });
+      if (hasToken && !gdriveState.userPicture && !gdriveState._fetchingPicture) {
+        gdriveState._fetchingPicture = true;
+        fetchGoogleUserInfo().then(() => {
+          gdriveState._fetchingPicture = false;
+          if (gdriveState.userPicture) updateGoogleDriveUI();
+        }).catch(() => {
+          gdriveState._fetchingPicture = false;
+        });
       }
       const hasAccountIssue = !!gdriveState.hasSyncError;
       const dockAccAlert = $('home-dock-account-alert');
       if (dockAccAlert) {
         dockAccAlert.classList.toggle('view-hidden', !hasAccountIssue);
+      }
+      const headerAccAlert = $('header-account-alert');
+      if (headerAccAlert) {
+        headerAccAlert.classList.toggle('view-hidden', !hasAccountIssue);
       }
       const menuSyncAlert = $('home-menu-sync-alert');
       if (menuSyncAlert) {

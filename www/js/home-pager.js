@@ -1419,64 +1419,21 @@
     };
   }
 
-  const homeToolbarCollapse = createScrollSearchCollapse({
-    getContainer: () => document.getElementById('home-fixed-pill-toolbar'),
-    getBar: () => {
-      const c = document.getElementById('home-fixed-pill-toolbar');
-      return c ? c.querySelector('.home-pill-song-search') : null;
-    },
-    getInput: () => {
-      const c = document.getElementById('home-fixed-pill-toolbar');
-      return c ? c.querySelector('#home-pill-song-search') : null;
-    },
-    getCollapsedSize: () => {
-      const c = document.getElementById('home-fixed-pill-toolbar');
-      const bar = c ? c.querySelector('.home-pill-song-search') : null;
-      if (bar && bar.classList.contains('has-inline-actions')) {
-        const acts = bar.querySelector('.home-pill-inline-actions');
-        const count = acts ? acts.querySelectorAll('button.home-pill-kebab-btn, button.home-pill-sort-btn, button.home-pill-add-pl-btn').length : 2;
-        return 12 + 44 + Math.max(1, count) * 44;
-      }
-      return 48;
-    },
-    shouldIgnoreTap: (e) => !!(e && e.target && e.target.closest && e.target.closest('.home-pill-inline-actions, .home-pill-clear-btn')),
-    isDisabled: () => {
-      const hv = document.getElementById('home-view');
-      return !hv || hv.classList.contains('is-stage-home') || hv.classList.contains('is-repertoire-searching') || hv.classList.contains('is-creating-custom-tab');
-    },
-    onTapCollapsed: (e, ctx) => {
-      if (ctx.bar && ctx.bar.id === 'btn-home-search') {
-        ctx.resetExpanded(true);
-        return;
-      }
-      e.preventDefault();
-      e.stopPropagation();
-      ctx.expand();
-      if (ctx.input) {
-        ctx.input.focus({ preventScroll: true });
-      }
-    }
-  });
-
-  const activeSearchCollapse = createScrollSearchCollapse({
-    getContainer: () => document.querySelector('#home-view .search-dual-wrap'),
-    getBar: () => document.getElementById('home-search-wrap'),
-    getInput: () => document.getElementById('home-search'),
-    getCollapsedSize: () => 48,
-    isDisabled: () => {
-      const hv = document.getElementById('home-view');
-      return !hv || !hv.classList.contains('is-repertoire-searching');
-    },
-    shouldIgnoreTap: (e) => !!(e.target && e.target.closest && e.target.closest('#home-search-popup, #home-scoped-search-overlay')),
-    onTapCollapsed: (e, ctx) => {
-      e.preventDefault();
-      e.stopPropagation();
-      ctx.expand();
-      if (ctx.input) {
-        ctx.input.focus({ preventScroll: true });
-      }
-    }
-  });
+  // Barra de busca inferior e animação de encolher ao rolar removidas (busca agora no cabeçalho superior)
+  const noopSearchCollapse = {
+    onScroll: () => {},
+    collapse: () => {},
+    expand: () => {},
+    resetExpanded: () => {},
+    continueSlowExpandAfterSwap: () => {},
+    syncScrollerAnchor: () => {},
+    syncDomState: () => {},
+    isCollapsed: () => false,
+    isCollapsedOrAnimating: () => false,
+    getLiveBarWidth: () => 0
+  };
+  const homeToolbarCollapse = noopSearchCollapse;
+  const activeSearchCollapse = noopSearchCollapse;
 
   function syncHomeDockHeightVar() {
     const dock = document.getElementById('home-dock-wrap');
