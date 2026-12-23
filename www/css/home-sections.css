@@ -7672,7 +7672,8 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   transition: width 200ms ease-out;
 }
 #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-song-search.has-inline-actions {
-  padding: 0 4px;
+  position: relative;
+  padding: 0 94px 0 4px;
   gap: 0;
 }
 :root[data-theme="light"] #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-song-search {
@@ -7690,20 +7691,21 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   padding: 0;
   margin: 0;
   background: transparent;
-  color: var(--text-muted);
+  color: var(--text);
   cursor: pointer;
 }
 #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-song-search .home-pill-search-ico-btn svg,
 #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-song-search > svg {
   flex: 0 0 auto;
-  width: 16px !important;
-  height: 16px !important;
+  width: 20px !important;
+  height: 20px !important;
+  stroke-width: 2 !important;
 }
 #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-song-search input {
   flex: 1 1 0;
   width: 0;
   min-width: 0;
-  padding: 0 6px 0 0;
+  padding: 0;
   border: 0;
   outline: 0;
   background: transparent;
@@ -7749,21 +7751,29 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   height: 16px !important;
 }
 #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-song-search .home-pill-inline-divider {
+  position: absolute;
+  right: 92px;
+  top: 50%;
+  transform: translateY(-50%);
   width: 1px;
   height: 20px;
-  flex: 0 0 1px;
   margin: 0;
   background: rgba(255, 255, 255, 0.10);
   opacity: 1;
+  pointer-events: none;
   transition: opacity 80ms ease-out 120ms;
 }
 :root[data-theme="light"] #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-song-search .home-pill-inline-divider {
   background: rgba(15, 23, 42, 0.12);
 }
 #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-song-search .home-pill-inline-actions {
+  position: absolute;
+  right: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  height: 44px;
   display: flex;
   align-items: center;
-  flex: 0 0 auto;
   gap: 0;
   margin: 0;
   padding: 0;
@@ -9364,10 +9374,11 @@ body:has(input:focus, textarea:focus, [contenteditable="true"]:focus) #home-dock
   box-shadow: 0 3px 12px rgba(15, 23, 42, 0.14);
 }
 #home-fixed-pill-toolbar .home-main-search-trigger svg {
-  width: 15px;
-  height: 15px;
+  width: 20px;
+  height: 20px;
+  stroke-width: 2;
   flex-shrink: 0;
-  color: var(--text-muted);
+  color: var(--text);
 }
 #home-fixed-pill-toolbar .home-main-search-placeholder {
   white-space: nowrap;
@@ -10224,7 +10235,7 @@ body:has(input:focus, textarea:focus, [contenteditable="true"]:focus) #queue-bui
   min-width: 144px;
   height: 48px;
   border-radius: 24px;
-  padding: 0 4px;
+  padding: 0 94px 0 4px;
   gap: 0;
   justify-content: flex-start;
   cursor: pointer;

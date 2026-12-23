@@ -673,7 +673,7 @@
         return `
         <div class="home-pill-song-search${hasActions ? ' has-inline-actions' : ''}">
           <button type="button" class="home-pill-search-ico-btn" tabindex="-1" aria-label="${escapeHtml(ariaLabel)}">
-            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
+            <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.8-3.8"/></svg>
           </button>
           <input type="search" id="home-pill-song-search" value="${escapeHtml(state.homeGroupSearchQuery || '')}" placeholder="${escapeHtml(placeholder)}" aria-label="${escapeHtml(ariaLabel)}" autocomplete="off" enterkeyhint="search" />
           <button type="button" class="home-pill-clear-btn${hasQuery ? '' : ' view-hidden'}" id="btn-home-pill-clear" title="Limpar busca" aria-label="Limpar busca">
