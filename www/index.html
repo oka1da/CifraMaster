@@ -3373,6 +3373,7 @@
         <div class="online-preview-titles">
           <strong id="online-prev-title"></strong>
           <span id="online-prev-artist"></span>
+          <input type="text" id="online-prev-artist-input" class="online-prev-artist-input view-hidden" placeholder="+ Adicionar artista" aria-label="Nome do artista" autocomplete="off" />
         </div>
         <button type="button" class="btn-icon btn-ghost" id="btn-close-online-preview" title="Fechar prévia" aria-label="Fechar prévia">
           <svg class="ico-svg ico-svg-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
@@ -3408,6 +3409,15 @@
 
       <!-- ÁREA DA CIFRA EM TELA CHEIA (MESMO MOTOR DO LEITOR) -->
       <div id="online-prev-scroll" class="online-prev-scroll">
+        <div id="online-paste-empty-box" class="online-paste-empty-box view-hidden">
+          <button type="button" class="online-center-paste-btn" id="btn-online-center-paste">
+            <svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
+            <span>Colar cifra</span>
+          </button>
+          <p class="online-paste-empty-hint">Cole uma cifra copiada para ajustar acordes, tom e capo automaticamente</p>
+          <textarea id="online-paste-fallback-ta" class="online-paste-fallback-ta view-hidden" placeholder="Cole sua cifra aqui..." spellcheck="false" autocomplete="off"></textarea>
+          <button type="button" class="btn-primary online-paste-fallback-confirm view-hidden" id="btn-online-paste-fallback-ok">Aplicar cifra</button>
+        </div>
         <div id="online-prev-diagrams" class="chord-diagrams-bar chord-diagrams-inline view-hidden" aria-label="Formas de acordes"></div>
         <div id="online-prev-meta-bar" class="reader-song-meta-bar view-hidden" aria-label="Tom e capotraste da cifra"></div>
         <div id="online-prev-content" class="online-prev-reader"></div>

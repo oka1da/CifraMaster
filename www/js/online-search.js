@@ -1871,7 +1871,9 @@
 
     function openImportedCifraPreview(data) {
       ++onlineCifraLoadReqId;
+      if ($('online-paste-empty-box')) $('online-paste-empty-box').classList.add('view-hidden');
       const saveBtn = $('btn-save-online-song');
+      if (saveBtn) saveBtn.disabled = false;
       const statusEl = $('online-status-msg');
       const rawLoadedTitle = (data && data.title) || 'Nova cifra';
       const loadedTitle = (typeof cleanSongTitleText === 'function' ? cleanSongTitleText(rawLoadedTitle) : rawLoadedTitle) || rawLoadedTitle;
@@ -1966,7 +1968,135 @@
       if (statusEl) statusEl.textContent = 'Arquivo importado. Revise, edite se quiser e toque em Salvar.';
     }
 
+    function syncOnlinePreviewArtistField() {
+      const artistSpan = $('online-prev-artist');
+      const artistInp = $('online-prev-artist-input');
+      if (!artistSpan || !artistInp) return;
+      const hasArtist = !!(onlinePreviewSong && String(onlinePreviewSong.artist || '').trim());
+      if (hasArtist) {
+        artistSpan.classList.remove('view-hidden');
+        artistInp.classList.add('view-hidden');
+        artistInp.value = onlinePreviewSong.artist;
+      } else {
+        artistSpan.classList.add('view-hidden');
+        artistInp.classList.remove('view-hidden');
+        artistInp.value = '';
+      }
+    }
+
+    function openEmptyPasteCifraPreview() {
+      ++onlineCifraLoadReqId;
+      onlinePreviewSong = {
+        title: 'Colar cifra',
+        artist: '',
+        style: '',
+        key: 'C',
+        capo: 0,
+        bpm: 0,
+        cover: '',
+        content: '',
+        baseContent: '',
+        baseKey: 'C',
+        transposeSteps: 0,
+        stripTabs: false,
+        stripIntro: false,
+        hideDiagrams: false
+      };
+      if ($('online-prev-title')) $('online-prev-title').textContent = 'Colar cifra';
+      if ($('online-prev-artist')) $('online-prev-artist').textContent = '';
+      if ($('online-prev-cover')) $('online-prev-cover').classList.add('view-hidden');
+      if ($('online-versions-bar')) $('online-versions-bar').classList.add('view-hidden');
+      if ($('online-prev-diagrams')) $('online-prev-diagrams').classList.add('view-hidden');
+      if ($('online-prev-meta-bar')) $('online-prev-meta-bar').classList.add('view-hidden');
+      if ($('online-prev-content')) $('online-prev-content').innerHTML = '';
+      if ($('online-paste-empty-box')) $('online-paste-empty-box').classList.remove('view-hidden');
+      if ($('online-paste-fallback-ta')) {
+        $('online-paste-fallback-ta').value = '';
+        $('online-paste-fallback-ta').classList.add('view-hidden');
+      }
+      if ($('btn-online-paste-fallback-ok')) $('btn-online-paste-fallback-ok').classList.add('view-hidden');
+      if ($('btn-save-online-song')) $('btn-save-online-song').disabled = true;
+      syncOnlinePreviewArtistField();
+      const modal = $('online-preview-modal');
+      if (modal) {
+        const wasHidden = modal.classList.contains('view-hidden');
+        modal.classList.remove('view-hidden');
+        if (wasHidden && typeof pushNav === 'function') pushNav('online-preview-modal');
+      }
+    }
+
+    function applyRawPastedCifraText(rawText) {
+      const content = String(rawText || '').trim();
+      if (!content) {
+        showToast('Nenhuma cifra encontrada na área de transferência.', 'info');
+        return;
+      }
+      let title = '';
+      let artist = ($('online-prev-artist-input') && $('online-prev-artist-input').value.trim()) || '';
+      const firstLines = content.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+      const candidate = firstLines.find(l => !/^\[.*\]$/.test(l) && !/^(tom|capo|capotraste|afina[çc][ãa]o)\s*:/i.test(l) && l.length <= 80);
+      if (candidate) {
+        const parts = candidate.split(/\s+[-–—]\s+/);
+        if (parts.length >= 2) {
+          title = parts[0].trim();
+          if (!artist) artist = parts.slice(1).join(' - ').trim();
+        } else {
+          title = candidate;
+        }
+      }
+      if ($('online-paste-empty-box')) $('online-paste-empty-box').classList.add('view-hidden');
+      if ($('btn-save-online-song')) $('btn-save-online-song').disabled = false;
+      openImportedCifraPreview({
+        title: title || 'Nova cifra',
+        artist: artist || '',
+        content
+      });
+      syncOnlinePreviewArtistField();
+    }
+
+    if ($('btn-online-center-paste')) {
+      $('btn-online-center-paste').addEventListener('click', async () => {
+        try {
+          const clip = navigator.clipboard && navigator.clipboard.readText ? await navigator.clipboard.readText() : '';
+          if (clip && clip.trim()) {
+            applyRawPastedCifraText(clip);
+            return;
+          }
+        } catch (_) {}
+        // Fallback: mostra campo para colar manualmente caso o navegador bloqueie clipboard
+        const ta = $('online-paste-fallback-ta');
+        const okBtn = $('btn-online-paste-fallback-ok');
+        if (ta) {
+          ta.classList.remove('view-hidden');
+          ta.focus();
+        }
+        if (okBtn) okBtn.classList.remove('view-hidden');
+        showToast('Cole a cifra no campo abaixo.', 'info');
+      });
+    }
+    if ($('online-paste-fallback-ta')) {
+      $('online-paste-fallback-ta').addEventListener('paste', () => {
+        setTimeout(() => {
+          const v = $('online-paste-fallback-ta').value;
+          if (v && v.trim()) applyRawPastedCifraText(v);
+        }, 30);
+      });
+    }
+    if ($('btn-online-paste-fallback-ok')) {
+      $('btn-online-paste-fallback-ok').addEventListener('click', () => {
+        applyRawPastedCifraText($('online-paste-fallback-ta') ? $('online-paste-fallback-ta').value : '');
+      });
+    }
+    if ($('online-prev-artist-input')) {
+      $('online-prev-artist-input').addEventListener('input', (e) => {
+        if (onlinePreviewSong) {
+          onlinePreviewSong.artist = e.target.value.trim();
+        }
+      });
+    }
+
     window.openImportedCifraPreview = openImportedCifraPreview;
+    window.openEmptyPasteCifraPreview = openEmptyPasteCifraPreview;
 
     function loadOnlineCifraByUrl(url, fallbackMeta) {
       ++onlineCifraLoadReqId;

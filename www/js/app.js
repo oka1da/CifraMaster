@@ -1372,11 +1372,21 @@
           showDrawerSubview('drawer-view-main', { skipHistory: true });
           if (typeof popNavTo === 'function') popNavTo('drawer');
           closeSideDrawer(true);
-          openPasteCifraModal();
+          if (typeof window.openEmptyPasteCifraPreview === 'function') {
+            window.openEmptyPasteCifraPreview();
+          } else {
+            openPasteCifraModal();
+          }
         });
       }
       if ($('btn-header-new-song')) {
-        $('btn-header-new-song').addEventListener('click', () => openPasteCifraModal());
+        $('btn-header-new-song').addEventListener('click', () => {
+          if (typeof window.openEmptyPasteCifraPreview === 'function') {
+            window.openEmptyPasteCifraPreview();
+          } else {
+            openPasteCifraModal();
+          }
+        });
       }
       if ($('drawer-new-playlist')) {
         $('drawer-new-playlist').addEventListener('click', () => { closeSideDrawer('replace'); openPlaylistModal(null); });

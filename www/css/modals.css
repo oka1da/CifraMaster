@@ -5989,3 +5989,74 @@ body.is-queue-picker-open #floating-queue-fab.floating-queue-fab {
   gap: 8px;
   padding: 10px 16px 14px;
 }
+
+/* Botão central de Colar na tela de prévia/salvar + campo inline de artista */
+.online-paste-empty-box {
+  min-height: 52vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  padding: 24px 16px;
+  text-align: center;
+}
+.online-center-paste-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 52px;
+  padding: 0 28px;
+  border-radius: 999px;
+  border: 0;
+  background: var(--action-bg, var(--accent));
+  color: var(--action-fg, var(--accent-fg));
+  font-size: 1rem;
+  font-weight: 700;
+  cursor: pointer;
+  transition: transform 0.12s ease, opacity 0.15s ease;
+}
+.online-center-paste-btn:active {
+  transform: scale(0.96);
+  opacity: 0.9;
+}
+.online-paste-empty-hint {
+  margin: 0;
+  max-width: 280px;
+  font-size: 0.84rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+.online-paste-fallback-ta {
+  width: 100%;
+  max-width: 480px;
+  min-height: 180px;
+  padding: 12px;
+  border-radius: 12px;
+  border: 1px solid var(--border);
+  background: var(--bg-card);
+  color: var(--text);
+  font-family: var(--mono, 'Roboto Mono', monospace);
+  font-size: 0.85rem;
+  line-height: 1.5;
+  box-sizing: border-box;
+}
+.online-prev-artist-input {
+  width: 100%;
+  max-width: 220px;
+  height: 22px;
+  padding: 0;
+  margin-top: 1px;
+  border: 0;
+  border-bottom: 1px dashed var(--border);
+  background: transparent;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 500;
+  outline: none;
+}
+.online-prev-artist-input:focus {
+  color: var(--text);
+  border-bottom-color: var(--accent);
+}
