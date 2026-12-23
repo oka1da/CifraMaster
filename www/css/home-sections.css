@@ -9619,15 +9619,11 @@ body:has(input:focus, textarea:focus, [contenteditable="true"]:focus) #queue-bui
   padding: 14px 16px !important;
   border: 0 !important;
   border-radius: 0 !important;
-  border-bottom: 1px solid var(--divider, rgba(255, 255, 255, 0.08)) !important;
   box-shadow: none !important;
   margin: 0 !important;
 }
-#side-drawer .drawer-subview > .drawer-item:last-child {
-  border-bottom: 0 !important;
-}
 #side-drawer .drawer-subview-header {
-  border-bottom: 1px solid var(--divider, rgba(255, 255, 255, 0.08)) !important;
+  border: 0 !important;
   margin-bottom: 0 !important;
   padding-bottom: 10px !important;
 }
@@ -9635,14 +9631,16 @@ body:has(input:focus, textarea:focus, [contenteditable="true"]:focus) #queue-bui
   font-size: 0.88rem !important;
   font-weight: 700 !important;
   letter-spacing: 0.03em !important;
-  padding: 16px 16px 8px !important;
+  padding: 14px 16px 6px !important;
   margin: 0 !important;
   border: 0 !important;
-  border-bottom: 1px solid var(--divider, rgba(255, 255, 255, 0.08)) !important;
+}
+#side-drawer #drawer-recent-nav-section {
+  border-top: 1px solid var(--divider, rgba(255, 255, 255, 0.08)) !important;
+  margin-top: 6px !important;
 }
 .drawer-account-accordion {
   border: 0 !important;
-  border-bottom: 1px solid var(--divider, rgba(255, 255, 255, 0.08)) !important;
 }
 .drawer-account-accordion .drawer-account-card {
   border: 0 !important;
