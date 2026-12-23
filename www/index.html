@@ -903,12 +903,27 @@
     <div id="reader-scroll-area">
       <div id="reader-scroll-stage">
         <div id="direct-meta-row" class="direct-meta-header view-hidden" aria-label="Editar nome da música, cantor, tom e capo">
-          <input type="text" id="direct-edit-title-inp" class="direct-meta-input is-title" placeholder="Nome da música" aria-label="Nome da música" autocomplete="off">
-          <input type="text" id="direct-edit-artist-inp" class="direct-meta-input is-artist" placeholder="Cantor / Artista" aria-label="Cantor ou artista" autocomplete="off">
+          <div class="direct-meta-top-row">
+            <div class="direct-meta-top-inputs">
+              <input type="text" id="direct-edit-title-inp" class="direct-meta-input is-title" placeholder="Nome da música" aria-label="Nome da música" autocomplete="off">
+              <input type="text" id="direct-edit-artist-inp" class="direct-meta-input is-artist" placeholder="Cantor / Artista" aria-label="Cantor ou artista" autocomplete="off">
+            </div>
+            <div class="direct-meta-top-actions" id="direct-meta-top-actions">
+              <button type="button" class="direct-meta-icon-btn" id="btn-direct-paste" title="Colar cifra" aria-label="Colar cifra">
+                <svg class="ico-svg ico-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/></svg>
+              </button>
+              <button type="button" class="direct-meta-icon-btn" id="btn-direct-import" title="Importar PDF / TXT" aria-label="Importar PDF / TXT">
+                <svg class="ico-svg ico-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/></svg>
+              </button>
+            </div>
+          </div>
           <div class="direct-meta-subrow">
             <input type="text" id="direct-edit-key-inp" class="direct-meta-input is-key" placeholder="Tom (ex: G, Am)" aria-label="Tom" autocomplete="off">
             <input type="number" id="direct-edit-capo-inp" class="direct-meta-input is-capo" placeholder="Capo (0-12)" aria-label="Capotraste" min="0" max="12" inputmode="numeric">
           </div>
+        </div>
+        <div id="direct-free-editor-wrap" class="direct-free-editor-wrap view-hidden">
+          <textarea id="direct-free-editor-textarea" class="direct-free-editor-textarea" placeholder="Toque aqui para escrever ou cole a cifra..." aria-label="Conteúdo da cifra" spellcheck="false" autocomplete="off" enterkeyhint="enter"></textarea>
         </div>
         <div id="reader-chord-diagrams-inline" class="chord-diagrams-bar chord-diagrams-inline view-hidden" aria-label="Formas de acordes"></div>
         <div id="reader-song-meta-bar" class="reader-song-meta-bar view-hidden" aria-label="Afinação e anotação da música"></div>

@@ -1292,6 +1292,57 @@
         }
       });
 
+      if ($('direct-free-editor-textarea')) {
+        $('direct-free-editor-textarea').addEventListener('input', (e) => {
+          state.directDraftContent = e.target.value;
+          state.directDirty = true;
+          if (typeof updateFloatingActionRowVisibility === 'function') updateFloatingActionRowVisibility();
+        });
+      }
+      if ($('direct-free-editor-wrap')) {
+        $('direct-free-editor-wrap').addEventListener('click', () => {
+          const ta = $('direct-free-editor-textarea');
+          if (ta && document.activeElement !== ta) ta.focus();
+        });
+      }
+      if ($('btn-direct-paste')) {
+        $('btn-direct-paste').addEventListener('click', async (e) => {
+          e.stopPropagation();
+          try {
+            const clip = navigator.clipboard && navigator.clipboard.readText ? await navigator.clipboard.readText() : '';
+            if (!clip || !clip.trim()) {
+              showToast('Área de transferência vazia.', 'info');
+              return;
+            }
+            const ta = $('direct-free-editor-textarea');
+            if (ta && $('direct-free-editor-wrap') && !$('direct-free-editor-wrap').classList.contains('view-hidden')) {
+              const start = ta.selectionStart || 0;
+              const end = ta.selectionEnd || 0;
+              const cur = ta.value || '';
+              ta.value = cur.slice(0, start) + clip + cur.slice(end);
+              ta.selectionStart = ta.selectionEnd = start + clip.length;
+              state.directDraftContent = ta.value;
+              state.directDirty = true;
+              ta.focus();
+            } else {
+              state.directDraftContent = (state.directDraftContent ? state.directDraftContent + '\n' : '') + clip;
+              state.directDirty = true;
+              if (typeof renderReader === 'function') renderReader();
+            }
+            if (typeof updateFloatingActionRowVisibility === 'function') updateFloatingActionRowVisibility();
+            showToast('Cifra colada!', 'success');
+          } catch (_) {
+            showToast('Não foi possível acessar a área de transferência.', 'info');
+          }
+        });
+      }
+      if ($('btn-direct-import')) {
+        $('btn-direct-import').addEventListener('click', (e) => {
+          e.stopPropagation();
+          const inp = $('file-import-input');
+          if (inp) inp.click();
+        });
+      }
       $('drawer-new-song').addEventListener('click', () => {
         showDrawerSubview('drawer-view-main', { skipHistory: true });
         if (typeof popNavTo === 'function') popNavTo('drawer');
@@ -1305,7 +1356,7 @@
           capo: 0,
           tuning: 'Padrão (EADGBE)',
           style: '',
-          content: '[Intro]\n\n[Verso]\n',
+          content: '',
           createdAt: Date.now(),
           updatedAt: Date.now(),
           _isNewDraft: true
