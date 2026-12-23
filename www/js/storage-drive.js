@@ -2737,7 +2737,7 @@
     };
     const THEME_FINETUNE_RANGES = {
       dark: {
-        bgL:     { min: 0,  max: 10,  step: 0.5 },
+        bgL:     { min: 0,  max: 18,  step: 0.5 },
         cardL:   { min: 6,  max: 22,  step: 0.5 },
         actionL: { min: 14, max: 100, step: 1   },
         focusL:  { min: 40, max: 100, step: 1   },
