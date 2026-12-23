@@ -156,6 +156,10 @@
       }
 
       if (hv) hv.classList.toggle('is-pill-tab-active', isPillTab);
+      const ytHeader = $('home-yt-header');
+      if (ytHeader && !ytHeader.classList.contains('is-pill-hdr-swiping')) {
+        ytHeader.style.setProperty('--pill-hdr-p', isPillTab ? '1' : '0');
+      }
       _lastFixedToolbarTab = currentTab;
 
       const toolbar = scopeEl && scopeEl.querySelector('.home-pill-toolbar');
