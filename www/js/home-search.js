@@ -429,6 +429,7 @@
 
         if (!wasSearching) {
           homeSearchTarget = 'repertoire';
+          if (window.cmSearchCollapse) window.cmSearchCollapse.resetAll(true);
         }
         const isLocal = homeSearchTarget === 'repertoire';
         homeView.classList.add('is-repertoire-searching');
@@ -688,6 +689,7 @@
       function setHomeSearchTarget(target) {
         const nextTarget = target === 'repertoire' ? 'repertoire' : 'online';
         homeSearchTarget = nextTarget;
+        if (window.cmSearchCollapse) window.cmSearchCollapse.resetSearch(true);
         const homeView = $('home-view');
         const btnOnline = $('btn-search-mode-online');
         const btnRep = $('btn-search-mode-repertoire');
@@ -746,6 +748,7 @@
         homeView.classList.remove('is-repertoire-searching');
         homeView.classList.remove('is-local-repertoire-search');
         homeView.classList.remove('has-local-search-query');
+        if (window.cmSearchCollapse) window.cmSearchCollapse.resetAll(true);
         const dualWrap = homeView.querySelector('.search-dual-wrap');
         if (dualWrap) {
           dualWrap.style.transition = '';

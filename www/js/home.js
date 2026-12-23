@@ -89,6 +89,10 @@
         slot.replaceChildren(toolbar);
         slot.classList.remove('view-hidden');
         _lastFixedToolbarTab = currentTab;
+        if (window.cmSearchCollapse) {
+          if (prevTab !== currentTab) window.cmSearchCollapse.resetHome(true, scopeEl);
+          else window.cmSearchCollapse.syncHomeDom();
+        }
         return;
       }
       if (currentTab === 'Todas') {
@@ -115,6 +119,10 @@
           slot.classList.add('view-hidden');
         }
         _lastFixedToolbarTab = currentTab;
+        if (window.cmSearchCollapse) {
+          if (prevTab !== currentTab) window.cmSearchCollapse.resetHome(true, scopeEl);
+          else window.cmSearchCollapse.syncHomeDom();
+        }
         return;
       }
       slot.replaceChildren();
@@ -2833,6 +2841,7 @@
           const wasEmpty = !state.homeGroupFilter;
           state.homeGroupFilter = val;
           state.homeGroupSearchQuery = '';
+          if (window.cmSearchCollapse) window.cmSearchCollapse.resetHome(true);
           if (wasEmpty && typeof pushNav === 'function') pushNav('home-group');
           renderHome({ skipEntryAnim: true });
         };
@@ -2853,6 +2862,7 @@
         catBackBtn.addEventListener('click', () => {
           state.homeGroupFilter = null;
           state.homeGroupSearchQuery = '';
+          if (window.cmSearchCollapse) window.cmSearchCollapse.resetHome(true);
           if (typeof popNav === 'function') popNav('home-group');
           renderHome({ skipEntryAnim: true });
         });
@@ -2917,6 +2927,7 @@
           const st = btn.dataset.homeStyleCard;
           if (!st) return;
           state.selectedHomeStyle = st;
+          if (window.cmSearchCollapse) window.cmSearchCollapse.resetHome(true);
           renderHome();
         });
       });
@@ -2925,6 +2936,7 @@
       if (homeStyleBackBtn) {
         homeStyleBackBtn.addEventListener('click', () => {
           state.selectedHomeStyle = null;
+          if (window.cmSearchCollapse) window.cmSearchCollapse.resetHome(true);
           renderHome();
         });
       }

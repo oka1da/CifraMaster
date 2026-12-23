@@ -65,6 +65,9 @@
       if (saved > 0) {
         slide.scrollTop = saved;
       }
+      if (tabKey === currentActiveTab && window.cmSearchCollapse && typeof window.cmSearchCollapse.syncHomeScroller === 'function') {
+        window.cmSearchCollapse.syncHomeScroller(slide);
+      }
     }
   }
 
@@ -398,6 +401,9 @@
         slide.dataset.pagerTab = tabKey;
         slide.addEventListener('scroll', () => {
           scrollPositions[tabKey] = slide.scrollTop || 0;
+          if (tabKey === currentActiveTab && window.cmSearchCollapse && typeof window.cmSearchCollapse.onHomeScroll === 'function') {
+            window.cmSearchCollapse.onHomeScroll(slide);
+          }
         }, { passive: true });
         wrapper.appendChild(slide);
       });
@@ -425,6 +431,9 @@
             const slideW = this.width || (host ? host.clientWidth : 1) || 1;
             const maxIdx = Math.max(0, currentTabs.length - 1);
             const raw = (this.rtlTranslate ? translate : -translate) / slideW;
+            if (Math.abs(raw - this.activeIndex) > 0.03 && window.cmSearchCollapse && typeof window.cmSearchCollapse.expandHome === 'function') {
+              window.cmSearchCollapse.expandHome();
+            }
             applyContinuousPageFloat(Math.max(0, Math.min(maxIdx, raw)), false);
           },
           transitionStart: function () {
@@ -441,11 +450,15 @@
             saveScrollForTab(currentActiveTab);
             currentActiveTab = newTab;
             syncDockAndAria(newTab);
+            const nextSlideEl = getSlideEl(newTab);
+            if (window.cmSearchCollapse && typeof window.cmSearchCollapse.resetHome === 'function') {
+              window.cmSearchCollapse.resetHome(true, nextSlideEl);
+            }
             if (typeof window._cmSyncHomeHeaderForSlide === 'function') {
-              window._cmSyncHomeHeaderForSlide(getSlideEl(newTab));
+              window._cmSyncHomeHeaderForSlide(nextSlideEl);
             }
             if (typeof window._cmSyncFixedToolbarEarly === 'function') {
-              window._cmSyncFixedToolbarEarly(getSlideEl(newTab));
+              window._cmSyncFixedToolbarEarly(nextSlideEl);
             }
             this._cmPendingHydrateTab = !isProgrammaticSlide ? newTab : null;
           },
@@ -479,6 +492,9 @@
     refreshTabMetrics();
     syncDockAndAria(currentActiveTab);
     const activeSlideEl = getSlideEl(currentActiveTab);
+    if (needRebuild && window.cmSearchCollapse && typeof window.cmSearchCollapse.resetHome === 'function') {
+      window.cmSearchCollapse.resetHome(true, activeSlideEl);
+    }
     if (typeof window._cmBindActiveHeaderSlide === 'function') {
       window._cmBindActiveHeaderSlide(activeSlideEl);
     }
@@ -493,11 +509,15 @@
     saveScrollForTab(currentActiveTab);
     currentActiveTab = tabKey;
     syncDockAndAria(tabKey);
+    const targetSlideEl = getSlideEl(tabKey);
+    if (window.cmSearchCollapse && typeof window.cmSearchCollapse.resetHome === 'function') {
+      window.cmSearchCollapse.resetHome(true, targetSlideEl);
+    }
     if (typeof window._cmSyncHomeHeaderForSlide === 'function') {
-      window._cmSyncHomeHeaderForSlide(getSlideEl(tabKey));
+      window._cmSyncHomeHeaderForSlide(targetSlideEl);
     }
     if (typeof window._cmSyncFixedToolbarEarly === 'function') {
-      window._cmSyncFixedToolbarEarly(getSlideEl(tabKey));
+      window._cmSyncFixedToolbarEarly(targetSlideEl);
     }
     const dist = Math.abs(idx - swiperInstance.activeIndex);
     const useInstant = !!instant || dist > 1;
@@ -1020,4 +1040,429 @@
   }
 
   window.queueCreatePager = createQueueCreatePager();
+
+  /* ═══════════════════════════════════════════════════════════
+     Controlador único de encolher/expandir da barra de pesquisa
+     ao rolar (Tela Inicial, Repertório e Busca Online).
+     ═══════════════════════════════════════════════════════════ */
+  function createScrollSearchCollapse(cfg) {
+    const SCROLL_THRESHOLD = 10;
+    const MIN_SCROLLABLE_RANGE = 120;
+    const TOP_EXPAND_ZONE = 2;
+    const TRANSITION_CLEANUP_MS = 230;
+
+    let collapsed = false;
+    let animating = false;
+    let lastExpandedW = 0;
+    let lastContainerW = 0;
+    let lastScroller = null;
+    let lastY = 0;
+    let anchorY = 0;
+    let lastDir = 0;
+    let cleanupTimer = null;
+    const boundContainers = typeof WeakSet === 'function' ? new WeakSet() : null;
+
+    function prefersReducedMotion() {
+      return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
+    }
+
+    function clearCleanupTimer() {
+      if (cleanupTimer) {
+        clearTimeout(cleanupTimer);
+        cleanupTimer = null;
+      }
+    }
+
+    function isLockedExpanded() {
+      const inp = cfg.getInput ? cfg.getInput() : null;
+      if (!inp) return false;
+      if (document.activeElement === inp) return true;
+      if (String(inp.value || '').trim().length > 0) return true;
+      return false;
+    }
+
+    function measureTargetExpandedWidth() {
+      const container = cfg.getContainer();
+      const bar = cfg.getBar();
+      const collapsedSize = cfg.getCollapsedSize();
+      if (!container || !bar) return lastExpandedW || 0;
+      const toolbar = bar.closest('.home-pill-toolbar');
+      if (toolbar) {
+        const tbW = Math.round(toolbar.clientWidth || 0);
+        if (tbW <= 0) return lastExpandedW || 0;
+        const actions = toolbar.querySelector('.hub-header-actions:not(.is-actions-ghost)');
+        const btnCount = actions ? actions.children.length : 0;
+        const actsW = btnCount > 0 ? Math.min(76, btnCount * 36 + Math.max(0, btnCount - 1) * 4) : 0;
+        const actionsSpace = actsW > 0 ? actsW + 8 : 0;
+        return Math.max(collapsedSize, tbW - actionsSpace);
+      }
+      if (container.classList.contains('search-dual-wrap')) {
+        const cw = Math.round(container.clientWidth || 0);
+        const cancelBtn = container.querySelector('#home-cancel-search:not(.view-hidden)');
+        const cancelW = cancelBtn ? Math.round(cancelBtn.getBoundingClientRect().width || 44) : 0;
+        const gap = cancelW > 0 ? 10 : 0;
+        if (cw > 0) return Math.max(collapsedSize, cw - cancelW - gap);
+      }
+      return lastExpandedW || 0;
+    }
+
+    function finishExpandCleanup() {
+      clearCleanupTimer();
+      if (collapsed) return;
+      animating = false;
+      const container = cfg.getContainer();
+      const bar = cfg.getBar();
+      if (container) container.classList.remove('is-scroll-transitioning');
+      if (bar) {
+        bar.style.width = '';
+        bar.style.flex = '';
+        bar.style.transition = '';
+      }
+    }
+
+    function ensureContainerListeners() {
+      const container = cfg.getContainer();
+      if (!container) return;
+      if (boundContainers) {
+        if (boundContainers.has(container)) return;
+        boundContainers.add(container);
+      } else if (container.dataset.cmCollapseBound === '1') {
+        return;
+      } else {
+        container.dataset.cmCollapseBound = '1';
+      }
+
+      container.addEventListener('focusin', (e) => {
+        const inp = cfg.getInput ? cfg.getInput() : null;
+        if (inp && (e.target === inp || (e.target && e.target.closest && e.target.closest('input') === inp))) {
+          expand();
+        }
+      });
+
+      container.addEventListener('input', (e) => {
+        const inp = cfg.getInput ? cfg.getInput() : null;
+        if (inp && e.target === inp && String(inp.value || '').trim().length > 0) {
+          expand();
+        }
+      });
+
+      container.addEventListener('click', (e) => {
+        if (!collapsed) return;
+        const bar = cfg.getBar();
+        if (!bar || !e.target || !bar.contains(e.target)) return;
+        if (cfg.shouldIgnoreTap && cfg.shouldIgnoreTap(e)) return;
+        if (cfg.onTapCollapsed) {
+          cfg.onTapCollapsed(e, { expand, resetExpanded, bar, input: cfg.getInput ? cfg.getInput() : null });
+        }
+      }, true);
+
+      container.addEventListener('transitionend', (e) => {
+        if (e.propertyName !== 'width') return;
+        const bar = cfg.getBar();
+        if (bar && e.target === bar) {
+          if (!collapsed) {
+            finishExpandCleanup();
+          } else {
+            animating = false;
+          }
+        }
+      });
+    }
+
+    function collapse() {
+      if (collapsed) return;
+      if (cfg.isDisabled && cfg.isDisabled()) return;
+      if (isLockedExpanded()) return;
+      const container = cfg.getContainer();
+      const bar = cfg.getBar();
+      if (!container || !bar) return;
+      ensureContainerListeners();
+      clearCleanupTimer();
+
+      const reduced = prefersReducedMotion();
+      const collapsedSize = cfg.getCollapsedSize();
+
+      if (!bar.style.width) {
+        const curW = Math.round(bar.getBoundingClientRect().width);
+        if (curW <= collapsedSize + 4) return;
+        lastExpandedW = curW;
+        lastContainerW = Math.round(container.clientWidth || 0);
+        if (!reduced) {
+          bar.style.transition = 'none';
+          bar.style.flex = '0 0 auto';
+          bar.style.width = `${curW}px`;
+          void bar.offsetWidth;
+          bar.style.transition = '';
+        } else {
+          bar.style.flex = '0 0 auto';
+        }
+      }
+
+      collapsed = true;
+      animating = !reduced;
+      if (!reduced) {
+        container.classList.add('is-scroll-transitioning');
+      }
+      container.classList.add('is-search-collapsed');
+      bar.style.width = `${collapsedSize}px`;
+    }
+
+    function expand() {
+      if (!collapsed && !animating) return;
+      clearCleanupTimer();
+      collapsed = false;
+      const container = cfg.getContainer();
+      const bar = cfg.getBar();
+      if (!container || !bar) {
+        animating = false;
+        return;
+      }
+      ensureContainerListeners();
+      const reduced = prefersReducedMotion();
+      if (reduced) {
+        container.classList.remove('is-search-collapsed', 'is-scroll-transitioning');
+        bar.style.width = '';
+        bar.style.flex = '';
+        bar.style.transition = '';
+        animating = false;
+        return;
+      }
+
+      const cw = Math.round(container.clientWidth || 0);
+      const targetW = (lastExpandedW > 0 && cw === lastContainerW)
+        ? lastExpandedW
+        : measureTargetExpandedWidth();
+
+      if (targetW > 0 && bar.style.width) {
+        animating = true;
+        container.classList.add('is-scroll-transitioning');
+        container.classList.remove('is-search-collapsed');
+        bar.style.width = `${targetW}px`;
+        cleanupTimer = setTimeout(finishExpandCleanup, TRANSITION_CLEANUP_MS);
+      } else {
+        container.classList.remove('is-search-collapsed');
+        finishExpandCleanup();
+      }
+    }
+
+    function syncScrollerAnchor(scroller) {
+      if (!scroller) {
+        lastScroller = null;
+        lastY = 0;
+        anchorY = 0;
+        lastDir = 0;
+        return;
+      }
+      const maxScroll = Math.max(0, Math.round(scroller.scrollHeight - scroller.clientHeight));
+      const y = Math.max(0, Math.min(maxScroll, Math.round(scroller.scrollTop || 0)));
+      lastScroller = scroller;
+      lastY = y;
+      anchorY = y;
+      lastDir = 0;
+    }
+
+    function resetExpanded(instant, scroller) {
+      clearCleanupTimer();
+      collapsed = false;
+      animating = false;
+      const container = cfg.getContainer();
+      const bar = cfg.getBar();
+      if (container) {
+        container.classList.remove('is-search-collapsed', 'is-scroll-transitioning');
+      }
+      if (bar) {
+        if (instant) {
+          bar.style.transition = 'none';
+          bar.style.width = '';
+          bar.style.flex = '';
+          void bar.offsetWidth;
+          bar.style.transition = '';
+        } else {
+          bar.style.width = '';
+          bar.style.flex = '';
+          bar.style.transition = '';
+        }
+      }
+      syncScrollerAnchor(scroller || null);
+    }
+
+    function syncDomState() {
+      const container = cfg.getContainer();
+      const bar = cfg.getBar();
+      if (!container || !bar) return;
+      ensureContainerListeners();
+      if (collapsed) {
+        if (isLockedExpanded()) {
+          resetExpanded(true);
+          return;
+        }
+        container.classList.add('is-search-collapsed');
+        bar.style.flex = '0 0 auto';
+        bar.style.width = `${cfg.getCollapsedSize()}px`;
+      } else if (!animating) {
+        container.classList.remove('is-search-collapsed', 'is-scroll-transitioning');
+        bar.style.width = '';
+        bar.style.flex = '';
+      }
+    }
+
+    function onScroll(scroller) {
+      if (!scroller) return;
+      if (cfg.isDisabled && cfg.isDisabled()) return;
+      ensureContainerListeners();
+
+      const maxScroll = Math.max(0, Math.round(scroller.scrollHeight - scroller.clientHeight));
+      const rawY = Math.round(scroller.scrollTop || 0);
+      const y = Math.max(0, Math.min(maxScroll, rawY));
+
+      if (scroller !== lastScroller) {
+        lastScroller = scroller;
+        lastY = y;
+        anchorY = y;
+        lastDir = 0;
+        if (y <= TOP_EXPAND_ZONE || maxScroll < MIN_SCROLLABLE_RANGE || isLockedExpanded()) {
+          if (collapsed) expand();
+        }
+        return;
+      }
+
+      if (isLockedExpanded() || maxScroll < MIN_SCROLLABLE_RANGE) {
+        lastY = y;
+        anchorY = y;
+        lastDir = 0;
+        if (collapsed) expand();
+        return;
+      }
+
+      if (y <= TOP_EXPAND_ZONE) {
+        lastY = y;
+        anchorY = y;
+        lastDir = 0;
+        if (collapsed) expand();
+        return;
+      }
+
+      const step = y - lastY;
+      if (step === 0) return;
+      const dir = step > 0 ? 1 : -1;
+      if (dir !== lastDir) {
+        anchorY = lastY;
+        lastDir = dir;
+      }
+      lastY = y;
+
+      if (Math.abs(y - anchorY) < SCROLL_THRESHOLD) return;
+      anchorY = y;
+
+      if (dir > 0) {
+        collapse();
+      } else {
+        expand();
+      }
+    }
+
+    return {
+      onScroll,
+      collapse,
+      expand,
+      resetExpanded,
+      syncScrollerAnchor,
+      syncDomState,
+      isCollapsed: () => collapsed
+    };
+  }
+
+  const homeToolbarCollapse = createScrollSearchCollapse({
+    getContainer: () => document.getElementById('home-fixed-pill-toolbar'),
+    getBar: () => {
+      const c = document.getElementById('home-fixed-pill-toolbar');
+      return c ? c.querySelector('.home-pill-song-search') : null;
+    },
+    getInput: () => {
+      const c = document.getElementById('home-fixed-pill-toolbar');
+      return c ? c.querySelector('#home-pill-song-search') : null;
+    },
+    getCollapsedSize: () => 36,
+    isDisabled: () => {
+      const hv = document.getElementById('home-view');
+      return !hv || hv.classList.contains('is-stage-home') || hv.classList.contains('is-repertoire-searching') || hv.classList.contains('is-creating-custom-tab');
+    },
+    onTapCollapsed: (e, ctx) => {
+      if (ctx.bar && ctx.bar.id === 'btn-home-search') {
+        ctx.resetExpanded(true);
+        return;
+      }
+      e.preventDefault();
+      e.stopPropagation();
+      ctx.expand();
+      if (ctx.input) {
+        ctx.input.focus({ preventScroll: true });
+      }
+    }
+  });
+
+  const activeSearchCollapse = createScrollSearchCollapse({
+    getContainer: () => document.querySelector('#home-view .search-dual-wrap'),
+    getBar: () => document.getElementById('home-search-wrap'),
+    getInput: () => document.getElementById('home-search'),
+    getCollapsedSize: () => 46,
+    isDisabled: () => {
+      const hv = document.getElementById('home-view');
+      return !hv || !hv.classList.contains('is-repertoire-searching');
+    },
+    shouldIgnoreTap: (e) => !!(e.target && e.target.closest && e.target.closest('#home-search-popup, #home-scoped-search-overlay')),
+    onTapCollapsed: (e, ctx) => {
+      e.preventDefault();
+      e.stopPropagation();
+      ctx.expand();
+      if (ctx.input) {
+        ctx.input.focus({ preventScroll: true });
+      }
+    }
+  });
+
+  function bindFallbackHomeContentScroll() {
+    const contentEl = document.getElementById('home-content');
+    if (contentEl && contentEl.dataset.cmScrollCollapseBound !== '1') {
+      contentEl.dataset.cmScrollCollapseBound = '1';
+      contentEl.addEventListener('scroll', () => {
+        if (!swiperInstance) {
+          homeToolbarCollapse.onScroll(contentEl);
+        }
+      }, { passive: true });
+    }
+    ['home-local-search-results', 'home-search-popup', 'home-scoped-search-overlay'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (el && el.dataset.cmScrollCollapseBound !== '1') {
+        el.dataset.cmScrollCollapseBound = '1';
+        el.addEventListener('scroll', () => {
+          if (!el.classList.contains('view-hidden')) {
+            activeSearchCollapse.onScroll(el);
+          }
+        }, { passive: true });
+      }
+    });
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', bindFallbackHomeContentScroll, { once: true });
+  } else {
+    bindFallbackHomeContentScroll();
+  }
+
+  window.cmSearchCollapse = {
+    onHomeScroll: (el) => homeToolbarCollapse.onScroll(el),
+    onSearchScroll: (el) => activeSearchCollapse.onScroll(el),
+    expandHome: () => homeToolbarCollapse.expand(),
+    expandSearch: () => activeSearchCollapse.expand(),
+    resetHome: (instant, scroller) => homeToolbarCollapse.resetExpanded(instant !== false, scroller || null),
+    resetSearch: (instant, scroller) => activeSearchCollapse.resetExpanded(instant !== false, scroller || null),
+    resetAll: (instant) => {
+      homeToolbarCollapse.resetExpanded(instant !== false, null);
+      activeSearchCollapse.resetExpanded(instant !== false, null);
+    },
+    syncHomeDom: () => homeToolbarCollapse.syncDomState(),
+    syncHomeScroller: (el) => homeToolbarCollapse.syncScrollerAnchor(el),
+    syncSearchScroller: (el) => activeSearchCollapse.syncScrollerAnchor(el)
+  };
 })();

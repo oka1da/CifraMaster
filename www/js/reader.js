@@ -752,6 +752,7 @@
       if ($('reader-chord-diagrams-fixed')) $('reader-chord-diagrams-fixed').classList.add('view-hidden');
       if ($('reader-chord-diagrams-inline')) $('reader-chord-diagrams-inline').classList.add('view-hidden');
       $('home-view').classList.remove('view-hidden');
+      if (window.cmSearchCollapse) window.cmSearchCollapse.resetAll(true);
       state.searchQuery = '';
       const hs = $('home-search');
       if (hs) hs.value = '';

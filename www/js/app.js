@@ -850,6 +850,7 @@
         if (needTabReset && typeof renderHome === 'function') {
           renderHome({ skipEntryAnim: true });
         }
+        if (window.cmSearchCollapse) window.cmSearchCollapse.resetHome(true);
         const mainEl = $('home-content');
         if (mainEl && mainEl.scrollTop > 0) {
           try { mainEl.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { mainEl.scrollTop = 0; }
