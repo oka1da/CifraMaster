@@ -7607,27 +7607,6 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
 #home-view:not(.is-stage-home) #home-fixed-pill-toolbar.view-hidden {
   display: none !important;
 }
-#home-view:not(.is-stage-home) #home-fixed-pill-toolbar::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  bottom: -8px;
-  height: 78px;
-  z-index: 0;
-  background: linear-gradient(
-    to bottom,
-    transparent 0%,
-    color-mix(in srgb, var(--bg) 68%, transparent) 52%,
-    var(--bg) 100%
-  );
-  pointer-events: none;
-  opacity: 1;
-  transition: opacity 200ms ease-out;
-}
-#home-view:not(.is-stage-home) #home-fixed-pill-toolbar.is-search-collapsed::before {
-  opacity: 0;
-}
 #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-toolbar {
   display: flex !important;
   align-items: flex-end !important;
@@ -10384,9 +10363,42 @@ body:has(input:focus, textarea:focus, [contenteditable="true"]:focus) #queue-bui
 }
 
 /* ==========================================================================
-   EFEITO VIDRO FOSCO (GLASSMORPHISM) NO DOCK E NA BARRA DE BUSCA
-   + DEGRADÊ SUAVE ATRÁS DO DOCK (SEM BLUR NA FAIXA, SEM RETÂNGULO ATRÁS)
+   CAMADA DE BLUR FORTE ATRÁS DA BARRA DE BUSCA E DO DOCK + PEÇAS A 80%
    ========================================================================== */
+#home-bottom-blur-scrim {
+  display: none;
+}
+#home-view:not(.is-stage-home):not(.is-repertoire-searching):not(.is-creating-custom-tab):not(.is-search-kb-closing) #home-bottom-blur-scrim {
+  display: block;
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  width: 100%;
+  height: calc(152px + env(safe-area-inset-bottom, 0px));
+  z-index: 42;
+  pointer-events: none !important;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    color-mix(in srgb, var(--bg) 90%, transparent) 100%
+  );
+  transform: translate3d(0, 0, 0);
+  transition: transform 200ms ease-out;
+  will-change: transform;
+}
+#home-view:not(.is-stage-home):not(.is-repertoire-searching):has(#home-fixed-pill-toolbar.is-search-collapsed) #home-bottom-blur-scrim {
+  transform: translate3d(0, 56px, 0);
+}
+#home-view:not(.is-stage-home):not(.is-repertoire-searching):has(input:focus, textarea:focus, [contenteditable="true"]:focus) #home-bottom-blur-scrim {
+  transform: translate3d(0, 72px, 0);
+}
+@media (prefers-reduced-motion: reduce) {
+  #home-view:not(.is-stage-home) #home-bottom-blur-scrim {
+    transition: none !important;
+  }
+}
+
 html:root #home-view:not(.is-stage-home) #home-dock-wrap {
   background: transparent !important;
   background-image: none !important;
@@ -10394,23 +10406,6 @@ html:root #home-view:not(.is-stage-home) #home-dock-wrap {
   box-shadow: none !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
-}
-html:root #home-view:not(.is-stage-home) #home-dock-wrap::before {
-  content: "";
-  position: absolute;
-  left: 0;
-  right: 0;
-  top: -16px;
-  bottom: calc(-8px - env(safe-area-inset-bottom, 0px));
-  z-index: 0;
-  background: linear-gradient(
-    to bottom,
-    transparent 0%,
-    color-mix(in srgb, var(--bg) 90%, transparent) 100%
-  );
-  backdrop-filter: none !important;
-  -webkit-backdrop-filter: none !important;
-  pointer-events: none;
 }
 
 /* Peças com vidro fosco: fallback 96% opaco sem backdrop-filter */
@@ -10446,10 +10441,17 @@ html:root[data-theme="light"] #home-view:not(.is-stage-home) #home-dock-wrap .ho
   box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12) !important;
 }
 
-/* Com suporte a backdrop-filter: 78% de opacidade + blur(16px) saturate(140%) */
+/* Com suporte a backdrop-filter: camada blur(32px) + peças a 80% */
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  #home-view:not(.is-stage-home):not(.is-repertoire-searching):not(.is-creating-custom-tab):not(.is-search-kb-closing) #home-bottom-blur-scrim {
+    background: color-mix(in srgb, var(--bg) 35%, transparent);
+    backdrop-filter: blur(32px);
+    -webkit-backdrop-filter: blur(32px);
+    mask-image: linear-gradient(to bottom, transparent, black 32px);
+    -webkit-mask-image: linear-gradient(to bottom, transparent, black 32px);
+  }
   html:root #home-view:not(.is-stage-home) #home-dock-wrap .home-dock {
-    background: color-mix(in srgb, var(--dock-bg, var(--bg-card)) 78%, transparent) !important;
+    background: color-mix(in srgb, var(--dock-bg, var(--bg-card)) 80%, transparent) !important;
     backdrop-filter: blur(16px) saturate(140%) !important;
     -webkit-backdrop-filter: blur(16px) saturate(140%) !important;
   }
@@ -10457,7 +10459,7 @@ html:root[data-theme="light"] #home-view:not(.is-stage-home) #home-dock-wrap .ho
   :root #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-main-search-trigger,
   :root #home-view.is-repertoire-searching #home-search-wrap,
   :root #home-view.is-repertoire-searching .home-search-cancel-icon {
-    background: color-mix(in srgb, var(--bg-card) 78%, transparent) !important;
+    background: color-mix(in srgb, var(--bg-card) 80%, transparent) !important;
     backdrop-filter: blur(16px) saturate(140%) !important;
     -webkit-backdrop-filter: blur(16px) saturate(140%) !important;
   }
