@@ -7725,10 +7725,10 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   display: flex;
   align-items: center;
   flex: 0 0 auto;
-  gap: 6px;
+  gap: 4px;
   overflow: visible;
   transform-origin: right center;
-  max-width: calc(var(--tb-p, 1) * 102px);
+  max-width: calc(var(--tb-p, 1) * 84px);
   opacity: var(--tb-p, 1);
   margin-left: calc((1 - var(--tb-p, 1)) * -8px);
   transform: translate3d(calc((1 - var(--tb-p, 1)) * 14px), 0, 0) scale(calc(0.86 + var(--tb-p, 1) * 0.14));
@@ -7749,28 +7749,23 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
 #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-toolbar .home-pill-add-pl-btn,
 #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-kebab-btn,
 #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-sort-btn {
-  width: 48px;
+  width: 38px;
   height: 48px;
-  min-width: 48px;
+  min-width: 38px;
   border-radius: 24px;
-  background: var(--bg-card) !important;
+  background: transparent !important;
   opacity: 1 !important;
   backdrop-filter: none !important;
   -webkit-backdrop-filter: none !important;
-  box-shadow: 0 3px 12px rgba(0, 0, 0, 0.30);
+  box-shadow: none !important;
   color: var(--text);
-  border: 0;
+  border: 0 !important;
   padding: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
   cursor: pointer;
-}
-:root[data-theme="light"] #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-toolbar .home-pill-add-pl-btn,
-:root[data-theme="light"] #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-kebab-btn,
-:root[data-theme="light"] #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-sort-btn {
-  box-shadow: 0 3px 12px rgba(15, 23, 42, 0.14);
 }
 #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-toolbar .home-pill-add-pl-btn svg,
 #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-kebab-btn svg,
@@ -10149,6 +10144,24 @@ body:has(input:focus, textarea:focus, [contenteditable="true"]:focus) #queue-bui
    ANIMAÇÃO DE ENCOLHER / EXPANDIR DA BARRA DE PESQUISA AO ROLAR (200ms ease-out)
    Vale para: Tela Inicial, Repertório (pílulas e busca local) e Busca Online
    ========================================================================== */
+#home-view:not(.is-stage-home) #home-fixed-pill-toolbar.is-slow-expand .home-pill-song-search,
+#home-view:not(.is-stage-home) #home-fixed-pill-toolbar.is-slow-expand .home-main-search-trigger {
+  transition: width 360ms cubic-bezier(0.22, 1, 0.36, 1), margin-right 360ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+#home-view:not(.is-stage-home) #home-fixed-pill-toolbar.is-slow-expand.is-actions-floating .home-pill-toolbar .hub-header-actions {
+  transition: opacity 280ms ease-out 80ms, transform 340ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+#home-view:not(.is-stage-home) #home-fixed-pill-toolbar:has(#home-pill-song-search:focus) .home-pill-toolbar {
+  gap: 0;
+}
+#home-view:not(.is-stage-home) #home-fixed-pill-toolbar:has(#home-pill-song-search:focus) .home-pill-toolbar .hub-header-actions {
+  max-width: 0 !important;
+  opacity: 0 !important;
+  margin-left: 0 !important;
+  overflow: hidden !important;
+  pointer-events: none !important;
+  transition: max-width 200ms ease-out, opacity 140ms ease-out, margin-left 200ms ease-out;
+}
 #home-view:not(.is-stage-home) #home-fixed-pill-toolbar.is-actions-floating .home-pill-toolbar .hub-header-actions {
   position: absolute !important;
   right: 0;
@@ -10417,9 +10430,6 @@ html:root[data-theme="light"] #home-view:not(.is-stage-home) #home-dock-wrap .ho
 
 :root #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-song-search,
 :root #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-main-search-trigger,
-:root #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-toolbar .home-pill-add-pl-btn,
-:root #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-toolbar .home-pill-kebab-btn,
-:root #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-toolbar .home-pill-sort-btn,
 :root #home-view.is-repertoire-searching #home-search-wrap,
 :root #home-view.is-repertoire-searching .home-search-cancel-icon {
   overflow: hidden !important;
@@ -10430,9 +10440,6 @@ html:root[data-theme="light"] #home-view:not(.is-stage-home) #home-dock-wrap .ho
 }
 :root[data-theme="light"] #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-song-search,
 :root[data-theme="light"] #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-main-search-trigger,
-:root[data-theme="light"] #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-toolbar .home-pill-add-pl-btn,
-:root[data-theme="light"] #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-toolbar .home-pill-kebab-btn,
-:root[data-theme="light"] #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-toolbar .home-pill-sort-btn,
 :root[data-theme="light"] #home-view.is-repertoire-searching #home-search-wrap,
 :root[data-theme="light"] #home-view.is-repertoire-searching .home-search-cancel-icon {
   border-color: rgba(15, 23, 42, 0.08) !important;
@@ -10448,9 +10455,6 @@ html:root[data-theme="light"] #home-view:not(.is-stage-home) #home-dock-wrap .ho
   }
   :root #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-song-search,
   :root #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-main-search-trigger,
-  :root #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-toolbar .home-pill-add-pl-btn,
-  :root #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-toolbar .home-pill-kebab-btn,
-  :root #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-toolbar .home-pill-sort-btn,
   :root #home-view.is-repertoire-searching #home-search-wrap,
   :root #home-view.is-repertoire-searching .home-search-cancel-icon {
     background: color-mix(in srgb, var(--bg-card) 78%, transparent) !important;

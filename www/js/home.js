@@ -67,6 +67,8 @@
       const slot = $('home-fixed-pill-toolbar');
       if (!slot) return;
       const prevTab = _lastFixedToolbarTab;
+      const wasHomeCollapseAnim = !!(window.cmSearchCollapse && window.cmSearchCollapse.isHomeCollapsedOrAnimating && window.cmSearchCollapse.isHomeCollapsedOrAnimating());
+      const prevBarLiveW = wasHomeCollapseAnim && window.cmSearchCollapse.getHomeLiveWidth ? window.cmSearchCollapse.getHomeLiveWidth() : 0;
       const prevActionsEl = slot.querySelector('.hub-header-actions:not(.is-actions-ghost)');
       const prevActionsClone = (prevActionsEl && prevActionsEl.children.length > 0) ? prevActionsEl.cloneNode(true) : null;
       const existingHomeSearch = slot.querySelector('#btn-home-search');
@@ -90,8 +92,15 @@
         slot.classList.remove('view-hidden');
         _lastFixedToolbarTab = currentTab;
         if (window.cmSearchCollapse) {
-          if (prevTab !== currentTab) window.cmSearchCollapse.resetHome(true, scopeEl);
-          else window.cmSearchCollapse.syncHomeDom();
+          if (prevTab !== currentTab) {
+            if (wasHomeCollapseAnim && prevBarLiveW > 0 && window.cmSearchCollapse.continueHomeSlowExpand) {
+              window.cmSearchCollapse.continueHomeSlowExpand(prevBarLiveW, scopeEl);
+            } else {
+              window.cmSearchCollapse.resetHome(true, scopeEl);
+            }
+          } else {
+            window.cmSearchCollapse.syncHomeDom();
+          }
         }
         return;
       }
@@ -120,8 +129,15 @@
         }
         _lastFixedToolbarTab = currentTab;
         if (window.cmSearchCollapse) {
-          if (prevTab !== currentTab) window.cmSearchCollapse.resetHome(true, scopeEl);
-          else window.cmSearchCollapse.syncHomeDom();
+          if (prevTab !== currentTab) {
+            if (wasHomeCollapseAnim && prevBarLiveW > 0 && window.cmSearchCollapse.continueHomeSlowExpand) {
+              window.cmSearchCollapse.continueHomeSlowExpand(prevBarLiveW, scopeEl);
+            } else {
+              window.cmSearchCollapse.resetHome(true, scopeEl);
+            }
+          } else {
+            window.cmSearchCollapse.syncHomeDom();
+          }
         }
         return;
       }

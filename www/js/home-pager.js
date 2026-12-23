@@ -432,8 +432,8 @@
             const slideW = this.width || (host ? host.clientWidth : 1) || 1;
             const maxIdx = Math.max(0, currentTabs.length - 1);
             const raw = (this.rtlTranslate ? translate : -translate) / slideW;
-            if (Math.abs(raw - this.activeIndex) > 0.03 && window.cmSearchCollapse && typeof window.cmSearchCollapse.expandHome === 'function') {
-              window.cmSearchCollapse.expandHome();
+            if (Math.abs(raw - this.activeIndex) > 0.03 && window.cmSearchCollapse && typeof window.cmSearchCollapse.expandHomeSlow === 'function') {
+              window.cmSearchCollapse.expandHomeSlow();
             }
             applyContinuousPageFloat(Math.max(0, Math.min(maxIdx, raw)), false);
           },
@@ -452,8 +452,12 @@
             currentActiveTab = newTab;
             syncDockAndAria(newTab);
             const nextSlideEl = getSlideEl(newTab);
-            if (window.cmSearchCollapse && typeof window.cmSearchCollapse.resetHome === 'function') {
-              window.cmSearchCollapse.resetHome(true, nextSlideEl);
+            if (window.cmSearchCollapse) {
+              if (window.cmSearchCollapse.isHomeCollapsedOrAnimating && window.cmSearchCollapse.isHomeCollapsedOrAnimating()) {
+                window.cmSearchCollapse.expandHomeSlow(nextSlideEl);
+              } else if (typeof window.cmSearchCollapse.resetHome === 'function') {
+                window.cmSearchCollapse.resetHome(true, nextSlideEl);
+              }
             }
             if (typeof window._cmSyncHomeHeaderForSlide === 'function') {
               window._cmSyncHomeHeaderForSlide(nextSlideEl);
@@ -511,8 +515,12 @@
     currentActiveTab = tabKey;
     syncDockAndAria(tabKey);
     const targetSlideEl = getSlideEl(tabKey);
-    if (window.cmSearchCollapse && typeof window.cmSearchCollapse.resetHome === 'function') {
-      window.cmSearchCollapse.resetHome(true, targetSlideEl);
+    if (window.cmSearchCollapse) {
+      if (!instant && window.cmSearchCollapse.isHomeCollapsedOrAnimating && window.cmSearchCollapse.isHomeCollapsedOrAnimating()) {
+        window.cmSearchCollapse.expandHomeSlow(targetSlideEl);
+      } else if (typeof window.cmSearchCollapse.resetHome === 'function') {
+        window.cmSearchCollapse.resetHome(true, targetSlideEl);
+      }
     }
     if (typeof window._cmSyncHomeHeaderForSlide === 'function') {
       window._cmSyncHomeHeaderForSlide(targetSlideEl);
@@ -1083,6 +1091,11 @@
       return false;
     }
 
+    function isInputFocused() {
+      const inp = cfg.getInput ? cfg.getInput() : null;
+      return !!(inp && document.activeElement === inp);
+    }
+
     function measureTargetExpandedWidth() {
       const container = cfg.getContainer();
       const bar = cfg.getBar();
@@ -1092,9 +1105,10 @@
       if (toolbar) {
         const tbW = Math.round(toolbar.clientWidth || 0);
         if (tbW <= 0) return lastExpandedW || 0;
+        if (isInputFocused()) return Math.max(collapsedSize, tbW);
         const actions = toolbar.querySelector('.hub-header-actions:not(.is-actions-ghost)');
         const btnCount = actions ? actions.children.length : 0;
-        const actsW = btnCount > 0 ? Math.min(102, btnCount * 48 + Math.max(0, btnCount - 1) * 6) : 0;
+        const actsW = btnCount > 0 ? Math.min(84, btnCount * 38 + Math.max(0, btnCount - 1) * 4) : 0;
         const actionsSpace = actsW > 0 ? actsW + 8 : 0;
         return Math.max(collapsedSize, tbW - actionsSpace);
       }
@@ -1109,6 +1123,7 @@
     }
 
     function measureActionsSpace(bar) {
+      if (isInputFocused()) return 0;
       const toolbar = bar && bar.closest ? bar.closest('.home-pill-toolbar') : null;
       if (!toolbar) return 0;
       const actions = toolbar.querySelector('.hub-header-actions:not(.is-actions-ghost)');
@@ -1116,7 +1131,7 @@
       const measuredW = Math.round(actions.getBoundingClientRect().width || 0);
       const actsW = measuredW > 0
         ? measuredW
-        : Math.min(102, actions.children.length * 48 + Math.max(0, actions.children.length - 1) * 6);
+        : Math.min(84, actions.children.length * 38 + Math.max(0, actions.children.length - 1) * 4);
       return actsW > 0 ? actsW + 8 : 0;
     }
 
@@ -1126,7 +1141,7 @@
       animating = false;
       const container = cfg.getContainer();
       const bar = cfg.getBar();
-      if (container) container.classList.remove('is-scroll-transitioning', 'is-actions-floating');
+      if (container) container.classList.remove('is-scroll-transitioning', 'is-actions-floating', 'is-slow-expand');
       if (bar) {
         bar.style.width = '';
         bar.style.flex = '';
@@ -1233,7 +1248,10 @@
       bar.style.width = `${collapsedSize}px`;
     }
 
-    function expand() {
+    function expand(opts) {
+      const isSlow = !!(opts && opts.slow);
+      const nextScroller = (opts && opts.scroller) || null;
+      if (nextScroller) syncScrollerAnchor(nextScroller);
       if (!collapsed && !animating) return;
       clearCleanupTimer();
       collapsed = false;
@@ -1246,7 +1264,7 @@
       ensureContainerListeners();
       const reduced = prefersReducedMotion();
       if (reduced) {
-        container.classList.remove('is-search-collapsed', 'is-scroll-transitioning', 'is-actions-floating');
+        container.classList.remove('is-search-collapsed', 'is-scroll-transitioning', 'is-actions-floating', 'is-slow-expand');
         bar.style.width = '';
         bar.style.flex = '';
         bar.style.marginRight = '';
@@ -1255,27 +1273,56 @@
         return;
       }
 
+      const focusedNow = isInputFocused();
       const cw = Math.round(container.clientWidth || 0);
-      const targetW = (lastExpandedW > 0 && cw === lastContainerW)
-        ? lastExpandedW
-        : measureTargetExpandedWidth();
-      const targetActionsSpace = (lastActionsSpace > 0 && cw === lastContainerW)
-        ? lastActionsSpace
-        : measureActionsSpace(bar);
+      const targetW = focusedNow
+        ? measureTargetExpandedWidth()
+        : ((lastExpandedW > 0 && cw === lastContainerW && !isSlow) ? lastExpandedW : measureTargetExpandedWidth());
+      const targetActionsSpace = focusedNow
+        ? 0
+        : ((lastActionsSpace > 0 && cw === lastContainerW && !isSlow) ? lastActionsSpace : measureActionsSpace(bar));
 
       if (targetW > 0 && bar.style.width) {
         animating = true;
         container.classList.add('is-scroll-transitioning');
+        container.classList.toggle('is-slow-expand', isSlow);
         container.classList.remove('is-search-collapsed');
-        if (targetActionsSpace > 0) {
-          bar.style.marginRight = `${targetActionsSpace}px`;
-        }
+        bar.style.marginRight = targetActionsSpace > 0 ? `${targetActionsSpace}px` : '0px';
         bar.style.width = `${targetW}px`;
-        cleanupTimer = setTimeout(finishExpandCleanup, TRANSITION_CLEANUP_MS);
+        cleanupTimer = setTimeout(finishExpandCleanup, isSlow ? 390 : TRANSITION_CLEANUP_MS);
       } else {
-        container.classList.remove('is-search-collapsed');
+        container.classList.remove('is-search-collapsed', 'is-slow-expand');
         finishExpandCleanup();
       }
+    }
+
+    function continueSlowExpandAfterSwap(fromWidth, scroller) {
+      if (scroller) syncScrollerAnchor(scroller);
+      const container = cfg.getContainer();
+      const bar = cfg.getBar();
+      if (!container || !bar) return;
+      ensureContainerListeners();
+      clearCleanupTimer();
+      collapsed = false;
+      const reduced = prefersReducedMotion();
+      const collapsedSize = cfg.getCollapsedSize();
+      const startW = Math.max(collapsedSize, Math.round(fromWidth || collapsedSize));
+      const targetW = measureTargetExpandedWidth();
+      if (reduced || !targetW || targetW <= startW + 2) {
+        resetExpanded(true, scroller || null);
+        return;
+      }
+      animating = true;
+      bar.style.transition = 'none';
+      bar.style.flex = '0 0 auto';
+      bar.style.marginRight = '0px';
+      bar.style.width = `${startW}px`;
+      container.classList.remove('is-search-collapsed', 'is-actions-floating');
+      container.classList.add('is-scroll-transitioning', 'is-slow-expand');
+      void bar.offsetWidth;
+      bar.style.transition = '';
+      bar.style.width = `${targetW}px`;
+      cleanupTimer = setTimeout(finishExpandCleanup, 390);
     }
 
     function syncScrollerAnchor(scroller) {
@@ -1302,7 +1349,7 @@
       const container = cfg.getContainer();
       const bar = cfg.getBar();
       if (container) {
-        container.classList.remove('is-search-collapsed', 'is-scroll-transitioning', 'is-actions-floating');
+        container.classList.remove('is-search-collapsed', 'is-scroll-transitioning', 'is-actions-floating', 'is-slow-expand');
       }
       if (bar) {
         if (instant) {
@@ -1409,9 +1456,15 @@
       collapse,
       expand,
       resetExpanded,
+      continueSlowExpandAfterSwap,
       syncScrollerAnchor,
       syncDomState,
-      isCollapsed: () => collapsed
+      isCollapsed: () => collapsed,
+      isCollapsedOrAnimating: () => collapsed || animating,
+      getLiveBarWidth: () => {
+        const b = cfg.getBar();
+        return b ? Math.round(b.getBoundingClientRect().width || 0) : 0;
+      }
     };
   }
 
@@ -1437,10 +1490,10 @@
       }
       e.preventDefault();
       e.stopPropagation();
-      ctx.expand();
       if (ctx.input) {
         ctx.input.focus({ preventScroll: true });
       }
+      ctx.expand();
     }
   });
 
@@ -1517,6 +1570,7 @@
     onHomeScroll: (el) => homeToolbarCollapse.onScroll(el),
     onSearchScroll: (el) => activeSearchCollapse.onScroll(el),
     expandHome: () => homeToolbarCollapse.expand(),
+    expandHomeSlow: (scroller) => homeToolbarCollapse.expand({ slow: true, scroller: scroller || null }),
     expandSearch: () => activeSearchCollapse.expand(),
     resetHome: (instant, scroller) => homeToolbarCollapse.resetExpanded(instant !== false, scroller || null),
     resetSearch: (instant, scroller) => activeSearchCollapse.resetExpanded(instant !== false, scroller || null),
@@ -1524,6 +1578,9 @@
       homeToolbarCollapse.resetExpanded(instant !== false, null);
       activeSearchCollapse.resetExpanded(instant !== false, null);
     },
+    isHomeCollapsedOrAnimating: () => homeToolbarCollapse.isCollapsedOrAnimating(),
+    getHomeLiveWidth: () => homeToolbarCollapse.getLiveBarWidth(),
+    continueHomeSlowExpand: (fromW, scroller) => homeToolbarCollapse.continueSlowExpandAfterSwap(fromW, scroller || null),
     syncHomeDom: () => homeToolbarCollapse.syncDomState(),
     syncHomeScroller: (el) => homeToolbarCollapse.syncScrollerAnchor(el),
     syncSearchScroller: (el) => activeSearchCollapse.syncScrollerAnchor(el)
