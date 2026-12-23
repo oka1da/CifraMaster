@@ -42,6 +42,61 @@
       const HOME_STYLE_COVERS_KEY = 'ciframaster_style_covers_v1';
       const HOME_ARTIST_COVERS_KEY = 'ciframaster_artist_covers_v1';
       const HOME_SEARCH_COVERS_KEY = 'ciframaster_search_song_covers_v1';
+      const HOME_RECENT_SEARCHES_KEY = 'ciframaster_home_recent_searches_v1';
+      const HOME_RECENT_SEARCHES_MAX = 8;
+      let homeRecentSearchActive = false;
+
+      function loadHomeRecentSearches() {
+        try {
+          const raw = localStorage.getItem(HOME_RECENT_SEARCHES_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          if (!Array.isArray(parsed)) return [];
+          const out = [];
+          const seen = new Set();
+          for (const item of parsed) {
+            const term = String(item || '').trim();
+            const norm = homeNorm(term);
+            if (!term || !norm || seen.has(norm)) continue;
+            seen.add(norm);
+            out.push(term);
+            if (out.length >= HOME_RECENT_SEARCHES_MAX) break;
+          }
+          return out;
+        } catch (e) {
+          return [];
+        }
+      }
+
+      function persistHomeRecentSearches(list) {
+        try {
+          if (!Array.isArray(list) || !list.length) {
+            localStorage.removeItem(HOME_RECENT_SEARCHES_KEY);
+          } else {
+            localStorage.setItem(HOME_RECENT_SEARCHES_KEY, JSON.stringify(list.slice(0, HOME_RECENT_SEARCHES_MAX)));
+          }
+        } catch (e) {}
+      }
+
+      function saveHomeRecentSearchTerm(rawTerm) {
+        if (!homeRecentSearchActive || homeSearchTarget !== 'repertoire') return;
+        const term = String(rawTerm || '').trim();
+        const norm = homeNorm(term);
+        if (!term || !norm) return;
+        const current = loadHomeRecentSearches().filter(item => homeNorm(item) !== norm);
+        current.unshift(term);
+        persistHomeRecentSearches(current.slice(0, HOME_RECENT_SEARCHES_MAX));
+      }
+
+      function removeHomeRecentSearchTerm(rawTerm) {
+        const norm = homeNorm(rawTerm);
+        if (!norm) return;
+        const next = loadHomeRecentSearches().filter(item => homeNorm(item) !== norm);
+        persistHomeRecentSearches(next);
+      }
+
+      function clearHomeRecentSearches() {
+        persistHomeRecentSearches([]);
+      }
       let homeStyleCoverMap = (() => { try { return JSON.parse(localStorage.getItem(HOME_STYLE_COVERS_KEY) || '{}') || {}; } catch (e) { return {}; } })();
       let homeArtistCoverMap = (() => { try { return JSON.parse(localStorage.getItem(HOME_ARTIST_COVERS_KEY) || '{}') || {}; } catch (e) { return {}; } })();
       let homeSearchSongCoverMap = (() => { try { return JSON.parse(localStorage.getItem(HOME_SEARCH_COVERS_KEY) || '{}') || {}; } catch (e) { return {}; } })();
@@ -521,6 +576,33 @@
         container.classList.remove('view-hidden');
         if (!normQ) {
           if (homeView) homeView.classList.remove('has-local-search-query');
+          if (homeRecentSearchActive && homeSearchTarget === 'repertoire') {
+            const recents = loadHomeRecentSearches();
+            if (recents.length) {
+              const clockSvg = `<svg class="home-recent-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>`;
+              const removeSvg = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`;
+              container.innerHTML = `
+                <div class="home-recent-searches" aria-label="Buscas recentes">
+                  <div class="home-recent-head">
+                    <span class="home-recent-title">Recentes</span>
+                    <button type="button" class="home-recent-clear-btn" data-home-recent-clear="1">Limpar</button>
+                  </div>
+                  <div class="home-recent-list">
+                    ${recents.map(term => `
+                      <div class="home-recent-row">
+                        <button type="button" class="home-recent-pick-btn" data-home-recent-pick="${escapeHtml(term)}">
+                          ${clockSvg}
+                          <span class="home-recent-term">${escapeHtml(term)}</span>
+                        </button>
+                        <button type="button" class="home-recent-remove-btn" data-home-recent-remove="${escapeHtml(term)}" title="Remover dos recentes" aria-label="Remover ${escapeHtml(term)}">
+                          ${removeSvg}
+                        </button>
+                      </div>`).join('')}
+                  </div>
+                </div>`;
+              return;
+            }
+          }
           container.innerHTML = '';
           return;
         }
@@ -765,6 +847,7 @@
           requestAnimationFrame(() => syncSlidingTabIndicator(false));
         }
         homeSearchTarget = 'repertoire';
+        homeRecentSearchActive = false;
         if ($('btn-search-mode-repertoire')) {
           $('btn-search-mode-repertoire').classList.add('active');
           $('btn-search-mode-repertoire').setAttribute('aria-selected', 'true');
@@ -2998,6 +3081,10 @@ function initHomeSearchListeners() {
         } else if (e.key === 'Enter') {
           e.preventDefault();
           if (homeSearchTarget === 'repertoire') {
+            const qConfirm = ($('home-search').value || '').trim();
+            if (qConfirm) {
+              saveHomeRecentSearchTerm(qConfirm);
+            }
             $('home-search').blur();
             return;
           }
@@ -3031,6 +3118,7 @@ function initHomeSearchListeners() {
           if (typeof tunerState !== 'undefined' && tunerState.open && typeof closeTunerView === 'function') {
             closeTunerView(true);
           }
+          homeRecentSearchActive = true;
           enterRepertoireSearchMode();
           const inp = $('home-search');
           if (inp) inp.focus();
@@ -3206,9 +3294,41 @@ function initHomeSearchListeners() {
             e.stopPropagation();
             return;
           }
+          const clearRecentsBtn = e.target.closest('[data-home-recent-clear]');
+          if (clearRecentsBtn) {
+            e.preventDefault();
+            e.stopPropagation();
+            clearHomeRecentSearches();
+            renderLocalRepertoireSearchResults('');
+            return;
+          }
+          const removeRecentBtn = e.target.closest('[data-home-recent-remove]');
+          if (removeRecentBtn) {
+            e.preventDefault();
+            e.stopPropagation();
+            const term = removeRecentBtn.getAttribute('data-home-recent-remove') || '';
+            removeHomeRecentSearchTerm(term);
+            renderLocalRepertoireSearchResults('');
+            return;
+          }
+          const pickRecentBtn = e.target.closest('[data-home-recent-pick]');
+          if (pickRecentBtn) {
+            e.preventDefault();
+            e.stopPropagation();
+            const term = pickRecentBtn.getAttribute('data-home-recent-pick') || '';
+            const inp = $('home-search');
+            if (inp) {
+              inp.value = term;
+            }
+            state.searchQuery = term;
+            renderLocalRepertoireSearchResults(term);
+            return;
+          }
           const playPlBtn = e.target.closest('[data-local-play-playlist], [data-mini-play-toggle]');
           if (playPlBtn) {
             e.stopPropagation();
+            const curQuery = ($('home-search') ? $('home-search').value : '').trim();
+            if (curQuery) saveHomeRecentSearchTerm(curQuery);
             const plId = playPlBtn.getAttribute('data-local-play-playlist') || playPlBtn.getAttribute('data-mini-play-toggle');
             const pl = (state.playlists || []).find(p => p && String(p.id) === String(plId));
             if (pl) {
@@ -3240,6 +3360,8 @@ function initHomeSearchListeners() {
           if (plCard) {
             const plId = plCard.getAttribute('data-open-local-playlist') || plCard.getAttribute('data-open-hub-pl') || plCard.getAttribute('data-mini-pl-card');
             if (plId) {
+              const curQuery = ($('home-search') ? $('home-search').value : '').trim();
+              if (curQuery) saveHomeRecentSearchTerm(curQuery);
               exitRepertoireSearchMode(true, 'replace');
               if (typeof openPlaylistViewModal === 'function') openPlaylistViewModal(plId);
               else if (typeof openPlaylistModal === 'function') openPlaylistModal(plId);
@@ -3250,6 +3372,8 @@ function initHomeSearchListeners() {
           if (!card) return;
           const songId = card.getAttribute('data-open-song') || card.getAttribute('data-local-song-id');
           if (!songId) return;
+          const curQuery = ($('home-search') ? $('home-search').value : '').trim();
+          if (curQuery) saveHomeRecentSearchTerm(curQuery);
           exitRepertoireSearchMode(true, 'replace');
           openSongAsPlayer(songId, null, 0);
         });
