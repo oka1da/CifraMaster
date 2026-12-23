@@ -312,6 +312,32 @@
       if (dockAccAlert) {
         dockAccAlert.classList.toggle('view-hidden', !hasAccountIssue);
       }
+      const menuSyncAlert = $('home-menu-sync-alert');
+      if (menuSyncAlert) {
+        menuSyncAlert.classList.toggle('view-hidden', !hasAccountIssue);
+      }
+      const drawerLastSyncEl = $('drawer-account-last-sync');
+      if (drawerLastSyncEl) {
+        if (hasAccountIssue) {
+          drawerLastSyncEl.textContent = 'Sincronização com erro — toque em Preferências';
+          drawerLastSyncEl.classList.add('is-error');
+        } else {
+          drawerLastSyncEl.classList.remove('is-error');
+          if (gdriveState.lastSyncAt) {
+            const d = new Date(gdriveState.lastSyncAt);
+            const hhmm = Number.isNaN(d.getTime()) ? '' : d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
+            drawerLastSyncEl.textContent = hhmm ? `Última sincronização: ${hhmm}` : 'Sincronizado com o Drive';
+          } else {
+            drawerLastSyncEl.textContent = 'Ainda não sincronizado';
+          }
+        }
+      }
+      const drawerCountsEl = $('drawer-account-counts');
+      if (drawerCountsEl && typeof state !== 'undefined') {
+        const sCnt = Array.isArray(state.songs) ? state.songs.length : 0;
+        const pCnt = Array.isArray(state.playlists) ? state.playlists.length : 0;
+        drawerCountsEl.textContent = `${sCnt} ${sCnt === 1 ? 'cifra' : 'cifras'} · ${pCnt} ${pCnt === 1 ? 'setlist' : 'setlists'}`;
+      }
       if (dockAccBtn) {
         if (hasAccountIssue) {
           dockAccBtn.title = gdriveState.lastErrorMsg || 'Falha na conta ou sincronização';

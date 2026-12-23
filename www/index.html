@@ -170,11 +170,15 @@
                   <span>Continuar com Google</span>
                 </button>
               </div>
-              <!-- Estado conectado: info compacta + Sincronizar + Preferências -->
+              <!-- Estado conectado: info compacta + última sinc + totais + Sincronizar + Preferências -->
               <div id="drawer-acc-connected" class="drawer-acc-connected view-hidden">
                 <div class="drawer-account-info-row">
                   <div class="drawer-account-name" id="drawer-account-name">Conta conectada</div>
                   <div class="drawer-account-sub" id="drawer-account-sub">Drive conectado</div>
+                </div>
+                <div class="drawer-account-meta-box">
+                  <div class="drawer-account-meta-line" id="drawer-account-last-sync">Última sinc.: —</div>
+                  <div class="drawer-account-meta-line" id="drawer-account-counts">0 cifras · 0 setlists</div>
                 </div>
                 <div class="drawer-account-actions">
                   <button type="button" class="drawer-acc-action-btn is-primary" id="btn-drawer-acc-primary">Sincronizar</button>
@@ -287,6 +291,7 @@
         <div class="home-top-pills-row">
           <button type="button" class="btn-header-menu" id="btn-open-drawer" title="Abrir menu" aria-label="Abrir menu">
             <svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true"><line x1="4" y1="6" x2="20" y2="6"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="18" x2="20" y2="18"/></svg>
+            <span id="home-menu-sync-alert" class="home-menu-sync-alert view-hidden" aria-hidden="true">!</span>
           </button>
           <nav class="tabs-bar" id="style-tabs"></nav>
           <div class="header-right-actions header-offline-only">
