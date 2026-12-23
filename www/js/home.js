@@ -1832,7 +1832,7 @@
                       `}
                     </div>
                   </div>
-                `, 'Todas no repertório', allSongsFiltered.length)}
+                `, 'Repertório', allSongsFiltered.length)}
               </div>
             </section>`;
           if (allSongsFiltered.length === 0) {

@@ -8193,12 +8193,12 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
 #home-view:not(.is-stage-home) .home-dock {
   width: 100% !important;
   max-width: 1100px !important;
-  height: 64px !important;
-  min-height: 64px !important;
+  height: 60px !important;
+  min-height: 60px !important;
   margin: 0 auto !important;
-  padding: 6px 8px !important;
+  padding: 5px 8px !important;
   box-sizing: border-box !important;
-  border-radius: 32px !important;
+  border-radius: 30px !important;
   border: 0 !important;
   background: var(--dock-bg, var(--bg-card)) !important;
   background-image: none !important;
@@ -8216,7 +8216,7 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   box-shadow: 0 4px 16px rgba(15, 23, 42, 0.14) !important;
 }
 
-/* Item ativo da Dock: pílula translúcida (branco 10%), ícone/texto ativos em branco, inativos em cinza legível, toque >= 48px */
+/* Item ativo da Dock: destaque na cor dos tons musicais, inativos em cinza legível, toque >= 48px */
 #home-view:not(.is-stage-home) .home-dock .dock-item,
 .home-dock .dock-item {
   position: relative;
@@ -10467,7 +10467,7 @@ body:has(input:focus, textarea:focus, [contenteditable="true"]:focus) #queue-bui
   right: 0;
   bottom: 0;
   width: 100%;
-  height: calc(100px + env(safe-area-inset-bottom, 0px));
+  height: calc(88px + env(safe-area-inset-bottom, 0px));
   z-index: 42;
   pointer-events: none !important;
   background: linear-gradient(
@@ -10576,7 +10576,7 @@ html:root #home-view:not(.is-stage-home) #home-dock-wrap .home-dock {
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  height: 46px;
+  height: 44px;
   padding: 0 4px 0 0;
   box-sizing: border-box;
   overflow: hidden;
@@ -10800,9 +10800,9 @@ html:root #home-view:not(.is-stage-home) #home-dock-wrap .home-dock {
 #home-view:not(.is-stage-home) .home-yt-header .home-pill-sort-btn,
 #home-view:not(.is-stage-home) .home-yt-header .home-pill-kebab-btn,
 #home-view:not(.is-stage-home) .home-yt-header .home-pill-add-pl-btn {
-  width: 48px !important;
-  height: 48px !important;
-  min-width: 48px !important;
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
   padding: 0 !important;
   margin: 0 !important;
   border: 0 !important;
@@ -10814,7 +10814,7 @@ html:root #home-view:not(.is-stage-home) #home-dock-wrap .home-dock {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  flex: 0 0 48px !important;
+  flex: 0 0 44px !important;
   cursor: pointer;
   position: relative;
 }
@@ -11041,27 +11041,27 @@ html:root #home-view:not(.is-stage-home) #home-dock-wrap .home-dock {
   width: calc(100% - (var(--page-x) * 2)) !important;
 }
 
-/* 4. Espaços verticais: busca -> abas (12px), abas -> título (20px), título -> lista (8px) */
+/* Espaços verticais compactos: busca, abas, título e lista */
 #home-view:not(.is-stage-home) .home-top-pills-row {
-  padding: 4px var(--page-x) 0 !important;
+  padding: 2px var(--page-x) 0 !important;
 }
 html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide:not([data-pager-tab="Todas"]) {
-  padding: 0 0 calc(100px + env(safe-area-inset-bottom, 0px)) 0 !important;
+  padding: 0 0 calc(88px + env(safe-area-inset-bottom, 0px)) 0 !important;
 }
 html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide:not([data-pager-tab="Todas"]) .section-block.home-custom-tab-toolbar-sec {
-  padding: 18px var(--page-x) 0 var(--page-x) !important;
-  margin: 0 0 8px !important;
+  padding: 8px var(--page-x) 0 var(--page-x) !important;
+  margin: 0 0 4px !important;
   box-sizing: border-box !important;
 }
 html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide:not([data-pager-tab="Todas"]) .section-block.home-cat-list-sec > .home-pill-toolbar,
 html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide:not([data-pager-tab="Todas"]) .home-hub-section > .home-pill-toolbar {
-  padding: 18px var(--page-x) 0 var(--page-x) !important;
-  margin: 0 0 8px !important;
+  padding: 8px var(--page-x) 0 var(--page-x) !important;
+  margin: 0 0 4px !important;
   box-sizing: border-box !important;
 }
 html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide:not([data-pager-tab="Todas"]) .home-pill-toolbar {
   padding-bottom: 0 !important;
-  min-height: 44px !important;
+  min-height: 40px !important;
 }
 html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide:not([data-pager-tab="Todas"]) .home-cat-detail-head,
 html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide:not([data-pager-tab="Todas"]) .home-cat-grid,
@@ -11128,7 +11128,7 @@ html:root #home-view:not(.is-stage-home) #home-content .cm-song-row {
   min-height: 72px !important;
 }
 
-/* 2, 3 e 7. Item da lista nas pílulas + divisória ::after (left 80px, right 16px) + Tom a 16px da borda */
+/* Lista nas pílulas: linha de 64px, capa de 44px, divisor alinhado ao texto e tom à direita */
 html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide:not([data-pager-tab="Todas"]) .songs-grid:not(.pl-cols-2) {
   gap: 0 !important;
   padding: 0 !important;
@@ -11136,8 +11136,9 @@ html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide:not([da
 }
 html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide:not([data-pager-tab="Todas"]) .songs-grid:not(.pl-cols-2) > .song-card.cm-song-row {
   position: relative !important;
-  min-height: 72px !important;
-  padding: 10px var(--page-x) !important;
+  min-height: 64px !important;
+  height: auto !important;
+  padding: 8px var(--page-x) !important;
   margin: 0 !important;
   gap: 12px !important;
   border: 0 !important;
@@ -11161,7 +11162,7 @@ html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide:not([da
   content: "" !important;
   display: block !important;
   position: absolute !important;
-  left: 80px !important;
+  left: calc(var(--page-x) + 44px + 12px) !important;
   right: var(--page-x) !important;
   bottom: 0 !important;
   height: 1px !important;
@@ -11176,11 +11177,14 @@ html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide:not([da
   display: none !important;
 }
 html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide:not([data-pager-tab="Todas"]) .songs-grid:not(.pl-cols-2) .cm-song-thumb {
-  width: 52px !important;
-  height: 52px !important;
-  min-width: 52px !important;
-  flex: 0 0 52px !important;
-  border-radius: 10px !important;
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
+  max-width: 44px !important;
+  max-height: 44px !important;
+  flex: 0 0 44px !important;
+  border-radius: 8px !important;
 }
 html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide:not([data-pager-tab="Todas"]) .songs-grid:not(.pl-cols-2) .cm-song-body {
   display: flex !important;
@@ -11196,7 +11200,7 @@ html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide:not([da
   width: 100% !important;
 }
 html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide:not([data-pager-tab="Todas"]) .songs-grid:not(.pl-cols-2) .cm-song-title {
-  font-size: 16px !important;
+  font-size: 15.5px !important;
   font-weight: 600 !important;
   line-height: 1.25 !important;
   white-space: nowrap !important;
@@ -11205,7 +11209,7 @@ html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide:not([da
 }
 html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide:not([data-pager-tab="Todas"]) .songs-grid:not(.pl-cols-2) .cm-song-artist {
   display: block !important;
-  font-size: 14px !important;
+  font-size: 13px !important;
   line-height: 1.25 !important;
   white-space: nowrap !important;
   overflow: hidden !important;
@@ -11246,14 +11250,14 @@ html:root #home-view:not(.is-stage-home) #home-dock-wrap {
    ========================================================================== */
 /* 1. Margem lateral de 16px */
 html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide[data-pager-tab="Todas"] {
-  padding: 18px var(--page-x) calc(100px + env(safe-area-inset-bottom, 0px)) var(--page-x) !important;
+  padding: 10px var(--page-x) calc(88px + env(safe-area-inset-bottom, 0px)) var(--page-x) !important;
   box-sizing: border-box !important;
 }
 
-/* 2. Cards de setlist (padding lateral 12px, gap 12px) e blocos de lista (padding lateral 12px) */
-html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide[data-pager-tab="Todas"] .playlists-hub-card .hub-pl-cards,
-html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide[data-pager-tab="Todas"] .playlists-hub-extra-inner {
-  gap: 12px !important;
+/* Cards de setlist em lista: gap de 8px; blocos de música sem padding externo */
+html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide[data-pager-tab="Todas"] .playlists-hub-card.pl-layout-list:not(.pl-cols-2) .hub-pl-cards,
+html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide[data-pager-tab="Todas"] .playlists-hub-card.pl-layout-list:not(.pl-cols-2) .playlists-hub-extra-inner {
+  gap: 8px !important;
 }
 html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide[data-pager-tab="Todas"] .playlists-hub-card.pl-layout-list .hub-pl-mini-card:not(.queue-home-card) {
   padding: 10px 12px !important;
@@ -11264,34 +11268,34 @@ html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide[data-pa
   padding-right: 0 !important;
 }
 
-/* 3. Listas (Últimas tocadas e Sem setlist): capa 52x52, altura 68px (padding 8px 12px), gap 12px, divisória alinhada ao texto */
+/* Listas (Últimas tocadas e Sem setlist): capa 44x44, altura mínima 64px, gap 12px, divisória alinhada ao texto */
 html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide[data-pager-tab="Todas"] .recent-section.recent-layout-list .recent-list-card:not(.can-cols-2) .recent-card.is-recent-song .cm-song-thumb,
 html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide[data-pager-tab="Todas"] .recent-section.recent-layout-list .recent-list-card:not(.can-cols-2) .recent-card .cm-song-thumb,
 html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide[data-pager-tab="Todas"] .recent-section.recent-layout-list .recent-list-card:not(.can-cols-2) .recent-card .hub-pl-art-card.recent-art-card,
 html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide[data-pager-tab="Todas"] .loose-hub-card .song-card.is-loose-song-card.cm-song-row .cm-song-thumb {
-  width: 52px !important;
-  height: 52px !important;
-  min-width: 52px !important;
-  min-height: 52px !important;
-  max-width: 52px !important;
-  max-height: 52px !important;
-  flex: 0 0 52px !important;
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
+  max-width: 44px !important;
+  max-height: 44px !important;
+  flex: 0 0 44px !important;
   flex-shrink: 0 !important;
   aspect-ratio: 1 / 1 !important;
-  border-radius: 10px !important;
+  border-radius: 8px !important;
 }
 html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide[data-pager-tab="Todas"] .recent-section.recent-layout-list .recent-list-card:not(.can-cols-2) .recent-card.is-recent-song.cm-song-row,
 html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide[data-pager-tab="Todas"] .recent-section.recent-layout-list .recent-list-card:not(.can-cols-2) .recent-card:not(.cm-song-row),
 html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide[data-pager-tab="Todas"] .recent-section.recent-layout-list .recent-list-card:not(.can-cols-2) .recent-card,
 html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide[data-pager-tab="Todas"] .loose-hub-card .songs-grid > .song-card.is-loose-song-card.cm-song-row {
   --row-px: 12px;
-  --row-cover: 52px;
+  --row-cover: 44px;
   --row-gap: 12px;
   position: relative !important;
   display: flex !important;
   align-items: center !important;
-  height: 68px !important;
-  min-height: 68px !important;
+  height: auto !important;
+  min-height: 64px !important;
   padding: 8px var(--row-px) !important;
   margin: 0 !important;
   gap: var(--row-gap) !important;
@@ -11320,26 +11324,26 @@ html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide[data-pa
   display: none !important;
 }
 
-/* 4. Espaços verticais: título->conteúdo 12px; conteúdo->Ver mais 4px; Ver mais 44px; pós-Ver mais 16px; sem Ver mais 24px */
+/* Ritmo vertical: título->conteúdo 8px; conteúdo->Ver mais 4px; toque 44px; seções 12–20px */
 html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide[data-pager-tab="Todas"] .home-hub-section,
 html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide[data-pager-tab="Todas"] .recent-section,
 html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide[data-pager-tab="Todas"] > .section-block {
   margin-top: 0 !important;
-  margin-bottom: 24px !important;
+  margin-bottom: 20px !important;
   padding-top: 0 !important;
   padding-bottom: 0 !important;
 }
 html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide[data-pager-tab="Todas"] .home-hub-section:has(.playlists-hub-footer, .loose-hub-footer),
 html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide[data-pager-tab="Todas"] .recent-section:has(.recent-footer),
 html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide[data-pager-tab="Todas"] > .section-block:has(.loose-hub-footer) {
-  margin-bottom: 16px !important;
+  margin-bottom: 12px !important;
 }
 html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide[data-pager-tab="Todas"] > :last-child {
   margin-bottom: 0 !important;
 }
 html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide[data-pager-tab="Todas"] .hub-section-header,
 html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide[data-pager-tab="Todas"] .recent-header {
-  margin: 0 0 12px !important;
+  margin: 0 0 8px !important;
   padding: 0 !important;
 }
 html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide[data-pager-tab="Todas"] .playlists-hub-footer,
@@ -11381,4 +11385,93 @@ html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide[data-pa
   display: inline-flex !important;
   align-items: center !important;
   justify-content: flex-end !important;
+}
+
+/* Refinamento compacto apenas das listas da Home; grades e modo Palco mantêm o layout existente. */
+html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide .playlists-hub-card.pl-layout-list:not(.pl-cols-2) .hub-pl-mini-card:not(.queue-home-card),
+html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide .home-cat-grid:not(.pl-cols-2) .home-cat-card {
+  height: auto !important;
+  min-height: 64px !important;
+  padding-block: 8px !important;
+  box-sizing: border-box !important;
+}
+html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide .playlists-hub-card.pl-layout-list:not(.pl-cols-2):not(.pl-no-cover) .hub-pl-mini-card:not(.queue-home-card) {
+  grid-template-columns: 44px minmax(0, 1fr) minmax(44px, auto) !important;
+  column-gap: 12px !important;
+}
+html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide .playlists-hub-card.pl-layout-list:not(.pl-cols-2) .hub-pl-mini-card:not(.queue-home-card) .hub-pl-art-card,
+html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide .home-cat-grid:not(.pl-cols-2) .home-cat-list-cover {
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
+  min-height: 44px !important;
+  max-width: 44px !important;
+  max-height: 44px !important;
+  flex: 0 0 44px !important;
+  border-radius: 8px !important;
+}
+html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide[data-pager-tab="Todas"] :is(.loose-hub-card .song-card.is-loose-song-card, .recent-section.recent-layout-list .recent-list-card:not(.can-cols-2) .recent-card.is-recent-song) .cm-song-title {
+  font-size: 15.5px !important;
+  font-weight: 600 !important;
+  line-height: 1.25 !important;
+}
+html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide[data-pager-tab="Todas"] :is(.loose-hub-card .song-card.is-loose-song-card, .recent-section.recent-layout-list .recent-list-card:not(.can-cols-2) .recent-card.is-recent-song) .cm-song-artist {
+  font-size: 13px !important;
+  line-height: 1.25 !important;
+}
+html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide :is(.songs-grid:not(.pl-cols-2) .cm-song-row, .recent-section.recent-layout-list .recent-list-card:not(.can-cols-2) .cm-song-row) .cm-song-fav-badge {
+  width: 12px;
+  height: 12px;
+}
+html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide :is(.songs-grid:not(.pl-cols-2) .cm-song-row, .recent-section.recent-layout-list .recent-list-card:not(.can-cols-2) .cm-song-row) .cm-song-fav-badge svg {
+  width: 9px !important;
+  height: 9px !important;
+}
+
+/* Trilho de filtros continua rolável; o fade curto sugere mais abas sem apagar o último rótulo. */
+#home-view:not(.is-stage-home) #style-tabs .tab-pill[data-tab] {
+  padding-inline: 7px !important;
+  font-size: 0.875rem !important;
+}
+#home-view:not(.is-stage-home) #style-tabs .tabs-scroll-wrap.has-overflow-right .tabs-primary-row {
+  -webkit-mask-image: none;
+  mask-image: none;
+}
+#home-view:not(.is-stage-home) #style-tabs .tabs-scroll-wrap.has-scroll-right:not(.has-scroll-left) {
+  -webkit-mask-image: linear-gradient(to right, #000 calc(100% - 8px), transparent 100%);
+  mask-image: linear-gradient(to right, #000 calc(100% - 8px), transparent 100%);
+}
+#home-view:not(.is-stage-home) #style-tabs .tabs-scroll-wrap.has-scroll-left:not(.has-scroll-right) {
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 8px);
+  mask-image: linear-gradient(to right, transparent 0%, #000 8px);
+}
+#home-view:not(.is-stage-home) #style-tabs .tabs-scroll-wrap.has-scroll-left.has-scroll-right {
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 8px, #000 calc(100% - 8px), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, #000 8px, #000 calc(100% - 8px), transparent 100%);
+}
+
+/* Dock compacto com a mesma cor de destaque dos tons; mantém o alvo de toque de 48px. */
+#home-view:not(.is-stage-home) .home-dock .dock-item {
+  --dock-active-fg: var(--chord-color, #f59e0b);
+  height: 48px !important;
+  padding: 3px 4px !important;
+  gap: 2px !important;
+}
+:root[data-theme="light"] #home-view:not(.is-stage-home) .home-dock .dock-item {
+  --dock-active-fg: color-mix(in srgb, var(--chord-color, #d97706) 72%, var(--text));
+}
+#home-view:not(.is-stage-home) .home-dock .dock-item::before {
+  background: color-mix(in srgb, var(--dock-active-fg) 12%, transparent);
+}
+:root[data-theme="light"] #home-view:not(.is-stage-home) .home-dock .dock-item::before {
+  background: color-mix(in srgb, var(--dock-active-fg) 10%, transparent);
+}
+
+/* O toolbar no pager também usa altura compacta sem cortar as ações de 40px. */
+html:root #home-view:not(.is-stage-home).is-tb-in-slide #home-content.is-home-pager-host .home-pager-slide:not([data-pager-tab="Todas"]) .home-pill-toolbar {
+  height: auto !important;
+  min-height: 40px !important;
+}
+html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide[data-pager-tab="Todas"] :is(.loose-hub-card .song-card.is-loose-song-card, .recent-section.recent-layout-list .recent-list-card:not(.can-cols-2) .recent-card.is-recent-song) .cm-song-key-inline {
+  font-size: 15px !important;
 }
