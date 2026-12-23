@@ -163,8 +163,11 @@
       _lastFixedToolbarTab = currentTab;
 
       const toolbar = scopeEl && scopeEl.querySelector('.home-pill-toolbar');
-      if (isPillTab && toolbar && extraSlot) {
-        const searchCarrier = toolbar.querySelector('.home-pill-song-search');
+      if (extraSlot) {
+        extraSlot.replaceChildren();
+      }
+      if (isPillTab && toolbar) {
+        const searchCarrier = toolbar.querySelector('.home-pill-section-row, .home-pill-song-search');
         if (searchCarrier && pillSearchInput) {
           const ph = searchCarrier.dataset.pillSearchPlaceholder || 'Buscar músicas';
           const ar = searchCarrier.dataset.pillSearchAria || ph;
@@ -174,16 +177,6 @@
             pillSearchInput.value = state.homeGroupSearchQuery || '';
           }
         }
-        const actionsWrap = toolbar.querySelector('.home-pill-inline-actions');
-        if (actionsWrap) {
-          extraSlot.replaceChildren(...Array.from(actionsWrap.children));
-        } else {
-          extraSlot.replaceChildren();
-        }
-        return;
-      }
-      if (extraSlot) {
-        extraSlot.replaceChildren();
       }
     }
     window._cmSyncFixedToolbarEarly = syncHomeFixedPillToolbar;
@@ -712,9 +705,10 @@
         .toLowerCase()
         .trim();
       const pillSearchQuery = normalizePillSearch(state.homeGroupSearchQuery);
-      const renderPillSearchField = (placeholder, ariaLabel, inlineActionsHtml = '') => `
-        <div class="home-pill-song-search" data-pill-search-placeholder="${escapeHtml(placeholder)}" data-pill-search-aria="${escapeHtml(ariaLabel)}">
-          <div class="home-pill-inline-actions">${inlineActionsHtml || ''}</div>
+      const renderPillSearchField = (placeholder, ariaLabel, inlineActionsHtml = '', sectionTitle = '') => `
+        <div class="home-pill-section-row" data-pill-search-placeholder="${escapeHtml(placeholder)}" data-pill-search-aria="${escapeHtml(ariaLabel)}">
+          ${sectionTitle ? `<h2 class="home-pill-section-title">${escapeHtml(sectionTitle)}</h2>` : ''}
+          <div class="home-pill-section-actions">${inlineActionsHtml || ''}</div>
         </div>`;
       const filteredSongs = homeSongs.filter(s => {
         if (!q) return true;
@@ -1432,7 +1426,7 @@
                       </button>
                     </div>
                   </div>
-                `)}
+                `, 'Meus setlists')}
               </div>
             ` : ''}
             ${(isStageHome || !showAllPlaylistsTab) ? `
@@ -1679,7 +1673,7 @@
                     ${renderPillSearchField('Buscar músicas ou setlists', 'Buscar músicas ou setlists', `
                       ${renderPillSortControl(customSortKey, SONG_SORT_OPTIONS, customSortMode)}
                       ${customTabKebabHtml}
-                    `)}
+                    `, activeCustomTab.name || 'Minha seção')}
                   </div>
                 </section>`;
             }
@@ -1838,7 +1832,7 @@
                       `}
                     </div>
                   </div>
-                `)}
+                `, 'Todas no repertório')}
               </div>
             </section>`;
           if (allSongsFiltered.length === 0) {
@@ -1900,7 +1894,7 @@
                       `}
                     </div>
                   </div>
-                `)}
+                `, 'Músicas favoritas')}
               </div>
             </section>`;
 
@@ -2071,7 +2065,7 @@
                         `}
                       </div>
                     </div>
-                  `)}
+                  `, selTitle)}
                 </div>
               </section>
               <section class="section-block">
@@ -2143,6 +2137,13 @@
               : renderCategoryGrid(groupNames);
             const catAllIdsCsv = state.songs.map(s => s.id).join(',');
             const catTabLabel = getTabLabel(state.activeTab);
+            const catSectionTitleMap = {
+              Estilo: 'Estilos musicais',
+              Artista: 'Artistas',
+              Tom: 'Tons musicais',
+              'Afinação': 'Afinações'
+            };
+            const catSectionTitle = catSectionTitleMap[state.activeTab] || catTabLabel;
             html += `
               <section class="section-block home-cat-list-sec">
                 <div class="hub-section-header home-pill-toolbar">
@@ -2173,7 +2174,7 @@
                         `}
                       </div>
                     </div>
-                  `)}
+                  `, catSectionTitle)}
                 </div>
                 ${searchResultsHtml}
               </section>`;

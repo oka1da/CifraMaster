@@ -10667,9 +10667,84 @@ html:root #home-view:not(.is-stage-home) #home-dock-wrap .home-dock {
   margin-right: 8px;
 }
 #home-view:not(.is-stage-home) .home-yt-pill-extra-actions {
+  display: none !important;
+}
+
+/* Cabeçalho de seção dentro das pílulas (título padrão + ordenar + 3 pontinhos na mesma linha) */
+#home-view:not(.is-stage-home) #home-content.is-home-pager-host .home-pager-slide .section-block.home-custom-tab-toolbar-sec {
+  display: block !important;
+  position: static !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  margin: 0 0 6px !important;
+  padding: 2px 0 0 !important;
+}
+#home-view:not(.is-stage-home) #home-content.is-home-pager-host .home-pager-slide .home-pill-toolbar,
+#home-view:not(.is-stage-home) #home-content .home-pill-toolbar {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: space-between !important;
+  position: static !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  margin: 0 !important;
+  padding: 2px 0 4px !important;
+  min-height: 36px !important;
+}
+#home-view:not(.is-stage-home) #home-content .home-pill-section-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-width: 0;
+}
+#home-view:not(.is-stage-home) #home-content .home-pill-section-title {
+  margin: 0;
+  min-width: 0;
+  flex: 1 1 auto;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#home-view:not(.is-stage-home) #home-content .home-pill-section-actions {
   display: flex;
   align-items: center;
   flex: 0 0 auto;
+  gap: 0;
+  margin-right: -8px;
+}
+#home-view:not(.is-stage-home) #home-content .home-pill-section-actions .recent-menu-wrap {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+}
+#home-view:not(.is-stage-home) #home-content .home-pill-section-actions .home-pill-sort-btn,
+#home-view:not(.is-stage-home) #home-content .home-pill-section-actions .home-pill-kebab-btn,
+#home-view:not(.is-stage-home) #home-content .home-pill-section-actions .home-pill-add-pl-btn {
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  padding: 0 !important;
+  margin: 0 !important;
+  border: 0 !important;
+  border-radius: 50% !important;
+  background: transparent !important;
+  box-shadow: none !important;
+  outline: none !important;
+  color: var(--text) !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  flex: 0 0 40px !important;
+  cursor: pointer;
+}
+#home-view:not(.is-stage-home) #home-content .home-pill-section-actions .home-pill-sort-btn svg,
+#home-view:not(.is-stage-home) #home-content .home-pill-section-actions .home-pill-kebab-btn svg,
+#home-view:not(.is-stage-home) #home-content .home-pill-section-actions .home-pill-add-pl-btn svg {
+  width: 20px !important;
+  height: 20px !important;
+  stroke-width: 2 !important;
 }
 #home-view:not(.is-stage-home) .home-yt-pill-extra-actions .recent-menu-wrap {
   display: inline-flex;
