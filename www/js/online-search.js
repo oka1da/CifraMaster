@@ -2052,6 +2052,7 @@
     if ($('btn-online-center-paste')) {
       $('btn-online-center-paste').addEventListener('click', async () => {
         let clip = '';
+        let permError = false;
         try {
           if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Clipboard && typeof window.Capacitor.Plugins.Clipboard.read === 'function') {
             const res = await window.Capacitor.Plugins.Clipboard.read();
@@ -2062,16 +2063,43 @@
           try {
             if (navigator.clipboard && typeof navigator.clipboard.readText === 'function') {
               clip = await navigator.clipboard.readText();
+            } else {
+              permError = true;
             }
+          } catch (_) {
+            permError = true;
+          }
+        }
+        if (!clip) {
+          try {
+            const tmp = document.createElement('textarea');
+            tmp.style.cssText = 'position:fixed;left:-9999px;top:0;opacity:0;';
+            document.body.appendChild(tmp);
+            tmp.focus();
+            document.execCommand('paste');
+            clip = tmp.value || '';
+            tmp.remove();
           } catch (_) {}
         }
         if (clip && clip.trim()) {
           applyRawPastedCifraText(clip);
+        } else if (permError) {
+          showToast('O navegador bloqueou a leitura automática da área de transferência. Permita o acesso nas configurações do site ou use no app.', 'info');
         } else {
           showToast('Nenhuma cifra encontrada na área de transferência.', 'info');
         }
       });
     }
+    window.addEventListener('paste', (e) => {
+      const box = $('online-paste-empty-box');
+      if (!box || box.classList.contains('view-hidden')) return;
+      if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+      const text = e.clipboardData ? e.clipboardData.getData('text/plain') : '';
+      if (text && text.trim()) {
+        e.preventDefault();
+        applyRawPastedCifraText(text);
+      }
+    });
     if ($('online-prev-artist-input')) {
       $('online-prev-artist-input').addEventListener('input', (e) => {
         if (onlinePreviewSong) {
