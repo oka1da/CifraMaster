@@ -9354,11 +9354,12 @@ body:has(input:focus, textarea:focus, [contenteditable="true"]:focus) #home-dock
   align-items: center !important;
   justify-content: flex-start;
   flex: 1 1 auto;
-  gap: 10px;
+  gap: 0;
   width: auto;
   min-width: 48px;
   height: 48px;
-  padding: 0 16px;
+  box-sizing: border-box;
+  padding: 0 13px;
   border: 0 !important;
   border-radius: 24px;
   background: var(--bg-card) !important;
@@ -9375,7 +9376,7 @@ body:has(input:focus, textarea:focus, [contenteditable="true"]:focus) #home-dock
   cursor: pointer;
   overflow: hidden;
   pointer-events: auto !important;
-  transition: width 280ms ease-out, padding 280ms ease-out, gap 280ms ease-out;
+  transition: width 200ms ease-out;
 }
 :root[data-theme="light"] #home-fixed-pill-toolbar .home-main-search-trigger {
   box-shadow: 0 3px 12px rgba(15, 23, 42, 0.14);
@@ -9384,10 +9385,13 @@ body:has(input:focus, textarea:focus, [contenteditable="true"]:focus) #home-dock
   width: 20px;
   height: 20px;
   stroke-width: 2;
-  flex-shrink: 0;
+  flex: 0 0 20px;
   color: var(--text);
 }
 #home-fixed-pill-toolbar .home-main-search-placeholder {
+  flex: 1 1 0;
+  min-width: 0;
+  margin-left: 12px;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -10209,27 +10213,22 @@ body:has(input:focus, textarea:focus, [contenteditable="true"]:focus) #queue-bui
   opacity: 1;
   transition: opacity 80ms ease-out 120ms;
 }
-/* Telas SEM botões internos (ex.: Tela Inicial): encolhe para círculo de 48px */
+/* Telas SEM botões internos (ex.: Tela Inicial): encolhe para círculo de 48px com mesma mecânica da barra das pílulas */
 #home-view:not(.is-stage-home) #home-fixed-pill-toolbar.is-search-collapsed .home-pill-song-search:not(.has-inline-actions),
 #home-view:not(.is-stage-home) #home-fixed-pill-toolbar.is-search-collapsed .home-main-search-trigger {
   width: 48px;
   min-width: 48px;
   height: 48px;
-  border-radius: 50%;
-  padding-left: 0;
-  padding-right: 0;
+  border-radius: 24px;
+  padding: 0 13px;
   gap: 0;
-  justify-content: center;
+  justify-content: flex-start;
   cursor: pointer;
 }
 #home-view:not(.is-stage-home) #home-fixed-pill-toolbar.is-search-collapsed .home-pill-song-search:not(.has-inline-actions) input,
 #home-view:not(.is-stage-home) #home-fixed-pill-toolbar.is-search-collapsed .home-main-search-placeholder {
-  flex: 0 0 0 !important;
-  width: 0 !important;
-  min-width: 0 !important;
-  max-width: 0 !important;
-  padding: 0 !important;
-  margin: 0 !important;
+  flex: 1 1 0;
+  min-width: 0;
   opacity: 0;
   pointer-events: none;
   text-overflow: clip;
