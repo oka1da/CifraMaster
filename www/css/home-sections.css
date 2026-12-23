@@ -10453,14 +10453,20 @@ html:root[data-theme="light"] #home-view:not(.is-stage-home) #home-dock-wrap .ho
   box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12) !important;
 }
 
-/* Com suporte a backdrop-filter: camada blur(32px) + peças a 80% */
+/* Com suporte a backdrop-filter: camada blur(20px) + degradê 0% -> 75% (topo do dock) -> 95% (base) + peças a 80% */
 @supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
   #home-view:not(.is-stage-home):not(.is-repertoire-searching):not(.is-creating-custom-tab):not(.is-search-kb-closing) #home-bottom-blur-scrim {
-    background: color-mix(in srgb, var(--bg) 35%, transparent);
-    backdrop-filter: blur(32px);
-    -webkit-backdrop-filter: blur(32px);
-    mask-image: linear-gradient(to bottom, transparent, black 32px);
-    -webkit-mask-image: linear-gradient(to bottom, transparent, black 32px);
+    background: linear-gradient(
+      to bottom,
+      transparent 0px,
+      color-mix(in srgb, var(--bg) 75%, transparent) 80px,
+      color-mix(in srgb, var(--bg) 95%, transparent) 104px,
+      color-mix(in srgb, var(--bg) 95%, transparent) 100%
+    );
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+    mask-image: linear-gradient(to bottom, transparent 0px, black 40px);
+    -webkit-mask-image: linear-gradient(to bottom, transparent 0px, black 40px);
   }
   html:root #home-view:not(.is-stage-home) #home-dock-wrap .home-dock {
     background: color-mix(in srgb, var(--dock-bg, var(--bg-card)) 80%, transparent) !important;
