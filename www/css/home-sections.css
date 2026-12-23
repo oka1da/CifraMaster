@@ -9375,7 +9375,7 @@ body:has(input:focus, textarea:focus, [contenteditable="true"]:focus) #home-dock
   cursor: pointer;
   overflow: hidden;
   pointer-events: auto !important;
-  transition: width 200ms ease-out, padding 200ms ease-out, gap 200ms ease-out;
+  transition: width 280ms ease-out, padding 280ms ease-out, gap 280ms ease-out;
 }
 :root[data-theme="light"] #home-fixed-pill-toolbar .home-main-search-trigger {
   box-shadow: 0 3px 12px rgba(15, 23, 42, 0.14);
@@ -10214,7 +10214,6 @@ body:has(input:focus, textarea:focus, [contenteditable="true"]:focus) #queue-bui
 #home-view:not(.is-stage-home) #home-fixed-pill-toolbar.is-search-collapsed .home-main-search-trigger {
   width: 48px;
   min-width: 48px;
-  max-width: 48px;
   height: 48px;
   border-radius: 50%;
   padding-left: 0;

@@ -1052,7 +1052,7 @@
     const SCROLL_THRESHOLD = 10;
     const MIN_SCROLLABLE_RANGE = 120;
     const TOP_EXPAND_ZONE = 2;
-    const TRANSITION_CLEANUP_MS = 230;
+    const TRANSITION_CLEANUP_MS = 320;
 
     let collapsed = false;
     let animating = false;
