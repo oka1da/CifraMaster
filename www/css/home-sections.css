@@ -10594,7 +10594,7 @@ html:root #home-view:not(.is-stage-home) #home-dock-wrap .home-dock {
 #home-view:not(.is-stage-home) .home-yt-header #btn-open-drawer {
   position: relative;
   z-index: 5;
-  background: var(--bg) !important;
+  background: transparent !important;
 }
 #home-view:not(.is-stage-home) .home-yt-brand {
   font-size: 1.15rem;
@@ -10638,7 +10638,7 @@ html:root #home-view:not(.is-stage-home) #home-dock-wrap .home-dock {
   display: flex;
   align-items: center;
   position: absolute;
-  left: 48px;
+  left: 42px;
   right: 16px;
   top: 50%;
   height: 34px;
@@ -10663,7 +10663,7 @@ html:root #home-view:not(.is-stage-home) #home-dock-wrap .home-dock {
   height: 16px !important;
   stroke-width: 2 !important;
   flex: 0 0 16px !important;
-  color: var(--text-muted);
+  color: var(--text);
   margin-right: 8px;
 }
 #home-view:not(.is-stage-home) .home-yt-pill-extra-actions {
