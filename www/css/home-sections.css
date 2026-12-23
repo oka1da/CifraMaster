@@ -9784,22 +9784,40 @@ body:has(input:focus, textarea:focus, [contenteditable="true"]:focus) #queue-bui
   border: 1px solid var(--home-amber-border, var(--border)) !important;
   border-radius: 999px !important;
   padding-right: 6px !important;
-  height: 42px !important;
+  height: 46px !important;
   box-sizing: border-box !important;
 }
 #home-view.is-repertoire-searching #home-search {
   flex: 1 1 auto !important;
   min-width: 0 !important;
   width: auto !important;
-  height: 40px !important;
+  height: 44px !important;
   background: transparent !important;
   border: 0 !important;
   padding-right: 8px !important;
   box-shadow: none !important;
 }
+#home-view.is-repertoire-searching .home-search-cancel-icon {
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
+  padding: 0 !important;
+  border-radius: 999px !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  background: var(--home-oled-card, var(--bg-card)) !important;
+  border: 1px solid var(--border) !important;
+  color: var(--text) !important;
+  flex-shrink: 0 !important;
+}
+#home-view.is-repertoire-searching .home-search-cancel-icon svg {
+  width: 20px !important;
+  height: 20px !important;
+}
 .home-search-switch-sep {
   width: 1px;
-  height: 20px;
+  height: 22px;
   background: var(--divider, rgba(255, 255, 255, 0.14));
   flex-shrink: 0;
   margin: 0 4px 0 2px;
@@ -9808,19 +9826,19 @@ body:has(input:focus, textarea:focus, [contenteditable="true"]:focus) #queue-bui
   appearance: none;
   border: 0;
   background: transparent;
-  color: var(--text-muted);
-  height: 30px;
-  padding: 0 9px;
+  color: var(--text) !important;
+  height: 32px;
+  padding: 0 10px;
   border-radius: 999px;
   display: inline-flex;
   align-items: center;
   gap: 5px;
-  font-size: 0.78rem;
+  font-size: 0.82rem;
   font-weight: 700;
   flex-shrink: 0;
   cursor: pointer;
   white-space: nowrap;
-  transition: background-color 0.16s ease, color 0.16s ease, transform 0.12s ease;
+  transition: background-color 0.16s ease, opacity 0.16s ease, transform 0.12s ease;
 }
 .home-search-switch-btn:active {
   transform: scale(0.94);

@@ -952,8 +952,8 @@
           arr.push(it);
         };
 
-        // Do repertório e catálogo local (instantâneo: músicas e artistas)
-        const localPool = [...state.songs, ...HOME_TOP_FALLBACK];
+        // No modo Online, não mistura músicas do repertório local nas sugestões
+        const localPool = homeSearchTarget === 'online' ? [...HOME_TOP_FALLBACK] : [...state.songs, ...HOME_TOP_FALLBACK];
         const repoArtists = [...new Set(localPool.map(s => (s.artist || '').trim()).filter(Boolean))];
         repoArtists
           .filter(a => homeNorm(a).includes(qn))
@@ -978,8 +978,10 @@
           else push(songs, { type: 'song', label: it.label, sub: it.sub || '', query: it.query || it.label }, 5);
         });
 
-        // Estilos musicais (lista padrão + os do seu repertório)
-        const allStyles = [...new Set([...HOME_STYLE_LIST, ...state.songs.map(s => (s.style || '').trim()).filter(Boolean)])];
+        // Estilos musicais
+        const allStyles = homeSearchTarget === 'online'
+          ? [...HOME_STYLE_LIST]
+          : [...new Set([...HOME_STYLE_LIST, ...state.songs.map(s => (s.style || '').trim()).filter(Boolean)])];
         allStyles
           .filter(st => homeNorm(st).includes(qn))
           .sort((a, b) => (homeNorm(b).startsWith(qn) ? 1 : 0) - (homeNorm(a).startsWith(qn) ? 1 : 0))
@@ -1560,9 +1562,11 @@
               </div>
             </div>`;
         } else {
-          const matches = state.songs.filter(s =>
-            homeNorm(s.title).includes(q) || homeNorm(s.artist).includes(q) || homeNorm(s.style).includes(q)
-          );
+          const matches = homeSearchTarget === 'online'
+            ? []
+            : state.songs.filter(s =>
+                homeNorm(s.title).includes(q) || homeNorm(s.artist).includes(q) || homeNorm(s.style).includes(q)
+              );
 
           if (homeSearchMode === 'typing') {
             homeCurrentSuggestions = buildHomeSuggestions(rawQuery);
