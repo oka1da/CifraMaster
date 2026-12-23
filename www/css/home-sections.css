@@ -11076,23 +11076,50 @@ html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide:not([da
   padding-top: 0 !important;
 }
 
-/* 5. Ordenar e 3 pontinhos: toque 44x44px, desenho do último ícone terminando a 16px da borda */
+/* 5. Ordenar e 3 pontinhos: 40x40px centralizado a 16px da borda direita, gap de 4px */
 html:root #home-view:not(.is-stage-home) #home-content .home-pill-section-actions {
-  gap: 0 !important;
-  margin-right: -16px !important;
+  gap: 4px !important;
+  margin-right: 0 !important;
 }
 html:root #home-view:not(.is-stage-home) #home-content .home-pill-section-actions .home-pill-sort-btn,
 html:root #home-view:not(.is-stage-home) #home-content .home-pill-section-actions .home-pill-kebab-btn,
 html:root #home-view:not(.is-stage-home) #home-content .home-pill-section-actions .home-pill-add-pl-btn {
-  width: 44px !important;
-  height: 44px !important;
-  min-width: 44px !important;
-  flex: 0 0 44px !important;
+  width: 40px !important;
+  height: 40px !important;
+  min-width: 40px !important;
+  flex: 0 0 40px !important;
+  justify-content: center !important;
+  padding: 0 !important;
 }
-html:root #home-view:not(.is-stage-home) #home-content .home-pill-section-actions .recent-menu-wrap:last-child .home-pill-kebab-btn {
-  justify-content: flex-end !important;
-  padding-right: 8px !important;
-  box-sizing: border-box !important;
+
+/* Capas quadradas 52x52px (border-radius 10px, object-fit cover) e min-height 72px em todas as abas */
+html:root #home-view:not(.is-stage-home) #home-content .cm-song-thumb,
+html:root #home-view:not(.is-stage-home) #home-content .hub-pl-art-card,
+html:root #home-view:not(.is-stage-home) #home-content .home-cat-list-cover,
+html:root #home-view:not(.is-stage-home) #home-content .recent-art-card {
+  width: 52px !important;
+  height: 52px !important;
+  min-width: 52px !important;
+  min-height: 52px !important;
+  flex: 0 0 52px !important;
+  flex-shrink: 0 !important;
+  border-radius: 10px !important;
+  overflow: hidden !important;
+}
+html:root #home-view:not(.is-stage-home) #home-content .cm-song-thumb img,
+html:root #home-view:not(.is-stage-home) #home-content .hub-pl-art-card img,
+html:root #home-view:not(.is-stage-home) #home-content .home-cat-list-cover img,
+html:root #home-view:not(.is-stage-home) #home-content .recent-art-card img {
+  width: 100% !important;
+  height: 100% !important;
+  object-fit: cover !important;
+  display: block !important;
+}
+html:root #home-view:not(.is-stage-home) #home-content .playlists-hub-card.pl-layout-list:not(.pl-cols-2) .hub-pl-mini-card,
+html:root #home-view:not(.is-stage-home) #home-content .home-cat-grid:not(.pl-cols-2) .home-cat-card,
+html:root #home-view:not(.is-stage-home) #home-content .recent-section.recent-layout-list .recent-list-card:not(.can-cols-2) .recent-card,
+html:root #home-view:not(.is-stage-home) #home-content .cm-song-row {
+  min-height: 72px !important;
 }
 
 /* 2, 3 e 7. Item da lista nas pílulas + divisória ::after (left 80px, right 16px) + Tom a 16px da borda */
