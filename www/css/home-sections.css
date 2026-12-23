@@ -9597,42 +9597,64 @@ body:has(input:focus, textarea:focus, [contenteditable="true"]:focus) #queue-bui
   object-fit: cover;
 }
 
-/* Menu lateral: acordeão em todos os itens com > + Configurações no topo + toque vertical maior */
-#side-drawer .drawer-nav-card,
-#side-drawer #drawer-view-main > .drawer-item {
+/* Menu lateral: só Conta Google expande; demais abrem subview animada + divisórias únicas de 1px */
+@keyframes cmDrawerSubviewSlideIn {
+  from {
+    opacity: 0;
+    transform: translate3d(18px, 0, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+#side-drawer .drawer-subview:not(.view-hidden) {
+  animation: cmDrawerSubviewSlideIn 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+}
+#side-drawer .drawer-item,
+#side-drawer .drawer-nav-card {
   font-size: 0.98rem !important;
   font-weight: 600 !important;
   min-height: 54px !important;
   padding: 14px 16px !important;
+  border: 0 !important;
   border-radius: 0 !important;
   border-bottom: 1px solid var(--divider, rgba(255, 255, 255, 0.08)) !important;
+  box-shadow: none !important;
+  margin: 0 !important;
+}
+#side-drawer .drawer-subview > .drawer-item:last-child {
+  border-bottom: 0 !important;
+}
+#side-drawer .drawer-subview-header {
+  border-bottom: 1px solid var(--divider, rgba(255, 255, 255, 0.08)) !important;
+  margin-bottom: 0 !important;
+  padding-bottom: 10px !important;
 }
 #side-drawer .drawer-section-label {
   font-size: 0.88rem !important;
   font-weight: 700 !important;
   letter-spacing: 0.03em !important;
   padding: 16px 16px 8px !important;
-  margin-top: 4px !important;
+  margin: 0 !important;
+  border: 0 !important;
   border-bottom: 1px solid var(--divider, rgba(255, 255, 255, 0.08)) !important;
 }
-.drawer-account-accordion,
-.drawer-accordion {
-  border-bottom: 1px solid var(--divider, rgba(255, 255, 255, 0.08));
+.drawer-account-accordion {
+  border: 0 !important;
+  border-bottom: 1px solid var(--divider, rgba(255, 255, 255, 0.08)) !important;
 }
-.drawer-account-accordion .drawer-account-card,
-.drawer-accordion > .drawer-nav-card {
+.drawer-account-accordion .drawer-account-card {
+  border: 0 !important;
   border-bottom: 0 !important;
 }
-.drawer-account-chev,
-.drawer-acc-chev {
+.drawer-account-chev {
   transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
-.drawer-account-accordion.is-expanded .drawer-account-chev,
-.drawer-accordion.is-expanded .drawer-acc-chev {
+.drawer-account-accordion.is-expanded .drawer-account-chev {
   transform: rotate(-90deg) !important;
 }
-.drawer-account-panel,
-.drawer-acc-panel {
+.drawer-account-panel {
   max-height: 0;
   opacity: 0;
   overflow: hidden;
@@ -9641,44 +9663,6 @@ body:has(input:focus, textarea:focus, [contenteditable="true"]:focus) #queue-bui
 .drawer-account-accordion.is-expanded .drawer-account-panel {
   max-height: 160px;
   opacity: 1;
-}
-.drawer-accordion.is-expanded .drawer-acc-panel {
-  max-height: 420px;
-  opacity: 1;
-}
-.drawer-acc-panel-list {
-  display: flex;
-  flex-direction: column;
-  padding-bottom: 6px;
-}
-#side-drawer .drawer-sub-item {
-  min-height: 48px !important;
-  padding: 12px 16px 12px 44px !important;
-  font-size: 0.92rem !important;
-  font-weight: 500 !important;
-  border-bottom: 1px solid color-mix(in srgb, var(--divider, rgba(255, 255, 255, 0.08)) 65%, transparent) !important;
-  border-radius: 0 !important;
-}
-#side-drawer .drawer-sub-item:last-child {
-  border-bottom: 0 !important;
-}
-/* Quando Configurações expande, recolhe os itens acima para levar Configurações ao topo com espaço livre */
-#drawer-view-main.is-settings-focus > #drawer-account-accordion,
-#drawer-view-main.is-settings-focus > #drawer-add-import-accordion,
-#drawer-view-main.is-settings-focus > #drawer-backup-accordion {
-  max-height: 0 !important;
-  opacity: 0 !important;
-  overflow: hidden !important;
-  border-bottom-width: 0 !important;
-  pointer-events: none !important;
-  transition: max-height 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.18s ease;
-}
-#drawer-view-main > #drawer-account-accordion,
-#drawer-view-main > #drawer-add-import-accordion,
-#drawer-view-main > #drawer-backup-accordion {
-  max-height: 500px;
-  opacity: 1;
-  transition: max-height 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
 }
 .drawer-account-panel-inner {
   padding: 4px 14px 12px 46px;
