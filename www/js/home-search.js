@@ -359,13 +359,24 @@
 
       function syncHomeSearchPlaceholder() {
         const inp = $('home-search');
-        if (!inp) return;
+        const switchBtn = $('btn-home-search-switch');
+        const switchLbl = $('home-search-switch-lbl');
         if (homeSearchTarget === 'repertoire') {
-          inp.placeholder = 'Filtrar músicas do repertório...';
+          if (inp) inp.placeholder = 'Buscar no repertório';
+          if (switchLbl) switchLbl.textContent = 'Online';
+          if (switchBtn) {
+            switchBtn.classList.remove('is-online-active');
+            switchBtn.setAttribute('aria-label', 'Alternar para busca online');
+          }
           return;
         }
         const scope = getActiveSearchScope();
-        inp.placeholder = scope ? scope.placeholder : 'Buscar cifra, artista ou tom...';
+        if (inp) inp.placeholder = scope ? scope.placeholder : 'Buscar cifras online...';
+        if (switchLbl) switchLbl.textContent = 'Repertório';
+        if (switchBtn) {
+          switchBtn.classList.add('is-online-active');
+          switchBtn.setAttribute('aria-label', 'Alternar para busca no repertório');
+        }
       }
 
       function isHomeScopedOverlayOpen() {
@@ -3033,25 +3044,19 @@ function initHomeSearchListeners() {
         }
         exitRepertoireSearchMode(true);
       });
-      const btnSearchModeOnline = $('btn-search-mode-online');
-      const btnSearchModeRepertoire = $('btn-search-mode-repertoire');
-      if (btnSearchModeOnline) {
-        btnSearchModeOnline.addEventListener('click', (e) => {
+      const btnHomeSearchSwitch = $('btn-home-search-switch');
+      if (btnHomeSearchSwitch) {
+        btnHomeSearchSwitch.addEventListener('click', (e) => {
           e.stopPropagation();
+          const next = homeSearchTarget === 'repertoire' ? 'online' : 'repertoire';
           const inp = $('home-search');
-          // Se o campo estiver vazio ao ir para Online, recolhe o teclado para mostrar Mais tocadas e Estilos por completo
-          if (inp && !inp.value.trim() && document.activeElement === inp) {
+          if (next === 'online' && inp && !inp.value.trim() && document.activeElement === inp) {
             inp.blur();
           }
-          setHomeSearchTarget('online');
-        });
-      }
-      if (btnSearchModeRepertoire) {
-        btnSearchModeRepertoire.addEventListener('click', (e) => {
-          e.stopPropagation();
-          setHomeSearchTarget('repertoire');
-          const inp = $('home-search');
-          if (inp) inp.focus();
+          setHomeSearchTarget(next);
+          if (next === 'repertoire' && inp) {
+            inp.focus();
+          }
         });
       }
       const localSearchResultsEl = $('home-local-search-results');
