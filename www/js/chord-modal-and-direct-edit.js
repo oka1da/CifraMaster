@@ -2159,14 +2159,6 @@
         if (artistInp) artistInp.value = song.artist || '';
         if (keyInp) keyInp.value = song.key || '';
         if (capoInp) capoInp.value = song.capo ? String(song.capo) : '';
-        const freeWrap = $('direct-free-editor-wrap');
-        const freeTa = $('direct-free-editor-textarea');
-        const isFreeNew = !!song._isNewDraft;
-        if ($('reader-view')) $('reader-view').classList.toggle('is-new-cifra-editor', isFreeNew);
-        if (freeWrap) freeWrap.classList.toggle('view-hidden', !isFreeNew);
-        if (freeTa && isFreeNew) {
-          freeTa.value = state.directDraftContent !== null ? state.directDraftContent : (song.content || '');
-        }
         if (typeof setReaderZenMode === 'function' && state.zenMode) setReaderZenMode(false);
         if (state.directDraftContent === null) {
           state.directDraftContent = song.content || '';
@@ -2181,9 +2173,6 @@
       } else {
         const metaRow = $('direct-meta-row');
         if (metaRow) metaRow.classList.add('view-hidden');
-        const freeWrap = $('direct-free-editor-wrap');
-        if (freeWrap) freeWrap.classList.add('view-hidden');
-        if ($('reader-view')) $('reader-view').classList.remove('is-new-cifra-editor');
         state.inlineEditingLineIdx = null;
         state.activeDirectChord = null;
         if (cancelChanges) {
