@@ -722,6 +722,11 @@
         } else {
           if (homeView) homeView.classList.remove('has-local-search-query');
           if (localEl) localEl.classList.add('view-hidden');
+          const dualWrapNow = homeView && homeView.querySelector('.search-dual-wrap');
+          if (dualWrapNow) {
+            dualWrapNow.style.transition = '';
+            dualWrapNow.style.transform = '';
+          }
           if (homeView && homeView.classList.contains('is-repertoire-searching')) {
             if (backdropEl) backdropEl.classList.remove('view-hidden');
             if (inp) inp.setAttribute('aria-expanded', 'true');

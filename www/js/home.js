@@ -77,10 +77,11 @@
       const currentTab = (scopeEl && scopeEl.dataset && scopeEl.dataset.pagerTab) || state.activeTab || 'Todas';
       const toolbar = scopeEl && scopeEl.querySelector('.home-pill-toolbar');
       if (toolbar) {
-        // Deixa um espelho visual no slide para consistência estrutural
+        // Deixa um espelho visual no slide para consistência estrutural (sem IDs duplicados)
         const mirror = toolbar.cloneNode(true);
         mirror.classList.add('home-pill-toolbar-mirror');
         mirror.setAttribute('aria-hidden', 'true');
+        mirror.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
         if (toolbar.parentNode) {
           toolbar.parentNode.insertBefore(mirror, toolbar);
         }
@@ -2651,7 +2652,11 @@
           const nextSibling = menu.nextSibling;
           const btnRect = btn ? btn.getBoundingClientRect() : null;
           const dockEl = $('home-dock-wrap');
-          const dockTop = (dockEl && dockEl.offsetParent !== null) ? dockEl.getBoundingClientRect().top : window.innerHeight;
+          const fixedTbEl = $('home-fixed-pill-toolbar');
+          const dockTop = Math.min(
+            (dockEl && dockEl.offsetParent !== null) ? dockEl.getBoundingClientRect().top : window.innerHeight,
+            (fixedTbEl && fixedTbEl.offsetParent !== null) ? fixedTbEl.getBoundingClientRect().top : window.innerHeight
+          );
           const headerEl = document.querySelector('.home-header');
           const safeTop = (headerEl ? headerEl.getBoundingClientRect().bottom : 0) + 8;
           const safeBottom = Math.min(window.innerHeight, dockTop) - 10;
@@ -2861,7 +2866,7 @@
           const selectionEnd = categorySearchInput.selectionEnd;
           state.homeGroupSearchQuery = value;
           renderHome({ skipEntryAnim: true });
-          const updatedInput = contentEl.querySelector('#home-pill-song-search');
+          const updatedInput = document.querySelector('#home-fixed-pill-toolbar #home-pill-song-search') || contentEl.querySelector('#home-pill-song-search');
           if (updatedInput) {
             updatedInput.focus({ preventScroll: true });
             if (Number.isInteger(selectionStart) && Number.isInteger(selectionEnd)) {
@@ -3097,7 +3102,11 @@
 
           const anchorRect = (btn || card).getBoundingClientRect();
           const dockEl = $('home-dock-wrap');
-          const dockTop = (dockEl && dockEl.offsetParent !== null) ? dockEl.getBoundingClientRect().top : window.innerHeight;
+          const fixedTbEl = $('home-fixed-pill-toolbar');
+          const dockTop = Math.min(
+            (dockEl && dockEl.offsetParent !== null) ? dockEl.getBoundingClientRect().top : window.innerHeight,
+            (fixedTbEl && fixedTbEl.offsetParent !== null) ? fixedTbEl.getBoundingClientRect().top : window.innerHeight
+          );
           const headerEl = document.querySelector('.home-header');
           const safeTop = (headerEl ? headerEl.getBoundingClientRect().bottom : 0) + 8;
           const safeBottom = Math.min(window.innerHeight, dockTop) - 10;

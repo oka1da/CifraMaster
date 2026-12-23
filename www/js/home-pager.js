@@ -541,6 +541,12 @@
           }
         } catch (_) {}
       });
+      if (currentActiveTab === 'Todas' && typeof window._cmSyncFixedToolbarEarly === 'function') {
+        const fixedSlot = document.getElementById('home-fixed-pill-toolbar');
+        if (fixedSlot && !fixedSlot.querySelector('.hub-header-actions.is-actions-ghost')) {
+          window._cmSyncFixedToolbarEarly(getSlideEl('Todas'));
+        }
+      }
     };
     preloadTimer = setTimeout(runPreload, 45);
   }
