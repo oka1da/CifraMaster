@@ -969,11 +969,11 @@
       }
       if ($('btn-home-account')) {
         const syncDrawerAccountPanel = () => {
-          const primaryBtn = $('btn-drawer-acc-primary');
           const hasAcc = !!(typeof gdriveState !== 'undefined' && (gdriveState.accessToken || gdriveState.userEmail));
-          if (primaryBtn) {
-            primaryBtn.textContent = hasAcc ? 'Sincronizar' : 'Conectar';
-          }
+          const discEl = $('drawer-acc-disconnected');
+          const connEl = $('drawer-acc-connected');
+          if (discEl) discEl.classList.toggle('view-hidden', hasAcc);
+          if (connEl) connEl.classList.toggle('view-hidden', !hasAcc);
           if (typeof updateGoogleDriveUI === 'function') {
             try { updateGoogleDriveUI(); } catch (_) {}
           }
@@ -982,7 +982,6 @@
           const accWrap = $('drawer-account-accordion');
           const panel = $('drawer-account-panel');
           if (!accWrap || !panel) {
-            if (typeof closeDrawer === 'function') closeDrawer();
             openAccountModal();
             return;
           }
@@ -992,16 +991,22 @@
           panel.setAttribute('aria-hidden', nextOpen ? 'false' : 'true');
           if (nextOpen) syncDrawerAccountPanel();
         });
+        if ($('btn-drawer-acc-connect')) {
+          $('btn-drawer-acc-connect').addEventListener('click', (e) => {
+            e.stopPropagation();
+            if (typeof connectGoogleDrive === 'function') {
+              connectGoogleDrive(false);
+            } else {
+              openAccountModal();
+            }
+          });
+        }
         if ($('btn-drawer-acc-primary')) {
           $('btn-drawer-acc-primary').addEventListener('click', (e) => {
             e.stopPropagation();
-            const hasAcc = !!(typeof gdriveState !== 'undefined' && (gdriveState.accessToken || gdriveState.userEmail));
-            if (hasAcc && typeof syncGoogleDriveNow === 'function') {
+            if (typeof syncGoogleDriveNow === 'function') {
               syncGoogleDriveNow();
-            } else if (typeof connectGoogleDrive === 'function') {
-              connectGoogleDrive(false);
             } else {
-              if (typeof closeDrawer === 'function') closeDrawer();
               openAccountModal();
             }
           });
