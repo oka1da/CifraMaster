@@ -10369,3 +10369,92 @@ body:has(input:focus, textarea:focus, [contenteditable="true"]:focus) #queue-bui
   background: var(--accent-soft, rgba(255, 255, 255, 0.08));
   color: var(--text);
 }
+
+/* ==========================================================================
+   EFEITO VIDRO FOSCO (GLASSMORPHISM) NO DOCK E NA BARRA DE BUSCA
+   + DEGRADÊ SUAVE ATRÁS DO DOCK (SEM BLUR NA FAIXA, SEM RETÂNGULO ATRÁS)
+   ========================================================================== */
+html:root #home-view:not(.is-stage-home) #home-dock-wrap {
+  background: transparent !important;
+  background-image: none !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+html:root #home-view:not(.is-stage-home) #home-dock-wrap::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: -16px;
+  bottom: calc(-8px - env(safe-area-inset-bottom, 0px));
+  z-index: 0;
+  background: linear-gradient(
+    to bottom,
+    transparent 0%,
+    color-mix(in srgb, var(--bg) 90%, transparent) 100%
+  );
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  pointer-events: none;
+}
+
+/* Peças com vidro fosco: fallback 96% opaco sem backdrop-filter */
+html:root #home-view:not(.is-stage-home) #home-dock-wrap .home-dock {
+  position: relative;
+  z-index: 1;
+  overflow: hidden !important;
+  isolation: isolate;
+  background: color-mix(in srgb, var(--dock-bg, var(--bg-card)) 96%, transparent) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28) !important;
+}
+html:root[data-theme="light"] #home-view:not(.is-stage-home) #home-dock-wrap .home-dock {
+  border-color: rgba(15, 23, 42, 0.08) !important;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.12) !important;
+}
+
+:root #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-song-search,
+:root #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-main-search-trigger,
+:root #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-toolbar .home-pill-add-pl-btn,
+:root #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-toolbar .home-pill-kebab-btn,
+:root #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-toolbar .home-pill-sort-btn,
+:root #home-view.is-repertoire-searching #home-search-wrap,
+:root #home-view.is-repertoire-searching .home-search-cancel-icon {
+  overflow: hidden !important;
+  isolation: isolate;
+  background: color-mix(in srgb, var(--bg-card) 96%, transparent) !important;
+  border: 1px solid rgba(255, 255, 255, 0.08) !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.26) !important;
+}
+:root[data-theme="light"] #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-song-search,
+:root[data-theme="light"] #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-main-search-trigger,
+:root[data-theme="light"] #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-toolbar .home-pill-add-pl-btn,
+:root[data-theme="light"] #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-toolbar .home-pill-kebab-btn,
+:root[data-theme="light"] #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-toolbar .home-pill-sort-btn,
+:root[data-theme="light"] #home-view.is-repertoire-searching #home-search-wrap,
+:root[data-theme="light"] #home-view.is-repertoire-searching .home-search-cancel-icon {
+  border-color: rgba(15, 23, 42, 0.08) !important;
+  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12) !important;
+}
+
+/* Com suporte a backdrop-filter: 78% de opacidade + blur(16px) saturate(140%) */
+@supports ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+  html:root #home-view:not(.is-stage-home) #home-dock-wrap .home-dock {
+    background: color-mix(in srgb, var(--dock-bg, var(--bg-card)) 78%, transparent) !important;
+    backdrop-filter: blur(16px) saturate(140%) !important;
+    -webkit-backdrop-filter: blur(16px) saturate(140%) !important;
+  }
+  :root #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-song-search,
+  :root #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-main-search-trigger,
+  :root #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-toolbar .home-pill-add-pl-btn,
+  :root #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-toolbar .home-pill-kebab-btn,
+  :root #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-toolbar .home-pill-sort-btn,
+  :root #home-view.is-repertoire-searching #home-search-wrap,
+  :root #home-view.is-repertoire-searching .home-search-cancel-icon {
+    background: color-mix(in srgb, var(--bg-card) 78%, transparent) !important;
+    backdrop-filter: blur(16px) saturate(140%) !important;
+    -webkit-backdrop-filter: blur(16px) saturate(140%) !important;
+  }
+}
