@@ -2010,11 +2010,6 @@
       if ($('online-prev-meta-bar')) $('online-prev-meta-bar').classList.add('view-hidden');
       if ($('online-prev-content')) $('online-prev-content').innerHTML = '';
       if ($('online-paste-empty-box')) $('online-paste-empty-box').classList.remove('view-hidden');
-      if ($('online-paste-fallback-ta')) {
-        $('online-paste-fallback-ta').value = '';
-        $('online-paste-fallback-ta').classList.add('view-hidden');
-      }
-      if ($('btn-online-paste-fallback-ok')) $('btn-online-paste-fallback-ok').classList.add('view-hidden');
       if ($('btn-save-online-song')) $('btn-save-online-song').disabled = true;
       syncOnlinePreviewArtistField();
       const modal = $('online-preview-modal');
@@ -2056,35 +2051,25 @@
 
     if ($('btn-online-center-paste')) {
       $('btn-online-center-paste').addEventListener('click', async () => {
+        let clip = '';
         try {
-          const clip = navigator.clipboard && navigator.clipboard.readText ? await navigator.clipboard.readText() : '';
-          if (clip && clip.trim()) {
-            applyRawPastedCifraText(clip);
-            return;
+          if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Clipboard && typeof window.Capacitor.Plugins.Clipboard.read === 'function') {
+            const res = await window.Capacitor.Plugins.Clipboard.read();
+            if (res && res.value) clip = String(res.value);
           }
         } catch (_) {}
-        // Fallback: mostra campo para colar manualmente caso o navegador bloqueie clipboard
-        const ta = $('online-paste-fallback-ta');
-        const okBtn = $('btn-online-paste-fallback-ok');
-        if (ta) {
-          ta.classList.remove('view-hidden');
-          ta.focus();
+        if (!clip) {
+          try {
+            if (navigator.clipboard && typeof navigator.clipboard.readText === 'function') {
+              clip = await navigator.clipboard.readText();
+            }
+          } catch (_) {}
         }
-        if (okBtn) okBtn.classList.remove('view-hidden');
-        showToast('Cole a cifra no campo abaixo.', 'info');
-      });
-    }
-    if ($('online-paste-fallback-ta')) {
-      $('online-paste-fallback-ta').addEventListener('paste', () => {
-        setTimeout(() => {
-          const v = $('online-paste-fallback-ta').value;
-          if (v && v.trim()) applyRawPastedCifraText(v);
-        }, 30);
-      });
-    }
-    if ($('btn-online-paste-fallback-ok')) {
-      $('btn-online-paste-fallback-ok').addEventListener('click', () => {
-        applyRawPastedCifraText($('online-paste-fallback-ta') ? $('online-paste-fallback-ta').value : '');
+        if (clip && clip.trim()) {
+          applyRawPastedCifraText(clip);
+        } else {
+          showToast('Nenhuma cifra encontrada na área de transferência.', 'info');
+        }
       });
     }
     if ($('online-prev-artist-input')) {
