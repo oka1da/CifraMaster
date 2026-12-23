@@ -884,9 +884,13 @@
 
     <div id="reader-scroll-area">
       <div id="reader-scroll-stage">
-        <div id="direct-meta-row" class="direct-meta-header view-hidden" aria-label="Editar nome da música e cantor">
+        <div id="direct-meta-row" class="direct-meta-header view-hidden" aria-label="Editar nome da música, cantor, tom e capo">
           <input type="text" id="direct-edit-title-inp" class="direct-meta-input is-title" placeholder="Nome da música" aria-label="Nome da música" autocomplete="off">
           <input type="text" id="direct-edit-artist-inp" class="direct-meta-input is-artist" placeholder="Cantor / Artista" aria-label="Cantor ou artista" autocomplete="off">
+          <div class="direct-meta-subrow">
+            <input type="text" id="direct-edit-key-inp" class="direct-meta-input is-key" placeholder="Tom (ex: G, Am)" aria-label="Tom" autocomplete="off">
+            <input type="number" id="direct-edit-capo-inp" class="direct-meta-input is-capo" placeholder="Capo (0-12)" aria-label="Capotraste" min="0" max="12" inputmode="numeric">
+          </div>
         </div>
         <div id="reader-chord-diagrams-inline" class="chord-diagrams-bar chord-diagrams-inline view-hidden" aria-label="Formas de acordes"></div>
         <div id="reader-song-meta-bar" class="reader-song-meta-bar view-hidden" aria-label="Afinação e anotação da música"></div>

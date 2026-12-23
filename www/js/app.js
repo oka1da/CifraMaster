@@ -1292,7 +1292,39 @@
         }
       });
 
-      $('drawer-new-song').addEventListener('click', () => { closeSideDrawer('replace'); openSongModal(null); });
+      $('drawer-new-song').addEventListener('click', () => {
+        showDrawerSubview('drawer-view-main', { skipHistory: true });
+        if (typeof popNavTo === 'function') popNavTo('drawer');
+        closeSideDrawer(true);
+        const draftId = 'song_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7);
+        const draftSong = {
+          id: draftId,
+          title: '',
+          artist: '',
+          key: '',
+          capo: 0,
+          tuning: 'Padrão (EADGBE)',
+          style: '',
+          content: '[Intro]\n\n[Verso]\n',
+          createdAt: Date.now(),
+          updatedAt: Date.now(),
+          _isNewDraft: true
+        };
+        state.songs.unshift(draftSong);
+        if (typeof openSongAsPlayer === 'function') {
+          openSongAsPlayer(draftId, null, 0);
+        } else {
+          state.currentSongId = draftId;
+        }
+        state.directEditReturnToHome = true;
+        if (typeof setDirectEditMode === 'function') {
+          setDirectEditMode('lyrics');
+        }
+        setTimeout(() => {
+          const titleInp = $('direct-edit-title-inp');
+          if (titleInp) titleInp.focus();
+        }, 80);
+      });
       if ($('btn-header-new-song')) {
         $('btn-header-new-song').addEventListener('click', () => openSongModal(null));
       }
@@ -2458,8 +2490,12 @@
           state.directDraftContent = song.content || '';
           const titleInp = $('direct-edit-title-inp');
           const artistInp = $('direct-edit-artist-inp');
+          const keyInp = $('direct-edit-key-inp');
+          const capoInp = $('direct-edit-capo-inp');
           if (titleInp) titleInp.value = song.title || '';
           if (artistInp) artistInp.value = song.artist || '';
+          if (keyInp) keyInp.value = song.key || '';
+          if (capoInp) capoInp.value = song.capo ? String(song.capo) : '';
           closeCtrlPops();
           hidePencilPopups(true);
         } else {
@@ -2485,10 +2521,21 @@
         if (metaRow && !metaRow.classList.contains('view-hidden')) {
           const titleInp = $('direct-edit-title-inp');
           const artistInp = $('direct-edit-artist-inp');
+          const keyInp = $('direct-edit-key-inp');
+          const capoInp = $('direct-edit-capo-inp');
           const nextTitle = titleInp ? titleInp.value.trim() : '';
           const nextArtist = artistInp ? artistInp.value.trim() : '';
+          const nextKey = keyInp ? keyInp.value.trim() : '';
+          const nextCapo = capoInp ? Math.max(0, Math.min(12, parseInt(capoInp.value, 10) || 0)) : (song.capo || 0);
           if (nextTitle) song.title = nextTitle;
+          else if (song._isNewDraft && !song.title) song.title = 'Nova Cifra';
           if (artistInp) song.artist = nextArtist;
+          if (keyInp) song.key = nextKey;
+          if (capoInp) song.capo = nextCapo;
+          if (song._isNewDraft) {
+            delete song._isNewDraft;
+            state.directEditReturnToHome = false;
+          }
           metaRow.classList.add('view-hidden');
         }
         if (state.directDirty && state.directDraftContent !== null) {

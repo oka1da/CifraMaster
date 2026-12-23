@@ -2152,9 +2152,13 @@
         const metaRow = $('direct-meta-row');
         const titleInp = $('direct-edit-title-inp');
         const artistInp = $('direct-edit-artist-inp');
+        const keyInp = $('direct-edit-key-inp');
+        const capoInp = $('direct-edit-capo-inp');
         if (metaRow) metaRow.classList.remove('view-hidden');
         if (titleInp) titleInp.value = song.title || '';
         if (artistInp) artistInp.value = song.artist || '';
+        if (keyInp) keyInp.value = song.key || '';
+        if (capoInp) capoInp.value = song.capo ? String(song.capo) : '';
         if (typeof setReaderZenMode === 'function' && state.zenMode) setReaderZenMode(false);
         if (state.directDraftContent === null) {
           state.directDraftContent = song.content || '';
@@ -2176,6 +2180,11 @@
           state.directDirty = false;
           state.directUndoStack = [];
           state.directRedoStack = [];
+          if (song._isNewDraft) {
+            state.songs = (state.songs || []).filter(s => s && s.id !== song.id);
+            state.currentSongId = null;
+            state.directEditReturnToHome = true;
+          }
         }
         hidePencilPopups(true);
         if (wasEditing && skipHistory !== true && typeof popNav === 'function') popNav('direct-edit');
@@ -2223,6 +2232,8 @@
           };
           if ($('direct-edit-title-inp')) $('direct-edit-title-inp').addEventListener('input', onMetaInput);
           if ($('direct-edit-artist-inp')) $('direct-edit-artist-inp').addEventListener('input', onMetaInput);
+          if ($('direct-edit-key-inp')) $('direct-edit-key-inp').addEventListener('input', onMetaInput);
+          if ($('direct-edit-capo-inp')) $('direct-edit-capo-inp').addEventListener('input', onMetaInput);
         }
       }
       syncEditButtonAppearance();

@@ -3172,6 +3172,24 @@
   font-size: 0.82rem;
   font-weight: 500;
 }
+#direct-meta-row .direct-meta-subrow {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  width: 100%;
+  margin-top: 6px;
+}
+#direct-meta-row .direct-meta-input.is-key,
+#direct-meta-row .direct-meta-input.is-capo {
+  height: 30px;
+  padding: 0 10px !important;
+  border-radius: 8px;
+  background: var(--bg-card, rgba(255, 255, 255, 0.06)) !important;
+  border: 1px solid var(--border, rgba(255, 255, 255, 0.09)) !important;
+  color: var(--text);
+  font-size: 0.8rem;
+  font-weight: 600;
+}
 #direct-meta-row .direct-meta-input::placeholder {
   color: var(--text-muted);
   opacity: 0.65;
