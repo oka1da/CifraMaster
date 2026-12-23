@@ -6224,9 +6224,6 @@ body.is-dragging-home-tab {
   appearance: none !important;
   display: none !important;
 }
-#home-view.is-repertoire-searching .search-dual-wrap {
-  will-change: transform;
-}
 #home-view .home-search-mode-bar {
   display: grid;
   grid-template-columns: 1fr 1fr;
