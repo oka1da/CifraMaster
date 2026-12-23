@@ -490,8 +490,14 @@
           }
         }
         syncHomeSearchViewport();
-        requestAnimationFrame(syncHomeSearchViewport);
-        setTimeout(syncHomeSearchViewport, 150);
+        requestAnimationFrame(() => {
+          syncHomeSearchViewport();
+          syncSearchModeIndicator(false);
+        });
+        setTimeout(() => {
+          syncHomeSearchViewport();
+          syncSearchModeIndicator(false);
+        }, 150);
         setTimeout(syncHomeSearchViewport, 340);
       }
 
@@ -648,6 +654,26 @@
         });
       }
 
+      function syncSearchModeIndicator(animate) {
+        const bar = $('home-search-mode-bar');
+        const ind = $('home-search-mode-indicator');
+        const activeBtn = bar ? bar.querySelector('.home-search-mode-btn.active') : null;
+        if (!bar || !ind || !activeBtn) return;
+        const left = activeBtn.offsetLeft;
+        const width = activeBtn.offsetWidth;
+        if (width <= 0) return;
+        if (!animate) {
+          ind.style.transition = 'none';
+          ind.style.transform = `translate3d(${left}px, 0, 0)`;
+          ind.style.width = `${width}px`;
+          void ind.offsetWidth;
+          ind.style.transition = '';
+        } else {
+          ind.style.transform = `translate3d(${left}px, 0, 0)`;
+          ind.style.width = `${width}px`;
+        }
+      }
+
       function setHomeSearchTarget(target) {
         const nextTarget = target === 'repertoire' ? 'repertoire' : 'online';
         homeSearchTarget = nextTarget;
@@ -670,6 +696,7 @@
         if (homeView) {
           homeView.classList.toggle('is-local-repertoire-search', nextTarget === 'repertoire');
         }
+        syncSearchModeIndicator(true);
         syncHomeSearchPlaceholder();
 
         if (nextTarget === 'repertoire') {
@@ -680,6 +707,7 @@
           if (backdropEl) backdropEl.classList.add('view-hidden');
           if (inp) inp.setAttribute('aria-expanded', 'false');
           renderLocalRepertoireSearchResults(inp ? inp.value : '');
+          syncHomeSearchViewport();
         } else {
           if (homeView) homeView.classList.remove('has-local-search-query');
           if (localEl) localEl.classList.add('view-hidden');
@@ -688,6 +716,8 @@
             if (inp) inp.setAttribute('aria-expanded', 'true');
             onHomeSearchTyped(true);
             syncHomeSearchViewport();
+            requestAnimationFrame(syncHomeSearchViewport);
+            setTimeout(syncHomeSearchViewport, 220);
           }
         }
       }
@@ -3008,9 +3038,12 @@ function initHomeSearchListeners() {
       if (btnSearchModeOnline) {
         btnSearchModeOnline.addEventListener('click', (e) => {
           e.stopPropagation();
-          setHomeSearchTarget('online');
           const inp = $('home-search');
-          if (inp) inp.focus();
+          // Se o campo estiver vazio ao ir para Online, recolhe o teclado para mostrar Mais tocadas e Estilos por completo
+          if (inp && !inp.value.trim() && document.activeElement === inp) {
+            inp.blur();
+          }
+          setHomeSearchTarget('online');
         });
       }
       if (btnSearchModeRepertoire) {
