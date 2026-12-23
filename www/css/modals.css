@@ -6021,6 +6021,22 @@ body.is-queue-picker-open #floating-queue-fab.floating-queue-fab {
   transform: scale(0.96);
   opacity: 0.9;
 }
+.online-paste-direct-pill {
+  width: min(300px, 86vw);
+  height: 44px;
+  padding: 11px 16px;
+  border-radius: 999px;
+  border: 1.5px solid var(--accent);
+  background: var(--bg-card);
+  color: var(--text);
+  font-size: 0.86rem;
+  line-height: 20px;
+  text-align: center;
+  resize: none;
+  overflow: hidden;
+  outline: none;
+  box-sizing: border-box;
+}
 .online-paste-empty-hint {
   margin: 0;
   max-width: 280px;

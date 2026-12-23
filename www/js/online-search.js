@@ -2010,6 +2010,10 @@
       if ($('online-prev-meta-bar')) $('online-prev-meta-bar').classList.add('view-hidden');
       if ($('online-prev-content')) $('online-prev-content').innerHTML = '';
       if ($('online-paste-empty-box')) $('online-paste-empty-box').classList.remove('view-hidden');
+      if ($('online-paste-direct-pill')) {
+        $('online-paste-direct-pill').value = '';
+        $('online-paste-direct-pill').classList.add('view-hidden');
+      }
       if ($('btn-save-online-song')) $('btn-save-online-song').disabled = true;
       syncOnlinePreviewArtistField();
       const modal = $('online-preview-modal');
@@ -2190,10 +2194,34 @@
         if (clip && clip.trim()) {
           applyRawPastedCifraText(clip);
         } else if (permError) {
-          showToast('Permissão de colar bloqueada por este navegador de visualização. No Chrome (HTTPS) ou no APK Android o botão solicita/lê automaticamente.', 'info');
+          const pill = $('online-paste-direct-pill');
+          if (pill) {
+            pill.value = '';
+            pill.classList.remove('view-hidden');
+            pill.focus();
+            showToast('Toque na cifra copiada no teclado (ou segure e clique em Colar).', 'info');
+          }
         } else {
           showToast('Nenhuma cifra encontrada na área de transferência.', 'info');
         }
+      });
+    }
+    if ($('online-paste-direct-pill')) {
+      const handlePillPaste = () => {
+        const pill = $('online-paste-direct-pill');
+        if (!pill) return;
+        const txt = pill.value || '';
+        if (txt.trim()) {
+          pill.blur();
+          pill.value = '';
+          pill.classList.add('view-hidden');
+          applyRawPastedCifraText(txt);
+        }
+      };
+      $('online-paste-direct-pill').addEventListener('paste', () => setTimeout(handlePillPaste, 20));
+      $('online-paste-direct-pill').addEventListener('input', () => {
+        const v = $('online-paste-direct-pill').value || '';
+        if (v.includes('\n') || v.length >= 25) handlePillPaste();
       });
     }
     window.addEventListener('paste', (e) => {
