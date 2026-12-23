@@ -11042,58 +11042,66 @@ html:root #home-view:not(.is-stage-home) #home-dock-wrap .home-dock {
 #home-view:not(.is-stage-home) .home-top-pills-row {
   padding: 4px var(--page-x) 0 !important;
 }
-#home-view:not(.is-stage-home) #home-content.is-home-pager-host .home-pager-slide:not([data-pager-tab="Todas"]) {
+html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide:not([data-pager-tab="Todas"]) {
   padding: 0 0 calc(100px + env(safe-area-inset-bottom, 0px)) 0 !important;
 }
-#home-view:not(.is-stage-home) #home-content.is-home-pager-host .home-pager-slide:not([data-pager-tab="Todas"]) > .section-block.home-custom-tab-toolbar-sec {
-  padding: 18px var(--page-x) 0 !important;
+html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide:not([data-pager-tab="Todas"]) .section-block.home-custom-tab-toolbar-sec {
+  padding: 18px var(--page-x) 0 var(--page-x) !important;
   margin: 0 0 8px !important;
+  box-sizing: border-box !important;
 }
-#home-view:not(.is-stage-home) #home-content.is-home-pager-host .home-pager-slide:not([data-pager-tab="Todas"]) > .section-block.home-cat-list-sec > .home-pill-toolbar,
-#home-view:not(.is-stage-home) #home-content.is-home-pager-host .home-pager-slide:not([data-pager-tab="Todas"]) > .home-hub-section > .home-pill-toolbar {
-  padding: 18px var(--page-x) 0 !important;
+html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide:not([data-pager-tab="Todas"]) .section-block.home-cat-list-sec > .home-pill-toolbar,
+html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide:not([data-pager-tab="Todas"]) .home-hub-section > .home-pill-toolbar {
+  padding: 18px var(--page-x) 0 var(--page-x) !important;
   margin: 0 0 8px !important;
+  box-sizing: border-box !important;
 }
-#home-view:not(.is-stage-home) #home-content.is-home-pager-host .home-pager-slide:not([data-pager-tab="Todas"]) .home-pill-toolbar {
+html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide:not([data-pager-tab="Todas"]) .home-pill-toolbar {
   padding-bottom: 0 !important;
   min-height: 44px !important;
 }
-#home-view:not(.is-stage-home) #home-content.is-home-pager-host .home-pager-slide:not([data-pager-tab="Todas"]) .home-cat-detail-head,
-#home-view:not(.is-stage-home) #home-content.is-home-pager-host .home-pager-slide:not([data-pager-tab="Todas"]) .home-cat-grid,
-#home-view:not(.is-stage-home) #home-content.is-home-pager-host .home-pager-slide:not([data-pager-tab="Todas"]) .playlists-hub-card,
-#home-view:not(.is-stage-home) #home-content.is-home-pager-host .home-pager-slide:not([data-pager-tab="Todas"]) .home-fav-empty,
-#home-view:not(.is-stage-home) #home-content.is-home-pager-host .home-pager-slide:not([data-pager-tab="Todas"]) .empty-state,
-#home-view:not(.is-stage-home) #home-content.is-home-pager-host .home-pager-slide:not([data-pager-tab="Todas"]) .songs-grid.pl-cols-2 {
+html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide:not([data-pager-tab="Todas"]) .home-cat-detail-head,
+html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide:not([data-pager-tab="Todas"]) .home-cat-grid,
+html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide:not([data-pager-tab="Todas"]) .playlists-hub-card,
+html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide:not([data-pager-tab="Todas"]) .home-fav-empty,
+html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide:not([data-pager-tab="Todas"]) .empty-state,
+html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide:not([data-pager-tab="Todas"]) .songs-grid.pl-cols-2 {
   padding-left: var(--page-x) !important;
   padding-right: var(--page-x) !important;
   box-sizing: border-box;
 }
-#home-view:not(.is-stage-home) #home-content.is-home-pager-host .home-pager-slide:not([data-pager-tab="Todas"]) .home-fav-section,
-#home-view:not(.is-stage-home) #home-content.is-home-pager-host .home-pager-slide:not([data-pager-tab="Todas"]) .section-block:not(.home-custom-tab-toolbar-sec) {
+html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide:not([data-pager-tab="Todas"]) .home-fav-section,
+html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide:not([data-pager-tab="Todas"]) .section-block:not(.home-custom-tab-toolbar-sec) {
   margin-top: 0 !important;
   padding-top: 0 !important;
 }
 
-/* 5. Ordenar e 3 pontinhos: toque 44x44px, último ícone alinhado à margem de 16px */
-#home-view:not(.is-stage-home) #home-content .home-pill-section-actions {
+/* 5. Ordenar e 3 pontinhos: toque 44x44px, desenho do último ícone terminando a 16px da borda */
+html:root #home-view:not(.is-stage-home) #home-content .home-pill-section-actions {
   gap: 0 !important;
-  margin-right: -12px !important;
+  margin-right: -16px !important;
 }
-#home-view:not(.is-stage-home) #home-content .home-pill-section-actions .home-pill-sort-btn,
-#home-view:not(.is-stage-home) #home-content .home-pill-section-actions .home-pill-kebab-btn,
-#home-view:not(.is-stage-home) #home-content .home-pill-section-actions .home-pill-add-pl-btn {
+html:root #home-view:not(.is-stage-home) #home-content .home-pill-section-actions .home-pill-sort-btn,
+html:root #home-view:not(.is-stage-home) #home-content .home-pill-section-actions .home-pill-kebab-btn,
+html:root #home-view:not(.is-stage-home) #home-content .home-pill-section-actions .home-pill-add-pl-btn {
   width: 44px !important;
   height: 44px !important;
   min-width: 44px !important;
   flex: 0 0 44px !important;
 }
+html:root #home-view:not(.is-stage-home) #home-content .home-pill-section-actions .recent-menu-wrap:last-child .home-pill-kebab-btn {
+  justify-content: flex-end !important;
+  padding-right: 8px !important;
+  box-sizing: border-box !important;
+}
 
-/* 2, 3 e 7. Item da lista nas pílulas + divisória 1px (left 80px, right 16px) + toque sutil */
-#home-view:not(.is-stage-home) #home-content.is-home-pager-host .home-pager-slide:not([data-pager-tab="Todas"]) .songs-grid:not(.pl-cols-2) {
+/* 2, 3 e 7. Item da lista nas pílulas + divisória ::after (left 80px, right 16px) + Tom a 16px da borda */
+html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide:not([data-pager-tab="Todas"]) .songs-grid:not(.pl-cols-2) {
   gap: 0 !important;
   padding: 0 !important;
+  margin: 0 !important;
 }
-#home-view:not(.is-stage-home) #home-content.is-home-pager-host .home-pager-slide:not([data-pager-tab="Todas"]) .songs-grid:not(.pl-cols-2) > .song-card.cm-song-row {
+html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide:not([data-pager-tab="Todas"]) .songs-grid:not(.pl-cols-2) > .song-card.cm-song-row {
   position: relative !important;
   min-height: 72px !important;
   padding: 10px var(--page-x) !important;
@@ -11107,37 +11115,41 @@ html:root #home-view:not(.is-stage-home) #home-dock-wrap .home-dock {
   align-items: center !important;
   transition: background-color 100ms ease-out !important;
 }
-#home-view:not(.is-stage-home) #home-content.is-home-pager-host .home-pager-slide:not([data-pager-tab="Todas"]) .songs-grid:not(.pl-cols-2) > .song-card.cm-song-row:active {
+html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide:not([data-pager-tab="Todas"]) .songs-grid:not(.pl-cols-2) > .song-card.cm-song-row > .cm-song-right:not(:has(.song-quick-add-pl-btn)) {
+  display: none !important;
+}
+html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide:not([data-pager-tab="Todas"]) .songs-grid:not(.pl-cols-2) > .song-card.cm-song-row:active {
   background: rgba(255, 255, 255, 0.06) !important;
 }
-:root[data-theme="light"] #home-view:not(.is-stage-home) #home-content.is-home-pager-host .home-pager-slide:not([data-pager-tab="Todas"]) .songs-grid:not(.pl-cols-2) > .song-card.cm-song-row:active {
+html:root[data-theme="light"] #home-view:not(.is-stage-home) #home-content .home-pager-slide:not([data-pager-tab="Todas"]) .songs-grid:not(.pl-cols-2) > .song-card.cm-song-row:active {
   background: rgba(15, 23, 42, 0.05) !important;
 }
-#home-view:not(.is-stage-home) #home-content.is-home-pager-host .home-pager-slide:not([data-pager-tab="Todas"]) .songs-grid:not(.pl-cols-2) > .song-card.cm-song-row:not(:last-child)::after {
-  content: "";
-  position: absolute;
-  left: 80px;
-  right: var(--page-x);
-  bottom: 0;
-  height: 1px;
-  background: rgba(255, 255, 255, 0.08);
-  pointer-events: none;
+html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide:not([data-pager-tab="Todas"]) .songs-grid:not(.pl-cols-2) > .song-card.cm-song-row:not(:last-child)::after {
+  content: "" !important;
+  display: block !important;
+  position: absolute !important;
+  left: 80px !important;
+  right: var(--page-x) !important;
+  bottom: 0 !important;
+  height: 1px !important;
+  background: rgba(255, 255, 255, 0.08) !important;
+  pointer-events: none !important;
 }
-:root[data-theme="light"] #home-view:not(.is-stage-home) #home-content.is-home-pager-host .home-pager-slide:not([data-pager-tab="Todas"]) .songs-grid:not(.pl-cols-2) > .song-card.cm-song-row:not(:last-child)::after {
-  background: rgba(15, 23, 42, 0.08);
+html:root[data-theme="light"] #home-view:not(.is-stage-home) #home-content .home-pager-slide:not([data-pager-tab="Todas"]) .songs-grid:not(.pl-cols-2) > .song-card.cm-song-row:not(:last-child)::after {
+  background: rgba(15, 23, 42, 0.08) !important;
 }
-#home-view:not(.is-stage-home) #home-content.is-home-pager-host .home-pager-slide:not([data-pager-tab="Todas"]) .songs-grid:not(.pl-cols-2) > .song-card.cm-song-row:last-child::after {
+html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide:not([data-pager-tab="Todas"]) .songs-grid:not(.pl-cols-2) > .song-card.cm-song-row:last-child::after {
   content: none !important;
   display: none !important;
 }
-#home-view:not(.is-stage-home) #home-content.is-home-pager-host .home-pager-slide:not([data-pager-tab="Todas"]) .songs-grid:not(.pl-cols-2) .cm-song-thumb {
+html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide:not([data-pager-tab="Todas"]) .songs-grid:not(.pl-cols-2) .cm-song-thumb {
   width: 52px !important;
   height: 52px !important;
   min-width: 52px !important;
   flex: 0 0 52px !important;
   border-radius: 10px !important;
 }
-#home-view:not(.is-stage-home) #home-content.is-home-pager-host .home-pager-slide:not([data-pager-tab="Todas"]) .songs-grid:not(.pl-cols-2) .cm-song-body {
+html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide:not([data-pager-tab="Todas"]) .songs-grid:not(.pl-cols-2) .cm-song-body {
   display: flex !important;
   flex-direction: column !important;
   justify-content: center !important;
@@ -11145,12 +11157,12 @@ html:root #home-view:not(.is-stage-home) #home-dock-wrap .home-dock {
   min-width: 0 !important;
   flex: 1 1 auto !important;
 }
-#home-view:not(.is-stage-home) #home-content.is-home-pager-host .home-pager-slide:not([data-pager-tab="Todas"]) .songs-grid:not(.pl-cols-2) .cm-song-title-row,
-#home-view:not(.is-stage-home) #home-content.is-home-pager-host .home-pager-slide:not([data-pager-tab="Todas"]) .songs-grid:not(.pl-cols-2) .cm-song-sub {
+html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide:not([data-pager-tab="Todas"]) .songs-grid:not(.pl-cols-2) .cm-song-title-row,
+html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide:not([data-pager-tab="Todas"]) .songs-grid:not(.pl-cols-2) .cm-song-sub {
   min-width: 0 !important;
   width: 100% !important;
 }
-#home-view:not(.is-stage-home) #home-content.is-home-pager-host .home-pager-slide:not([data-pager-tab="Todas"]) .songs-grid:not(.pl-cols-2) .cm-song-title {
+html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide:not([data-pager-tab="Todas"]) .songs-grid:not(.pl-cols-2) .cm-song-title {
   font-size: 16px !important;
   font-weight: 600 !important;
   line-height: 1.25 !important;
@@ -11158,7 +11170,7 @@ html:root #home-view:not(.is-stage-home) #home-dock-wrap .home-dock {
   overflow: hidden !important;
   text-overflow: ellipsis !important;
 }
-#home-view:not(.is-stage-home) #home-content.is-home-pager-host .home-pager-slide:not([data-pager-tab="Todas"]) .songs-grid:not(.pl-cols-2) .cm-song-artist {
+html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide:not([data-pager-tab="Todas"]) .songs-grid:not(.pl-cols-2) .cm-song-artist {
   display: block !important;
   font-size: 14px !important;
   line-height: 1.25 !important;
@@ -11166,13 +11178,21 @@ html:root #home-view:not(.is-stage-home) #home-dock-wrap .home-dock {
   overflow: hidden !important;
   text-overflow: ellipsis !important;
 }
-#home-view:not(.is-stage-home) #home-content.is-home-pager-host .home-pager-slide:not([data-pager-tab="Todas"]) .songs-grid:not(.pl-cols-2) .cm-song-meta-col {
+html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide:not([data-pager-tab="Todas"]) .songs-grid:not(.pl-cols-2) .cm-song-meta-col {
   min-width: 40px !important;
+  margin: 0 !important;
+  padding: 0 !important;
   text-align: right !important;
   flex: 0 0 auto !important;
 }
-#home-view:not(.is-stage-home) #home-content.is-home-pager-host .home-pager-slide:not([data-pager-tab="Todas"]) .songs-grid:not(.pl-cols-2) .cm-song-key-inline {
+html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide:not([data-pager-tab="Todas"]) .songs-grid:not(.pl-cols-2) .cm-song-sub-meta {
+  margin: 0 !important;
+  padding: 0 !important;
+}
+html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide:not([data-pager-tab="Todas"]) .songs-grid:not(.pl-cols-2) .cm-song-key-inline {
   min-width: 40px !important;
+  margin: 0 !important;
+  padding: 0 !important;
   display: inline-block !important;
   text-align: right !important;
   font-size: 15px !important;
