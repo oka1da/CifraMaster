@@ -1095,8 +1095,78 @@
           closeSideDrawer(true);
         });
       });
+      const DRAWER_RECENT_KEY = 'ciframaster_drawer_recent_v1';
+      const DRAWER_RECENT_CATALOG = {
+        'drawer-new-song': { label: 'Nova Cifra', cfgSection: null },
+        'drawer-new-playlist': { label: 'Novo Setlist', cfgSection: null },
+        'drawer-import-file': { label: 'Importar PDF / TXT', cfgSection: null },
+        'drawer-export-json': { label: 'Exportar Backup JSON', cfgSection: null },
+        'drawer-export-zip': { label: 'Exportar Cifras (.ZIP de TXT)', cfgSection: null },
+        'drawer-import-json': { label: 'Importar Backup JSON', cfgSection: null },
+        'btn-cfg-cat-home': { label: 'Tela inicial', cfgSection: 'home' },
+        'btn-cfg-cat-theme': { label: 'Tema', cfgSection: 'theme' },
+        'btn-cfg-cat-appearance': { label: 'Aparência da cifra', cfgSection: 'appearance' },
+        'btn-cfg-cat-player': { label: 'Reprodutor de cifras', cfgSection: 'player' },
+        'btn-cfg-cat-autoscroll': { label: 'Rolagem automática', cfgSection: 'autoscroll' },
+        'btn-cfg-cat-mic': { label: 'Microfone', cfgSection: 'mic' }
+      };
+      const loadDrawerRecentNav = () => {
+        try {
+          const arr = JSON.parse(localStorage.getItem(DRAWER_RECENT_KEY) || '[]');
+          return Array.isArray(arr) ? arr.filter(id => typeof id === 'string' && DRAWER_RECENT_CATALOG[id]).slice(0, 3) : [];
+        } catch (_) { return []; }
+      };
+      const renderDrawerRecentNav = () => {
+        const sec = $('drawer-recent-nav-section');
+        const list = $('drawer-recent-nav-list');
+        if (!sec || !list) return;
+        const items = loadDrawerRecentNav();
+        if (!items.length) {
+          sec.classList.add('view-hidden');
+          list.innerHTML = '';
+          return;
+        }
+        sec.classList.remove('view-hidden');
+        list.innerHTML = items.map(id => {
+          const meta = DRAWER_RECENT_CATALOG[id];
+          const srcBtn = $(id) || document.querySelector(`[data-drawer-cfg-target="${id}"]`);
+          const svgEl = srcBtn ? srcBtn.querySelector('svg') : null;
+          const icoHtml = svgEl ? svgEl.outerHTML : '<svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 15"/></svg>';
+          return `<button type="button" class="drawer-item drawer-recent-nav-item" data-drawer-recent-id="${escapeHtml(id)}">${icoHtml}<span>${escapeHtml(meta.label)}</span></button>`;
+        }).join('');
+        list.querySelectorAll('[data-drawer-recent-id]').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const targetId = btn.getAttribute('data-drawer-recent-id');
+            const meta = DRAWER_RECENT_CATALOG[targetId];
+            if (!meta) return;
+            window.recordDrawerRecentNav(targetId);
+            if (meta.cfgSection && typeof openSettingsModal === 'function') {
+              openSettingsModal(meta.cfgSection);
+            } else if ($(targetId)) {
+              $(targetId).click();
+            }
+          });
+        });
+      };
+      window.recordDrawerRecentNav = (id) => {
+        if (!id || !DRAWER_RECENT_CATALOG[id]) return;
+        const next = [id, ...loadDrawerRecentNav().filter(x => x !== id)].slice(0, 3);
+        try { localStorage.setItem(DRAWER_RECENT_KEY, JSON.stringify(next)); } catch (_) {}
+        renderDrawerRecentNav();
+      };
+      ['drawer-new-song', 'drawer-new-playlist', 'drawer-import-file', 'drawer-export-json', 'drawer-export-zip', 'drawer-import-json'].forEach(id => {
+        const el = $(id);
+        if (el) {
+          el.addEventListener('click', () => window.recordDrawerRecentNav(id), true);
+        }
+      });
+      renderDrawerRecentNav();
+
       if ($('btn-open-drawer')) {
-        $('btn-open-drawer').addEventListener('click', () => showDrawerSubview('drawer-view-main', { skipHistory: true }));
+        $('btn-open-drawer').addEventListener('click', () => {
+          showDrawerSubview('drawer-view-main', { skipHistory: true });
+          renderDrawerRecentNav();
+        });
       }
       $('btn-close-drawer').addEventListener('click', () => {
         showDrawerSubview('drawer-view-main', { skipHistory: true });
@@ -1431,7 +1501,7 @@
       if ($('btn-header-toggle-theme')) {
         $('btn-header-toggle-theme').addEventListener('click', (e) => { e.stopPropagation(); toggleTheme(); });
       }
-      $('drawer-force-update').addEventListener('click', async () => {
+      if ($('drawer-force-update')) $('drawer-force-update').addEventListener('click', async () => {
         closeSideDrawer();
         showToast('Atualizando aplicativo...');
         try {

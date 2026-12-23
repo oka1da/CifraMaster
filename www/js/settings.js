@@ -1140,6 +1140,9 @@ function initSettingsListeners() {
       document.querySelectorAll('[data-drawer-cfg-target]').forEach(btn => {
         btn.addEventListener('click', () => {
           const targetId = btn.getAttribute('data-drawer-cfg-target');
+          if (targetId && typeof window.recordDrawerRecentNav === 'function') {
+            window.recordDrawerRecentNav(targetId);
+          }
           const secMap = {
             'btn-cfg-cat-home': 'home',
             'btn-cfg-cat-theme': 'theme',
