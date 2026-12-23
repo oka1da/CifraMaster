@@ -5803,7 +5803,7 @@ body.is-dragging-home-tab {
   overscroll-behavior-y: contain !important;
   scroll-behavior: auto !important;
   touch-action: pan-y !important;
-  padding-bottom: 72px !important;
+  padding-bottom: 84px !important;
 }
 #home-view:not(.is-stage-home) #home-dock-wrap {
   position: relative !important;
