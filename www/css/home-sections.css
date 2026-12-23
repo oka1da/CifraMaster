@@ -10604,18 +10604,18 @@ html:root #home-view:not(.is-stage-home) #home-dock-wrap .home-dock {
   white-space: nowrap;
   flex-shrink: 0;
   line-height: 1.2;
-  transform: translate3d(calc(var(--pill-hdr-p, 0) * -120px), 0, 0);
-  opacity: calc(1 - var(--pill-hdr-p, 0) * 1.4);
-  will-change: transform, opacity;
+  transform: none;
+  opacity: clamp(0, calc(1 - var(--pill-hdr-p, 0) / 0.70), 1);
+  will-change: opacity;
 }
 #home-view:not(.is-stage-home) .home-yt-right {
   display: flex;
   align-items: center;
   flex: 0 0 auto;
   gap: 0;
-  opacity: calc(1 - var(--pill-hdr-p, 0) * 1.4);
-  transform: translate3d(calc(var(--pill-hdr-p, 0) * -120px), 0, 0);
-  will-change: transform, opacity;
+  transform: none;
+  opacity: clamp(0, calc(1 - var(--pill-hdr-p, 0) / 0.70), 1);
+  will-change: opacity;
 }
 #home-view:not(.is-stage-home).is-pill-tab-active .home-yt-header:not(.is-pill-hdr-swiping) .home-yt-brand,
 #home-view:not(.is-stage-home).is-pill-tab-active .home-yt-header:not(.is-pill-hdr-swiping) .home-yt-right {
@@ -10627,6 +10627,7 @@ html:root #home-view:not(.is-stage-home) #home-dock-wrap .home-dock {
   flex: 0 0 auto;
 }
 #home-view:not(.is-stage-home) .home-yt-pill-bar {
+  --pill-bar-in: clamp(0, calc((var(--pill-hdr-p, 0) - 0.65) / 0.35), 1);
   display: flex;
   align-items: center;
   position: absolute;
@@ -10642,9 +10643,10 @@ html:root #home-view:not(.is-stage-home) #home-dock-wrap .home-dock {
   box-sizing: border-box;
   overflow: hidden;
   z-index: 3;
-  transform: translate3d(calc((1 - var(--pill-hdr-p, 0)) * (100% + 24px)), -50%, 0);
+  opacity: var(--pill-bar-in);
+  transform: translate3d(calc((1 - var(--pill-bar-in)) * (100% + 24px)), -50%, 0);
   pointer-events: none;
-  will-change: transform;
+  will-change: transform, opacity;
 }
 #home-view:not(.is-stage-home).is-pill-tab-active .home-yt-header:not(.is-pill-hdr-swiping) .home-yt-pill-bar {
   pointer-events: auto;
