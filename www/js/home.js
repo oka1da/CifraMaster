@@ -705,9 +705,9 @@
         .toLowerCase()
         .trim();
       const pillSearchQuery = normalizePillSearch(state.homeGroupSearchQuery);
-      const renderPillSearchField = (placeholder, ariaLabel, inlineActionsHtml = '', sectionTitle = '') => `
+      const renderPillSearchField = (placeholder, ariaLabel, inlineActionsHtml = '', sectionTitle = '', sectionCount = null) => `
         <div class="home-pill-section-row" data-pill-search-placeholder="${escapeHtml(placeholder)}" data-pill-search-aria="${escapeHtml(ariaLabel)}">
-          ${sectionTitle ? `<h2 class="home-pill-section-title">${escapeHtml(sectionTitle)}</h2>` : ''}
+          ${sectionTitle ? `<h2 class="home-pill-section-title">${escapeHtml(sectionTitle)}${Number.isFinite(sectionCount) ? ` <span class="count-badge">${sectionCount}</span>` : ''}</h2>` : ''}
           <div class="home-pill-section-actions">${inlineActionsHtml || ''}</div>
         </div>`;
       const filteredSongs = homeSongs.filter(s => {
@@ -1426,7 +1426,7 @@
                       </button>
                     </div>
                   </div>
-                `, 'Meus setlists')}
+                `, 'Meus setlists', filteredPls.length)}
               </div>
             ` : ''}
             ${(isStageHome || !showAllPlaylistsTab) ? `
@@ -1673,7 +1673,7 @@
                     ${renderPillSearchField('Buscar músicas ou setlists', 'Buscar músicas ou setlists', `
                       ${renderPillSortControl(customSortKey, SONG_SORT_OPTIONS, customSortMode)}
                       ${customTabKebabHtml}
-                    `, activeCustomTab.name || 'Minha seção')}
+                    `, activeCustomTab.name || 'Minha seção', totalC)}
                   </div>
                 </section>`;
             }
@@ -1832,7 +1832,7 @@
                       `}
                     </div>
                   </div>
-                `, 'Todas no repertório')}
+                `, 'Todas no repertório', allSongsFiltered.length)}
               </div>
             </section>`;
           if (allSongsFiltered.length === 0) {
@@ -1894,7 +1894,7 @@
                       `}
                     </div>
                   </div>
-                `, 'Músicas favoritas')}
+                `, 'Músicas favoritas', favSongsSorted.length)}
               </div>
             </section>`;
 
@@ -2065,7 +2065,7 @@
                         `}
                       </div>
                     </div>
-                  `, selTitle)}
+                  `, selTitle, selSongs.length)}
                 </div>
               </section>
               <section class="section-block">
@@ -2174,7 +2174,7 @@
                         `}
                       </div>
                     </div>
-                  `, catSectionTitle)}
+                  `, catSectionTitle, categorySearchQuery ? categorySearchGroupNames.length : groupNames.length)}
                 </div>
                 ${searchResultsHtml}
               </section>`;

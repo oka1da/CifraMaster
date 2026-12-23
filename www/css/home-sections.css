@@ -10670,14 +10670,18 @@ html:root #home-view:not(.is-stage-home) #home-dock-wrap .home-dock {
   display: none !important;
 }
 
-/* Cabeçalho de seção dentro das pílulas (título padrão + ordenar + 3 pontinhos na mesma linha) */
-#home-view:not(.is-stage-home) #home-content.is-home-pager-host .home-pager-slide .section-block.home-custom-tab-toolbar-sec {
+/* Cabeçalho de seção dentro das pílulas (título padrão + (N) + ordenar + 3 pontinhos na mesma linha) */
+#home-view:not(.is-stage-home):not(.is-tb-in-slide) #home-content.is-home-pager-host .home-pager-slide:not([data-pager-tab="Todas"]) {
+  padding-top: 0 !important;
+}
+#home-view:not(.is-stage-home) #home-content.is-home-pager-host .home-pager-slide .section-block.home-custom-tab-toolbar-sec,
+#home-view:not(.is-stage-home) #home-content.is-home-pager-host .home-pager-slide .section-block.home-cat-list-sec {
   display: block !important;
   position: static !important;
   background: transparent !important;
   box-shadow: none !important;
   margin: 0 0 6px !important;
-  padding: 2px 0 0 !important;
+  padding: 0 !important;
 }
 #home-view:not(.is-stage-home) #home-content.is-home-pager-host .home-pager-slide .home-pill-toolbar,
 #home-view:not(.is-stage-home) #home-content .home-pill-toolbar {
@@ -10688,8 +10692,8 @@ html:root #home-view:not(.is-stage-home) #home-dock-wrap .home-dock {
   background: transparent !important;
   box-shadow: none !important;
   margin: 0 !important;
-  padding: 2px 0 4px !important;
-  min-height: 36px !important;
+  padding: 0 0 6px !important;
+  min-height: 28px !important;
 }
 #home-view:not(.is-stage-home) #home-content .home-pill-section-row {
   display: flex;
@@ -10703,6 +10707,15 @@ html:root #home-view:not(.is-stage-home) #home-dock-wrap .home-dock {
   margin: 0;
   min-width: 0;
   flex: 1 1 auto;
+  display: inline-flex !important;
+  align-items: baseline !important;
+  gap: 6px !important;
+  font-size: 20px !important;
+  font-weight: 600 !important;
+  line-height: 1.2 !important;
+  color: var(--text) !important;
+  text-transform: none !important;
+  letter-spacing: -0.01em !important;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -10722,9 +10735,9 @@ html:root #home-view:not(.is-stage-home) #home-dock-wrap .home-dock {
 #home-view:not(.is-stage-home) #home-content .home-pill-section-actions .home-pill-sort-btn,
 #home-view:not(.is-stage-home) #home-content .home-pill-section-actions .home-pill-kebab-btn,
 #home-view:not(.is-stage-home) #home-content .home-pill-section-actions .home-pill-add-pl-btn {
-  width: 40px !important;
-  height: 40px !important;
-  min-width: 40px !important;
+  width: 36px !important;
+  height: 28px !important;
+  min-width: 36px !important;
   padding: 0 !important;
   margin: 0 !important;
   border: 0 !important;
@@ -10736,7 +10749,7 @@ html:root #home-view:not(.is-stage-home) #home-dock-wrap .home-dock {
   display: inline-flex !important;
   align-items: center !important;
   justify-content: center !important;
-  flex: 0 0 40px !important;
+  flex: 0 0 36px !important;
   cursor: pointer;
 }
 #home-view:not(.is-stage-home) #home-content .home-pill-section-actions .home-pill-sort-btn svg,
