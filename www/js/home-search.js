@@ -334,7 +334,7 @@
             artist: { ...homeSelectedArtist, name: cleanName },
             style: homeSelectedStyle || '',
             label: `Músicas de ${cleanName}`,
-            placeholder: `Filtrar músicas de ${cleanName}...`
+            placeholder: 'Filtrar músicas'
           };
         }
         if (homeSearchMode === 'style' && homeSelectedStyle) {
@@ -343,7 +343,7 @@
               type: 'style-artists',
               style: homeSelectedStyle,
               label: `Cantores em ${homeSelectedStyle}`,
-              placeholder: `Filtrar cantores em ${homeSelectedStyle}...`
+              placeholder: 'Filtrar cantor'
             };
           }
           return {
@@ -351,7 +351,7 @@
             style: homeSelectedStyle,
             styleMode: homeStyleMode || 'top',
             label: `Músicas de ${homeSelectedStyle}`,
-            placeholder: `Filtrar músicas de ${homeSelectedStyle}...`
+            placeholder: 'Filtrar músicas'
           };
         }
         return null;

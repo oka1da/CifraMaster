@@ -3121,10 +3121,10 @@ body.stage-home-active {
   border-color: var(--home-oled-border);
 }
 #home-view:not(.is-stage-home) .rep-style-mode-pill {
-  background: var(--accent-fill, var(--accent-soft));
+  background: var(--action-bg, var(--accent));
 }
 #home-view:not(.is-stage-home) .rep-style-mode-btn.active {
-  color: var(--accent);
+  color: var(--action-fg, var(--accent-fg));
 }
 
 
