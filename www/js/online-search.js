@@ -2053,22 +2053,23 @@
       $('btn-online-center-paste').addEventListener('click', async () => {
         let clip = '';
         let permError = false;
-        try {
-          if (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.Clipboard && typeof window.Capacitor.Plugins.Clipboard.read === 'function') {
+        const isNativeCap = !!(window.Capacitor && typeof window.Capacitor.isNativePlatform === 'function' && window.Capacitor.isNativePlatform());
+        if (isNativeCap && window.Capacitor.Plugins && window.Capacitor.Plugins.Clipboard && typeof window.Capacitor.Plugins.Clipboard.read === 'function') {
+          try {
             const res = await window.Capacitor.Plugins.Clipboard.read();
             if (res && res.value) clip = String(res.value);
-          }
-        } catch (_) {}
-        if (!clip) {
-          try {
-            if (navigator.clipboard && typeof navigator.clipboard.readText === 'function') {
-              clip = await navigator.clipboard.readText();
-            } else {
-              permError = true;
-            }
           } catch (_) {
             permError = true;
           }
+        } else if (navigator.clipboard && typeof navigator.clipboard.readText === 'function') {
+          // Chama readText() diretamente no clique do usuário para disparar o pedido nativo de permissão "Colar" do navegador
+          try {
+            clip = await navigator.clipboard.readText();
+          } catch (_) {
+            permError = true;
+          }
+        } else {
+          permError = true;
         }
         if (!clip) {
           try {
@@ -2084,7 +2085,7 @@
         if (clip && clip.trim()) {
           applyRawPastedCifraText(clip);
         } else if (permError) {
-          showToast('O navegador bloqueou a leitura automática da área de transferência. Permita o acesso nas configurações do site ou use no app.', 'info');
+          showToast('Permissão de colar bloqueada por este navegador de visualização. No Chrome (HTTPS) ou no APK Android o botão solicita/lê automaticamente.', 'info');
         } else {
           showToast('Nenhuma cifra encontrada na área de transferência.', 'info');
         }
