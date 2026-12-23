@@ -10427,12 +10427,9 @@ html:root #home-view:not(.is-stage-home) #home-dock-wrap .home-dock {
   overflow: hidden !important;
   isolation: isolate;
   background: color-mix(in srgb, var(--dock-bg, var(--bg-card)) 96%, transparent) !important;
-  border: 1px solid rgba(255, 255, 255, 0.08) !important;
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.28) !important;
-}
-html:root[data-theme="light"] #home-view:not(.is-stage-home) #home-dock-wrap .home-dock {
-  border-color: rgba(15, 23, 42, 0.08) !important;
-  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.12) !important;
+  border: 1px solid rgba(255, 255, 255, 0.05) !important;
+  outline: none !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25) !important;
 }
 
 :root #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-song-search,
@@ -10442,15 +10439,21 @@ html:root[data-theme="light"] #home-view:not(.is-stage-home) #home-dock-wrap .ho
   overflow: hidden !important;
   isolation: isolate;
   background: color-mix(in srgb, var(--bg-card) 96%, transparent) !important;
-  border: 1px solid rgba(255, 255, 255, 0.08) !important;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.26) !important;
+  border: 1px solid rgba(255, 255, 255, 0.05) !important;
+  outline: none !important;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25) !important;
 }
-:root[data-theme="light"] #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-song-search,
-:root[data-theme="light"] #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-main-search-trigger,
-:root[data-theme="light"] #home-view.is-repertoire-searching #home-search-wrap,
-:root[data-theme="light"] #home-view.is-repertoire-searching .home-search-cancel-icon {
-  border-color: rgba(15, 23, 42, 0.08) !important;
-  box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12) !important;
+:root #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-song-search:focus-within,
+:root #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-main-search-trigger:focus,
+:root #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-main-search-trigger:focus-visible,
+:root #home-view.is-repertoire-searching #home-search-wrap:focus-within,
+:root #home-view.is-repertoire-searching .home-search-cancel-icon:focus,
+:root #home-view.is-repertoire-searching .home-search-cancel-icon:focus-visible,
+:root #home-view:not(.is-stage-home) #home-dock-wrap .dock-item:focus,
+:root #home-view:not(.is-stage-home) #home-dock-wrap .dock-item:focus-visible,
+:root #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-toolbar button:focus,
+:root #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-toolbar button:focus-visible {
+  outline: none !important;
 }
 
 /* Com suporte a backdrop-filter: camada blur(20px) + degradê 0% -> 75% (topo do dock) -> 95% (base) + peças a 80% */
