@@ -7676,6 +7676,13 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   padding: 0 94px 0 4px;
   gap: 0;
 }
+#home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-song-search.has-inline-actions:has(#home-pill-song-search:focus) {
+  padding-right: 8px;
+}
+#home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-song-search.has-inline-actions:has(#home-pill-song-search:focus) .home-pill-inline-divider,
+#home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-song-search.has-inline-actions:has(#home-pill-song-search:focus) .home-pill-inline-actions {
+  display: none !important;
+}
 :root[data-theme="light"] #home-view:not(.is-stage-home) #home-fixed-pill-toolbar .home-pill-song-search {
   box-shadow: 0 3px 12px rgba(15, 23, 42, 0.14);
 }
