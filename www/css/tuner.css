@@ -1428,9 +1428,14 @@
 /* Afinador e Metrônomo abrem ACIMA da dock da Home (mantendo a dock visível com espaço seguro) */
 #tuner-view,
 #metronome-view {
-  /* Dock flutuante: 60px de altura + 12px de margem + 4px de folga. */
-  bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important;
-  padding: calc(12px + env(safe-area-inset-top)) 12px 14px !important;
+  /* Backdrop cobre toda a tela; apenas o card reserva espaço para o dock. */
+  bottom: 0 !important;
+  padding: calc(12px + env(safe-area-inset-top)) 12px calc(90px + env(safe-area-inset-bottom, 0px)) !important;
+}
+/* Evita uma segunda faixa de fundo atrás do dock durante os pop-ups. */
+body:has(#tuner-view:not(.view-hidden)) #home-bottom-blur-scrim,
+body:has(#metronome-view:not(.view-hidden)) #home-bottom-blur-scrim {
+  visibility: hidden !important;
 }
 body:has(#reader-view:not(.view-hidden)) #tuner-view,
 body:has(#reader-view:not(.view-hidden)) #metronome-view {
