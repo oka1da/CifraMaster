@@ -6246,7 +6246,7 @@ body.is-queue-picker-open #floating-queue-fab.floating-queue-fab {
 }
 #queue-add-picker-sheet:not(.is-pl-create-pager) #queue-filter-row:not(.view-hidden) {
   top: var(--picker-rail-height) !important;
-  padding-block: 2px 4px;
+  padding-block: 6px;
   box-shadow: none !important;
 }
 #queue-add-picker-sheet:not(.is-pl-create-pager):has(#queue-source-tabs.view-hidden) #queue-filter-row:not(.view-hidden) {
@@ -6254,10 +6254,10 @@ body.is-queue-picker-open #floating-queue-fab.floating-queue-fab {
 }
 #queue-add-picker-sheet.is-pl-create-pager #queue-filter-row:not(.view-hidden) {
   width: calc(100% - var(--picker-inset) - var(--picker-inset)) !important;
-  margin: 2px var(--picker-inset) 4px !important;
+  margin: 6px var(--picker-inset) !important;
 }
 #queue-add-picker-sheet #queue-filter-row:not(.view-hidden) {
-  gap: 4px !important;
+  gap: 6px !important;
 }
 #queue-add-picker-sheet #queue-filter-songs:not(.view-hidden) {
   height: 36px !important;
@@ -6564,7 +6564,7 @@ html:root #home-view:not(.is-stage-home) #home-local-search-results .song-card.c
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  gap: 4px;
+  gap: 6px;
   opacity: 0;
   visibility: hidden;
   pointer-events: none;
@@ -6765,6 +6765,13 @@ html:root #home-view:not(.is-stage-home) #home-local-search-results .song-card.c
 @keyframes cmVoicePulse {
   0% { transform: scale(0.85); opacity: 0.55; }
   100% { transform: scale(1.5); opacity: 0; }
+}
+:is(.pl-view-search-wrap, .ctab-search-wrap, .online-search-field-wrap) {
+  align-items: center;
+  gap: 6px;
+}
+:is(.pl-view-search-wrap, .ctab-search-wrap, .online-search-field-wrap) > input {
+  min-width: 0;
 }
 /* Campos em bloco: o microfone fica dentro do campo, à direita. */
 .cm-voice-wrap {

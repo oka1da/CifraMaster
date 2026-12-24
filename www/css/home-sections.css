@@ -3893,14 +3893,15 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
 }
 .sqq-search-wrap {
   position: relative;
-  padding: 10px 14px 4px;
+  padding: 8px 14px;
   flex-shrink: 0;
 }
 .sqq-search-ico {
   position: absolute;
   left: 26px;
+  z-index: 1;
   top: 50%;
-  transform: translateY(-30%);
+  transform: translateY(-50%);
   color: var(--text-muted);
   pointer-events: none;
 }
@@ -10657,7 +10658,7 @@ html:root #home-view:not(.is-stage-home) #home-dock-wrap .home-dock {
   align-items: center;
   justify-content: space-between;
   width: 100%;
-  height: 44px;
+  height: 48px;
   padding: 0 4px 0 0;
   box-sizing: border-box;
   overflow: hidden;
@@ -10722,7 +10723,7 @@ html:root #home-view:not(.is-stage-home) #home-dock-wrap .home-dock {
   display: flex;
   align-items: center;
   position: absolute;
-  left: 42px;
+  left: 48px;
   right: 16px;
   top: 50%;
   height: 34px;
@@ -10992,8 +10993,8 @@ html:root #home-view:not(.is-stage-home) #home-dock-wrap .home-dock {
   right: 16px !important;
   left: auto !important;
   transform: translateY(-50%) !important;
-  width: 34px !important;
-  height: 34px !important;
+  width: 40px !important;
+  height: 40px !important;
   margin: 0 !important;
   padding: 0 !important;
   opacity: 0 !important;
@@ -11017,13 +11018,13 @@ html:root #home-view:not(.is-stage-home) #home-dock-wrap .home-dock {
   display: flex !important;
   align-items: center !important;
   width: 100% !important;
-  height: 34px !important;
-  min-height: 34px !important;
-  padding: 0 2px !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  padding: 0 3px !important;
   margin: 0 !important;
   gap: 0 !important;
   border: 0 !important;
-  border-radius: 17px !important;
+  border-radius: 20px !important;
   background: var(--bg-card) !important;
   box-shadow: none !important;
   backdrop-filter: none !important;
@@ -11125,11 +11126,11 @@ html:root #home-view:not(.is-stage-home) #home-dock-wrap .home-dock {
 /* Revela o campo a partir da lupa, mantendo texto e largura estáveis. */
 #home-view:not(.is-stage-home) .home-yt-header .search-dual-wrap {
   width: calc(100% - (var(--page-x) * 2)) !important;
-  clip-path: inset(0 0 0 calc(100% - 34px) round 17px);
+  clip-path: inset(0 0 0 calc(100% - 40px) round 20px);
   transition: none !important;
 }
 #home-view:not(.is-stage-home).is-repertoire-searching .home-yt-header .search-dual-wrap {
-  clip-path: inset(0 0 0 0 round 17px);
+  clip-path: inset(0 0 0 0 round 20px);
   transition: none !important;
 }
 @media (prefers-reduced-motion: no-preference) {
