@@ -735,6 +735,7 @@
 
       function setHomeSearchTarget(target) {
         const nextTarget = target === 'repertoire' ? 'repertoire' : 'online';
+        const changed = homeSearchTarget !== nextTarget;
         homeSearchTarget = nextTarget;
         if (window.cmSearchCollapse) window.cmSearchCollapse.resetSearch(true);
         const homeView = $('home-view');
@@ -781,8 +782,20 @@
             if (inp) inp.setAttribute('aria-expanded', 'true');
             onHomeSearchTyped(true);
             syncHomeSearchViewport();
-            requestAnimationFrame(syncHomeSearchViewport);
-            setTimeout(syncHomeSearchViewport, 220);
+          }
+        }
+
+        $('btn-home-search-clear').classList.toggle('view-hidden', !inp.value);
+        if (changed && !window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+          const online = nextTarget === 'online';
+          const panel = online && isHomeScopedOverlayOpen()
+            ? $('home-scoped-search-overlay') : (online ? popupEl : localEl);
+          // Mantém o fundo e o cabeçalho imóveis durante a troca.
+          for (const section of panel.children) {
+            section.animate([
+              { transform: `translateX(${online ? 22 : -22}px)`, opacity: 0.35 },
+              { transform: 'translateX(0)', opacity: 1 }
+            ], { duration: 210, easing: 'cubic-bezier(.2,.75,.25,1)' });
           }
         }
       }

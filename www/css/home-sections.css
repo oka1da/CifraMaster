@@ -11654,13 +11654,17 @@ html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide[data-pa
   }
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  #home-view.is-repertoire-searching #home-local-search-results:not(.view-hidden),
-  #home-view.is-repertoire-searching #home-search-popup:not(.view-hidden) {
-    animation: home-search-panel-in 160ms ease-out;
-  }
-  @keyframes home-search-panel-in {
-    from { opacity: 0; translate: 0 4px; }
-    to { opacity: 1; translate: 0 0; }
+/* A troca anima apenas o conteúdo. Os painéis mantêm o fundo opaco. */
+#home-view.is-repertoire-searching #home-search-backdrop,
+#home-view.is-repertoire-searching #home-local-search-results:not(.view-hidden),
+#home-view.is-repertoire-searching #home-search-popup:not(.view-hidden) {
+  animation: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  #home-search-popup > *,
+  #home-scoped-search-overlay > *,
+  #home-local-search-results > * {
+    animation: none !important;
   }
 }
