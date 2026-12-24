@@ -2080,12 +2080,6 @@
 #settings-modal .cfg-cat-list > .drawer-section-label:first-child {
   padding-top: 6px;
 }
-#settings-modal .cfg-cat-group,
-#side-drawer .cfg-drawer-cat-group {
-  overflow: hidden;
-  border-radius: 16px;
-  background: var(--bg-card);
-}
 #side-drawer .cfg-drawer-cat-group {
   margin: 8px 12px 20px;
 }
