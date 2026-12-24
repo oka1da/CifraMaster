@@ -1586,3 +1586,40 @@ body:has(#reader-view:not(.view-hidden)) #metronome-view {
 #metronome-view .cfg-switch input:checked + .cfg-switch-slider::after {
   background: var(--focus-fg, #0E0E10) !important;
 }
+
+
+/* Pop-ups da Home: backdrop dentro da mesma camada do dock, abaixo dele.
+   O modal continua acima da Home, mas termina antes da área de toque do dock. */
+body:not(:has(#reader-view:not(.view-hidden))):has(#home-view:not(.view-hidden):not(.is-stage-home)):has(:is(#tuner-view, #metronome-view):not(.view-hidden)) #home-view::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 44;
+  pointer-events: none;
+  background: rgba(0, 0, 0, 0.72);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+}
+[data-theme="light"] body:not(:has(#reader-view:not(.view-hidden))):has(#home-view:not(.view-hidden):not(.is-stage-home)):has(:is(#tuner-view, #metronome-view):not(.view-hidden)) #home-view::after {
+  background: rgba(9, 9, 11, 0.42);
+}
+body:not(:has(#reader-view:not(.view-hidden))):has(#home-view:not(.view-hidden):not(.is-stage-home)) :is(#tuner-view, #metronome-view) {
+  bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important;
+  padding: calc(12px + env(safe-area-inset-top)) 12px 14px !important;
+  background: transparent !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+body:not(:has(#reader-view:not(.view-hidden))):has(#home-view:not(.view-hidden):not(.is-stage-home)):has(:is(#tuner-view, #metronome-view):not(.view-hidden)) #home-view #home-dock-wrap {
+  z-index: 45 !important;
+}
+body:not(:has(#reader-view:not(.view-hidden))):has(#home-view:not(.view-hidden):not(.is-stage-home)):has(:is(#tuner-view, #metronome-view):not(.view-hidden)) #home-view:not(.is-stage-home) #home-dock-wrap .dock-item,
+body:not(:has(#reader-view:not(.view-hidden))):has(#home-view:not(.view-hidden):not(.is-stage-home)):has(:is(#tuner-view, #metronome-view):not(.view-hidden)) #home-view:not(.is-stage-home) #home-dock-wrap .dock-item :is(svg, .dock-label) {
+  color: var(--text-muted) !important;
+}
+body:not(:has(#reader-view:not(.view-hidden))):has(#home-view:not(.view-hidden):not(.is-stage-home)):has(#tuner-view:not(.view-hidden)) #home-view:not(.is-stage-home) #home-dock-wrap #btn-home-tuner,
+body:not(:has(#reader-view:not(.view-hidden))):has(#home-view:not(.view-hidden):not(.is-stage-home)):has(#tuner-view:not(.view-hidden)) #home-view:not(.is-stage-home) #home-dock-wrap #btn-home-tuner :is(svg, .dock-label),
+body:not(:has(#reader-view:not(.view-hidden))):has(#home-view:not(.view-hidden):not(.is-stage-home)):has(#metronome-view:not(.view-hidden)) #home-view:not(.is-stage-home) #home-dock-wrap #btn-home-metronome,
+body:not(:has(#reader-view:not(.view-hidden))):has(#home-view:not(.view-hidden):not(.is-stage-home)):has(#metronome-view:not(.view-hidden)) #home-view:not(.is-stage-home) #home-dock-wrap #btn-home-metronome :is(svg, .dock-label) {
+  color: var(--dock-active-fg, var(--chord-color, #f59e0b)) !important;
+}
