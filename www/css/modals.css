@@ -6163,3 +6163,311 @@ body.is-queue-picker-open #floating-queue-fab.floating-queue-fab {
   color: var(--action-fg, var(--accent-fg)) !important;
   border: 0 !important;
 }
+
+/* Seletor compartilhado: Novo Setlist, Fila rápida e pílulas personalizadas.
+   Mesma hierarquia visual da Home, com densidade própria de uma lista de seleção. */
+#queue-add-picker-sheet {
+  --picker-inset: var(--page-x, 16px);
+  --picker-cover: 36px;
+  --picker-row-gap: 10px;
+  --picker-rail-height: 44px;
+}
+#queue-add-picker-sheet .queue-picker-head {
+  min-height: calc(52px + env(safe-area-inset-top, 0px));
+  padding: calc(4px + env(safe-area-inset-top, 0px)) var(--picker-inset) 4px;
+  gap: 6px;
+  box-sizing: border-box;
+  border-bottom: 0;
+}
+#queue-add-picker-sheet .queue-picker-head h3 {
+  min-width: 0;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.25;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#queue-add-picker-sheet #btn-queue-close-picker {
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
+  flex: 0 0 44px;
+  padding: 0 !important;
+}
+#queue-add-picker-sheet:not(.is-pl-create-pager) .queue-picker-body {
+  padding: 0 var(--picker-inset) 16px;
+}
+#queue-add-picker-sheet .queue-v2-picker-section {
+  gap: 0 !important;
+}
+#queue-add-picker-sheet #queue-source-tabs:not(.view-hidden) {
+  display: flex !important;
+  align-items: center !important;
+  gap: 6px !important;
+  padding-block: 6px !important;
+  min-height: var(--picker-rail-height);
+  box-sizing: border-box;
+}
+#queue-add-picker-sheet:not(.is-pl-create-pager) #queue-source-tabs:not(.view-hidden) {
+  margin-inline: calc(0px - var(--picker-inset)) !important;
+  padding-inline: var(--picker-inset) !important;
+}
+#queue-add-picker-sheet.is-pl-create-pager #queue-source-tabs:not(.view-hidden) {
+  padding-inline: var(--picker-inset) !important;
+}
+#queue-add-picker-sheet #queue-source-tabs.view-hidden {
+  display: none !important;
+}
+#queue-add-picker-sheet #queue-source-tabs .queue-source-tab,
+#queue-add-picker-sheet.is-pl-create-pager #queue-source-tabs .queue-source-tab:is(.active, :not(.active), :active, .is-indicator-covered) {
+  height: 32px !important;
+  min-height: 32px !important;
+  flex: 0 0 auto !important;
+  padding: 0 10px !important;
+  font-size: 14px !important;
+  font-weight: 600 !important;
+  line-height: 1 !important;
+  color: var(--text) !important;
+}
+#queue-add-picker-sheet:not(.is-pl-create-pager) #queue-source-tabs .queue-source-tab.active {
+  background: var(--focus-bg, var(--text)) !important;
+  color: var(--focus-fg, var(--bg)) !important;
+}
+#queue-add-picker-sheet.is-pl-create-pager #queue-source-tabs #queue-source-sliding-indicator {
+  top: 6px;
+  height: 32px;
+  background: var(--focus-bg, var(--text)) !important;
+}
+#queue-add-picker-sheet.is-pl-create-pager #queue-source-tabs .queue-source-tab.is-indicator-covered {
+  color: var(--focus-fg, var(--bg)) !important;
+}
+#queue-add-picker-sheet #queue-source-tabs .queue-source-tab:focus-visible,
+#queue-add-picker-sheet #queue-available-list button:focus-visible,
+#queue-add-picker-sheet #btn-queue-picker-sort:focus-visible {
+  outline: 2px solid var(--accent) !important;
+  outline-offset: -2px;
+}
+#queue-add-picker-sheet #queue-other-pls-bar:not(.view-hidden) {
+  min-width: 0;
+  margin-block: 4px !important;
+}
+#queue-add-picker-sheet:not(.is-pl-create-pager) #queue-filter-row:not(.view-hidden) {
+  top: var(--picker-rail-height) !important;
+  padding-block: 2px 4px;
+  box-shadow: none !important;
+}
+#queue-add-picker-sheet:not(.is-pl-create-pager):has(#queue-source-tabs.view-hidden) #queue-filter-row:not(.view-hidden) {
+  top: 0 !important;
+}
+#queue-add-picker-sheet.is-pl-create-pager #queue-filter-row:not(.view-hidden) {
+  width: calc(100% - var(--picker-inset) - var(--picker-inset)) !important;
+  margin: 2px var(--picker-inset) 4px !important;
+}
+#queue-add-picker-sheet #queue-filter-row:not(.view-hidden) {
+  gap: 4px !important;
+}
+#queue-add-picker-sheet #queue-filter-songs:not(.view-hidden) {
+  height: 36px !important;
+  min-height: 36px;
+  padding: 0 12px;
+  border-radius: 10px !important;
+  border: 1px solid transparent !important;
+  font-size: 14px;
+  font-weight: 500;
+  box-sizing: border-box;
+}
+#queue-add-picker-sheet #queue-filter-songs:focus {
+  border-color: var(--accent) !important;
+}
+#queue-add-picker-sheet #btn-queue-picker-sort {
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
+  flex: 0 0 44px;
+}
+#queue-add-picker-sheet #btn-queue-picker-sort svg {
+  width: 21px !important;
+  height: 21px !important;
+  stroke-width: 1.9 !important;
+}
+#queue-add-picker-sheet #queue-available-list {
+  gap: 0 !important;
+  min-width: 0;
+}
+#queue-add-picker-sheet.is-pl-create-pager .queue-pager-slide {
+  padding-inline: var(--picker-inset) !important;
+}
+/* O divisor começa junto ao texto, como nas listas da Home. */
+#queue-add-picker-sheet #queue-available-list :is(.queue-avail-row, .queue-other-pl-row, .queue-other-pl-card[data-queue-pick-cat]) {
+  position: relative;
+  display: flex;
+  align-items: center;
+  box-sizing: border-box;
+  width: 100%;
+  min-width: 0;
+  min-height: 52px !important;
+  height: auto !important;
+  padding: 4px 0 !important;
+  margin: 0 !important;
+  gap: var(--picker-row-gap) !important;
+  border: 0 !important;
+  border-radius: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+#queue-add-picker-sheet #queue-available-list :is(.queue-avail-row, .queue-other-pl-row, .queue-other-pl-card[data-queue-pick-cat]):not(:last-child)::after {
+  content: "";
+  position: absolute;
+  bottom: 0;
+  left: calc(var(--picker-cover) + var(--picker-row-gap));
+  right: 0;
+  height: 1px;
+  background: var(--divider);
+  pointer-events: none;
+}
+#queue-add-picker-sheet #queue-available-list .queue-other-pl-row > .queue-other-pl-card {
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 44px;
+  padding: 0 !important;
+  gap: var(--picker-row-gap);
+  border: 0 !important;
+  background: transparent !important;
+  box-shadow: none !important;
+}
+#queue-add-picker-sheet #queue-available-list :is(.cm-song-thumb, .queue-picker-cover) {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: var(--picker-cover) !important;
+  height: var(--picker-cover) !important;
+  min-width: var(--picker-cover) !important;
+  min-height: var(--picker-cover) !important;
+  max-width: var(--picker-cover) !important;
+  max-height: var(--picker-cover) !important;
+  flex: 0 0 var(--picker-cover) !important;
+  border-radius: 8px !important;
+  overflow: hidden;
+  background: var(--bg-elev);
+  color: var(--text-muted);
+}
+#queue-add-picker-sheet .queue-picker-cover img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+#queue-add-picker-sheet .queue-picker-cover svg {
+  width: 18px;
+  height: 18px;
+}
+#queue-add-picker-sheet #queue-available-list .cm-song-fav-badge {
+  width: 12px;
+  height: 12px;
+}
+#queue-add-picker-sheet #queue-available-list .cm-song-fav-badge svg {
+  width: 9px !important;
+  height: 9px !important;
+}
+#queue-add-picker-sheet #queue-available-list :is(.cm-song-body, .pl-edit-text) {
+  display: flex;
+  flex: 1 1 0;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+  gap: 2px;
+}
+#queue-add-picker-sheet #queue-available-list :is(.cm-song-title-row, .cm-song-sub) {
+  width: 100%;
+  min-width: 0;
+}
+#queue-add-picker-sheet #queue-available-list :is(.cm-song-title, .pl-edit-title) {
+  display: block;
+  min-width: 0;
+  font-size: 15px !important;
+  font-weight: 600 !important;
+  line-height: 1.25 !important;
+  color: var(--text);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#queue-add-picker-sheet #queue-available-list :is(.cm-song-artist, .pl-edit-sub, .queue-row-sub) {
+  display: block;
+  min-width: 0;
+  font-size: 13px !important;
+  font-weight: 400 !important;
+  line-height: 1.25 !important;
+  margin: 0 !important;
+  color: var(--text-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#queue-add-picker-sheet #queue-available-list .cm-song-meta-col {
+  flex: 0 0 auto;
+  min-width: 32px;
+  margin: 0 !important;
+  text-align: right;
+  justify-content: flex-end;
+}
+#queue-add-picker-sheet #queue-available-list .cm-song-sub-meta {
+  gap: 3px;
+  justify-content: flex-end;
+}
+#queue-add-picker-sheet #queue-available-list .cm-song-sub-meta:has(.cm-song-capo-inline) {
+  display: flex;
+  flex-wrap: wrap;
+  max-width: clamp(68px, 24vw, 100px);
+}
+#queue-add-picker-sheet #queue-available-list .cm-song-capo-inline {
+  font-size: 10px;
+  line-height: 1.2;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+#queue-add-picker-sheet #queue-available-list .cm-song-sub-meta:has(.cm-song-capo-inline) .cm-song-sub-sep {
+  display: none;
+}
+#queue-add-picker-sheet #queue-available-list .cm-song-sub-meta:has(.cm-song-capo-inline) .cm-song-key-inline {
+  flex-basis: 100%;
+}
+#queue-add-picker-sheet #queue-available-list .cm-song-key-inline {
+  font-size: 14px !important;
+  font-weight: 700;
+  color: var(--chord-color);
+  text-align: right;
+}
+#queue-add-picker-sheet #queue-available-list .cm-song-right {
+  flex: 0 0 44px;
+  margin: 0 !important;
+}
+#queue-add-picker-sheet #queue-available-list :is(.queue-add-btn, .queue-add-all-pl-btn) {
+  width: 44px !important;
+  height: 44px !important;
+  min-width: 44px !important;
+  flex: 0 0 44px;
+  margin: 0 !important;
+  color: var(--text) !important;
+}
+#queue-add-picker-sheet #queue-available-list :is(.queue-add-btn, .queue-add-all-pl-btn) > svg {
+  width: 20px !important;
+  height: 20px !important;
+  stroke-width: 1.9 !important;
+}
+#queue-add-picker-sheet #queue-available-list .queue-other-pl-card-chev {
+  flex: 0 0 16px;
+  width: 16px;
+  height: 16px;
+  margin-left: auto;
+  color: var(--text-muted);
+}
+#queue-add-picker-sheet #queue-available-list .queue-other-pl-card[data-queue-pick-cat] .queue-other-pl-card-chev {
+  margin-right: 14px;
+}

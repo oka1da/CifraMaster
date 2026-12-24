@@ -2885,6 +2885,32 @@
         return list.sort((a, b) => (a.title || '').localeCompare(b.title || '', 'pt-BR'));
       };
 
+      // Uma única capa já disponível no repertório; sem buscar novas imagens.
+      const pickerCoverCache = new Map();
+      const renderPickerGroupCover = (songs, playlist = null) => {
+        const validUrl = url => typeof _isValidArtUrl === 'function' && _isValidArtUrl(url);
+        const arts = playlist && Array.isArray(playlist.coverArts) ? playlist.coverArts : [];
+        let url = (arts.find(a => a && validUrl(a.url)) || {}).url || '';
+        if (!url && typeof _lookupCachedSongCoverUrl === 'function') {
+          // Limita a consulta ao cache para manter a lista responsiva em repertórios grandes.
+          for (const song of songs.slice(0, 8)) {
+            if (!pickerCoverCache.has(song.id)) pickerCoverCache.set(song.id, _lookupCachedSongCoverUrl(song));
+            const cached = pickerCoverCache.get(song.id);
+            if (validUrl(cached)) {
+              url = cached;
+              break;
+            }
+          }
+        }
+        const icon = playlist
+          ? '<path d="M4 6h12M4 10h12M4 14h7m9-5v9m-3-3h6"/>'
+          : '<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>';
+        return `<span class="queue-picker-cover" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">${icon}</svg>
+          ${url ? `<img src="${escapeHtml(url)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.remove()"/>` : ''}
+        </span>`;
+      };
+
       const renderSongsHtml = (songsArr, emptyMsg) => {
         if (!songsArr.length) {
           return `<div style="color:var(--text-muted);font-size:0.84rem;padding:8px 2px;">${emptyMsg}</div>`;
@@ -2914,6 +2940,7 @@
           const keyTxt = s.key || (typeof detectKeyFromContent === 'function' ? detectKeyFromContent(s.content) : 'C') || 'C';
           return `
             <div class="pl-avail-row queue-avail-row">
+              ${renderPickerGroupCover([s])}
               <div class="pl-edit-text">
                 <div class="pl-edit-title">${escapeHtml(s.title)}</div>
                 <div class="pl-edit-sub queue-row-sub">
@@ -2981,6 +3008,7 @@
                 return `
                   <div class="queue-other-pl-row">
                     <button type="button" class="queue-other-pl-card" data-queue-pick-other="${escapeHtml(p.id)}">
+                      ${renderPickerGroupCover(remainingSongs, p)}
                       <div class="pl-edit-text">
                         <div class="pl-edit-title">${escapeHtml(p.name)}</div>
                         <div class="pl-edit-sub">${pCntTxt}${pDur ? ' · ' + escapeHtml(pDur) : ''}</div>
@@ -3116,6 +3144,7 @@
                 const cntTxt = `${list.length} ${list.length === 1 ? 'música' : 'músicas'}`;
                 return `
                   <button type="button" class="queue-other-pl-card" data-queue-pick-cat="${escapeHtml(name)}">
+                    ${renderPickerGroupCover(list)}
                     <div class="pl-edit-text">
                       <div class="pl-edit-title">${escapeHtml(name)}</div>
                       <div class="pl-edit-sub">${cntTxt}</div>
