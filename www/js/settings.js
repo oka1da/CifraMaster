@@ -605,10 +605,6 @@ function initSettingsListeners() {
           : {};
 
         const activePreset = matchThemePreset(mode, tokens.cfg);
-        const activeNameEl = $('cfg-theme-preset-active-name');
-        if (activeNameEl) {
-          activeNameEl.textContent = activePreset ? activePreset.label : 'Personalizado';
-        }
 
         const dotsWrap = $('cfg-theme-presets-dots');
         if (dotsWrap && typeof THEME_FINETUNE_PRESETS !== 'undefined' && typeof computeThemeFineTuneTokens === 'function') {
