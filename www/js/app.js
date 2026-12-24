@@ -986,7 +986,9 @@
         currentDrawerSubview = viewId || 'drawer-view-main';
         ['drawer-view-main', 'drawer-view-add-import', 'drawer-view-backup', 'drawer-view-settings'].forEach(id => {
           const el = $(id);
-          if (el) el.classList.toggle('view-hidden', id !== currentDrawerSubview);
+          if (!el) return;
+          el.classList.toggle('view-hidden', id !== currentDrawerSubview);
+          el.classList.toggle('nav-return', id === 'drawer-view-main' && prevView !== currentDrawerSubview);
         });
         const sd = $('side-drawer');
         if (sd) sd.classList.toggle('is-in-subview', currentDrawerSubview !== 'drawer-view-main');
@@ -3701,6 +3703,8 @@
           if ($('legal-doc-body')) $('legal-doc-body').innerHTML = doc.html;
           const modal = $('legal-doc-modal');
           if (modal) {
+            cancelHideAnim(modal);
+            pushNav('legal-doc-modal');
             modal.style.zIndex = '100120';
             modal.classList.remove('view-hidden');
           }
@@ -3713,7 +3717,7 @@
           });
         });
         if ($('btn-close-legal-doc')) {
-          $('btn-close-legal-doc').addEventListener('click', () => $('legal-doc-modal').classList.add('view-hidden'));
+          $('btn-close-legal-doc').addEventListener('click', () => closeHomeInfoModal('legal-doc-modal'));
         }
       }
       if ($('onboarding-login-modal')) {
@@ -4045,13 +4049,17 @@
           const tabs = document.querySelectorAll('#home-help-tabs .home-help-tab');
           const panels = document.querySelectorAll('#home-help-body .home-help-panel');
           const dots = document.querySelectorAll('#home-help-dots .home-help-dot');
+          const previousStep = helpStep;
           helpStep = Math.max(0, Math.min(idx, panels.length - 1));
           tabs.forEach((t, i) => {
             const act = i === helpStep;
             t.classList.toggle('active', act);
             t.setAttribute('aria-selected', act ? 'true' : 'false');
           });
-          panels.forEach((p, i) => p.classList.toggle('active', i === helpStep));
+          panels.forEach((p, i) => {
+            p.classList.toggle('active', i === helpStep);
+            p.classList.toggle('nav-return', i === helpStep && helpStep < previousStep);
+          });
           dots.forEach((d, i) => d.classList.toggle('active', i === helpStep));
           if ($('btn-help-prev')) $('btn-help-prev').style.visibility = helpStep === 0 ? 'hidden' : 'visible';
           if ($('btn-help-next')) $('btn-help-next').textContent = helpStep === panels.length - 1 ? 'Concluir' : 'Próximo';
@@ -4061,12 +4069,14 @@
           setHelpStep(0);
           const helpModal = $('home-help-modal');
           if (helpModal) {
+            cancelHideAnim(helpModal);
+            pushNav('home-help-modal');
             helpModal.style.zIndex = '100120';
             helpModal.classList.remove('view-hidden');
           }
         });
         if ($('btn-close-home-help')) {
-          $('btn-close-home-help').addEventListener('click', () => $('home-help-modal').classList.add('view-hidden'));
+          $('btn-close-home-help').addEventListener('click', () => closeHomeInfoModal('home-help-modal'));
         }
         document.querySelectorAll('#home-help-tabs .home-help-tab').forEach((tab) => {
           tab.addEventListener('click', () => setHelpStep(Number(tab.dataset.helpStep) || 0));
@@ -4077,7 +4087,7 @@
         if ($('btn-help-next')) {
           $('btn-help-next').addEventListener('click', () => {
             const total = document.querySelectorAll('#home-help-body .home-help-panel').length;
-            if (helpStep >= total - 1) $('home-help-modal').classList.add('view-hidden');
+            if (helpStep >= total - 1) closeHomeInfoModal('home-help-modal');
             else setHelpStep(helpStep + 1);
           });
         }

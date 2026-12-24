@@ -6502,3 +6502,44 @@ html:root #home-view:not(.is-stage-home) #home-local-search-results .song-card.c
   color: var(--chord-color, #f59e0b) !important;
 }
 /* A altura original das linhas, os covers e o espaço das ações são preservados. */
+
+/* Navegação entre páginas e passos. As folhas e os diálogos mantêm seus gestos próprios. */
+@keyframes cmPageEnter {
+  from { opacity: .35; translate: var(--nav-from, 22px) 0; }
+  to { opacity: 1; translate: 0 0; }
+}
+@keyframes cmPageClose {
+  from { opacity: 1; translate: 0 0; }
+  to { opacity: 0; translate: 22px 0; }
+}
+#side-drawer .drawer-subview.nav-return,
+.cfg-anim-back,
+.home-help-panel.nav-return {
+  --nav-from: -22px;
+}
+#side-drawer .drawer-subview:not(.view-hidden),
+.cfg-anim-forward, .cfg-anim-back,
+.home-help-panel.active,
+.home-help-modal:not(.view-hidden),
+#reader-view:not(.view-hidden),
+.modal-overlay:is(.online-preview-fullscreen, .playlist-editor-fullscreen, .song-editor-fullscreen):not(.view-hidden) {
+  animation: cmPageEnter 210ms cubic-bezier(.2,.75,.25,1);
+}
+.home-help-modal.is-closing,
+#reader-view.is-closing,
+.modal-overlay:is(.online-preview-fullscreen, .playlist-editor-fullscreen, .song-editor-fullscreen).is-closing {
+  animation: cmPageClose var(--nav-close-time, 170ms) ease-in both !important;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  #side-drawer .drawer-subview:not(.view-hidden),
+  .cfg-anim-forward, .cfg-anim-back, .home-help-panel.active,
+  .home-help-modal:not(.view-hidden), #reader-view:not(.view-hidden),
+  .modal-overlay:not(.view-hidden),
+  .modal-overlay:not(.view-hidden) .modal-box,
+  .modal-overlay:is(.online-preview-fullscreen, .playlist-editor-fullscreen, .song-editor-fullscreen):not(.view-hidden),
+  :is(#tuner-view, #metronome-view):not(.view-hidden),
+  #tuner-view .tuner-card, #metronome-view .metro-card {
+    animation: none !important;
+  }
+}

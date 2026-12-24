@@ -1124,6 +1124,7 @@ Que a flor do campo é o alecrim`
         if (typeof onDone === 'function') onDone();
         return;
       }
+      el.style.setProperty('--nav-close-time', dur + 'ms');
       el.classList.add('is-closing');
       const tid = setTimeout(() => {
         _cmHideAnimTimers.delete(el);
@@ -1132,6 +1133,11 @@ Que a flor do campo é o alecrim`
         if (typeof onDone === 'function') onDone();
       }, dur);
       _cmHideAnimTimers.set(el, tid);
+    }
+
+    function closeHomeInfoModal(id, fromHistory = false) {
+      hideWithAnim($(id), 170);
+      if (!fromHistory) popNav(id);
     }
 
     // NATIVE BACK GESTURE / HISTORY API MANAGER
@@ -1340,6 +1346,7 @@ Que a flor do campo é o alecrim`
           if (typeof syncSettingsModalUI === 'function') syncSettingsModalUI();
         }
         else if (top === 'settings') closeSettingsModal(true);
+        else if (top === 'legal-doc-modal' || top === 'home-help-modal') closeHomeInfoModal(top, true);
         else if (top === 'drawer-subview') {
           if (typeof window.showDrawerSubview === 'function') window.showDrawerSubview('drawer-view-main', { skipHistory: true });
         }
