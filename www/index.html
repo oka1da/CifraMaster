@@ -2890,10 +2890,27 @@
         <div class="cfg-theme-preview-fixed">
           <div class="cfg-theme-preview-heading">
             <span class="cfg-theme-section-title">Prévia</span>
-            <span class="cfg-theme-section-subtitle">Atualizada em tempo real</span>
+            <span class="cfg-theme-section-subtitle">Exemplo de aparência</span>
           </div>
-          <div class="cfg-theme-live-preview" id="cfg-theme-live-preview" aria-label="Prévia da tela inicial">
-            <iframe id="cfg-theme-preview-frame" title="Prévia da tela inicial" sandbox="allow-same-origin" tabindex="-1" aria-hidden="true"></iframe>
+          <div class="cfg-theme-live-preview" role="img" aria-label="Exemplo de pílulas, setlist e barra de navegação">
+            <div class="cfg-preview-pills" aria-hidden="true">
+              <span class="is-active">Setlists</span><span>Todas</span><span>Favoritas</span><span>Estilo</span>
+            </div>
+            <div class="cfg-preview-setlist" aria-hidden="true">
+              <div class="cfg-preview-setlist-copy">
+                <span class="cfg-preview-setlist-name">Setlist de exemplo</span>
+                <span class="cfg-preview-setlist-meta">8 músicas</span>
+              </div>
+              <span class="cfg-preview-play">
+                <svg viewBox="0 0 24 24" fill="currentColor"><path d="M5.5 5.8c0-1.15 1.25-1.86 2.24-1.28l10.2 6.2c.98.59.98 1.97 0 2.56l-10.2 6.2c-.99.58-2.24-.13-2.24-1.28V5.8z"/></svg>
+              </span>
+            </div>
+            <div class="cfg-preview-dock" aria-hidden="true">
+              <span class="is-active"><svg viewBox="0 0 24 24"><path d="M3.5 10.5 12 3l8.5 7.5M5.5 9.5v10a1 1 0 0 0 1 1h11a1 1 0 0 0 1-1v-10M10 20.5V14h4v6.5"/></svg>Início</span>
+              <span><svg viewBox="0 0 24 24"><path d="M4 6h16M4 11h10M4 16h7M17 13v8m-4-4h8"/></svg>Fila rápida</span>
+              <span><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="12" rx="3"/><path d="M6 11v1a6 6 0 0 0 12 0v-1m-6 7v3m-3 0h6"/></svg>Afinador</span>
+              <span><svg viewBox="0 0 24 24"><path d="M9 4h6l5 16H4L9 4ZM7 17h10M12 14l5-9M15.5 5.5 18 7"/></svg>Metrônomo</span>
+            </div>
           </div>
         </div>
 
