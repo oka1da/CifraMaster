@@ -6550,3 +6550,98 @@ html:root #home-view:not(.is-stage-home) #home-local-search-results .song-card.c
     transform: none;
   }
 }
+
+/* ═══════════════════════════════════════════════════════════
+   MONTAR FILA: busca + Ordenar sobem ao cabeçalho ao rolar
+   Mesma curva e tempos das ações adaptativas das pílulas da Início
+   ═══════════════════════════════════════════════════════════ */
+#queue-add-picker-sheet .queue-picker-head h3 {
+  flex: 0 1 auto;
+}
+#queue-add-picker-sheet .queue-picker-head-tools {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 4px;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform: translate3d(0, 6px, 0);
+  transition: opacity 100ms ease-out, transform 160ms cubic-bezier(0.22, 0.72, 0.28, 1), visibility 0ms linear 160ms;
+}
+#queue-add-picker-sheet.is-filter-docked .queue-picker-head-tools {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transform: translate3d(0, 0, 0);
+  transition: opacity 150ms ease-out 70ms, transform 180ms cubic-bezier(0.22, 0.72, 0.28, 1) 55ms, visibility 0ms linear;
+}
+#queue-add-picker-sheet .queue-picker-head-tools #queue-filter-songs-docked {
+  flex: 1 1 auto;
+  width: auto;
+  min-width: 0;
+  max-width: 260px;
+  height: 36px;
+  min-height: 36px;
+  margin: 0;
+  padding: 0 12px;
+  border-radius: 10px !important;
+  border: 1px solid transparent !important;
+  background: var(--bg-elev) !important;
+  font-size: 14px;
+  font-weight: 500;
+  box-sizing: border-box;
+}
+#queue-add-picker-sheet .queue-picker-head-tools #queue-filter-songs-docked:focus {
+  border-color: var(--accent) !important;
+}
+#queue-add-picker-sheet .queue-picker-head-tools .queue-picker-sort-btn {
+  width: 44px;
+  height: 44px;
+  min-width: 44px;
+  flex: 0 0 44px;
+}
+#queue-add-picker-sheet .queue-picker-head-tools .queue-picker-sort-btn svg {
+  width: 21px !important;
+  height: 21px !important;
+  stroke-width: 1.9 !important;
+}
+
+/* A linha original rola com a lista (sem ficar fixa) e é ocultada quando acoplada. */
+#queue-add-picker-sheet:not(.is-pl-create-pager) #queue-filter-row:not(.view-hidden),
+#queue-add-picker-sheet:not(.is-pl-create-pager):has(#queue-source-tabs.view-hidden) #queue-filter-row:not(.view-hidden) {
+  position: relative !important;
+  top: auto !important;
+  z-index: auto !important;
+}
+#queue-add-picker-sheet #queue-filter-row:not(.view-hidden) {
+  transition: opacity 120ms ease-out, visibility 0ms linear;
+}
+#queue-add-picker-sheet.is-filter-docked:not(.is-pl-create-pager) #queue-filter-row:not(.view-hidden) {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 100ms ease-out, visibility 0ms linear 100ms;
+}
+/* No pager a linha é fixa acima das páginas: recolhe e libera a área da lista. */
+#queue-add-picker-sheet.is-pl-create-pager #queue-filter-row:not(.view-hidden) {
+  max-height: 48px;
+  overflow: hidden;
+  transition: max-height 200ms cubic-bezier(0.22, 0.72, 0.28, 1), margin 200ms cubic-bezier(0.22, 0.72, 0.28, 1), opacity 120ms ease-out, visibility 0ms linear;
+}
+#queue-add-picker-sheet.is-pl-create-pager.is-filter-docked #queue-filter-row:not(.view-hidden) {
+  max-height: 0;
+  margin-block: 0 !important;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: max-height 200ms cubic-bezier(0.22, 0.72, 0.28, 1), margin 200ms cubic-bezier(0.22, 0.72, 0.28, 1), opacity 100ms ease-out, visibility 0ms linear 200ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  #queue-add-picker-sheet .queue-picker-head-tools,
+  #queue-add-picker-sheet #queue-filter-row {
+    transition: none !important;
+  }
+}

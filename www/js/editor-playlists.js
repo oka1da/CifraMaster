@@ -3329,10 +3329,12 @@
         }
       }
       const pickerSortBtn = $('btn-queue-picker-sort');
+      const pickerSortBtnDocked = $('btn-queue-picker-sort-docked');
       if (pickerSortBtn && !pickerSortBtn.dataset.sortBound) {
         pickerSortBtn.dataset.sortBound = '1';
-        pickerSortBtn.addEventListener('click', (e) => {
+        const openPickerSort = (e) => {
           e.stopPropagation();
+          const sortAnchor = e.currentTarget;
           const curMode = (queueDraftState && queueDraftState.sortMode) || 'az';
           const opts = [
             { id: 'az', label: 'A–Z' },
@@ -3343,10 +3345,10 @@
             { id: 'key', label: 'Tom (C–B)' }
           ];
           if (typeof openContextSheet === 'function') {
-            pickerSortBtn.setAttribute('aria-expanded', 'true');
+            sortAnchor.setAttribute('aria-expanded', 'true');
             openContextSheet({
               header: 'Ordenar',
-              anchorEl: pickerSortBtn,
+              anchorEl: sortAnchor,
               items: opts.map(o => ({
                 label: o.label,
                 active: curMode === o.id,
@@ -3357,11 +3359,14 @@
                   }
                 }
               })),
-              onClose: () => pickerSortBtn.setAttribute('aria-expanded', 'false')
+              onClose: () => sortAnchor.setAttribute('aria-expanded', 'false')
             });
           }
-        });
+        };
+        pickerSortBtn.addEventListener('click', openPickerSort);
+        if (pickerSortBtnDocked) pickerSortBtnDocked.addEventListener('click', openPickerSort);
       }
+      if (typeof window._cmSyncQueueFilterDock === 'function') window._cmSyncQueueFilterDock(true);
 
       if (isCreatePager) {
         const tabIds = tabsDef.map(t => t.id);

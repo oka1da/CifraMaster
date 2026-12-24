@@ -4442,6 +4442,66 @@
           }
         });
       }
+      // Ao rolar, a busca e o botão Ordenar do Montar fila sobem para o cabeçalho, ao lado do título.
+      (() => {
+        const sheet = $('queue-add-picker-sheet');
+        const real = $('queue-filter-songs');
+        const docked = $('queue-filter-songs-docked');
+        const dockedSort = $('btn-queue-picker-sort-docked');
+        const row = $('queue-filter-row');
+        const tools = $('queue-picker-head-tools');
+        if (!sheet || !real || !docked || !dockedSort || !row || !tools) return;
+        let isDocked = false;
+        let rafId = 0;
+        const getScroller = () => sheet.classList.contains('is-pl-create-pager')
+          ? sheet.querySelector('.queue-pager-slide.swiper-slide-active')
+          : sheet.querySelector('.queue-picker-body');
+        const setDocked = (next) => {
+          if (next === isDocked) return;
+          isDocked = next;
+          sheet.classList.toggle('is-filter-docked', next);
+          tools.setAttribute('aria-hidden', String(!next));
+          docked.tabIndex = next ? 0 : -1;
+          dockedSort.tabIndex = next ? 0 : -1;
+        };
+        const computeDocked = () => {
+          if (sheet.classList.contains('view-hidden') || row.classList.contains('view-hidden')) return false;
+          if (document.activeElement === docked) return true;
+          if (document.activeElement === real) return false;
+          const scroller = getScroller();
+          if (!scroller) return false;
+          if (sheet.classList.contains('is-pl-create-pager')) {
+            if (isDocked) return scroller.scrollTop >= 8;
+            return scroller.scrollTop > 40 && scroller.scrollHeight - scroller.clientHeight >= 110;
+          }
+          const tabs = $('queue-source-tabs');
+          const boundary = tabs && !tabs.classList.contains('view-hidden')
+            ? tabs.getBoundingClientRect().bottom
+            : scroller.getBoundingClientRect().top;
+          return row.getBoundingClientRect().bottom - boundary <= (isDocked ? 24 : 6);
+        };
+        const sync = () => {
+          if (document.activeElement !== docked && docked.value !== real.value) docked.value = real.value;
+          if (docked.placeholder !== real.placeholder) docked.placeholder = real.placeholder;
+          setDocked(computeDocked());
+        };
+        const schedule = () => {
+          if (rafId) return;
+          rafId = requestAnimationFrame(() => { rafId = 0; sync(); });
+        };
+        window._cmSyncQueueFilterDock = schedule;
+        sheet.addEventListener('scroll', (e) => {
+          if (e.target === getScroller()) schedule();
+        }, { capture: true, passive: true });
+        docked.addEventListener('input', () => {
+          real.value = docked.value;
+          real.dispatchEvent(new Event('input', { bubbles: true }));
+        });
+        docked.addEventListener('blur', schedule);
+        real.addEventListener('input', schedule);
+        real.addEventListener('blur', schedule);
+        new MutationObserver(schedule).observe(sheet, { attributes: true, attributeFilter: ['class'] });
+      })();
       if ($('btn-queue-toggle-more')) {
         $('btn-queue-toggle-more').addEventListener('click', () => {
           if (typeof queueDraftState !== 'undefined' && queueDraftState) {
