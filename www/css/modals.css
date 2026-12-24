@@ -6861,3 +6861,54 @@ html:root #home-view:not(.is-stage-home) #home-local-search-results .song-card.c
 .cm-voice-wrap > .cm-voice-btn {
   right: 5px;
 }
+
+/* Campo arredondado e ação circular externa, compartilhados por todas as buscas. */
+.cm-search-control {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1 1 0;
+  min-width: 0;
+  width: 100%;
+  height: 40px;
+}
+.cm-search-host .cm-search-control > input.cm-search-input {
+  flex: 1 1 0 !important;
+  width: 0 !important;
+  min-width: 0 !important;
+  height: 40px !important;
+  min-height: 40px !important;
+  margin: 0 !important;
+  padding: 0 14px !important;
+  border: 0 !important;
+  border-radius: 20px !important;
+  background: var(--bg-card) !important;
+  color: var(--text) !important;
+  font-size: 15px !important;
+  box-sizing: border-box;
+}
+.cm-search-host .cm-search-control > .cm-voice-btn {
+  position: relative;
+  inset: auto;
+  transform: none;
+  width: 40px;
+  height: 40px;
+  min-width: 40px;
+  flex: 0 0 40px;
+  border-radius: 50%;
+  background: var(--bg-card);
+}
+.cm-search-control > input::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+}
+.cm-search-host > :is(.home-yt-pill-bar-ico, .queue-search-pill-ico, .pl-view-search-ico, .ctab-search-ico, .sqq-search-ico),
+.cm-search-host > :is(#btn-home-search-clear, #btn-header-pill-search-cancel) {
+  display: none !important;
+}
+#home-view:not(.is-stage-home) .home-yt-header :is(.home-yt-pill-bar.cm-search-host, #home-search-wrap.cm-search-host),
+#queue-add-picker-sheet .queue-search-pill.cm-search-host {
+  padding: 0 !important;
+  background: transparent !important;
+  overflow: visible;
+}
+.sqq-search-ico { pointer-events: none; }

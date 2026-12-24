@@ -13,6 +13,8 @@
     '<path d="M12 17.5V21"/>' +
     '</svg>';
 
+  const CLEAR_SVG = '<svg class="ico-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>';
+
   const SELECTOR = 'input[type="search"]';
   const LANG = 'pt-BR';
 
@@ -78,6 +80,7 @@
     input.placeholder = placeholder;
     session.cleanup();
     session = null;
+    b.refreshSearchAction();
   }
 
   function finish(btn, input, text) {
@@ -224,8 +227,26 @@
     btn.addEventListener('click', (e) => {
       e.preventDefault();
       e.stopPropagation();
-      toggle(btn, input);
+      if (input.value.length && !(session && session.btn === btn)) {
+        setInputValue(input, '', true);
+        input.focus({ preventScroll: true });
+      } else if (isSupported()) {
+        toggle(btn, input);
+      }
+
     });
+    btn.refreshSearchAction = () => {
+      if (session && session.btn === btn) return;
+      const hasText = input.value.length > 0;
+      btn.innerHTML = hasText ? CLEAR_SVG : MIC_SVG;
+      btn.title = hasText ? 'Limpar pesquisa' : 'Pesquisar por voz';
+      btn.setAttribute('aria-label', btn.title);
+      btn.disabled = !hasText && !isSupported();
+    };
+    input.addEventListener('input', btn.refreshSearchAction);
+    input.addEventListener('change', btn.refreshSearchAction);
+    input.addEventListener('focus', btn.refreshSearchAction);
+    btn.refreshSearchAction();
     return btn;
   }
 
@@ -235,30 +256,21 @@
     const parent = input.parentElement;
     if (!parent) return;
     const btn = buildButton(input);
-    const cs = getComputedStyle(parent);
-    const isRowFlex = cs.display.includes('flex') && !cs.flexDirection.startsWith('column');
-    if (isRowFlex) {
-      btn.classList.add('is-inline');
-      input.insertAdjacentElement('afterend', btn);
-    } else {
-      const wrap = document.createElement('span');
-      wrap.className = 'cm-voice-wrap';
-      parent.insertBefore(wrap, input);
-      wrap.appendChild(input);
-      wrap.appendChild(btn);
-      input.classList.add('has-voice-btn');
-    }
+    parent.classList.add('cm-search-host');
+    const wrap = document.createElement('span');
+    wrap.className = 'cm-search-control';
+    parent.insertBefore(wrap, input);
+    wrap.append(input, btn);
+    input.classList.add('cm-search-input');
   }
 
   function scan(root) {
-    if (!isSupported()) return;
     if (root.matches && root.matches(SELECTOR)) enhance(root);
     if (root.querySelectorAll) root.querySelectorAll(SELECTOR).forEach(enhance);
   }
 
   async function init() {
     await detectSupport();
-    if (!isSupported()) return;
     scan(document);
     new MutationObserver((mutations) => {
       for (const m of mutations) {
