@@ -1,6 +1,7 @@
 'use strict';
 
       let currentSettingsSection = 'main';
+      let themeDraft = null;
 
       let cfgMicTestState = { active: false, stream: null, ctx: null, analyser: null, buf: null, rafId: null };
       function stopCfgMicTest() {
@@ -96,6 +97,12 @@
       function setSettingsSection(section, animDir) {
         const prevSection = currentSettingsSection;
         currentSettingsSection = section || 'main';
+        if (currentSettingsSection === 'theme') {
+          const mode = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+          themeDraft = { mode, cfg: getSavedThemeFineTune(mode) };
+        } else {
+          themeDraft = null;
+        }
         if (currentSettingsSection !== 'mic') stopCfgMicTest();
         const viewMap = {
           main: $('cfg-view-main'),
@@ -517,6 +524,7 @@
 
       function closeSettingsModal(skipHistory) {
         stopCfgMicTest();
+        themeDraft = null;
         const modal = $('settings-modal');
         const bd = $('settings-backdrop');
         const wasOpen = !!(modal && modal.classList.contains('open'));
@@ -564,18 +572,34 @@ function initSettingsListeners() {
 
       const syncThemeFineTuneUI = () => {
         const mode = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
-        const isLight = mode === 'light';
 
         const subEl = $('cfg-ft-subtitle');
-        if (subEl) {
-          subEl.textContent = isLight
-            ? 'Ajuste cada nível sobre o estilo selecionado'
-            : 'Ajuste cada nível sobre o estilo selecionado';
-        }
+        if (subEl) subEl.textContent = 'Ajuste cada nível sobre o estilo selecionado';
 
-        if (typeof getSavedThemeFineTune !== 'function' || typeof applyThemeFineTune !== 'function') return;
-        const cur = getSavedThemeFineTune(mode);
-        const tokens = applyThemeFineTune(mode, cur, false);
+        if (typeof getSavedThemeFineTune !== 'function' || typeof computeThemeFineTuneTokens !== 'function') return;
+        const saved = getSavedThemeFineTune(mode);
+        if (currentSettingsSection === 'theme' && (!themeDraft || themeDraft.mode !== mode)) {
+          themeDraft = { mode, cfg: saved };
+        }
+        const tokens = computeThemeFineTuneTokens(mode, themeDraft && themeDraft.mode === mode ? themeDraft.cfg : saved);
+        const preview = document.querySelector('.cfg-theme-live-preview');
+        if (preview) {
+          const colors = {
+            '--bg': tokens.bgCol,
+            '--bg-card': tokens.cardCol,
+            '--dock-bg': tokens.dockCol,
+            '--action-bg': tokens.actionCol,
+            '--action-fg': tokens.actionFg,
+            '--focus-bg': tokens.focusCol,
+            '--focus-fg': tokens.focusFg,
+            '--text': tokens.textCol,
+            '--text-muted': tokens.mutedCol,
+            '--border': tokens.borderCol
+          };
+          Object.entries(colors).forEach(([name, value]) => preview.style.setProperty(name, value));
+        }
+        const applyBtn = $('btn-cfg-theme-apply');
+        if (applyBtn) applyBtn.disabled = JSON.stringify(tokens.cfg) === JSON.stringify(saved);
         const ranges = (typeof THEME_FINETUNE_RANGES !== 'undefined' && THEME_FINETUNE_RANGES[mode])
           ? THEME_FINETUNE_RANGES[mode]
           : {};
@@ -606,9 +630,8 @@ function initSettingsListeners() {
                 const list = (THEME_FINETUNE_PRESETS && THEME_FINETUNE_PRESETS[curMode]) || [];
                 const found = list.find(x => x.id === btn.dataset.themePresetId);
                 if (!found) return;
-                applyThemeFineTune(curMode, { ...found.cfg }, true);
+                themeDraft = { mode: curMode, cfg: { ...found.cfg } };
                 syncThemeFineTuneUI();
-                if (typeof scheduleGoogleDriveSave === 'function') scheduleGoogleDriveSave();
               });
             });
           }
@@ -663,27 +686,30 @@ function initSettingsListeners() {
         if (!inp) return;
         inp.addEventListener('input', () => {
           const mode = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
-          if (typeof getSavedThemeFineTune !== 'function' || typeof applyThemeFineTune !== 'function') return;
-          const next = Object.assign({}, getSavedThemeFineTune(mode), { [key]: Number(inp.value) });
-          applyThemeFineTune(mode, next, true);
+          if (typeof getSavedThemeFineTune !== 'function') return;
+          const cur = themeDraft && themeDraft.mode === mode ? themeDraft.cfg : getSavedThemeFineTune(mode);
+          themeDraft = { mode, cfg: Object.assign({}, cur, { [key]: Number(inp.value) }) };
           syncThemeFineTuneUI();
-        });
-        inp.addEventListener('change', () => {
-          if (typeof scheduleGoogleDriveSave === 'function') scheduleGoogleDriveSave();
         });
       });
 
       if ($('btn-cfg-theme-reset')) {
         $('btn-cfg-theme-reset').addEventListener('click', () => {
           const mode = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
-          if (typeof THEME_FINETUNE_DEFAULTS !== 'undefined' && typeof applyThemeFineTune === 'function') {
-            applyThemeFineTune(mode, { ...THEME_FINETUNE_DEFAULTS[mode] }, true);
+          if (typeof THEME_FINETUNE_DEFAULTS !== 'undefined') {
+            themeDraft = { mode, cfg: { ...THEME_FINETUNE_DEFAULTS[mode] } };
           }
           syncThemeFineTuneUI();
+        });
+      }
+      if ($('btn-cfg-theme-apply')) {
+        $('btn-cfg-theme-apply').addEventListener('click', () => {
+          const mode = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+          if (!themeDraft || themeDraft.mode !== mode) return;
+          applyThemeFineTune(mode, themeDraft.cfg, true);
+          syncThemeFineTuneUI();
           if (typeof scheduleGoogleDriveSave === 'function') scheduleGoogleDriveSave();
-          if (typeof showToast === 'function') {
-            showToast('Estilo padrão restaurado!', 'success');
-          }
+          if (typeof showToast === 'function') showToast('Tema aplicado!', 'success');
         });
       }
       if ($('btn-cfg-cat-appearance')) {

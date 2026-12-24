@@ -2886,11 +2886,13 @@
       </div>
 
       <div id="cfg-view-theme" class="cfg-subview-stack view-hidden">
-        <div class="cfg-theme-scroll-body" id="cfg-theme-scroll-body">
         <div class="cfg-theme-preview-fixed">
           <div class="cfg-theme-preview-heading">
-            <span class="cfg-theme-section-title">Prévia</span>
-            <span class="cfg-theme-section-subtitle">Exemplo de aparência</span>
+            <div class="cfg-theme-preview-copy">
+              <span class="cfg-theme-section-title">Prévia</span>
+              <span class="cfg-theme-section-subtitle">Toque em Aplicar para salvar</span>
+            </div>
+            <button type="button" class="cfg-theme-apply-btn" id="btn-cfg-theme-apply" disabled>Aplicar</button>
           </div>
           <div class="cfg-theme-live-preview" role="img" aria-label="Exemplo de pílulas, setlist e barra de navegação">
             <div class="cfg-preview-pills" aria-hidden="true">
@@ -2914,6 +2916,7 @@
           </div>
         </div>
 
+        <div class="cfg-theme-scroll-body" id="cfg-theme-scroll-body">
           <div class="cfg-group">
             <div class="cfg-row cfg-theme-block cfg-presets-block">
               <div class="cfg-theme-presets-heading">
