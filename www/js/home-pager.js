@@ -16,7 +16,22 @@
   let preloadTimer = null;
   let homeTouchActive = false;
   let transitionMs = 0;
-  const HOME_SWIPE_SPEED = 260;
+  // Keep Home and the song picker responsive to the same gesture.
+  const PAGER_SWIPE_SPEED = 260;
+  const PAGER_SWIPE_OPTIONS = {
+    speed: PAGER_SWIPE_SPEED,
+    followFinger: true,
+    longSwipes: true,
+    longSwipesRatio: 0.25,
+    shortSwipes: true,
+    shortSwipesMs: 300,
+    resistance: true,
+    resistanceRatio: 0.45,
+    threshold: 4,
+    touchAngle: 45,
+    simulateTouch: true,
+    nested: true
+  };
 
   // Estado da barra de pílulas (métricas em cache + proteção contra briga com gesto manual)
   let pillMetrics = [];
@@ -487,18 +502,7 @@
 
       swiperInstance = new window.Swiper(host, {
         initialSlide: targetIdx,
-        speed: HOME_SWIPE_SPEED,
-        followFinger: true,
-        longSwipes: true,
-        longSwipesRatio: 0.25,
-        shortSwipes: true,
-        shortSwipesMs: 300,
-        resistance: true,
-        resistanceRatio: 0.45,
-        threshold: 4,
-        touchAngle: 45,
-        simulateTouch: true,
-        nested: true,
+        ...PAGER_SWIPE_OPTIONS,
         noSwiping: true,
         noSwipingSelector: '.tabs-scroll-wrap, [data-no-tab-swipe], input, textarea, select, .hub-pl-more-menu, .song-card-menu',
         on: {
@@ -617,7 +621,7 @@
     const dist = Math.abs(idx - swiperInstance.activeIndex);
     const useInstant = !!instant || dist > 1;
     isProgrammaticSlide = true;
-    swiperInstance.slideTo(idx, useInstant ? 0 : HOME_SWIPE_SPEED, false);
+    swiperInstance.slideTo(idx, useInstant ? 0 : PAGER_SWIPE_SPEED, false);
     isProgrammaticSlide = false;
     if (useInstant) {
       applyContinuousPageFloat(idx, true);
@@ -720,6 +724,15 @@
     let qAnimRafId = null;
     let qMetricsRetryRafId = null;
     let qLastAppliedFloat = -1;
+    let qTouchActive = false;
+    let qTransitionMs = 0;
+    let qGestureRafId = null;
+    let qPendingGestureFloat = null;
+    let qOnAnimationDone = null;
+
+    ['pointerup', 'pointercancel', 'touchend', 'touchcancel'].forEach((eventName) => {
+      document.addEventListener(eventName, () => { qTouchActive = false; }, { passive: true, capture: true });
+    });
 
     function getQHost() {
       return document.getElementById('queue-available-list');
@@ -817,11 +830,11 @@
       const indWidth = m0.width + (m1.width - m0.width) * frac;
       const indTop = Number.isFinite(qPillMetrics[0].top) ? qPillMetrics[0].top : 10;
       const indHeight = qPillMetrics[0].height > 0 ? qPillMetrics[0].height : 36;
-      qIndicatorEl.style.top = `${indTop}px`;
-      qIndicatorEl.style.height = `${indHeight}px`;
-      qIndicatorEl.style.opacity = '1';
-      qIndicatorEl.style.transform = `translate3d(${indLeft.toFixed(2)}px, 0, 0)`;
-      qIndicatorEl.style.width = `${indWidth.toFixed(2)}px`;
+      setStyleProperty(qIndicatorEl, 'top', `${indTop}px`);
+      setStyleProperty(qIndicatorEl, 'height', `${indHeight}px`);
+      setStyleProperty(qIndicatorEl, 'opacity', '1');
+      setStyleProperty(qIndicatorEl, 'transform', `translate3d(${indLeft.toFixed(2)}px, 0, 0)`);
+      setStyleProperty(qIndicatorEl, 'width', `${indWidth.toFixed(2)}px`);
 
       // 2. Cor do texto fixa em todas as pílulas
       for (let i = 0; i < qPillEls.length; i++) {
@@ -837,7 +850,7 @@
         const centerNext = m1.left + (m1.width / 2);
         const center = centerCur + (centerNext - centerCur) * frac;
         const targetOffset = Math.max(0, Math.min(qRailMaxScroll, center - (qRailViewW / 2)));
-        qRailEl.scrollLeft = targetOffset;
+        if (Math.abs(qRailEl.scrollLeft - targetOffset) >= 0.5) qRailEl.scrollLeft = targetOffset;
       }
     }
 
@@ -881,6 +894,23 @@
       }
     }
 
+    function cancelQGestureFrame() {
+      if (qGestureRafId !== null) cancelAnimationFrame(qGestureRafId);
+      qGestureRafId = null;
+      qPendingGestureFloat = null;
+    }
+
+    function scheduleQGestureFloat(pageFloat) {
+      qPendingGestureFloat = pageFloat;
+      if (qGestureRafId !== null) return;
+      qGestureRafId = requestAnimationFrame(() => {
+        qGestureRafId = null;
+        const value = qPendingGestureFloat;
+        qPendingGestureFloat = null;
+        if (value !== null && !qTransitionMs) applyQPageFloat(value, false);
+      });
+    }
+
     function stopQAnimRaf() {
       if (qAnimRafId) {
         cancelAnimationFrame(qAnimRafId);
@@ -888,26 +918,29 @@
       }
     }
 
-    function startQAnimRaf(onDone) {
+    function finishQAnimation() {
+      qTransitionMs = 0;
+      cancelQGestureFrame();
       stopQAnimRaf();
-      const startedAt = performance.now();
+      if (qSwiper) applyQPageFloat(qSwiper.activeIndex, true);
+      const cb = qOnAnimationDone;
+      qOnAnimationDone = null;
+      if (cb) cb();
+    }
+
+    function startQAnimRaf() {
+      cancelQGestureFrame();
+      stopQAnimRaf();
       const tick = () => {
         if (!qSwiper) {
           qAnimRafId = null;
           return;
         }
         applyQPageFloat(readQPageFloat(), false);
-        const elapsed = performance.now() - startedAt;
-        if (qSwiper.animating || (onDone && elapsed < 340)) {
+        if (qSwiper.animating) {
           qAnimRafId = requestAnimationFrame(tick);
         } else {
-          qAnimRafId = null;
-          applyQPageFloat(qSwiper.activeIndex, true);
-          if (onDone) {
-            const cb = onDone;
-            onDone = null;
-            cb();
-          }
+          finishQAnimation();
         }
       };
       qAnimRafId = requestAnimationFrame(tick);
@@ -922,7 +955,11 @@
     }
 
     function destroyQ() {
+      cancelQGestureFrame();
       stopQAnimRaf();
+      qTouchActive = false;
+      qTransitionMs = 0;
+      qOnAnimationDone = null;
       if (qMetricsRetryRafId) {
         cancelAnimationFrame(qMetricsRetryRafId);
         qMetricsRetryRafId = null;
@@ -959,6 +996,15 @@
       const needRebuild = !qSwiper || !tabsEqual(qTabs, tabs) || !host.querySelector('.queue-pager-wrapper');
 
       if (needRebuild) {
+        cancelQGestureFrame();
+        stopQAnimRaf();
+        qTouchActive = false;
+        qTransitionMs = 0;
+        qOnAnimationDone = null;
+        if (qPreloadTimer) {
+          clearTimeout(qPreloadTimer);
+          qPreloadTimer = null;
+        }
         if (qActiveTab) saveQScroll(qActiveTab);
         if (qSwiper) {
           try { qSwiper.destroy(true, true); } catch (_) {}
@@ -987,36 +1033,36 @@
 
         qSwiper = new window.Swiper(host, {
           initialSlide: targetIdx,
-          speed: 300,
-          followFinger: true,
-          longSwipes: true,
-          longSwipesRatio: 0.3,
-          shortSwipes: true,
-          shortSwipesMs: 300,
-          resistance: true,
-          resistanceRatio: 0,
-          threshold: 8,
-          touchAngle: 35,
-          simulateTouch: true,
-          nested: true,
-          preventClicks: false,
-          preventClicksPropagation: false,
+          ...PAGER_SWIPE_OPTIONS,
+          // Buttons keep their normal taps, but do not block a horizontal drag.
+          focusableElements: 'input, select, option, textarea, video, label',
           touchStartPreventDefault: false,
+          preventClicks: true,
+          preventClicksPropagation: true,
           noSwiping: true,
-          noSwipingSelector: '.queue-source-tabs, input, textarea, select, button.queue-add-btn, button.queue-add-all-pl-btn, [data-queue-add], [data-queue-add-all-pl]',
+          noSwipingSelector: '.queue-source-tabs, input, textarea, select, [data-no-tab-swipe]',
           on: {
+            touchStart: function () {
+              qTouchActive = true;
+            },
+            touchEnd: function () {
+              qTouchActive = false;
+            },
+            setTransition: function (_sw, duration) {
+              qTransitionMs = Number(duration) || 0;
+              if (!qTransitionMs) stopQAnimRaf();
+            },
             setTranslate: function (_sw, translate) {
               const slideW = this.width || (host ? host.clientWidth : 1) || 1;
               const maxIdx = Math.max(0, qTabs.length - 1);
               const raw = (this.rtlTranslate ? translate : -translate) / slideW;
-              applyQPageFloat(Math.max(0, Math.min(maxIdx, raw)), false);
+              if (!qTransitionMs) scheduleQGestureFloat(Math.max(0, Math.min(maxIdx, raw)));
             },
             transitionStart: function () {
               startQAnimRaf();
             },
             transitionEnd: function () {
-              stopQAnimRaf();
-              applyQPageFloat(this.activeIndex, true);
+              finishQAnimation();
             },
             slideChange: function () {
               const newIdx = this.activeIndex;
@@ -1070,18 +1116,20 @@
       qSwiper._cmPendingHydrateTab = null;
       const dist = Math.abs(idx - qSwiper.activeIndex);
       const useInstant = !!instant || dist > 1;
+      qOnAnimationDone = null;
       qIsProgrammatic = true;
-      qSwiper.slideTo(idx, useInstant ? 0 : 300, false);
+      qSwiper.slideTo(idx, useInstant ? 0 : PAGER_SWIPE_SPEED, false);
       qIsProgrammatic = false;
       if (useInstant) {
-        applyQPageFloat(idx, true);
+        finishQAnimation();
         if (typeof onTransitionDone === 'function') onTransitionDone(tabKey);
       } else {
-        startQAnimRaf(() => {
+        qOnAnimationDone = () => {
           if (qActiveTab === tabKey && typeof onTransitionDone === 'function') {
             onTransitionDone(tabKey);
           }
-        });
+        };
+        startQAnimRaf();
       }
       return true;
     }
@@ -1092,22 +1140,27 @@
         clearTimeout(qPreloadTimer);
         qPreloadTimer = null;
       }
+      const origin = qSwiper.activeIndex;
+      const idxSet = new Set([origin - 1, origin + 1]);
+      if (Array.isArray(extraIndices)) extraIndices.forEach(i => idxSet.add(i));
+      const neighborIndices = [...idxSet]
+        .filter(i => i >= 0 && i < qTabs.length && i !== origin)
+        .sort((a, b) => Number(!!getQSlideEl(qTabs[a])?.innerHTML) - Number(!!getQSlideEl(qTabs[b])?.innerHTML));
       const runPreload = () => {
         qPreloadTimer = null;
-        if (!qSwiper) return;
-        const idx = qSwiper.activeIndex;
-        const idxSet = new Set([idx - 1, idx + 1]);
-        if (Array.isArray(extraIndices)) {
-          extraIndices.forEach(i => idxSet.add(i));
+        if (!qSwiper || qSwiper.activeIndex !== origin) return;
+        if (qTouchActive || qSwiper.animating) {
+          qPreloadTimer = setTimeout(runPreload, 100);
+          return;
         }
-        idxSet.forEach((nIdx) => {
-          if (nIdx < 0 || nIdx >= qTabs.length || nIdx === idx) return;
-          const tabKey = qTabs[nIdx];
-          const slide = getQSlideEl(tabKey);
-          if (!slide) return;
+        const nIdx = neighborIndices.shift();
+        if (nIdx === undefined) return;
+        const tabKey = qTabs[nIdx];
+        const slide = getQSlideEl(tabKey);
+        if (slide) {
           try {
             const html = buildPreviewHtml(tabKey);
-            if (typeof html === 'string') {
+            if (typeof html === 'string' && tabKey !== qActiveTab) {
               const cleaned = stripIds(html);
               if (slide.dataset.lastPreviewKey !== cleaned) {
                 slide.dataset.lastPreviewKey = cleaned;
@@ -1116,9 +1169,10 @@
               }
             }
           } catch (_) {}
-        });
+        }
+        if (neighborIndices.length) qPreloadTimer = setTimeout(runPreload, 32);
       };
-      qPreloadTimer = setTimeout(runPreload, 110);
+      qPreloadTimer = setTimeout(runPreload, 45);
     }
 
     function populateQSlide(tabKey, html) {

@@ -5799,6 +5799,7 @@ body.is-queue-picker-open #floating-queue-fab.floating-queue-fab {
   overflow-x: auto !important;
   overflow-y: hidden !important;
   overscroll-behavior-x: contain;
+  scroll-behavior: auto !important;
   -webkit-overflow-scrolling: touch;
   scrollbar-width: none;
   background: var(--bg) !important;
@@ -5896,6 +5897,7 @@ body.is-queue-picker-open #floating-queue-fab.floating-queue-fab {
 #queue-add-picker-sheet.is-pl-create-pager .queue-pager-wrapper {
   height: 100% !important;
   will-change: transform;
+  transition-timing-function: cubic-bezier(0.22, 0.72, 0.28, 1) !important;
 }
 
 #queue-add-picker-sheet.is-pl-create-pager .queue-pager-slide {
@@ -5906,7 +5908,8 @@ body.is-queue-picker-open #floating-queue-fab.floating-queue-fab {
   padding: 0 16px 20px !important;
   box-sizing: border-box !important;
   overscroll-behavior-y: contain;
-  contain: layout style;
+  touch-action: pan-y;
+  contain: style;
 }
 
 #queue-add-picker-sheet.is-pl-create-pager .queue-pager-slide > * {
