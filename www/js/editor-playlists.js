@@ -2625,10 +2625,12 @@
           const orig = node.nodeValue || '';
           const lower = orig.toLowerCase();
           if (lower.length !== orig.length || !lower.includes(query)) return;
+          if (query.length === 1 && !(nodes[0] === node && lower.startsWith(query))) return;
           const frag = document.createDocumentFragment();
           let cursor = 0;
           let pos = lower.indexOf(query);
           while (pos !== -1) {
+            if (query.length === 1 && pos > 0) break;
             if (pos > cursor) frag.appendChild(document.createTextNode(orig.slice(cursor, pos)));
             const mark = document.createElement('mark');
             mark.className = 'queue-match-hl';
@@ -2998,6 +3000,11 @@
         let filterPlaceholder = 'Filtrar músicas...';
         let targetPls = [];
         const qTxt = !isPreview ? (queueDraftState.searchQuery || (filterInp ? filterInp.value : '') || '').toLowerCase().trim() : '';
+        // 1 letra: apenas itens que começam com ela; 2 ou mais: contém o texto.
+        const qMatch = (text) => {
+          const t = String(text || '').toLowerCase();
+          return qTxt.length === 1 ? t.startsWith(qTxt) : t.includes(qTxt);
+        };
 
         if (tabMode === 'scoped') {
           const scopedSongs = queueDraftState.allowedSongIds
@@ -3005,7 +3012,7 @@
             .map(id => state.songs.find(s => s.id === id))
             .filter(Boolean);
           const availSongs = scopedSongs.filter(s =>
-            !qTxt || (s.title || '').toLowerCase().includes(qTxt) || (s.artist || '').toLowerCase().includes(qTxt)
+            !qTxt || qMatch(s.title) || qMatch(s.artist)
           );
           const srcLbl = queueDraftState.sourcePlaylistName || 'esta seção';
           const emptyMsg = qTxt
@@ -3026,7 +3033,7 @@
             const availPls = targetPls.filter(p => {
               const pSongs = (p.songIds || []).map(id => state.songs.find(s => s.id === id)).filter(Boolean);
               if (!pSongs.some(s => !inQueueSet.has(s.id))) return false;
-              return !qTxt || (p.name || '').toLowerCase().includes(qTxt);
+              return !qTxt || qMatch(p.name);
             });
             if (targetPls.length === 0) {
               html = `<div style="color:var(--text-muted);font-size:0.84rem;padding:8px 2px;">${showAllPls ? 'Você ainda não tem setlists criados.' : 'Você ainda não tem outros setlists.'}</div>`;
@@ -3071,7 +3078,7 @@
               .filter(id => !inQueueSet.has(id))
               .map(id => state.songs.find(s => s.id === id))
               .filter(Boolean)
-              .filter(s => !qTxt || (s.title || '').toLowerCase().includes(qTxt) || (s.artist || '').toLowerCase().includes(qTxt));
+              .filter(s => !qTxt || qMatch(s.title) || qMatch(s.artist));
             const emptyMsg = otherIds.length
               ? (qTxt ? 'Nenhuma música encontrada neste setlist.' : 'Todas as músicas deste setlist já estão na fila.')
               : 'Este setlist não possui músicas.';
@@ -3098,7 +3105,7 @@
             .map(id => state.songs.find(s => s.id === id))
             .filter(Boolean);
           const availSongs = remainingFav.filter(s =>
-            !qTxt || (s.title || '').toLowerCase().includes(qTxt) || (s.artist || '').toLowerCase().includes(qTxt)
+            !qTxt || qMatch(s.title) || qMatch(s.artist)
           );
           const emptyMsg = favPoolIds.length
             ? (qTxt ? 'Nenhuma cifra favorita encontrada.' : 'Todas as suas músicas favoritas já estão na fila.')
@@ -3127,7 +3134,7 @@
             .map(id => state.songs.find(s => s.id === id))
             .filter(Boolean);
           const availSongs = remainingCustom.filter(s =>
-            !qTxt || (s.title || '').toLowerCase().includes(qTxt) || (s.artist || '').toLowerCase().includes(qTxt)
+            !qTxt || qMatch(s.title) || qMatch(s.artist)
           );
           const cName = cTab ? cTab.name : 'esta seção';
           const emptyMsg = customPoolIds.length
@@ -3166,7 +3173,7 @@
               queueDraftState.otherCategoryMode = tabMode;
             }
             const filteredGroups = qTxt
-              ? groupEntries.filter(([name]) => name.toLowerCase().includes(qTxt))
+              ? groupEntries.filter(([name]) => qMatch(name))
               : groupEntries;
             if (groupsMap.size === 0) {
               html = `<div style="color:var(--text-muted);font-size:0.84rem;padding:8px 2px;">Nenhuma cifra encontrada.</div>`;
@@ -3199,7 +3206,7 @@
             const catSongs = groupsMap.get(chosenCat) || [];
             const availSongs = catSongs.filter(s =>
               !inQueueSet.has(s.id) &&
-              (!qTxt || (s.title || '').toLowerCase().includes(qTxt) || (s.artist || '').toLowerCase().includes(qTxt))
+              (!qTxt || qMatch(s.title) || qMatch(s.artist))
             );
             const emptyMsg = catSongs.length
               ? (qTxt ? `Nenhuma música encontrada em "${escapeHtml(chosenCat)}".` : `Todas as músicas de "${escapeHtml(chosenCat)}" já estão na fila.`)
@@ -3209,7 +3216,7 @@
         } else if (tabMode === 'all') {
           const availSongs = state.songs.filter(s =>
             !inQueueSet.has(s.id) &&
-            (!qTxt || (s.title || '').toLowerCase().includes(qTxt) || (s.artist || '').toLowerCase().includes(qTxt))
+            (!qTxt || qMatch(s.title) || qMatch(s.artist))
           );
           const emptyMsg = qTxt ? 'Nenhuma cifra encontrada no repertório.' : 'Todas as cifras do repertório já estão na fila.';
           html = renderSongsHtml(availSongs, emptyMsg);
@@ -3221,7 +3228,7 @@
             .filter(id => !inQueueSet.has(id))
             .map(id => state.songs.find(s => s.id === id))
             .filter(Boolean)
-            .filter(s => !qTxt || (s.title || '').toLowerCase().includes(qTxt) || (s.artist || '').toLowerCase().includes(qTxt));
+            .filter(s => !qTxt || qMatch(s.title) || qMatch(s.artist));
           const emptyMsg = sourceIds.length
             ? (qTxt ? 'Nenhuma música encontrada neste setlist.' : 'Todas as músicas deste setlist já foram adicionadas à fila.')
             : 'Este setlist não possui músicas.';
