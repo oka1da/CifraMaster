@@ -53,6 +53,13 @@
         </provider>
     </application>
 
+    <!-- Reconhecimento de voz (Android 11+ exige declarar o serviço consultado) -->
+    <queries>
+        <intent>
+            <action android:name="android.speech.RecognitionService" />
+        </intent>
+    </queries>
+
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />

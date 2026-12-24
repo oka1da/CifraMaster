@@ -6715,3 +6715,90 @@ html:root #home-view:not(.is-stage-home) #home-local-search-results .song-card.c
   font-weight: 700 !important;
   padding: 0;
 }
+
+/* ═══════════════════════════════════════════════════════════
+   BUSCA POR VOZ (microfone nas barras de pesquisa)
+   ═══════════════════════════════════════════════════════════ */
+.cm-voice-btn {
+  position: relative;
+  width: 32px;
+  height: 32px;
+  min-width: 32px;
+  flex: 0 0 32px;
+  padding: 0;
+  margin: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-muted);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: color 150ms ease, background-color 150ms ease, transform 120ms ease;
+}
+.cm-voice-btn .ico-svg {
+  width: 18px !important;
+  height: 18px !important;
+  flex: 0 0 18px !important;
+  stroke-width: 2 !important;
+}
+.cm-voice-btn:active {
+  transform: scale(0.92);
+  background: color-mix(in srgb, var(--text) 10%, transparent);
+}
+.cm-voice-btn.is-listening {
+  color: var(--accent, #f59e0b);
+  background: color-mix(in srgb, var(--accent, #f59e0b) 16%, transparent);
+}
+.cm-voice-btn.is-listening::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 2px solid var(--accent, #f59e0b);
+  opacity: 0;
+  animation: cmVoicePulse 1.4s cubic-bezier(0.22, 0.72, 0.28, 1) infinite;
+  pointer-events: none;
+}
+@keyframes cmVoicePulse {
+  0% { transform: scale(0.85); opacity: 0.55; }
+  100% { transform: scale(1.5); opacity: 0; }
+}
+/* Campos em bloco: o microfone fica dentro do campo, à direita. */
+.cm-voice-wrap {
+  position: relative;
+  display: block;
+  width: 100%;
+  min-width: 0;
+}
+.cm-voice-wrap > input.has-voice-btn {
+  padding-right: 42px !important;
+  box-sizing: border-box;
+}
+.cm-voice-wrap > .cm-voice-btn {
+  position: absolute;
+  top: 50%;
+  right: 5px;
+  transform: translateY(-50%);
+}
+.cm-voice-wrap > .cm-voice-btn:active {
+  transform: translateY(-50%) scale(0.92);
+}
+/* Dentro das pílulas de busca (34px) o botão é compacto. */
+.home-yt-pill-bar .cm-voice-btn,
+.queue-search-pill .cm-voice-btn,
+.search-box .cm-voice-btn {
+  width: 30px;
+  height: 30px;
+  min-width: 30px;
+  flex-basis: 30px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cm-voice-btn,
+  .cm-voice-btn.is-listening::after {
+    transition: none;
+    animation: none;
+  }
+}
