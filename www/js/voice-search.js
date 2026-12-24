@@ -16,21 +16,48 @@
   const SELECTOR = 'input[type="search"]';
   const LANG = 'pt-BR';
 
+  // Resolvidos em init(): no APK só vale o plugin nativo (o WebView não tem Web Speech funcional).
+  let nativePlugin = null;
+  let webCtor = null;
+
   function getNativePlugin() {
-    const cap = window.Capacitor;
-    return cap && cap.Plugins && cap.Plugins.NativeSpeech ? cap.Plugins.NativeSpeech : null;
+    return nativePlugin;
   }
 
   function getWebRecognitionCtor() {
-    return window.SpeechRecognition || window.webkitSpeechRecognition || null;
+    return webCtor;
   }
 
   function isSupported() {
-    return !!(getNativePlugin() || getWebRecognitionCtor());
+    return !!(nativePlugin || webCtor);
+  }
+
+  function isNativeApp() {
+    const cap = window.Capacitor;
+    return !!(cap && typeof cap.isNativePlatform === 'function' && cap.isNativePlatform());
+  }
+
+  async function detectSupport() {
+    if (isNativeApp()) {
+      const plugin = window.Capacitor.Plugins && window.Capacitor.Plugins.NativeSpeech;
+      if (!plugin || typeof plugin.isAvailable !== 'function') return;
+      try {
+        const res = await Promise.race([
+          plugin.isAvailable(),
+          new Promise((_, reject) => setTimeout(() => reject(new Error('timeout')), 3000))
+        ]);
+        if (res && res.available) nativePlugin = plugin;
+      } catch (_) {
+        // Plugin ausente no APK instalado: sem microfone até gerar um APK novo.
+      }
+      return;
+    }
+    webCtor = window.SpeechRecognition || window.webkitSpeechRecognition || null;
   }
 
   function toast(msg) {
     if (typeof showToast === 'function') showToast(msg);
+    else console.warn('[voice-search]', msg);
   }
 
   function setInputValue(input, value, fire) {
@@ -76,6 +103,8 @@
         return 'Não entendi. Tente falar novamente.';
       case 'unavailable':
         return 'Reconhecimento de voz indisponível neste aparelho.';
+      case 'busy':
+        return 'O reconhecimento de voz está ocupado. Tente novamente.';
       default:
         return 'Não foi possível reconhecer a voz.';
     }
@@ -85,12 +114,16 @@
     const listeners = [];
     const cleanup = () => listeners.forEach(h => { try { h.remove(); } catch (_) {} });
     session.cleanup = cleanup;
-    listeners.push(await plugin.addListener('partial', (e) => {
-      if (session && session.btn === btn && e && e.text) setInputValue(input, e.text, false);
-    }));
     let offline = navigator.onLine === false;
     const run = () => plugin.start({ language: LANG, preferOffline: offline });
     try {
+      try {
+        listeners.push(await plugin.addListener('partial', (e) => {
+          if (session && session.btn === btn && e && e.text) setInputValue(input, e.text, false);
+        }));
+      } catch (_) {
+        // Sem texto parcial; o resultado final continua funcionando.
+      }
       let res;
       try {
         res = await run();
@@ -108,7 +141,10 @@
       if (!(session && session.btn === btn)) return;
       const code = err && err.code;
       endSession(btn);
-      if (code !== 'cancelled') toast(describeError(code, offline));
+      if (code !== 'cancelled') {
+        console.warn('[voice-search] erro', code, err && err.message);
+        toast(describeError(code, offline));
+      }
     }
   }
 
@@ -220,7 +256,8 @@
     if (root.querySelectorAll) root.querySelectorAll(SELECTOR).forEach(enhance);
   }
 
-  function init() {
+  async function init() {
+    await detectSupport();
     if (!isSupported()) return;
     scan(document);
     new MutationObserver((mutations) => {
