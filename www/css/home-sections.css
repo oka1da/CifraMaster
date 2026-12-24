@@ -11726,3 +11726,35 @@ html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide[data-pa
     animation: none !important;
   }
 }
+.home-voice-search-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 36px;
+  width: 36px;
+  height: 36px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.home-voice-search-btn .ico-svg {
+  width: 19px;
+  height: 19px;
+}
+.home-voice-search-btn:hover,
+.home-voice-search-btn:active {
+  background: var(--hover-tint);
+  color: var(--text);
+}
+.home-voice-search-btn.is-listening {
+  color: var(--accent);
+  animation: homeVoiceSearchPulse 1s ease-in-out infinite alternate;
+}
+@keyframes homeVoiceSearchPulse {
+  from { opacity: 0.65; }
+  to { opacity: 1; }
+}

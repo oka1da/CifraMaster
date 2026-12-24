@@ -219,6 +219,7 @@
       const hv = $('home-view');
       const inp = $('home-pill-song-search');
       if (!hv) return;
+      if (homeVoiceButton && homeVoiceButton.closest('#home-header-pill-bar')) stopHomeVoiceSearch();
       const wasOpen = hv.classList.contains('is-pill-searching');
       hv.classList.remove('is-pill-searching');
       syncPillActionsOnScroll(pillActionsScope);
@@ -236,6 +237,143 @@
     window.openHeaderPillSearch = openHeaderPillSearch;
     window.closeHeaderPillSearch = closeHeaderPillSearch;
 
+    let homeVoiceRecognition = null;
+    let homeVoiceButton = null;
+    let homeVoiceRequestId = 0;
+
+    function setHomeVoiceButtonState(button, listening, label) {
+      if (!button) return;
+      button.classList.toggle('is-listening', listening);
+      button.setAttribute('aria-pressed', String(listening));
+      button.setAttribute('aria-label', label);
+      button.title = label;
+    }
+
+    function stopHomeVoiceSearch() {
+      if (homeVoiceRecognition) {
+        homeVoiceRecognition.stop();
+      }
+    }
+
+    async function startHomeVoiceSearch(input, button) {
+      const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+      if (!Recognition || !Recognition.prototype ||
+          !('processLocally' in Recognition.prototype) ||
+          typeof Recognition.available !== 'function' ||
+          typeof Recognition.install !== 'function') {
+        showToast('A pesquisa por voz local não está disponível neste aparelho ou navegador.', 'error');
+        return;
+      }
+
+      if (homeVoiceButton === button && !homeVoiceRecognition) {
+        homeVoiceRequestId++;
+        homeVoiceButton = null;
+        setHomeVoiceButtonState(button, false, 'Pesquisar por voz no aparelho');
+        return;
+      }
+      if (homeVoiceRecognition) {
+        if (homeVoiceButton === button) {
+          stopHomeVoiceSearch();
+          return;
+        }
+        stopHomeVoiceSearch();
+        homeVoiceRecognition = null;
+        if (homeVoiceButton) {
+          setHomeVoiceButtonState(homeVoiceButton, false, 'Pesquisar por voz no aparelho');
+        }
+        homeVoiceButton = null;
+      }
+
+      if (homeVoiceButton && homeVoiceButton !== button) {
+        setHomeVoiceButtonState(homeVoiceButton, false, 'Pesquisar por voz no aparelho');
+      }
+      const requestId = ++homeVoiceRequestId;
+      homeVoiceButton = button;
+      setHomeVoiceButtonState(button, true, 'Preparando pesquisa por voz local');
+
+      try {
+        const options = { langs: ['pt-BR'], processLocally: true };
+        let availability = await Recognition.available(options);
+        if (requestId !== homeVoiceRequestId) return;
+        if (availability === 'downloadable') {
+          showToast('Preparando reconhecimento de voz no aparelho…', 'info');
+          const installed = await Recognition.install(options);
+          if (requestId !== homeVoiceRequestId) return;
+          if (!installed) {
+            throw new Error('O pacote de voz em português não pôde ser instalado.');
+          }
+          availability = await Recognition.available(options);
+          if (requestId !== homeVoiceRequestId) return;
+        }
+        if (availability !== 'available') {
+          throw new Error('O reconhecimento de voz local em português não está disponível neste aparelho.');
+        }
+
+        const recognition = new Recognition();
+        recognition.lang = 'pt-BR';
+        recognition.processLocally = true;
+        recognition.interimResults = false;
+        recognition.maxAlternatives = 1;
+        recognition.onresult = (event) => {
+          const transcript = Array.from(event.results || [])
+            .filter(result => result.isFinal)
+            .map(result => result[0] && result[0].transcript)
+            .filter(Boolean)
+            .join(' ')
+            .trim();
+          if (!transcript || !input.isConnected) return;
+          input.value = transcript;
+          input.dispatchEvent(new Event('input', { bubbles: true }));
+        };
+        recognition.onerror = (event) => {
+          if (event.error === 'not-allowed' || event.error === 'service-not-allowed') {
+            showToast('Permita o acesso ao microfone para pesquisar por voz.', 'error');
+          } else if (event.error === 'no-speech') {
+            showToast('Nenhuma fala foi detectada. Tente novamente.', 'error');
+          } else if (event.error !== 'aborted') {
+            showToast('Não foi possível concluir a pesquisa por voz local.', 'error');
+          }
+        };
+        recognition.onend = () => {
+          if (homeVoiceRecognition !== recognition) return;
+          homeVoiceRecognition = null;
+          setHomeVoiceButtonState(button, false, 'Pesquisar por voz no aparelho');
+          homeVoiceButton = null;
+        };
+        homeVoiceRecognition = recognition;
+        setHomeVoiceButtonState(button, true, 'Parar pesquisa por voz');
+        recognition.start();
+      } catch (error) {
+        if (requestId !== homeVoiceRequestId) return;
+        homeVoiceRecognition = null;
+        homeVoiceButton = null;
+        setHomeVoiceButtonState(button, false, 'Pesquisar por voz no aparelho');
+        showToast(error && error.message ? error.message : 'Não foi possível iniciar a pesquisa por voz local.', 'error');
+      }
+    }
+
+    function ensureHomeVoiceSearchBound() {
+      if (window._cmHomeVoiceSearchBound) return;
+      window._cmHomeVoiceSearchBound = true;
+      document.addEventListener('click', (event) => {
+        const button = event.target.closest('.home-voice-search-btn');
+        if (!button) return;
+        event.preventDefault();
+        event.stopPropagation();
+        const searchBar = button.closest('#home-header-pill-bar, .home-pill-song-search');
+        const input = searchBar && searchBar.querySelector('input[type="search"]');
+        if (!input) {
+          showToast('A barra de pesquisa por voz não está disponível.', 'error');
+          return;
+        }
+        if (button === homeVoiceButton && homeVoiceRecognition) {
+          stopHomeVoiceSearch();
+          return;
+        }
+        startHomeVoiceSearch(input, button);
+      }, true);
+    }
+
     function ensureHeaderPillSearchBound() {
       if (_headerPillSearchBound) return;
       const pillBar = $('home-header-pill-bar');
@@ -243,6 +381,7 @@
       const inp = $('home-pill-song-search');
       if (!pillBar || !cancelBtn || !inp) return;
       _headerPillSearchBound = true;
+      ensureHomeVoiceSearchBound();
 
       pillBar.addEventListener('click', (e) => {
         if (e.target.closest('#home-header-pill-extra-actions, #btn-header-pill-search-cancel')) return;
@@ -3036,6 +3175,18 @@
 
       const categorySearchInput = contentEl.querySelector('#home-pill-song-search');
       if (categorySearchInput) {
+        const categorySearchBar = categorySearchInput.closest('.home-pill-song-search');
+        if (categorySearchBar && !categorySearchBar.querySelector('.home-voice-search-btn')) {
+          const voiceButton = document.createElement('button');
+          voiceButton.type = 'button';
+          voiceButton.className = 'home-voice-search-btn';
+          voiceButton.setAttribute('title', 'Pesquisar por voz no aparelho');
+          voiceButton.setAttribute('aria-label', 'Pesquisar por voz no aparelho');
+          voiceButton.setAttribute('aria-pressed', 'false');
+          voiceButton.innerHTML = '<svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg>';
+          categorySearchBar.appendChild(voiceButton);
+        }
+        ensureHomeVoiceSearchBound();
         categorySearchInput.addEventListener('input', () => {
           const value = categorySearchInput.value;
           const selectionStart = categorySearchInput.selectionStart;
