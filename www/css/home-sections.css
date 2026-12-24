@@ -11378,7 +11378,7 @@ html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide[data-pa
   display: none !important;
 }
 
-/* Ritmo vertical da tela inicial, alinhado aos cabeçalhos das pílulas. */
+/* Ritmo vertical da tela inicial, alinhado ao conteúdo visível das pílulas. */
 html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide[data-pager-tab="Todas"] {
   padding-top: 8px !important;
 }
@@ -11402,7 +11402,7 @@ html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide[data-pa
 html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide[data-pager-tab="Todas"] .recent-header {
   min-height: 40px !important;
   height: 40px !important;
-  margin: 0 0 4px !important;
+  margin: 0 0 14px !important;
   padding: 0 !important;
 }
 html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide[data-pager-tab="Todas"] :is(.hub-section-header, .recent-header) h2 {
