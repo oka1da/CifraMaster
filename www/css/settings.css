@@ -1762,7 +1762,7 @@
   display: flex;
   flex-direction: column;
   gap: 10px;
-  padding: 8px 16px 12px;
+  padding: 8px;
   background: var(--bg);
   overflow: hidden;
 }
@@ -2020,13 +2020,14 @@
 .cfg-ft-range::-webkit-slider-thumb {
   -webkit-appearance: none;
   appearance: none;
+  box-sizing: border-box;
   width: 22px;
   height: 22px;
   margin-top: -7px;
   border-radius: 50%;
   background: var(--ft-thumb-color, var(--action-bg));
-  border: 2px solid var(--bg-card);
-  box-shadow: 0 0 0 1px var(--text-muted);
+  border: 1px solid var(--text-muted);
+  box-shadow: none;
   cursor: pointer;
 }
 .cfg-ft-range::-moz-range-track {
@@ -2036,12 +2037,13 @@
   background: var(--ft-range-bg, var(--bg));
 }
 .cfg-ft-range::-moz-range-thumb {
-  width: 18px;
-  height: 18px;
+  box-sizing: border-box;
+  width: 22px;
+  height: 22px;
   border-radius: 50%;
   background: var(--ft-thumb-color, var(--action-bg));
-  border: 2px solid var(--bg-card);
-  box-shadow: 0 0 0 1px var(--text-muted);
+  border: 1px solid var(--text-muted);
+  box-shadow: none;
   cursor: pointer;
 }
 
@@ -2173,15 +2175,18 @@
   outline-offset: -2px;
 }
 #settings-modal .cfg-theme-scroll-body {
-  padding: 16px 16px calc(28px + env(safe-area-inset-bottom, 0px)) !important;
+  padding: 14px 16px calc(28px + env(safe-area-inset-bottom, 0px)) !important;
 }
 #settings-modal .cfg-theme-scroll-body > * + * {
   margin-top: 14px !important;
 }
 #settings-modal .cfg-theme-preview-fixed {
   box-sizing: border-box;
-  padding: 8px 0 0;
-  background: var(--bg);
+  margin: 16px 16px 0;
+  padding: 16px;
+  border-radius: 16px;
+  overflow: hidden;
+  background: var(--bg-card);
 }
 .cfg-theme-section-title {
   font-size: 0.95rem;
@@ -2201,7 +2206,7 @@
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 2px 12px;
-  margin: 0 16px 6px;
+  padding: 0 0 12px;
 }
 .cfg-theme-preview-copy {
   display: flex;
@@ -2225,8 +2230,12 @@
   opacity: 0.5;
 }
 @media (max-height: 440px) {
+  #settings-modal .cfg-theme-preview-fixed {
+    margin-top: 8px;
+    padding: 8px 16px;
+  }
   .cfg-theme-preview-heading {
-    margin-bottom: 0;
+    padding: 0 0 4px;
   }
   .cfg-theme-live-preview {
     gap: 5px;
