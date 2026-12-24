@@ -44,7 +44,6 @@
       const HOME_SEARCH_COVERS_KEY = 'ciframaster_search_song_covers_v1';
       const HOME_RECENT_SEARCHES_KEY = 'ciframaster_home_recent_searches_v1';
       const HOME_RECENT_SEARCHES_MAX = 8;
-      let homeRecentSearchActive = false;
 
       function loadHomeRecentSearches() {
         try {
@@ -78,7 +77,6 @@
       }
 
       function saveHomeRecentSearchTerm(rawTerm) {
-        if (!homeRecentSearchActive || homeSearchTarget !== 'repertoire') return;
         const term = String(rawTerm || '').trim();
         const norm = homeNorm(term);
         if (!term || !norm) return;
@@ -527,6 +525,32 @@
         setTimeout(syncHomeSearchViewport, 240);
       }
 
+      function homeRecentSearchesHtml() {
+        const recents = loadHomeRecentSearches();
+        if (!recents.length) return '';
+        const clockSvg = `<svg class="home-recent-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>`;
+        const removeSvg = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`;
+        return `
+          <div class="home-recent-searches" aria-label="Buscas recentes">
+            <div class="home-recent-head">
+              <span class="home-recent-title">Recentes</span>
+              <button type="button" class="home-recent-clear-btn" data-home-recent-clear="1">Limpar</button>
+            </div>
+            <div class="home-recent-list">
+              ${recents.map(term => `
+                <div class="home-recent-row">
+                  <button type="button" class="home-recent-pick-btn" data-home-recent-pick="${escapeHtml(term)}">
+                    ${clockSvg}
+                    <span class="home-recent-term">${escapeHtml(term)}</span>
+                  </button>
+                  <button type="button" class="home-recent-remove-btn" data-home-recent-remove="${escapeHtml(term)}" title="Remover dos recentes" aria-label="Remover ${escapeHtml(term)}">
+                    ${removeSvg}
+                  </button>
+                </div>`).join('')}
+            </div>
+          </div>`;
+      }
+
       function renderLocalRepertoireSearchResults(query) {
         const container = $('home-local-search-results');
         const homeView = $('home-view');
@@ -537,34 +561,7 @@
         const onlineAction = `<button type="button" class="home-online-action" data-home-online>${onlineLabel}</button>`;
         if (!normQ) {
           if (homeView) homeView.classList.remove('has-local-search-query');
-          if (homeRecentSearchActive && homeSearchTarget === 'repertoire') {
-            const recents = loadHomeRecentSearches();
-            if (recents.length) {
-              const clockSvg = `<svg class="home-recent-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>`;
-              const removeSvg = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`;
-              container.innerHTML = onlineAction + `
-                <div class="home-recent-searches" aria-label="Buscas recentes">
-                  <div class="home-recent-head">
-                    <span class="home-recent-title">Recentes</span>
-                    <button type="button" class="home-recent-clear-btn" data-home-recent-clear="1">Limpar</button>
-                  </div>
-                  <div class="home-recent-list">
-                    ${recents.map(term => `
-                      <div class="home-recent-row">
-                        <button type="button" class="home-recent-pick-btn" data-home-recent-pick="${escapeHtml(term)}">
-                          ${clockSvg}
-                          <span class="home-recent-term">${escapeHtml(term)}</span>
-                        </button>
-                        <button type="button" class="home-recent-remove-btn" data-home-recent-remove="${escapeHtml(term)}" title="Remover dos recentes" aria-label="Remover ${escapeHtml(term)}">
-                          ${removeSvg}
-                        </button>
-                      </div>`).join('')}
-                  </div>
-                </div>`;
-              return;
-            }
-          }
-          container.innerHTML = onlineAction;
+          container.innerHTML = onlineAction + homeRecentSearchesHtml();
           return;
         }
         if (homeView) homeView.classList.add('has-local-search-query');
@@ -732,6 +729,7 @@
       let localQueryBeforeOnline = '';
 
       function returnToLocalSearch() {
+        saveHomeRecentSearchTerm($('home-search').value);
         $('home-search').value = localQueryBeforeOnline;
         state.searchQuery = localQueryBeforeOnline;
         homeSearchMode = 'top';
@@ -796,6 +794,7 @@
         const homeView = $('home-view');
         const wasSearching = homeView.classList.contains('is-repertoire-searching');
         beginHomeSearchRequest();
+        if (wasSearching) saveHomeRecentSearchTerm($('home-search').value);
         cancelHomeSuggest();
         homeView.classList.remove('is-repertoire-searching');
         homeView.classList.remove('is-local-repertoire-search');
@@ -817,7 +816,6 @@
           requestAnimationFrame(() => syncSlidingTabIndicator(false));
         }
         homeSearchTarget = 'repertoire';
-        homeRecentSearchActive = false;
         if ($('btn-search-mode-repertoire')) {
           $('btn-search-mode-repertoire').classList.add('active');
           $('btn-search-mode-repertoire').setAttribute('aria-selected', 'true');
@@ -1662,7 +1660,7 @@
         }
 
         homeNavIdx = -1;
-        popup.innerHTML = html;
+        popup.innerHTML = homeSearchMode === 'top' && !q ? homeRecentSearchesHtml() + html : html;
         popup.classList.remove('view-hidden');
         popup.scrollTop = prevScroll;
         syncHomeSearchPlaceholder();
@@ -1811,6 +1809,7 @@
           showToast('Copie a cifra completa e tente de novo', 'error');
           return;
         }
+        saveHomeRecentSearchTerm(q);
         enterRepertoireSearchMode();
         if (!(opts && opts.skipHistoryPush) && homeSearchMode !== 'results') {
           pushHomeSearchHistory({ mode: 'top' });
@@ -1833,6 +1832,7 @@
         const wasStyle = homeSearchMode === 'style';
         const prevModeForStyle = homeSearchMode;
         cancelHomeSuggest();
+        saveHomeRecentSearchTerm(q);
         enterRepertoireSearchMode();
         if (!(opts && opts.skipHistoryPush) && !wasStyle) {
           if (prevModeForStyle === 'results') {
@@ -2012,6 +2012,7 @@
         const prevStyleForArtist = homeSelectedStyle;
         const prevStyleModeForArtist = homeStyleMode;
         cancelHomeSuggest();
+        saveHomeRecentSearchTerm(q);
         enterRepertoireSearchMode();
         if (!(opts && opts.skipHistoryPush)) {
           if (prevModeForArtist === 'style' && prevStyleForArtist) {
@@ -2198,6 +2199,7 @@
         const prevModeForStyle = homeSearchMode;
         const cleanMode = mode === 'all' ? 'all' : 'top';
         cancelHomeSuggest();
+        saveHomeRecentSearchTerm(q);
         enterRepertoireSearchMode();
         if (!(opts && opts.skipHistoryPush) && !wasStyle) {
           if (prevModeForStyle === 'results') {
@@ -2719,7 +2721,7 @@
       }
 
       function onHomeSearchTyped(isFromFocus) {
-        enterRepertoireSearchMode();
+        if (!$('home-view').classList.contains('is-repertoire-searching')) enterRepertoireSearchMode();
         const query = ($('home-search').value || '').trim();
         if (homeSearchTarget === 'repertoire') {
           renderLocalRepertoireSearchResults(query);
@@ -2768,7 +2770,30 @@
       // ---------- Eventos ----------
 
 function initHomeSearchListeners() {
+      function handleRecentSearchClick(e) {
+        const action = e.target.closest('[data-home-recent-clear], [data-home-recent-remove], [data-home-recent-pick]');
+        if (!action) return false;
+        e.stopPropagation();
+        const term = action.dataset.homeRecentPick;
+        if (term) {
+          $('home-search').value = term;
+          state.searchQuery = term;
+          syncHomeSearchClearVisibility();
+          if (homeSearchTarget === 'online') runHomeSearch(term);
+          else {
+            saveHomeRecentSearchTerm(term);
+            renderLocalRepertoireSearchResults(term);
+          }
+        } else {
+          if (action.hasAttribute('data-home-recent-clear')) clearHomeRecentSearches();
+          else removeHomeRecentSearchTerm(action.dataset.homeRecentRemove);
+          if (homeSearchTarget === 'online') renderRepertoireSearchPopup();
+          else renderLocalRepertoireSearchResults('');
+        }
+        return true;
+      }
       $('home-search-popup').addEventListener('click', (e) => {
+          if (handleRecentSearchClick(e)) return;
         const el = e.target.closest('[data-act]');
         if (!el) return;
         e.stopPropagation();
@@ -3031,6 +3056,7 @@ function initHomeSearchListeners() {
           e.stopPropagation();
           const inp = $('home-search');
           if (inp) {
+            saveHomeRecentSearchTerm(inp.value);
             inp.value = '';
             state.searchQuery = '';
             syncHomeSearchClearVisibility();
@@ -3110,7 +3136,6 @@ function initHomeSearchListeners() {
           if (typeof tunerState !== 'undefined' && tunerState.open && typeof closeTunerView === 'function') {
             closeTunerView(true);
           }
-          homeRecentSearchActive = true;
           enterRepertoireSearchMode();
           const inp = $('home-search');
           if (inp) inp.focus();
@@ -3271,6 +3296,7 @@ function initHomeSearchListeners() {
         });
 
         localSearchResultsEl.addEventListener('click', (e) => {
+          if (handleRecentSearchClick(e)) return;
           if (localLpFired) {
             localLpFired = false;
             e.preventDefault();
@@ -3279,40 +3305,11 @@ function initHomeSearchListeners() {
           }
           if (e.target.closest('[data-home-online]')) {
             const input = $('home-search');
+            saveHomeRecentSearchTerm(input.value);
             localQueryBeforeOnline = input.value;
             input.blur();
             pushNav('home-search-online');
             setHomeSearchTarget('online');
-            return;
-          }
-          const clearRecentsBtn = e.target.closest('[data-home-recent-clear]');
-          if (clearRecentsBtn) {
-            e.preventDefault();
-            e.stopPropagation();
-            clearHomeRecentSearches();
-            renderLocalRepertoireSearchResults('');
-            return;
-          }
-          const removeRecentBtn = e.target.closest('[data-home-recent-remove]');
-          if (removeRecentBtn) {
-            e.preventDefault();
-            e.stopPropagation();
-            const term = removeRecentBtn.getAttribute('data-home-recent-remove') || '';
-            removeHomeRecentSearchTerm(term);
-            renderLocalRepertoireSearchResults('');
-            return;
-          }
-          const pickRecentBtn = e.target.closest('[data-home-recent-pick]');
-          if (pickRecentBtn) {
-            e.preventDefault();
-            e.stopPropagation();
-            const term = pickRecentBtn.getAttribute('data-home-recent-pick') || '';
-            const inp = $('home-search');
-            if (inp) {
-              inp.value = term;
-            }
-            state.searchQuery = term;
-            renderLocalRepertoireSearchResults(term);
             return;
           }
           const playPlBtn = e.target.closest('[data-local-play-playlist], [data-mini-play-toggle]');
