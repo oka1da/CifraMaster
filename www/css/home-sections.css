@@ -11048,20 +11048,45 @@ html:root #home-view:not(.is-stage-home) #home-dock-wrap .home-dock {
 html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide:not([data-pager-tab="Todas"]) {
   padding: 0 0 calc(88px + env(safe-area-inset-bottom, 0px)) 0 !important;
 }
-html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide:not([data-pager-tab="Todas"]) .section-block.home-custom-tab-toolbar-sec {
-  padding: 8px var(--page-x) 0 var(--page-x) !important;
-  margin: 0 0 4px !important;
+/* Uma única geometria para todos os cabeçalhos de pílula. Antes alguns
+   aplicavam o recuo na seção e outros na toolbar (com alturas diferentes). */
+html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide:not([data-pager-tab="Todas"]) > .home-block > :is(.home-custom-tab-toolbar-sec, .home-cat-list-sec, .home-hub-section[aria-label="Setlists"]):has(> .home-pill-toolbar) {
+  padding: 0 !important;
+  margin-top: 0 !important;
   box-sizing: border-box !important;
 }
-html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide:not([data-pager-tab="Todas"]) .section-block.home-cat-list-sec > .home-pill-toolbar,
-html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide:not([data-pager-tab="Todas"]) .home-hub-section > .home-pill-toolbar {
-  padding: 8px var(--page-x) 0 var(--page-x) !important;
-  margin: 0 0 4px !important;
-  box-sizing: border-box !important;
+html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide:not([data-pager-tab="Todas"]) > .home-block > .section-block.home-custom-tab-toolbar-sec {
+  margin-bottom: 0 !important;
 }
-html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide:not([data-pager-tab="Todas"]) .home-pill-toolbar {
-  padding-bottom: 0 !important;
-  min-height: 40px !important;
+html:root #home-view:not(.is-stage-home) #home-content.is-home-pager-host .home-pager-slide:not([data-pager-tab="Todas"]) .home-pill-toolbar {
+  box-sizing: border-box !important;
+  width: 100% !important;
+  height: auto !important;
+  min-height: 48px !important; /* 8px de folga + 40px de área de toque */
+  padding: 8px var(--page-x) 0 !important;
+  margin: 0 0 4px !important;
+}
+html:root #home-view:not(.is-stage-home) #home-content .home-pill-toolbar .home-pill-section-row {
+  margin: 0 !important;
+  padding: 0 !important;
+  min-height: 40px;
+  box-sizing: border-box;
+}
+html:root #home-view:not(.is-stage-home) #home-content .home-pill-toolbar .home-pill-section-title {
+  flex: 1 1 0 !important;
+  min-width: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+}
+#home-view:not(.is-stage-home) #home-content .home-pill-section-title > .home-pill-title-text {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+#home-view:not(.is-stage-home) #home-content .home-pill-section-title > .count-badge {
+  flex: 0 0 auto;
 }
 html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide:not([data-pager-tab="Todas"]) .home-cat-detail-head,
 html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide:not([data-pager-tab="Todas"]) .home-cat-grid,
@@ -11469,7 +11494,7 @@ html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide :is(.so
 /* O toolbar no pager também usa altura compacta sem cortar as ações de 40px. */
 html:root #home-view:not(.is-stage-home).is-tb-in-slide #home-content.is-home-pager-host .home-pager-slide:not([data-pager-tab="Todas"]) .home-pill-toolbar {
   height: auto !important;
-  min-height: 40px !important;
+  min-height: 48px !important;
 }
 html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide[data-pager-tab="Todas"] :is(.loose-hub-card .song-card.is-loose-song-card, .recent-section.recent-layout-list .recent-list-card:not(.can-cols-2) .recent-card.is-recent-song) .cm-song-key-inline {
   font-size: 15px !important;

@@ -769,7 +769,7 @@
       const pillSearchQuery = normalizePillSearch(state.homeGroupSearchQuery);
       const renderPillSearchField = (placeholder, ariaLabel, inlineActionsHtml = '', sectionTitle = '', sectionCount = null) => `
         <div class="home-pill-section-row" data-pill-search-placeholder="${escapeHtml(placeholder)}" data-pill-search-aria="${escapeHtml(ariaLabel)}">
-          ${sectionTitle ? `<h2 class="home-pill-section-title">${escapeHtml(sectionTitle)}${Number.isFinite(sectionCount) ? ` <span class="count-badge">${sectionCount}</span>` : ''}</h2>` : ''}
+          ${sectionTitle ? `<h2 class="home-pill-section-title"><span class="home-pill-title-text">${escapeHtml(sectionTitle)}</span>${Number.isFinite(sectionCount) ? ` <span class="count-badge">${sectionCount}</span>` : ''}</h2>` : ''}
           <div class="home-pill-section-actions">${inlineActionsHtml || ''}</div>
         </div>`;
       const filteredSongs = homeSongs.filter(s => {
