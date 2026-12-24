@@ -14,6 +14,9 @@
   let isProgrammaticSlide = false;
   let onTabActivatedCb = null;
   let preloadTimer = null;
+  let homeTouchActive = false;
+  let transitionMs = 0;
+  const HOME_SWIPE_SPEED = 260;
 
   // Estado da barra de pílulas (métricas em cache + proteção contra briga com gesto manual)
   let pillMetrics = [];
@@ -25,6 +28,16 @@
   let animRafId = null;
   let metricsRetryRafId = null;
   let lastAppliedFloat = -1;
+  let railViewWidth = 0;
+  let railMaxScroll = 0;
+  let lastRailOffset = null;
+  let gestureRafId = null;
+  let pendingGestureFloat = null;
+
+  // Avoid restarting CSS transitions or invalidating styles with identical values.
+  function setStyleProperty(el, name, value) {
+    if (el.style.getPropertyValue(name) !== value) el.style.setProperty(name, value);
+  }
 
   function stripIds(html) {
     return String(html || '').replace(/\sid="[^"]*"/g, '').replace(/\sid='[^']*'/g, '');
@@ -68,6 +81,10 @@
     view.classList.toggle('has-pinned-home-detail-header', detailPinned);
   }
 
+  ['pointerup', 'pointercancel', 'touchend', 'touchcancel'].forEach((eventName) => {
+    document.addEventListener(eventName, () => { homeTouchActive = false; }, { passive: true, capture: true });
+  });
+
   // Also covers the plain Home scroller when the horizontal pager is inactive.
   document.addEventListener('scroll', (ev) => {
     const active = swiperInstance ? getSlideEl(currentActiveTab) : getHost();
@@ -107,6 +124,7 @@
       if (railManualResumeTimer) clearTimeout(railManualResumeTimer);
       railManualResumeTimer = setTimeout(() => {
         userDraggingRail = false;
+        lastRailOffset = null;
         railManualResumeTimer = null;
       }, 260);
     };
@@ -132,6 +150,9 @@
       return;
     }
     bindRailManualGuard(railElRef);
+    railViewWidth = railElRef.clientWidth || 0;
+    railMaxScroll = Math.max(0, railElRef.scrollWidth - railViewWidth);
+    lastRailOffset = null;
     pillEls = Array.from(railElRef.querySelectorAll('.tab-pill[data-tab]'));
     pillMetrics = pillEls.map((el) => ({
       tab: el.dataset.tab,
@@ -242,8 +263,8 @@
     const dockHomeBtn = document.getElementById('btn-home-dock-home');
     if (dockHomeBtn) {
       const dockTextAlpha = textContrastCurve(dockHomeAlpha);
-      dockHomeBtn.style.setProperty('--dock-pill-alpha', dockHomeAlpha.toFixed(3));
-      dockHomeBtn.style.setProperty('--dock-text-alpha', dockTextAlpha.toFixed(3));
+      setStyleProperty(dockHomeBtn, '--dock-pill-alpha', dockHomeAlpha.toFixed(3));
+      setStyleProperty(dockHomeBtn, '--dock-text-alpha', dockTextAlpha.toFixed(3));
       dockHomeBtn.classList.remove('is-dock-pill-lit', 'is-dock-pill-dim');
     }
 
@@ -257,27 +278,27 @@
       const m = pillMetrics[i];
       if (el.style.color) el.style.color = '';
       el.classList.toggle('is-indicator-covered', weight > 0.5);
-      el.style.setProperty('--pill-cover-alpha', pillTextAlpha.toFixed(3));
+      setStyleProperty(el, '--pill-cover-alpha', pillTextAlpha.toFixed(3));
       if (indVis > 0.001 && m && m.width > 0) {
         const ovStart = Math.max(0, Math.min(m.width, indLeft - m.left));
         const ovEnd = Math.max(0, Math.min(m.width, indRight - m.left));
         if (ovEnd > ovStart) {
-          el.style.setProperty('--pill-cover-start', `${((ovStart / m.width) * 100).toFixed(2)}%`);
-          el.style.setProperty('--pill-cover-end', `${((ovEnd / m.width) * 100).toFixed(2)}%`);
+          setStyleProperty(el, '--pill-cover-start', `${((ovStart / m.width) * 100).toFixed(2)}%`);
+          setStyleProperty(el, '--pill-cover-end', `${((ovEnd / m.width) * 100).toFixed(2)}%`);
         } else {
-          el.style.setProperty('--pill-cover-start', '0%');
-          el.style.setProperty('--pill-cover-end', '0%');
+          setStyleProperty(el, '--pill-cover-start', '0%');
+          setStyleProperty(el, '--pill-cover-end', '0%');
         }
       } else {
-        el.style.setProperty('--pill-cover-start', '0%');
-        el.style.setProperty('--pill-cover-end', '0%');
+        setStyleProperty(el, '--pill-cover-start', '0%');
+        setStyleProperty(el, '--pill-cover-end', '0%');
       }
     }
 
     // 3. Rolagem contínua da barra de pílulas (centraliza a pílula ativa interpolada)
     if (!userDraggingRail) {
-      const viewW = railElRef.clientWidth || 0;
-      const maxScroll = Math.max(0, railElRef.scrollWidth - viewW);
+      const viewW = railViewWidth;
+      const maxScroll = railMaxScroll;
       if (maxScroll > 0) {
         const clampedPillPos = Math.max(0, Math.min(maxPillIdx, pillPos));
         const s0 = Math.floor(clampedPillPos);
@@ -289,7 +310,10 @@
         const centerNext = p1.left + (p1.width / 2);
         const center = centerCur + (centerNext - centerCur) * sFrac;
         const targetOffset = Math.max(0, Math.min(maxScroll, center - (viewW / 2)));
-        railElRef.scrollLeft = targetOffset;
+        if (lastRailOffset === null || Math.abs(lastRailOffset - targetOffset) >= 0.5 || force) {
+          railElRef.scrollLeft = targetOffset;
+          lastRailOffset = targetOffset;
+        }
       }
     }
 
@@ -301,9 +325,26 @@
       hv.classList.remove('is-tb-in-slide');
     }
     if (ytHeader) {
-      ytHeader.style.setProperty('--pill-hdr-p', tbProgress.toFixed(4));
+      setStyleProperty(ytHeader, '--pill-hdr-p', tbProgress.toFixed(4));
       ytHeader.classList.toggle('is-pill-hdr-swiping', tbProgress > 0.001 && tbProgress < 0.999);
     }
+  }
+
+  function cancelGestureFrame() {
+    if (gestureRafId !== null) cancelAnimationFrame(gestureRafId);
+    gestureRafId = null;
+    pendingGestureFloat = null;
+  }
+
+  function scheduleGestureFloat(pageFloat) {
+    pendingGestureFloat = pageFloat;
+    if (gestureRafId !== null) return;
+    gestureRafId = requestAnimationFrame(() => {
+      gestureRafId = null;
+      const value = pendingGestureFloat;
+      pendingGestureFloat = null;
+      if (value !== null && !transitionMs) applyContinuousPageFloat(value, false);
+    });
   }
 
   function stopAnimRaf() {
@@ -314,6 +355,7 @@
   }
 
   function startAnimRaf() {
+    cancelGestureFrame();
     stopAnimRaf();
     const tick = () => {
       if (!swiperInstance) {
@@ -324,6 +366,8 @@
       if (swiperInstance.animating) {
         animRafId = requestAnimationFrame(tick);
       } else {
+        transitionMs = 0;
+        applyContinuousPageFloat(swiperInstance.activeIndex, true);
         animRafId = null;
       }
     };
@@ -369,7 +413,10 @@
 
   function destroy() {
     saveScrollForTab(currentActiveTab);
+    cancelGestureFrame();
     stopAnimRaf();
+    homeTouchActive = false;
+    transitionMs = 0;
     if (metricsRetryRafId) {
       cancelAnimationFrame(metricsRetryRafId);
       metricsRetryRafId = null;
@@ -401,6 +448,10 @@
     const needRebuild = !swiperInstance || !tabsEqual(currentTabs, tabs) || !host.querySelector('.home-pager-wrapper');
 
     if (needRebuild) {
+      cancelGestureFrame();
+      stopAnimRaf();
+      homeTouchActive = false;
+      transitionMs = 0;
       if (currentActiveTab) saveScrollForTab(currentActiveTab);
       restoreHomeQuickQueueBar();
       if (swiperInstance) {
@@ -435,34 +486,43 @@
 
       swiperInstance = new window.Swiper(host, {
         initialSlide: targetIdx,
-        speed: 300,
+        speed: HOME_SWIPE_SPEED,
         followFinger: true,
         longSwipes: true,
-        longSwipesRatio: 0.3,
+        longSwipesRatio: 0.25,
         shortSwipes: true,
         shortSwipesMs: 300,
         resistance: true,
-        resistanceRatio: 0,
-        threshold: 8,
-        touchAngle: 35,
+        resistanceRatio: 0.45,
+        threshold: 4,
+        touchAngle: 45,
         simulateTouch: true,
         nested: true,
         noSwiping: true,
         noSwipingSelector: '.tabs-scroll-wrap, [data-no-tab-swipe], input, textarea, select, .hub-pl-more-menu, .song-card-menu',
         on: {
+          touchStart: function () {
+            homeTouchActive = true;
+          },
+          touchEnd: function () {
+            homeTouchActive = false;
+          },
+          setTransition: function (_sw, duration) {
+            transitionMs = Number(duration) || 0;
+            if (!transitionMs) stopAnimRaf();
+          },
           setTranslate: function (_sw, translate) {
             const slideW = this.width || (host ? host.clientWidth : 1) || 1;
             const maxIdx = Math.max(0, currentTabs.length - 1);
             const raw = (this.rtlTranslate ? translate : -translate) / slideW;
-            if (Math.abs(raw - this.activeIndex) > 0.03 && window.cmSearchCollapse && typeof window.cmSearchCollapse.expandHomeSlow === 'function') {
-              window.cmSearchCollapse.expandHomeSlow();
-            }
-            applyContinuousPageFloat(Math.max(0, Math.min(maxIdx, raw)), false);
+            if (!transitionMs) scheduleGestureFloat(Math.max(0, Math.min(maxIdx, raw)));
           },
           transitionStart: function () {
             startAnimRaf();
           },
           transitionEnd: function () {
+            transitionMs = 0;
+            cancelGestureFrame();
             stopAnimRaf();
             applyContinuousPageFloat(this.activeIndex, true);
           },
@@ -556,7 +616,7 @@
     const dist = Math.abs(idx - swiperInstance.activeIndex);
     const useInstant = !!instant || dist > 1;
     isProgrammaticSlide = true;
-    swiperInstance.slideTo(idx, useInstant ? 0 : 300, false);
+    swiperInstance.slideTo(idx, useInstant ? 0 : HOME_SWIPE_SPEED, false);
     isProgrammaticSlide = false;
     if (useInstant) {
       applyContinuousPageFloat(idx, true);
@@ -572,20 +632,26 @@
       clearTimeout(preloadTimer);
       preloadTimer = null;
     }
+    const origin = swiperInstance.activeIndex;
+    const neighborIndices = [origin - 1, origin + 1]
+      .filter(i => i >= 0 && i < currentTabs.length)
+      .sort((a, b) => Number(!!getSlideEl(currentTabs[a])?.innerHTML) - Number(!!getSlideEl(currentTabs[b])?.innerHTML));
     const runPreload = () => {
       preloadTimer = null;
-      if (!swiperInstance) return;
-      const idx = swiperInstance.activeIndex;
-      const neighborIndices = [idx - 1, idx + 1].filter(i => i >= 0 && i < currentTabs.length);
-      neighborIndices.forEach((nIdx) => {
-        const tabKey = currentTabs[nIdx];
-        const slide = getSlideEl(tabKey);
-        if (!slide) return;
+      if (!swiperInstance || swiperInstance.activeIndex !== origin) return;
+      if (homeTouchActive || swiperInstance.animating) {
+        preloadTimer = setTimeout(runPreload, 100);
+        return;
+      }
+      const nIdx = neighborIndices.shift();
+      if (nIdx === undefined) return;
+      const tabKey = currentTabs[nIdx];
+      const slide = getSlideEl(tabKey);
+      if (slide) {
         try {
           const preview = buildPreviewHtml(tabKey);
-          if (preview && typeof preview.html === 'string') {
+          if (preview && typeof preview.html === 'string' && tabKey !== currentActiveTab) {
             const cleaned = stripIds(preview.html);
-            if (tabKey === currentActiveTab) return;
             if (slide.dataset.lastPreviewKey !== cleaned || slide.dataset.pagerScrollKey !== preview.scrollKey) {
               saveScrollForTab(tabKey);
               if (tabKey === 'Todas') restoreHomeQuickQueueBar();
@@ -597,7 +663,9 @@
             }
           }
         } catch (_) {}
-      });
+      }
+      // Yield between pages so the next gesture can be processed first.
+      if (neighborIndices.length) preloadTimer = setTimeout(runPreload, 32);
     };
     preloadTimer = setTimeout(runPreload, 45);
   }

@@ -6549,7 +6549,7 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   height: 100%;
   align-items: stretch;
   will-change: transform;
-  transition-timing-function: ease-in-out !important;
+  transition-timing-function: cubic-bezier(0.22, 0.72, 0.28, 1) !important;
 }
 
 #home-content.is-home-pager-host .home-pager-slide {
@@ -11547,4 +11547,9 @@ html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide[data-pa
    e não sobre o título ou o botão Voltar. */
 #home-view:not(.is-stage-home).has-pinned-home-detail-header > .home-header::after {
   opacity: 0;
+}
+
+/* A barra acompanha o gesto com deslocamento direto, sem suavização dupla. */
+#home-view:not(.is-stage-home) #home-tabs-primary-row {
+  scroll-behavior: auto !important;
 }
