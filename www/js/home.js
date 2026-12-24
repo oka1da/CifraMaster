@@ -181,7 +181,7 @@
     }
     window._cmSyncFixedToolbarEarly = syncHomeFixedPillToolbar;
 
-    // Uma apresentação comum para metadados de músicas nas listas do repertório.
+    // Uma apresentação comum para metadados de músicas nos seletores de adição.
     function renderSongSecondaryLineHtml(song, opts = {}) {
       const artist = String(song.artist || 'Artista');
       const capo = Math.floor(Number(song.capo) || 0);
@@ -755,6 +755,8 @@
       };
       const renderUnifiedSongRowInnerHtml = (s, opts) => {
         const o = opts || {};
+        const showCapo = o.showCapo !== false && !!s.capo;
+        const tunMeta = o.showTuning && s.tuning && typeof getSongTuningMeta === 'function' ? getSongTuningMeta(s.tuning) : null;
         const newDot = o.showNewDot && typeof isNewItem === 'function' && isNewItem('song', s.id)
           ? '<span class="new-item-dot" aria-label="Novo"></span> '
           : '';
@@ -765,6 +767,11 @@
           : '';
         const thumbHtmlRaw = renderUnifiedSongThumbHtml(s);
         const thumbHtmlWithFav = favStarHtml ? thumbHtmlRaw.replace(/<\/div>\s*$/, `${favStarHtml}</div>`) : thumbHtmlRaw;
+        const keyLabel = escapeHtml(s.key || 'C');
+        const rightMetaParts = [];
+        if (showCapo) rightMetaParts.push(`<span class="cm-song-capo-inline" aria-label="Capotraste casa ${s.capo}">Capo ${s.capo}ª</span>`);
+        if (tunMeta) rightMetaParts.push(`<span class="cm-song-capo-inline">${escapeHtml(tunMeta.shortLabel)}</span>`);
+        rightMetaParts.push(`<span class="cm-song-key-inline" aria-label="Tom ${keyLabel}">${keyLabel}</span>`);
         return `
           ${thumbHtmlWithFav}
           <div class="cm-song-body">
@@ -772,9 +779,14 @@
               <div class="cm-song-title ${o.titleClass || 'song-title'}">${newDot}${escapeHtml(s.title)}</div>
             </div>
             <div class="cm-song-sub">
-              ${renderSongSecondaryLineHtml(s, { artistClass: 'cm-song-artist ' + (o.artistClass || 'song-artist'), showCapo: o.showCapo, showTuning: o.showTuning })}
+              ${o.inlineMeta
+                ? renderSongSecondaryLineHtml(s, { artistClass: 'cm-song-artist ' + (o.artistClass || 'song-artist'), showCapo: o.showCapo, showTuning: o.showTuning })
+                : `<span class="cm-song-artist ${o.artistClass || 'song-artist'}">${escapeHtml(s.artist || 'Artista')}</span>`}
             </div>
           </div>
+          ${o.inlineMeta ? '' : `<div class="cm-song-meta-col">
+            <span class="cm-song-sub-meta">${rightMetaParts.join('<span class="cm-song-sub-sep" aria-hidden="true">•</span>')}</span>
+          </div>`}
           ${o.extraActionsHtml ? `<div class="cm-song-right ${o.rightClass || ''}">${o.extraActionsHtml}</div>` : ''}
         `;
       };
@@ -1039,7 +1051,7 @@
                     rightClass: 'recent-card-right-group',
                     keyClass: 'recent-song-key-end',
                     showCapo: recentShowMeta,
-                    showTuning: recentShowMeta,
+                    showTuning: false,
                     showNewDot: false,
                     extraActionsHtml: recQueueBtnHtml('')
                   })}
@@ -1065,14 +1077,13 @@
                     ` : ''}
                   </div>
                   <div class="recent-card-bottom">
-                    <div class="recent-card-artist-wrap">${isStageHome
-                      ? `<span class="recent-card-artist"><span class="recent-card-artist-name">${escapeHtml(s.artist || 'Artista')}</span>${(recentShowMeta && s.capo) ? `<span class="cm-song-capo-chip">C${s.capo}</span>` : ''}</span>`
-                      : renderSongSecondaryLineHtml(s, { artistClass: 'recent-card-artist-name', showCapo: recentShowMeta, showTuning: recentShowMeta })}</div>
+                    <div class="recent-card-artist-wrap"><span class="recent-card-artist"><span class="recent-card-artist-name">${escapeHtml(s.artist || 'Artista')}</span>${!isStageHome ? `<span class="recent-inline-key-sep" aria-hidden="true">·</span><span class="recent-inline-key">${escapeHtml(s.key || 'C')}</span>` : ''}${(recentShowMeta && s.capo) ? `<span class="cm-song-capo-chip">C${s.capo}</span>` : ''}</span></div>
                     ${isStageHome ? `<span class="recent-card-key">${escapeHtml(s.key || 'C')}</span>` : (isRecentCompact ? recQueueBtnHtml('is-compact-q') : '')}
                   </div>
                 </div>
                 ${!isStageHome && !isRecentCompact ? `
                   <div class="recent-card-right-group">
+                    <span class="recent-song-key-end" aria-label="Tom ${escapeHtml(s.key || 'C')}">${escapeHtml(s.key || 'C')}</span>
                     ${recQueueBtnHtml('')}
                   </div>
                 ` : ''}
@@ -6330,7 +6341,7 @@
             <button type="button" class="ctab-pick-row ${sel ? 'is-selected' : ''}" data-ctab-toggle-song="${escapeHtml(s.id)}">
               <div class="ctab-pick-info">
                 <div class="ctab-pick-title">${escapeHtml(s.title)}</div>
-                <div class="ctab-pick-sub">${renderSongSecondaryLineHtml(s)}</div>
+                <div class="ctab-pick-sub">${escapeHtml(s.artist || 'Artista')}${s.key ? ` · ${escapeHtml(s.key)}` : ''}</div>
               </div>
               <span class="ctab-pick-check" aria-hidden="true">${checkSvg}</span>
             </button>`;

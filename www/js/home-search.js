@@ -653,7 +653,7 @@
                   <div class="cm-song-thumb is-fallback" aria-hidden="true"><span class="cm-song-thumb-fallback">${HOME_ICONS.song}</span></div>
                   <div class="cm-song-body">
                     <div class="cm-song-title song-title">${escapeHtml(s.title || 'Sem título')}</div>
-                    <div class="cm-song-sub">${renderSongSecondaryLineHtml(s, { artistClass: 'cm-song-artist song-artist' })}</div>
+                    <div class="cm-song-sub"><span class="cm-song-artist song-artist">${escapeHtml(s.artist || '')}</span></div>
                   </div>
                 </article>`).join('')}</div>`;
           html += `<div class="home-local-search-meta" style="${filteredPlaylists.length ? 'margin-top:14px;' : ''}">${countLabel}</div>${rowsHtml}`;
@@ -1343,7 +1343,10 @@
               <div class="rep-popup-text">
                 <div class="rep-popup-main">${escapeHtml(s.title)}</div>
                 <div class="rep-popup-sub">
-                  ${renderSongSecondaryLineHtml(s, { artistClass: 'rep-popup-artist-name', extras: extra ? [extra] : [] })}
+                  <span class="rep-popup-artist-name">${escapeHtml(s.artist || 'Artista')}</span>
+                  <span class="rep-inline-key-sep" aria-hidden="true">·</span>
+                  <span class="rep-inline-key">${escapeHtml(s.key || 'C')}</span>
+                  ${extra ? `<span class="rep-inline-key-sep" aria-hidden="true">·</span><span class="rep-inline-source">${escapeHtml(extra)}</span>` : ''}
                 </div>
               </div>
               <div class="rep-popup-meta">
