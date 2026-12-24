@@ -2171,19 +2171,20 @@
 .cfg-theme-apply-wrap {
   display: flex;
   flex: 0 0 auto;
-  justify-content: flex-end;
-  padding: 0 16px max(8px, env(safe-area-inset-bottom, 0px));
+  justify-content: center;
+  padding: 4px 16px max(8px, env(safe-area-inset-bottom, 0px));
 }
 .cfg-theme-apply-wrap[hidden] {
   display: none;
 }
 .cfg-theme-apply-btn {
-  min-height: 44px;
-  padding: 0 16px;
+  width: min(100%, 240px);
+  min-height: 56px;
+  padding: 0 20px;
   border: 0;
   background: transparent;
   color: var(--text);
-  font-size: 0.8rem;
+  font-size: 1rem;
   font-weight: 700;
 }
 .cfg-theme-apply-btn:disabled {
@@ -2269,7 +2270,22 @@
   width: 44px;
   height: 44px;
   color: var(--text);
+  border-color: transparent;
+  background: transparent;
+}
+#settings-modal .cfg-ft-reset-btn:hover,
+#settings-modal .cfg-ft-reset-btn:active {
+  border-color: transparent;
+  background: transparent;
 }
 #settings-modal .cfg-ft-head {
   font-size: 0.84rem;
+}
+#settings-modal .cfg-ft-list {
+  row-gap: 14px;
+  column-gap: 16px;
+  margin-top: 2px;
+}
+#settings-modal .cfg-ft-item {
+  gap: 4px;
 }
