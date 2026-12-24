@@ -368,7 +368,7 @@
     }
   }
 
-  function openContextSheetFromMenu(menuEl, headerOpts, onCloseOrAnchor) {
+  function openContextSheetFromMenu(menuEl, headerOpts, onCloseOrAnchor, onCloseWithAnchor) {
     if (!menuEl) return;
     const buttons = Array.from(menuEl.querySelectorAll('button[role="menuitem"], button[role="menuitemradio"], .song-card-menu-item, .hub-pl-more-item, .recent-kebab-item'));
     const items = [];
@@ -395,7 +395,7 @@
     });
 
     const isAnchor = onCloseOrAnchor && typeof onCloseOrAnchor === 'object' && typeof onCloseOrAnchor.getBoundingClientRect === 'function';
-    const onClose = typeof onCloseOrAnchor === 'function' ? onCloseOrAnchor : null;
+    const onClose = typeof onCloseOrAnchor === 'function' ? onCloseOrAnchor : (typeof onCloseWithAnchor === 'function' ? onCloseWithAnchor : null);
     const header = typeof headerOpts === 'string' ? { title: headerOpts } : (headerOpts || { title: 'Opções' });
 
     openContextSheet({

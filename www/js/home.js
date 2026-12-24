@@ -120,6 +120,84 @@
       }
     }
 
+    const homePillActionHandlers = new WeakMap();
+    let pillActionsScope = null;
+    let pillActionsToolbar = null;
+    let pillActionPairs = [];
+    let pillActionsDocked = false;
+    let pillActionsPastTitle = false;
+
+    function setDockedPillActions(docked) {
+      const hv = $('home-view');
+      const slot = $('home-header-pill-extra-actions');
+      const next = !!(docked && pillActionPairs.length);
+      if (next === pillActionsDocked) return;
+      if (hv) hv.classList.toggle('has-docked-pill-actions', next);
+      if (slot) slot.setAttribute('aria-hidden', String(!next));
+      if (pillActionsToolbar) pillActionsToolbar.classList.toggle('is-home-pill-actions-docked', next);
+      pillActionPairs.forEach(({ source, proxy, tabIndex }) => {
+        source.tabIndex = next ? -1 : tabIndex;
+        source.setAttribute('aria-hidden', String(next));
+        proxy.tabIndex = next ? 0 : -1;
+      });
+      pillActionsDocked = next;
+    }
+
+    function syncPillActionsOnScroll(scroller) {
+      const hv = $('home-view');
+      if (!hv || !scroller || scroller !== pillActionsScope || !pillActionsToolbar ||
+          !pillActionsToolbar.isConnected || state.activeTab === 'Todas' ||
+          (scroller.dataset.pagerTab && scroller.dataset.pagerTab !== state.activeTab)) {
+        pillActionsPastTitle = false;
+        setDockedPillActions(false);
+        return;
+      }
+      // A small hysteresis prevents flashing when the list rests on the fade edge.
+      const remaining = pillActionsToolbar.getBoundingClientRect().bottom - scroller.getBoundingClientRect().top;
+      pillActionsPastTitle = scroller.scrollTop > 0 && (pillActionsPastTitle ? remaining < 36 : remaining <= 16);
+      setDockedPillActions(pillActionsPastTitle && !hv.classList.contains('is-pill-searching') &&
+        !hv.classList.contains('is-repertoire-searching') && !hv.classList.contains('is-stage-home'));
+    }
+    window._cmSyncPillActionsOnScroll = syncPillActionsOnScroll;
+
+    function syncHeaderPillActions(scopeEl, toolbar) {
+      const slot = $('home-header-pill-extra-actions');
+      if (!slot) return;
+      if (scopeEl === pillActionsScope && toolbar === pillActionsToolbar && pillActionPairs.length) {
+        syncPillActionsOnScroll(scopeEl);
+        return;
+      }
+      setDockedPillActions(false);
+      pillActionsPastTitle = false;
+      pillActionsScope = scopeEl || null;
+      pillActionsToolbar = toolbar || null;
+      pillActionPairs = [];
+      slot.replaceChildren();
+      if (!toolbar || state.activeTab === 'Todas' || state.stageMode) return;
+      const sources = [
+        toolbar.querySelector('[data-pill-sort-toggle]'),
+        toolbar.querySelector('.home-pill-kebab-btn:not(.home-pill-sort-btn)')
+      ];
+      sources.forEach(source => {
+        const handler = source && homePillActionHandlers.get(source);
+        if (!handler) return; // Neighbor previews do not own live menu handlers.
+        const proxy = source.cloneNode(true);
+        proxy.removeAttribute('id');
+        proxy.removeAttribute('data-pill-sort-toggle');
+        proxy.removeAttribute('aria-hidden');
+        proxy.setAttribute('aria-expanded', 'false');
+        proxy.tabIndex = -1;
+        proxy.addEventListener('click', (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (pillActionsDocked && source.isConnected) handler(proxy);
+        });
+        pillActionPairs.push({ source, proxy, tabIndex: source.tabIndex });
+        slot.appendChild(proxy);
+      });
+      syncPillActionsOnScroll(scopeEl);
+    }
+
     let _headerPillSearchBound = false;
 
     function openHeaderPillSearch() {
@@ -128,6 +206,7 @@
       if (!hv || !inp) return;
       const wasOpen = hv.classList.contains('is-pill-searching');
       hv.classList.add('is-pill-searching');
+      syncPillActionsOnScroll(pillActionsScope);
       if (!wasOpen && typeof syncHomePillNavigation === 'function') {
         syncHomePillNavigation();
       }
@@ -142,6 +221,7 @@
       if (!hv) return;
       const wasOpen = hv.classList.contains('is-pill-searching');
       hv.classList.remove('is-pill-searching');
+      syncPillActionsOnScroll(pillActionsScope);
       if (inp && document.activeElement === inp) inp.blur();
       const hadQuery = !!(state.homeGroupSearchQuery && String(state.homeGroupSearchQuery).length > 0);
       if (hadQuery) {
@@ -203,7 +283,6 @@
         slot.classList.add('view-hidden');
       }
       const hv = $('home-view');
-      const extraSlot = $('home-header-pill-extra-actions');
       const pillSearchInput = $('home-pill-song-search');
       const currentTab = (scopeEl && scopeEl.dataset && scopeEl.dataset.pagerTab) || state.activeTab || 'Todas';
       const isPillTab = currentTab !== 'Todas';
@@ -219,9 +298,7 @@
       _lastFixedToolbarTab = currentTab;
 
       const toolbar = scopeEl && scopeEl.querySelector('.home-pill-toolbar');
-      if (extraSlot) {
-        extraSlot.replaceChildren();
-      }
+      syncHeaderPillActions(scopeEl, isPillTab ? toolbar : null);
       if (isPillTab && toolbar) {
         const searchCarrier = toolbar.querySelector('.home-pill-section-row, .home-pill-song-search');
         if (searchCarrier && pillSearchInput) {
@@ -2395,6 +2472,7 @@
       contentEl.classList.add('no-entry-anim');
       contentEl.innerHTML = html;
       bindHomeEvents();
+      syncHomeFixedPillToolbar(contentEl);
       syncHomeCustomTabFabPortal(contentEl);
       if (reorderMode) bindHomeReorderEvents();
       if (!isStageHome && typeof hydrateSetlistsArtInBackground === 'function') {
@@ -2606,17 +2684,23 @@
           const pKey = sortBtn.dataset.pillSortToggle;
           const sortMenu = contentEl.querySelector(`[data-pill-sort-menu="${CSS.escape(pKey)}"]`);
           if (!sortMenu) return;
-          sortBtn.addEventListener('click', (e) => {
-            e.stopPropagation();
+          const openSort = (anchor = sortBtn) => {
             if (customTabKebabMenu) customTabKebabMenu.classList.add('view-hidden');
             if (typeof openContextSheetFromMenu === 'function') {
-              sortBtn.setAttribute('aria-expanded', 'true');
-              openContextSheetFromMenu(sortMenu, 'Ordenar', sortBtn);
+              anchor.setAttribute('aria-expanded', 'true');
+              openContextSheetFromMenu(sortMenu, 'Ordenar', anchor, () => {
+                anchor.setAttribute('aria-expanded', 'false');
+              });
               return;
             }
             const willOpen = sortMenu.classList.contains('view-hidden');
             sortMenu.classList.toggle('view-hidden', !willOpen);
-            sortBtn.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+            anchor.setAttribute('aria-expanded', willOpen ? 'true' : 'false');
+          };
+          homePillActionHandlers.set(sortBtn, openSort);
+          sortBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            openSort();
           });
           sortMenu.querySelectorAll('[data-pill-sort-opt]').forEach(item => {
             item.addEventListener('click', (e) => {
@@ -2633,8 +2717,7 @@
         });
       }
       if (btnCustomTabKebab && customTabKebabMenu) {
-        btnCustomTabKebab.addEventListener('click', (e) => {
-          e.stopPropagation();
+        const openKebab = (anchor = btnCustomTabKebab) => {
           const activeCustomId = String(state.activeTab || '').startsWith('custom:') ? String(state.activeTab).slice(7) : '';
           const activeCustomTab = (Array.isArray(state.customTabs) ? state.customTabs : []).find(tab => tab && tab.id === activeCustomId);
           let secTitle = '';
@@ -2649,11 +2732,16 @@
             secTitle = String(state.activeTab || 'Opções');
           }
           if (typeof openContextSheetFromMenu === 'function') {
-            btnCustomTabKebab.setAttribute('aria-expanded', 'true');
-            openContextSheetFromMenu(customTabKebabMenu, { title: secTitle }, () => {
-              btnCustomTabKebab.setAttribute('aria-expanded', 'false');
+            anchor.setAttribute('aria-expanded', 'true');
+            openContextSheetFromMenu(customTabKebabMenu, { title: secTitle }, anchor, () => {
+              anchor.setAttribute('aria-expanded', 'false');
             });
           }
+        };
+        homePillActionHandlers.set(btnCustomTabKebab, openKebab);
+        btnCustomTabKebab.addEventListener('click', (e) => {
+          e.stopPropagation();
+          openKebab();
         });
       }
 

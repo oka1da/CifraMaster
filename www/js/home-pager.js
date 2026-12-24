@@ -79,6 +79,7 @@
       view.style.setProperty('--cm-home-header-fade', fade);
     }
     view.classList.toggle('has-pinned-home-detail-header', detailPinned);
+    if (typeof window._cmSyncPillActionsOnScroll === 'function') window._cmSyncPillActionsOnScroll(scroller);
   }
 
   ['pointerup', 'pointercancel', 'touchend', 'touchcancel'].forEach((eventName) => {
