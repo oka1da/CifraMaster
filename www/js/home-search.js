@@ -4,7 +4,6 @@
       // Estados: 'top' = campo vazio (mais acessadas do dia) · 'typing' = autopreenchimento · 'results' = resultados.
       let homeSearchOnlineItems = [];
       let homeSearchOnlineMessage = '';
-      let homeTopExpanded = false;
       let homeStylesExpanded = false;
       let homeAllStylesCache = null;
       let homeAllStylesLoading = false;
@@ -465,8 +464,6 @@
       function enterRepertoireSearchMode() {
         const homeView = $('home-view');
         const wasSearching = homeView.classList.contains('is-repertoire-searching');
-        const triggerEl = $('btn-home-search');
-        const fromRect = (!wasSearching && triggerEl) ? triggerEl.getBoundingClientRect() : null;
 
         if (!wasSearching) {
           homeSearchTarget = 'repertoire';
@@ -851,7 +848,6 @@
         popup.style.setProperty('--kb-inset', '0px');
         homeSearchOnlineItems = [];
         homeSearchOnlineMessage = '';
-        homeTopExpanded = false;
         homeStylesExpanded = false;
         homeSelectedStyle = '';
         homeStyleMode = 'top';
@@ -931,7 +927,7 @@
           } else if (homeSelectedStyle) {
             loadHomeStyleArtists(homeSelectedStyle, { skipHistoryPush: true });
           } else {
-            loadHomeTopSongs();
+            showHomeSearchStyles();
           }
           return;
         }
@@ -946,7 +942,7 @@
           if (prev && prev.mode === 'results' && prev.query) {
             runHomeSearch(prev.query, { skipHistoryPush: true });
           } else {
-            loadHomeTopSongs();
+            showHomeSearchStyles();
           }
           return;
         }
@@ -958,7 +954,7 @@
           homeSuggestApiItems = [];
           homeSuggestApiQuery = '';
           homePopupAnimDir = 'from-left';
-          loadHomeTopSongs();
+          showHomeSearchStyles();
         }
       }
 
@@ -986,12 +982,6 @@
         if (homeSearchMode === 'results' || homeSearchMode === 'typing') {
           if (typeof popNav === 'function') popNav('home-search-results');
           handleHomeSearchPopTag('results');
-          return true;
-        }
-
-        if (homeSearchMode === 'top' && homeTopExpanded) {
-          homeTopExpanded = false;
-          renderRepertoireSearchPopup();
           return true;
         }
 
@@ -1418,6 +1408,7 @@
         const popup = $('home-search-popup');
         const rawQuery = ($('home-search').value || '').trim();
         const q = homeNorm(rawQuery);
+        $('btn-home-search-clear').classList.toggle('view-hidden', !$('home-search').value);
         syncHomeSearchViewport();
         const prevScroll = popup.scrollTop;
         let html = '';
@@ -1544,17 +1535,6 @@
             </section>
           `;
         } else if (!q || homeSearchMode === 'top') {
-          const totalTop = homeSearchOnlineItems.length;
-          const TOP_INITIAL_COUNT = 3;
-          const canToggleTop = totalTop > TOP_INITIAL_COUNT;
-          const isExpandedTop = canToggleTop && homeTopExpanded;
-          const primaryTopHtml = totalTop
-            ? homeOnlineRowsHtml(homeSearchOnlineItems, true, false, TOP_INITIAL_COUNT, 0, 'online')
-            : `<div class="rep-popup-empty">${escapeHtml(homeSearchOnlineMessage || 'Nenhuma música encontrada.')}</div>`;
-          const extraTopHtml = canToggleTop
-            ? homeOnlineRowsHtml(homeSearchOnlineItems, true, false, 47, TOP_INITIAL_COUNT, 'online')
-            : '';
-          songsToHydrate = homeSearchOnlineItems.slice(0, isExpandedTop ? 16 : 3);
           stylesToHydrate = HOME_STYLE_CARDS.map(s => s.name);
           if (homeStylesExpanded) {
             stylesToHydrate = [...stylesToHydrate, ...getExtraHomeStylesList().slice(0, 12).map(s => s.name)];
@@ -1562,29 +1542,6 @@
 
           html = `
             <div class="rep-top-view-stage ${dirAnimCls}">
-              <section aria-label="Mais acessadas hoje">
-                <div class="rep-popup-section-head">
-                  <div class="rep-popup-section-title">Mais acessadas hoje</div>
-                  ${canToggleTop ? `
-                    <button type="button" class="rep-popup-toggle-btn rep-popup-toggle-btn-top is-expanded ${isExpandedTop ? 'is-visible' : ''}" id="rep-top-toggle-top" data-act="toggle-top-more" aria-expanded="${isExpandedTop ? 'true' : 'false'}">
-                      <span>Ver menos</span>
-                      <svg class="ico-svg ico-svg-sm rep-toggle-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-                    </button>
-                  ` : ''}
-                </div>
-                ${primaryTopHtml}
-                ${canToggleTop ? `
-                  <div class="rep-top-extra-collapse ${isExpandedTop ? 'is-open' : ''}" id="rep-top-extra-collapse" aria-hidden="${isExpandedTop ? 'false' : 'true'}">
-                    <div class="rep-top-extra-inner">${extraTopHtml}</div>
-                  </div>
-                  <div class="rep-popup-more-wrap">
-                    <button type="button" class="rep-popup-toggle-btn ${isExpandedTop ? 'is-expanded' : ''}" id="rep-top-toggle-bottom" data-act="toggle-top-more" aria-expanded="${isExpandedTop ? 'true' : 'false'}">
-                      <span>${isExpandedTop ? 'Ver menos' : 'Ver mais'}</span>
-                      <svg class="ico-svg ico-svg-sm rep-toggle-chevron" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
-                    </button>
-                  </div>
-                ` : ''}
-              </section>
               <div class="rep-styles-collapse" id="rep-styles-collapse" aria-hidden="false">
                 <div class="rep-styles-inner">
                   <section class="rep-popup-styles-section" aria-label="Estilos musicais">
@@ -2270,83 +2227,12 @@
         }
       }
 
-      const HOME_TOP_LS_KEY = 'ciframaster_top_cache_v2';
-      function _loadCachedHomeTopFromStorage() {
-        try {
-          const raw = localStorage.getItem(HOME_TOP_LS_KEY);
-          if (!raw) return null;
-          const parsed = JSON.parse(raw);
-          if (parsed && Array.isArray(parsed.items) && parsed.items.length >= 3 && (Date.now() - (parsed.ts || 0)) < 21600000) {
-            return parsed.items;
-          }
-        } catch (e) {}
-        return null;
-      }
-      function _saveCachedHomeTopToStorage(items) {
-        try {
-          if (Array.isArray(items) && items.length >= 3) {
-            localStorage.setItem(HOME_TOP_LS_KEY, JSON.stringify({ ts: Date.now(), items: items.slice(0, 50) }));
-          }
-        } catch (e) {}
-      }
-
-      function prewarmHomeSearchTop() {
-        if (Array.isArray(onlineTopCache) && onlineTopCache.length > 0) return;
-        const lsItems = _loadCachedHomeTopFromStorage();
-        if (lsItems) {
-          onlineTopCache = lsItems;
-          return;
-        }
-        fetch('/api/top')
-          .then(r => (r.ok ? r.json() : null))
-          .then(data => {
-            const res = filterValidOnlineSongs(Array.isArray(data && data.results) ? data.results : []);
-            if (res.length) {
-              onlineTopCache = res;
-              _saveCachedHomeTopToStorage(res);
-            }
-          })
-          .catch(() => {});
-      }
-
-      async function loadHomeTopSongs() {
+      function showHomeSearchStyles() {
+        beginHomeSearchRequest();
         homeSearchMode = 'top';
-        const requestId = beginHomeSearchRequest();
-        if (!Array.isArray(onlineTopCache) || !onlineTopCache.length) {
-          const lsItems = _loadCachedHomeTopFromStorage();
-          if (lsItems) onlineTopCache = lsItems;
-        }
-        if (Array.isArray(onlineTopCache) && onlineTopCache.length > 0) {
-          homeSearchOnlineItems = onlineTopCache;
-          homeSearchOnlineMessage = '';
-          renderRepertoireSearchPopup();
-          return;
-        }
-
-        homeSearchOnlineItems = HOME_TOP_FALLBACK.slice();
+        homeSearchOnlineItems = [];
         homeSearchOnlineMessage = '';
         renderRepertoireSearchPopup();
-        homeSearchAbort = new AbortController();
-        try {
-          const resp = await fetch('/api/top', { signal: homeSearchAbort.signal });
-          if (!resp.ok) throw new Error('Falha ao carregar');
-          const data = await resp.json();
-          if (requestId !== homeSearchRequestId) return;
-          const results = filterValidOnlineSongs(Array.isArray(data.results) ? data.results : []);
-          if (results.length) {
-            onlineTopCache = results;
-            _saveCachedHomeTopToStorage(results);
-            homeSearchOnlineItems = results;
-            homeSearchOnlineMessage = '';
-            renderRepertoireSearchPopup();
-          }
-        } catch (err) {
-          if (err && err.name === 'AbortError') return;
-        } finally {
-          if (requestId === homeSearchRequestId) {
-            homeSearchAbort = null;
-          }
-        }
       }
 
       function matchesScopedTokens(haystackRaw, queryNorm) {
@@ -2763,7 +2649,7 @@
           cancelHomeSuggest();
           homeSuggestApiItems = [];
           homeSuggestApiQuery = '';
-          loadHomeTopSongs();
+          showHomeSearchStyles();
         }
       }
 
@@ -2816,44 +2702,6 @@ function initHomeSearchListeners() {
             openSongAsPlayer(sid, pl.id, idx);
           } else {
             openSongAsPlayer(sid, null, 0);
-          }
-        } else if (act === 'toggle-top-more') {
-          homeTopExpanded = !homeTopExpanded;
-          const extraWrap = $('rep-top-extra-collapse');
-          const stylesWrap = $('rep-styles-collapse');
-          const topBtn = $('rep-top-toggle-top');
-          const botBtn = $('rep-top-toggle-bottom');
-          if (extraWrap && stylesWrap) {
-            extraWrap.classList.toggle('is-open', homeTopExpanded);
-            extraWrap.setAttribute('aria-hidden', homeTopExpanded ? 'false' : 'true');
-            stylesWrap.classList.remove('is-collapsed');
-            stylesWrap.setAttribute('aria-hidden', 'false');
-            if (topBtn) {
-              topBtn.classList.toggle('is-visible', homeTopExpanded);
-              topBtn.setAttribute('aria-expanded', homeTopExpanded ? 'true' : 'false');
-            }
-            if (botBtn) {
-              botBtn.classList.toggle('is-expanded', homeTopExpanded);
-              botBtn.setAttribute('aria-expanded', homeTopExpanded ? 'true' : 'false');
-              const sp = botBtn.querySelector('span');
-              if (sp) sp.textContent = homeTopExpanded ? 'Ver menos' : 'Ver mais';
-            }
-            if (homeTopExpanded) {
-              hydrateVisibleSearchSongCards(homeSearchOnlineItems.slice(0, 25));
-              if (typeof pushNav === 'function') {
-                pushNav('search-expand-top', () => {
-                  homeTopExpanded = false;
-                  renderRepertoireSearchPopup();
-                });
-              }
-            } else {
-              const pop = $('home-search-popup');
-              if (pop && pop.scrollTop > 40) {
-                pop.scrollTo({ top: 0, behavior: 'smooth' });
-              }
-            }
-          } else {
-            renderRepertoireSearchPopup();
           }
         } else if (act === 'toggle-styles-more') {
           homeStylesExpanded = !homeStylesExpanded;
@@ -2945,7 +2793,7 @@ function initHomeSearchListeners() {
           loadAllHomeArtistSongs();
         } else if (act === 'artist-back' || act === 'style-back') {
           if (!handleHomeSearchBack()) {
-            loadHomeTopSongs();
+            showHomeSearchStyles();
           }
         } else if (act === 'online' || act === 'online-save' || act === 'artist-song' || act === 'artist-song-save') {
           const isArtistList = act === 'artist-song' || act === 'artist-song-save';
@@ -3139,9 +2987,7 @@ function initHomeSearchListeners() {
           enterRepertoireSearchMode();
           const inp = $('home-search');
           if (inp) inp.focus();
-          if ($('home-search-popup').classList.contains('view-hidden')) {
-            onHomeSearchTyped(true);
-          }
+
         });
       }
 

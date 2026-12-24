@@ -11041,6 +11041,35 @@ html:root #home-view:not(.is-stage-home) #home-dock-wrap .home-dock {
   width: calc(100% - (var(--page-x) * 2)) !important;
 }
 
+/* Revela o campo a partir da lupa, mantendo texto e largura estáveis. */
+#home-view:not(.is-stage-home) .home-yt-header .search-dual-wrap {
+  width: calc(100% - (var(--page-x) * 2)) !important;
+  clip-path: inset(0 0 0 calc(100% - 34px) round 17px);
+  transition: none !important;
+}
+#home-view:not(.is-stage-home).is-repertoire-searching .home-yt-header .search-dual-wrap {
+  clip-path: inset(0 0 0 0 round 17px);
+  transition: none !important;
+}
+@media (prefers-reduced-motion: no-preference) {
+  #home-view:not(.is-stage-home).is-repertoire-searching .home-yt-header .search-dual-wrap {
+    transition: clip-path 145ms cubic-bezier(.2,.8,.2,1), opacity 90ms ease-out !important;
+  }
+}
+#home-search-popup .home-recent-searches {
+  box-sizing: border-box;
+  max-width: none;
+  padding-inline: var(--pad, 16px);
+}
+.home-recent-head {
+  padding-inline: 0;
+}
+.home-recent-clear-btn,
+.home-recent-remove-btn {
+  min-height: 44px;
+  min-width: 44px;
+}
+
 /* Espaços verticais compactos: busca, abas, título e lista */
 #home-view:not(.is-stage-home) .home-top-pills-row {
   padding: 2px var(--page-x) 0 !important;
