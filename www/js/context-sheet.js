@@ -84,10 +84,6 @@
     closeTimer = setTimeout(() => {
       if (!isOpen && overlayEl) {
         overlayEl.classList.add('view-hidden');
-        if (backdropEl) {
-          backdropEl.style.clipPath = '';
-          backdropEl.style.webkitClipPath = '';
-        }
         if (iconSpotlightEl) {
           iconSpotlightEl.classList.add('view-hidden');
           iconSpotlightEl.innerHTML = '';
@@ -117,10 +113,6 @@
   }
 
   function applyBackdropHighlight(targetEl, isRowCard) {
-    if (backdropEl) {
-      backdropEl.style.clipPath = '';
-      backdropEl.style.webkitClipPath = '';
-    }
     if (iconSpotlightEl) {
       iconSpotlightEl.classList.add('view-hidden');
       iconSpotlightEl.innerHTML = '';
@@ -128,57 +120,6 @@
     if (!targetEl || !targetEl.getBoundingClientRect) return;
     const r = targetEl.getBoundingClientRect();
     if (r.width <= 0 || r.height <= 0) return;
-
-    if (isRowCard && backdropEl) {
-      const vw = window.innerWidth || document.documentElement.clientWidth || 360;
-      const vh = window.innerHeight || document.documentElement.clientHeight || 640;
-      const cs = window.getComputedStyle(targetEl);
-      const isPillListSong = !!(targetEl.closest && targetEl.closest('.home-custom-tab-songs, .home-cat-detail-songs'));
-      const padX = isPillListSong ? 5 : 0;
-      const padY = isPillListSong ? 2 : 0;
-      const L = Math.max(0, Math.round(r.left - padX));
-      const T = Math.max(0, Math.round(r.top - padY));
-      const R = Math.min(vw, Math.round(r.right + padX));
-      const B = Math.min(vh, Math.round(r.bottom + padY));
-      const maxR = Math.max(0, Math.min(Math.floor((R - L) / 2), Math.floor((B - T) / 2)));
-
-      let rTL = parseFloat(cs.borderTopLeftRadius) || 0;
-      let rTR = parseFloat(cs.borderTopRightRadius) || 0;
-      let rBR = parseFloat(cs.borderBottomRightRadius) || 0;
-      let rBL = parseFloat(cs.borderBottomLeftRadius) || 0;
-
-      // Se a linha está dentro de um card agrupado arredondado (Últimas tocadas / Sem setlist), herda os cantos do pai
-      if (!isPillListSong && rTL === 0 && rTR === 0 && rBR === 0 && rBL === 0) {
-        const groupedParent = targetEl.closest && targetEl.closest('.recent-list-card, .loose-hub-card');
-        if (groupedParent) {
-          const pRect = groupedParent.getBoundingClientRect();
-          const pRad = parseFloat(window.getComputedStyle(groupedParent).borderRadius) || 16;
-          if (Math.abs(r.top - pRect.top) <= 3) {
-            rTL = pRad;
-            rTR = pRad;
-          }
-          if (Math.abs(r.bottom - pRect.bottom) <= 3) {
-            rBL = pRad;
-            rBR = pRad;
-          }
-        }
-      }
-
-      rTL = Math.max(0, Math.min(rTL, maxR));
-      rTR = Math.max(0, Math.min(rTR, maxR));
-      rBR = Math.max(0, Math.min(rBR, maxR));
-      rBL = Math.max(0, Math.min(rBL, maxR));
-
-      let clip;
-      if (rTL > 0 || rTR > 0 || rBR > 0 || rBL > 0) {
-        clip = `path(evenodd, "M 0 0 H ${vw} V ${vh} H 0 Z M ${L + rTL} ${T} H ${R - rTR} A ${rTR} ${rTR} 0 0 1 ${R} ${T + rTR} V ${B - rBR} A ${rBR} ${rBR} 0 0 1 ${R - rBR} ${B} H ${L + rBL} A ${rBL} ${rBL} 0 0 1 ${L} ${B - rBL} V ${T + rTL} A ${rTL} ${rTL} 0 0 1 ${L + rTL} ${T} Z")`;
-      } else {
-        clip = `polygon(evenodd, 0 0, 100% 0, 100% 100%, 0 100%, 0 0, ${L}px ${T}px, ${R}px ${T}px, ${R}px ${B}px, ${L}px ${B}px, ${L}px ${T}px)`;
-      }
-      backdropEl.style.clipPath = clip;
-      backdropEl.style.webkitClipPath = clip;
-      return;
-    }
 
     // Para botões de ícone (3 pontinhos, ordenar, +), exibe apenas o ícone limpo no tamanho exato sem fundo
     if (!isRowCard && iconSpotlightEl) {
@@ -283,9 +224,8 @@
 
     const titleText = header.title || '';
     const subtitleText = header.subtitle || '';
-    const coverHtml = header.coverHtml || '';
-    // Em música ou setlist, não exibe cabeçalho no topo do pop-up (o próprio card já fica aceso)
-    const showHeader = !isRowCard && !coverHtml && !subtitleText && !!(titleText && titleText !== 'Opções');
+    const showHeader = titleText && titleText !== 'Opções' && (isRowCard || (!header.coverHtml && !subtitleText));
+    overlayEl.classList.toggle('is-row-menu', isRowCard);
 
     overlayEl.setAttribute('aria-label', titleText || 'Opções');
 
@@ -295,6 +235,7 @@
         <div class="cm-ctx-header-main" style="display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;">
           <div class="cm-ctx-titles" style="min-width:0;flex:1;">
             <div class="cm-ctx-title">${esc(titleText)}</div>
+            ${isRowCard && subtitleText ? `<div class="cm-ctx-subtitle">${esc(subtitleText)}</div>` : ''}
           </div>
           <button type="button" class="cm-ctx-close-btn" id="cm-ctx-close-btn" title="Fechar" aria-label="Fechar" style="width:28px;height:28px;border:0;border-radius:8px;background:transparent;color:var(--text-muted);display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer;padding:0;">${CLOSE_SVG}</button>
         </div>

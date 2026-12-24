@@ -3480,7 +3480,7 @@
                 title: pl ? pl.name : 'Setlist',
                 subtitle: `${count} ${count === 1 ? 'música' : 'músicas'}`,
                 coverHtml: coverEl ? coverEl.outerHTML : ''
-              });
+              }, card);
             }
           });
         });
@@ -3501,7 +3501,7 @@
                 title: s ? s.title : 'Música',
                 subtitle: s ? (s.artist || '') : '',
                 coverHtml: coverEl ? coverEl.outerHTML : ''
-              });
+              }, card);
             }
           });
         });
@@ -3526,7 +3526,7 @@
                 title: titleEl ? titleEl.textContent.trim() : 'Opções',
                 subtitle: subEl ? subEl.textContent.trim() : '',
                 coverHtml: coverEl ? coverEl.outerHTML : ''
-              });
+              }, card);
             }
           });
         });

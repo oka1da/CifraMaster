@@ -6543,3 +6543,21 @@ html:root #home-view:not(.is-stage-home) #home-local-search-results .song-card.c
     animation: none !important;
   }
 }
+
+.cm-ctx-overlay.is-row-menu .cm-ctx-backdrop {
+  background: rgba(0, 0, 0, .36);
+}
+.cm-ctx-overlay.is-row-menu .cm-ctx-sheet {
+  transform: scale(.96);
+}
+.cm-ctx-overlay.is-row-menu.is-open .cm-ctx-sheet {
+  transform: scale(1);
+  transition: transform 160ms ease-out, opacity 140ms ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  .cm-ctx-overlay.is-row-menu,
+  .cm-ctx-overlay.is-row-menu .cm-ctx-sheet {
+    transition: none;
+    transform: none;
+  }
+}
