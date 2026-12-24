@@ -181,6 +181,25 @@
     }
     window._cmSyncFixedToolbarEarly = syncHomeFixedPillToolbar;
 
+    // Uma apresentação comum para metadados de músicas nas listas do repertório.
+    function renderSongSecondaryLineHtml(song, opts = {}) {
+      const artist = String(song.artist || 'Artista');
+      const capo = Math.floor(Number(song.capo) || 0);
+      const tuning = opts.showTuning !== false && song.tuning && typeof getSongTuningMeta === 'function'
+        ? getSongTuningMeta(song.tuning) : null;
+      const key = String(opts.key || song.key || 'C');
+      const part = (value, kind, label = '') =>
+        `<span class="cm-song-inline-part ${kind}"${label ? ` aria-label="${escapeHtml(label)}"` : ''}><span class="cm-song-inline-sep" aria-hidden="true">·</span><span class="cm-song-inline-value">${escapeHtml(value)}</span></span>`;
+      const parts = [];
+      if (opts.showCapo !== false && capo > 0) parts.push(part(`Capo ${capo}ª`, 'is-capo', `Capotraste casa ${capo}`));
+      parts.push(part(key, 'is-key', `Tom ${key}`));
+      if (tuning && tuning.id && tuning.shortLabel) parts.push(part(tuning.shortLabel, 'is-optional', `Afinação ${tuning.shortLabel}`));
+      for (const extra of opts.extras || []) {
+        if (extra) parts.push(part(String(extra), 'is-optional'));
+      }
+      return `<span class="cm-song-inline-details"><span class="cm-song-inline-artist ${escapeHtml(opts.artistClass || '')}">${escapeHtml(artist)}</span>${parts.join('')}</span>`;
+    }
+
     function renderHome(opts) {
       updateStyleDatalist();
       const songPlaylistMap = new Map();
@@ -736,8 +755,6 @@
       };
       const renderUnifiedSongRowInnerHtml = (s, opts) => {
         const o = opts || {};
-        const showCapo = o.showCapo !== false && !!s.capo;
-        const tunMeta = o.showTuning && s.tuning && typeof getSongTuningMeta === 'function' ? getSongTuningMeta(s.tuning) : null;
         const newDot = o.showNewDot && typeof isNewItem === 'function' && isNewItem('song', s.id)
           ? '<span class="new-item-dot" aria-label="Novo"></span> '
           : '';
@@ -748,11 +765,6 @@
           : '';
         const thumbHtmlRaw = renderUnifiedSongThumbHtml(s);
         const thumbHtmlWithFav = favStarHtml ? thumbHtmlRaw.replace(/<\/div>\s*$/, `${favStarHtml}</div>`) : thumbHtmlRaw;
-        const keyLabel = escapeHtml(s.key || 'C');
-        const rightMetaParts = [];
-        if (showCapo) rightMetaParts.push(`<span class="cm-song-capo-inline" aria-label="Capotraste casa ${s.capo}">Capo ${s.capo}ª</span>`);
-        if (tunMeta) rightMetaParts.push(`<span class="cm-song-capo-inline">${escapeHtml(tunMeta.shortLabel)}</span>`);
-        rightMetaParts.push(`<span class="cm-song-key-inline" aria-label="Tom ${keyLabel}">${keyLabel}</span>`);
         return `
           ${thumbHtmlWithFav}
           <div class="cm-song-body">
@@ -760,11 +772,8 @@
               <div class="cm-song-title ${o.titleClass || 'song-title'}">${newDot}${escapeHtml(s.title)}</div>
             </div>
             <div class="cm-song-sub">
-              <span class="cm-song-artist ${o.artistClass || 'song-artist'}">${escapeHtml(s.artist || 'Artista')}</span>
+              ${renderSongSecondaryLineHtml(s, { artistClass: 'cm-song-artist ' + (o.artistClass || 'song-artist'), showCapo: o.showCapo, showTuning: o.showTuning })}
             </div>
-          </div>
-          <div class="cm-song-meta-col">
-            <span class="cm-song-sub-meta">${rightMetaParts.join('<span class="cm-song-sub-sep" aria-hidden="true">•</span>')}</span>
           </div>
           ${o.extraActionsHtml ? `<div class="cm-song-right ${o.rightClass || ''}">${o.extraActionsHtml}</div>` : ''}
         `;
@@ -1030,7 +1039,7 @@
                     rightClass: 'recent-card-right-group',
                     keyClass: 'recent-song-key-end',
                     showCapo: recentShowMeta,
-                    showTuning: false,
+                    showTuning: recentShowMeta,
                     showNewDot: false,
                     extraActionsHtml: recQueueBtnHtml('')
                   })}
@@ -1056,13 +1065,14 @@
                     ` : ''}
                   </div>
                   <div class="recent-card-bottom">
-                    <div class="recent-card-artist-wrap"><span class="recent-card-artist"><span class="recent-card-artist-name">${escapeHtml(s.artist || 'Artista')}</span>${!isStageHome ? `<span class="recent-inline-key-sep" aria-hidden="true">·</span><span class="recent-inline-key">${escapeHtml(s.key || 'C')}</span>` : ''}${(recentShowMeta && s.capo) ? `<span class="cm-song-capo-chip">C${s.capo}</span>` : ''}</span></div>
+                    <div class="recent-card-artist-wrap">${isStageHome
+                      ? `<span class="recent-card-artist"><span class="recent-card-artist-name">${escapeHtml(s.artist || 'Artista')}</span>${(recentShowMeta && s.capo) ? `<span class="cm-song-capo-chip">C${s.capo}</span>` : ''}</span>`
+                      : renderSongSecondaryLineHtml(s, { artistClass: 'recent-card-artist-name', showCapo: recentShowMeta, showTuning: recentShowMeta })}</div>
                     ${isStageHome ? `<span class="recent-card-key">${escapeHtml(s.key || 'C')}</span>` : (isRecentCompact ? recQueueBtnHtml('is-compact-q') : '')}
                   </div>
                 </div>
                 ${!isStageHome && !isRecentCompact ? `
                   <div class="recent-card-right-group">
-                    <span class="recent-song-key-end" aria-label="Tom ${escapeHtml(s.key || 'C')}">${escapeHtml(s.key || 'C')}</span>
                     ${recQueueBtnHtml('')}
                   </div>
                 ` : ''}
@@ -6320,7 +6330,7 @@
             <button type="button" class="ctab-pick-row ${sel ? 'is-selected' : ''}" data-ctab-toggle-song="${escapeHtml(s.id)}">
               <div class="ctab-pick-info">
                 <div class="ctab-pick-title">${escapeHtml(s.title)}</div>
-                <div class="ctab-pick-sub">${escapeHtml(s.artist || 'Artista')}${s.key ? ` · ${escapeHtml(s.key)}` : ''}</div>
+                <div class="ctab-pick-sub">${renderSongSecondaryLineHtml(s)}</div>
               </div>
               <span class="ctab-pick-check" aria-hidden="true">${checkSvg}</span>
             </button>`;

@@ -1347,12 +1347,6 @@
         return songsList.map(({ song: s, origIdx }) => {
           const songCover = _findSongCoverInPlaylist(s, isQueueView ? null : targetObj);
           const bpm = (typeof getSongBpm === 'function') ? getSongBpm(s) : (Number(s.bpm) >= 30 && Number(s.bpm) <= 240 ? Math.round(Number(s.bpm)) : 0);
-          const tunMeta = (s.tuning && typeof getSongTuningMeta === 'function') ? getSongTuningMeta(s.tuning) : null;
-          const extras = [];
-          if (s.capo) extras.push(`Capo ${s.capo}ª`);
-          if (bpm) extras.push(`${bpm} BPM`);
-          if (tunMeta && s.tuning) extras.push(tunMeta.shortLabel);
-          const extrasHtml = extras.length ? `<span class="pl-view-song-extras">• ${escapeHtml(extras.join(' • '))}</span>` : '';
           const isSongFav = typeof isFavoriteSong === 'function' ? isFavoriteSong(s.id) : false;
           return `
             <article class="pl-view-song-row" data-pop-pl-idx="${origIdx}" data-pv-song-id="${escapeHtml(s.id)}" role="button" tabindex="0">
@@ -1365,9 +1359,7 @@
               <div class="pl-view-song-info">
                 <div class="pl-view-song-title" data-pl-name-marquee="${escapeHtml(s.title)}">${escapeHtml(s.title)}</div>
                 <div class="pl-view-song-sub">
-                  <span class="pl-view-song-artist">${escapeHtml(s.artist || 'Artista')}</span>
-                  <span class="pl-view-song-key-inline">${escapeHtml(s.key || 'C')}</span>
-                  ${extrasHtml}
+                  ${renderSongSecondaryLineHtml(s, { artistClass: 'pl-view-song-artist', extras: bpm ? [`${bpm} BPM`] : [] })}
                 </div>
               </div>
               <button type="button" class="pl-view-row-more-btn" data-pv-song-menu="${origIdx}" title="Opções da música" aria-label="Opções de ${escapeHtml(s.title)}" aria-haspopup="menu" aria-expanded="false">
@@ -1417,7 +1409,7 @@
           <div class="pl-avail-row">
             <div class="pl-edit-text">
               <div class="pl-edit-title">${escapeHtml(s.title)}</div>
-              <div class="pl-edit-sub">${escapeHtml(s.artist || 'Artista')}${s.key ? ` · ${escapeHtml(s.key)}` : ''}</div>
+              <div class="pl-edit-sub">${renderSongSecondaryLineHtml(s)}</div>
             </div>
             <button type="button" class="btn-sm pl-avail-add-btn pl-view-add-song-btn" data-pv-add-song="${escapeHtml(s.id)}" title="Adicionar" aria-label="Adicionar ${escapeHtml(s.title)}">
               <svg class="ico-svg ico-svg-sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14"/><path d="M5 12h14"/></svg>
@@ -2736,11 +2728,7 @@
                 <div class="pl-edit-text">
                   <div class="pl-edit-title">${escapeHtml(s.title)}</div>
                   <div class="pl-edit-sub queue-row-sub">
-                    <span class="queue-row-sub-artist">${escapeHtml(s.artist || 'Artista')}</span>
-                    <span aria-hidden="true">·</span>
-                    <span class="queue-row-sub-meta">${escapeHtml(keyTxt)}</span>
-                    <span aria-hidden="true">·</span>
-                    <span class="queue-row-sub-meta">${escapeHtml(minsTxt)}</span>
+                    ${renderSongSecondaryLineHtml(s, { artistClass: 'queue-row-sub-artist', key: keyTxt, extras: [minsTxt] })}
                   </div>
                 </div>
               </div>
@@ -2944,11 +2932,7 @@
               <div class="pl-edit-text">
                 <div class="pl-edit-title">${escapeHtml(s.title)}</div>
                 <div class="pl-edit-sub queue-row-sub">
-                  <span class="queue-row-sub-artist">${escapeHtml(s.artist || 'Artista')}</span>
-                  <span aria-hidden="true">·</span>
-                  <span class="queue-row-sub-meta">${escapeHtml(keyTxt)}</span>
-                  <span aria-hidden="true">·</span>
-                  <span class="queue-row-sub-meta">${escapeHtml(minsTxt)}</span>
+                  ${renderSongSecondaryLineHtml(s, { artistClass: 'queue-row-sub-artist', key: keyTxt, extras: [minsTxt] })}
                 </div>
               </div>
               ${addBtnHtml}

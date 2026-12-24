@@ -6410,40 +6410,6 @@ body.is-queue-picker-open #floating-queue-fab.floating-queue-fab {
   overflow: hidden;
   text-overflow: ellipsis;
 }
-#queue-add-picker-sheet #queue-available-list .cm-song-meta-col {
-  flex: 0 0 auto;
-  min-width: 32px;
-  margin: 0 !important;
-  text-align: right;
-  justify-content: flex-end;
-}
-#queue-add-picker-sheet #queue-available-list .cm-song-sub-meta {
-  gap: 3px;
-  justify-content: flex-end;
-}
-#queue-add-picker-sheet #queue-available-list .cm-song-sub-meta:has(.cm-song-capo-inline) {
-  display: flex;
-  flex-wrap: wrap;
-  max-width: clamp(68px, 24vw, 100px);
-}
-#queue-add-picker-sheet #queue-available-list .cm-song-capo-inline {
-  font-size: 10px;
-  line-height: 1.2;
-  white-space: normal;
-  overflow-wrap: anywhere;
-}
-#queue-add-picker-sheet #queue-available-list .cm-song-sub-meta:has(.cm-song-capo-inline) .cm-song-sub-sep {
-  display: none;
-}
-#queue-add-picker-sheet #queue-available-list .cm-song-sub-meta:has(.cm-song-capo-inline) .cm-song-key-inline {
-  flex-basis: 100%;
-}
-#queue-add-picker-sheet #queue-available-list .cm-song-key-inline {
-  font-size: 14px !important;
-  font-weight: 700;
-  color: var(--chord-color);
-  text-align: right;
-}
 #queue-add-picker-sheet #queue-available-list .cm-song-right {
   flex: 0 0 44px;
   margin: 0 !important;
@@ -6471,3 +6437,65 @@ body.is-queue-picker-open #floating-queue-fab.floating-queue-fab {
 #queue-add-picker-sheet #queue-available-list .queue-other-pl-card[data-queue-pick-cat] .queue-other-pl-card-chev {
   margin-right: 14px;
 }
+
+/* Metadados de música: artista · capo · tom · afinação (quando houver).
+   Uma só linha, sem pílulas; a cor do tema diferencia apenas o tom. */
+.cm-song-inline-details {
+  display: flex !important;
+  flex: 1 1 auto;
+  flex-wrap: nowrap !important;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 0;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
+  overflow: hidden;
+  white-space: nowrap;
+  color: var(--text-muted);
+}
+.cm-song-inline-details,
+.cm-song-inline-details :is(.cm-song-inline-artist, .cm-song-inline-part, .cm-song-inline-sep, .cm-song-inline-value),
+html:root #home-view:not(.is-stage-home) #home-content .cm-song-inline-details > .cm-song-inline-artist,
+html:root #home-view:not(.is-stage-home) #home-local-search-results .song-card.cm-song-row .cm-song-inline-details > .cm-song-inline-artist,
+#queue-add-picker-sheet #queue-available-list .cm-song-inline-details > .cm-song-inline-artist {
+  font-family: inherit !important;
+  font-size: 13px !important;
+  line-height: 1.25 !important;
+  font-weight: 400 !important;
+  letter-spacing: normal !important;
+  color: var(--text-muted) !important;
+  opacity: 1 !important;
+}
+.cm-song-inline-details > .cm-song-inline-artist {
+  display: block;
+  flex: 0 1 auto !important;
+  min-width: 0 !important;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.cm-song-inline-part {
+  display: inline-flex;
+  align-items: center;
+  flex: 0 0 auto;
+  min-width: 0;
+  gap: 3px;
+  margin-inline-start: 3px;
+}
+.cm-song-inline-part.is-optional {
+  flex: 0 2 auto;
+  overflow: hidden;
+}
+.cm-song-inline-part.is-optional .cm-song-inline-value {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.cm-song-inline-sep {
+  flex: 0 0 auto;
+}
+.cm-song-inline-details .cm-song-inline-part.is-key .cm-song-inline-value {
+  color: var(--chord-color, #f59e0b) !important;
+}
+/* A altura original das linhas, os covers e o espaço das ações são preservados. */

@@ -268,10 +268,7 @@
               <div class="sqq-song-info">
                 <div class="sqq-song-title">${escapeHtml(s.title)}</div>
                 <div class="sqq-song-sub">
-                  <span class="sqq-song-artist">${escapeHtml(s.artist || 'Artista')}</span>
-                  <span class="sqq-song-sep" aria-hidden="true">·</span>
-                  <span class="sqq-song-key">${escapeHtml(s.key || 'C')}</span>
-                  ${s.capo ? `<span class="sqq-song-capo">· C${s.capo}</span>` : ''}
+                  ${renderSongSecondaryLineHtml(s, { artistClass: 'sqq-song-artist' })}
                 </div>
               </div>
               <button type="button" class="sqq-add-btn ${inQ ? 'is-in-queue' : ''}" aria-label="${inQ ? 'Remover da fila' : 'Adicionar à fila'}" aria-pressed="${inQ ? 'true' : 'false'}">
