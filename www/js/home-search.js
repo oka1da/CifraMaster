@@ -414,24 +414,12 @@
 
       function syncHomeSearchPlaceholder() {
         const inp = $('home-search');
-        const switchBtn = $('btn-home-search-switch');
-        const switchLbl = $('home-search-switch-lbl');
-        if (homeSearchTarget === 'repertoire') {
-          if (inp) inp.placeholder = 'Buscar no repertório';
-          if (switchLbl) switchLbl.textContent = 'Online';
-          if (switchBtn) {
-            switchBtn.classList.remove('is-online-active');
-            switchBtn.setAttribute('aria-label', 'Alternar para busca online');
-          }
-          return;
-        }
-        const scope = getActiveSearchScope();
-        if (inp) inp.placeholder = scope ? scope.placeholder : 'Buscar cifras online...';
-        if (switchLbl) switchLbl.textContent = 'Repertório';
-        if (switchBtn) {
-          switchBtn.classList.add('is-online-active');
-          switchBtn.setAttribute('aria-label', 'Alternar para busca no repertório');
-        }
+        if (!inp) return;
+        const scope = homeSearchTarget === 'online' && getActiveSearchScope();
+        inp.placeholder = homeSearchTarget === 'repertoire'
+          ? 'Buscar música ou artista'
+          : (scope ? scope.placeholder : 'Buscar cifras online...');
+        inp.setAttribute('aria-label', inp.placeholder);
       }
 
       function isHomeScopedOverlayOpen() {
@@ -545,6 +533,8 @@
         if (!container) return;
         const normQ = homeNorm(query);
         container.classList.remove('view-hidden');
+        const onlineLabel = query.trim() ? `Buscar “${escapeHtml(query.trim())}” online` : 'Buscar online';
+        const onlineAction = `<button type="button" class="home-online-action" data-home-online>${onlineLabel}</button>`;
         if (!normQ) {
           if (homeView) homeView.classList.remove('has-local-search-query');
           if (homeRecentSearchActive && homeSearchTarget === 'repertoire') {
@@ -552,7 +542,7 @@
             if (recents.length) {
               const clockSvg = `<svg class="home-recent-ico" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><polyline points="12 7 12 12 15 14"/></svg>`;
               const removeSvg = `<svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>`;
-              container.innerHTML = `
+              container.innerHTML = onlineAction + `
                 <div class="home-recent-searches" aria-label="Buscas recentes">
                   <div class="home-recent-head">
                     <span class="home-recent-title">Recentes</span>
@@ -574,7 +564,7 @@
               return;
             }
           }
-          container.innerHTML = '';
+          container.innerHTML = onlineAction;
           return;
         }
         if (homeView) homeView.classList.add('has-local-search-query');
@@ -601,7 +591,7 @@
           .sort((a, b) => String(a.title || '').localeCompare(String(b.title || ''), 'pt-BR', { sensitivity: 'base' }));
 
         if (!filteredPlaylists.length && !filtered.length) {
-          container.innerHTML = `<div class="home-local-search-empty">Nenhum resultado encontrado no repertório.</div>`;
+          container.innerHTML = onlineAction + `<div class="home-local-search-empty">Nenhuma música encontrada no repertório.</div>`;
           return;
         }
 
@@ -636,7 +626,7 @@
             </article>`;
         };
 
-        let html = '';
+        let html = onlineAction + '<div class="home-local-search-meta">Meu repertório</div>';
         if (filteredPlaylists.length) {
           const plLabel = filteredPlaylists.length === 1 ? '1 setlist' : `${filteredPlaylists.length} setlists`;
           const plCardsHtml = (typeof window._renderHomePlaylistCardItem === 'function')
@@ -737,6 +727,15 @@
           ind.style.transform = `translate3d(${left}px, 0, 0)`;
           ind.style.width = `${width}px`;
         }
+      }
+
+      let localQueryBeforeOnline = '';
+
+      function returnToLocalSearch() {
+        $('home-search').value = localQueryBeforeOnline;
+        state.searchQuery = localQueryBeforeOnline;
+        homeSearchMode = 'top';
+        setHomeSearchTarget('repertoire');
       }
 
       function setHomeSearchTarget(target) {
@@ -886,7 +885,7 @@
         if (wasSearching) {
           if (skipHistory === 'replace') {
             if (typeof popNavTo === 'function' && typeof navStack !== 'undefined') {
-              const nestedTags = ['home-search-results', 'home-search-style', 'home-search-artist', 'home-search-scoped'];
+              const nestedTags = ['home-search-online', 'home-search-results', 'home-search-style', 'home-search-artist', 'home-search-scoped'];
               const firstNested = navStack.find(t => nestedTags.includes(t));
               if (firstNested) popNavTo(firstNested);
             }
@@ -3127,6 +3126,12 @@ function initHomeSearchListeners() {
           closeHomeScopedSearchOverlay(true, false);
           return;
         }
+        if (homeSearchTarget === 'online') {
+          if (navStack[navStack.length - 1] !== 'home-search-online' && handleHomeSearchBack()) return;
+          popNavTo('home-search-online');
+          returnToLocalSearch();
+          return;
+        }
         exitRepertoireSearchMode(true);
       });
       $('home-search-backdrop').addEventListener('click', () => {
@@ -3137,21 +3142,6 @@ function initHomeSearchListeners() {
         }
         exitRepertoireSearchMode(true);
       });
-      const btnHomeSearchSwitch = $('btn-home-search-switch');
-      if (btnHomeSearchSwitch) {
-        btnHomeSearchSwitch.addEventListener('click', (e) => {
-          e.stopPropagation();
-          const next = homeSearchTarget === 'repertoire' ? 'online' : 'repertoire';
-          const inp = $('home-search');
-          if (next === 'online' && inp && !inp.value.trim() && document.activeElement === inp) {
-            inp.blur();
-          }
-          setHomeSearchTarget(next);
-          if (next === 'repertoire' && inp) {
-            inp.focus();
-          }
-        });
-      }
       const localSearchResultsEl = $('home-local-search-results');
       if (localSearchResultsEl) {
         let localLpTimer = null;
@@ -3285,6 +3275,14 @@ function initHomeSearchListeners() {
             localLpFired = false;
             e.preventDefault();
             e.stopPropagation();
+            return;
+          }
+          if (e.target.closest('[data-home-online]')) {
+            const input = $('home-search');
+            localQueryBeforeOnline = input.value;
+            input.blur();
+            pushNav('home-search-online');
+            setHomeSearchTarget('online');
             return;
           }
           const clearRecentsBtn = e.target.closest('[data-home-recent-clear]');

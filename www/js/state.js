@@ -1359,6 +1359,7 @@ Que a flor do campo é o alecrim`
         else if (top === 'home-pill-search') {
           if (typeof window.closeHeaderPillSearch === 'function') window.closeHeaderPillSearch(true);
         }
+        else if (top === 'home-search-online') returnToLocalSearch();
         else if (top === 'home-search') exitRepertoireSearchMode(true, true);
         else if (top === 'song-modal') closeSongModal(true);
         else if (top === 'playlist-modal') closePlaylistModal(true);
