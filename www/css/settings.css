@@ -2173,10 +2173,6 @@
   flex: 0 0 auto;
   gap: 8px;
   margin: 8px 16px max(8px, env(safe-area-inset-bottom, 0px));
-  padding: 8px;
-  border: 1px solid var(--border);
-  border-radius: 16px;
-  background: var(--bg-card);
   box-sizing: border-box;
 }
 .cfg-theme-apply-wrap[hidden] {
@@ -2189,12 +2185,12 @@
   min-height: 52px;
   padding: 0 12px;
   border: 0;
-  border-radius: 12px;
+  border-radius: 16px;
   font-size: 0.95rem;
   font-weight: 700;
 }
 .cfg-theme-cancel-btn {
-  background: var(--bg-elev);
+  background: var(--bg-card);
   color: var(--text);
 }
 .cfg-theme-apply-btn {
