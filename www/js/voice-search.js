@@ -253,8 +253,16 @@
   function enhance(input) {
     if (input.dataset.voiceBound || input.closest('.cm-voice-wrap')) return;
     input.dataset.voiceBound = '1';
+    if (!input.hasAttribute('aria-label')) input.setAttribute('aria-label', input.placeholder || 'Pesquisar');
+    input.placeholder = 'Pesquisar';
     const parent = input.parentElement;
     if (!parent) return;
+    // Mantém os IDs legados para seus controladores, sem uma segunda ação visível.
+    parent.querySelectorAll('#btn-home-search-clear, #btn-header-pill-search-cancel').forEach((legacy) => {
+      legacy.style.setProperty('display', 'none', 'important');
+      legacy.setAttribute('aria-hidden', 'true');
+      legacy.tabIndex = -1;
+    });
     const btn = buildButton(input);
     parent.classList.add('cm-search-host');
     const wrap = document.createElement('span');

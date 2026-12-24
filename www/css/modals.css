@@ -6862,75 +6862,126 @@ html:root #home-view:not(.is-stage-home) #home-local-search-results .song-card.c
   right: 5px;
 }
 
-/* Campo arredondado e ação circular externa, compartilhados por todas as buscas. */
+/* Proporções da referência de 1264px: campo/ação 112px, intervalo 28px,
+   texto 56px e recuo do texto 40px. Limites preservam o uso em tablets. */
+:root {
+  --cm-search-height: clamp(32px, 8.86076vw, 40px);
+  --cm-search-gap: clamp(8px, 2.21519vw, 10px);
+  --cm-search-font: clamp(16px, 4.43038vw, 20px);
+  --cm-search-padding: clamp(12px, 3.16456vw, 15px);
+  --cm-search-icon: clamp(28px, 7.59494vw, 34px);
+}
+[data-theme="dark"] .cm-search-host {
+  --cm-search-surface: #262626;
+  --cm-search-placeholder: #aaa;
+  --cm-search-foreground: #eee;
+}
+[data-theme="light"] .cm-search-host {
+  --cm-search-surface: var(--bg-card);
+  --cm-search-placeholder: var(--text-muted);
+  --cm-search-foreground: var(--text);
+}
 .cm-search-control {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: var(--cm-search-gap);
   flex: 1 1 0;
   min-width: 0;
   width: 100%;
-  height: 40px;
+  height: var(--cm-search-height);
 }
 :is(#home-view, #queue-add-picker-sheet, body) .cm-search-host .cm-search-control > input.cm-search-input:is(#home-search, #home-pill-song-search, #queue-filter-songs, #queue-filter-songs-docked, input) {
+  appearance: none !important;
+  -webkit-appearance: none !important;
   flex: 1 1 0 !important;
   width: 0 !important;
   min-width: 0 !important;
-  height: 40px !important;
-  min-height: 40px !important;
+  height: var(--cm-search-height) !important;
+  min-height: var(--cm-search-height) !important;
   margin: 0 !important;
-  padding: 0 14px !important;
+  padding: 0 var(--cm-search-padding) !important;
   border: 0 !important;
-  border-radius: 20px !important;
+  border-radius: 999px !important;
   background: var(--cm-search-surface, var(--bg-card)) !important;
-  color: var(--text) !important;
-  font-size: 18px !important;
+  color: var(--cm-search-foreground, var(--text)) !important;
+  font-family: Roboto, Arial, sans-serif !important;
+  font-size: var(--cm-search-font) !important;
+  font-weight: 400 !important;
+  line-height: normal !important;
+  box-shadow: none !important;
   box-sizing: border-box;
+}
+.cm-search-host .cm-search-control > input.cm-search-input::placeholder {
+  color: var(--cm-search-placeholder, var(--text-muted));
+  opacity: 1;
+  font-weight: 400;
 }
 .cm-search-host .cm-search-control > .cm-voice-btn {
   position: relative;
   inset: auto;
   transform: none;
-  width: 40px;
-  height: 40px;
-  min-width: 40px;
-  flex: 0 0 40px;
+  width: var(--cm-search-height);
+  height: var(--cm-search-height);
+  min-width: var(--cm-search-height);
+  flex: 0 0 var(--cm-search-height);
+  border: 0;
   border-radius: 50%;
   background: var(--cm-search-surface, var(--bg-card));
+  color: var(--cm-search-foreground, var(--text));
+  opacity: 1;
 }
-.cm-search-control > input::-webkit-search-cancel-button {
-  -webkit-appearance: none;
+.cm-search-host .cm-search-control > .cm-voice-btn svg {
+  width: var(--cm-search-icon) !important;
+  height: var(--cm-search-icon) !important;
+  flex-basis: var(--cm-search-icon) !important;
 }
-.cm-search-host > :is(.home-yt-pill-bar-ico, .queue-search-pill-ico, .pl-view-search-ico, .ctab-search-ico, .sqq-search-ico),
-.cm-search-host > :is(#btn-home-search-clear, #btn-header-pill-search-cancel) {
+/* Apenas a ação compartilhada limpa o texto. Não exibe o X nativo do WebView. */
+input.cm-search-input::-webkit-search-cancel-button,
+input.cm-search-input::-webkit-search-decoration,
+input.cm-search-input::-webkit-search-results-button,
+input.cm-search-input::-webkit-search-results-decoration {
+  display: none !important;
+  -webkit-appearance: none !important;
+  appearance: none !important;
+  width: 0 !important;
+  height: 0 !important;
+}
+.cm-search-host > :is(.home-yt-pill-bar-ico, .queue-search-pill-ico, .pl-view-search-ico, .ctab-search-ico, .sqq-search-ico) {
   display: none !important;
 }
 #home-view:not(.is-stage-home) .home-yt-header :is(.home-yt-pill-bar.cm-search-host, #home-search-wrap.cm-search-host),
 #queue-add-picker-sheet .queue-search-pill.cm-search-host {
+  height: var(--cm-search-height) !important;
+  min-height: var(--cm-search-height) !important;
   padding: 0 !important;
   background: transparent !important;
+  border: 0 !important;
   overflow: visible;
 }
-.sqq-search-ico { pointer-events: none; }
-
-/* Mantém campo e botão com a mesma superfície e sem as bordas antigas. */
-body:not([data-theme="light"]) .cm-search-host {
-  --cm-search-surface: color-mix(in srgb, var(--bg) 85%, white);
-}
-.cm-search-host .cm-search-control > input.cm-search-input::placeholder {
-  color: var(--text-muted);
-  opacity: 1;
-  font-weight: 400;
-}
-.cm-search-host .cm-search-control > .cm-voice-btn svg {
-  width: 28px !important;
-  height: 28px !important;
-  flex-basis: 28px !important;
+#home-view:not(.is-stage-home) .home-yt-header :is(.search-dual-wrap, .home-yt-pill-search-overlay) {
+  height: var(--cm-search-height) !important;
 }
 #home-view:not(.is-stage-home) .home-yt-header #home-search-wrap.cm-search-host {
-  gap: 12px !important;
+  gap: var(--cm-search-gap) !important;
 }
-#home-view:not(.is-stage-home) .home-yt-search-back-btn svg {
-  width: 28px !important;
-  height: 28px !important;
+#home-view:not(.is-stage-home) .home-yt-header .home-yt-search-back-btn {
+  width: var(--cm-search-height) !important;
+  height: var(--cm-search-height) !important;
+  min-width: var(--cm-search-height) !important;
+  flex: 0 0 var(--cm-search-height) !important;
+}
+#home-view:not(.is-stage-home) .home-yt-header .home-yt-search-back-btn svg {
+  width: var(--cm-search-icon) !important;
+  height: var(--cm-search-icon) !important;
+}
+#home-view:not(.is-stage-home) .home-yt-header .search-dual-wrap {
+  clip-path: inset(0 0 0 calc(100% - var(--cm-search-height)) round 999px);
+}
+#home-view:not(.is-stage-home).is-repertoire-searching .home-yt-header .search-dual-wrap {
+  clip-path: inset(0 round 999px);
+}
+
+#home-view:not(.is-stage-home) .home-yt-header .search-dual-wrap {
+  right: var(--cm-search-gap) !important;
+  width: calc(100% - var(--page-x) - var(--cm-search-gap)) !important;
 }

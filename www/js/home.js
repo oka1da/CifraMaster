@@ -304,7 +304,7 @@
         if (searchCarrier && pillSearchInput) {
           const ph = searchCarrier.dataset.pillSearchPlaceholder || 'Buscar músicas';
           const ar = searchCarrier.dataset.pillSearchAria || ph;
-          pillSearchInput.placeholder = ph;
+          pillSearchInput.placeholder = 'Pesquisar';
           pillSearchInput.setAttribute('aria-label', ar);
           if (document.activeElement !== pillSearchInput) {
             pillSearchInput.value = (currentTab === state.activeTab ? state.homeGroupSearchQuery : getHomeTabContext(currentTab).query) || '';

@@ -413,10 +413,10 @@
         const inp = $('home-search');
         if (!inp) return;
         const scope = homeSearchTarget === 'online' && getActiveSearchScope();
-        inp.placeholder = homeSearchTarget === 'repertoire'
+        inp.placeholder = 'Pesquisar';
+        inp.setAttribute('aria-label', homeSearchTarget === 'repertoire'
           ? 'Buscar música ou artista'
-          : (scope ? scope.placeholder : 'Buscar cifras online...');
-        inp.setAttribute('aria-label', inp.placeholder);
+          : (scope ? scope.placeholder : 'Buscar cifras online...'));
       }
 
       function isHomeScopedOverlayOpen() {

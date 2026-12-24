@@ -3368,7 +3368,8 @@
       if (filterInp) {
         filterInp.classList.toggle('view-hidden', !activePayload.showFilter);
         if (activePayload.filterPlaceholder) {
-          filterInp.placeholder = activePayload.filterPlaceholder;
+          filterInp.placeholder = 'Pesquisar';
+          filterInp.setAttribute('aria-label', activePayload.filterPlaceholder);
         }
       }
       const pickerSortBtn = $('btn-queue-picker-sort');
