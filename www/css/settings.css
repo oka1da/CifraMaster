@@ -1941,9 +1941,9 @@
 
 .cfg-ft-section-head {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 16px;
   width: 100%;
 }
 .cfg-ft-reset-btn {
@@ -2268,7 +2268,7 @@
   }
 }
 #settings-modal .cfg-theme-controls {
-  gap: 12px !important;
+  gap: 20px !important;
   padding: 10px 16px 12px !important;
 }
 #settings-modal .cfg-preset-item {
@@ -2296,10 +2296,10 @@
   font-size: 0.84rem;
 }
 #settings-modal .cfg-ft-list {
-  row-gap: 14px;
-  column-gap: 16px;
+  row-gap: 18px;
+  column-gap: 20px;
   margin-top: 2px;
 }
 #settings-modal .cfg-ft-item {
-  gap: 4px;
+  gap: 6px;
 }
