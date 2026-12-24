@@ -4484,6 +4484,8 @@
           if (document.activeElement !== docked && docked.value !== real.value) docked.value = real.value;
           if (docked.placeholder !== real.placeholder) docked.placeholder = real.placeholder;
           setDocked(computeDocked());
+          const scroller = getScroller();
+          sheet.style.setProperty('--cm-queue-fade', String(scroller ? Math.min(1, scroller.scrollTop / 24) : 0));
         };
         const schedule = () => {
           if (rafId) return;
@@ -4491,7 +4493,10 @@
         };
         window._cmSyncQueueFilterDock = schedule;
         sheet.addEventListener('scroll', (e) => {
-          if (e.target === getScroller()) schedule();
+          const scroller = getScroller();
+          if (e.target !== scroller) return;
+          sheet.style.setProperty('--cm-queue-fade', String(Math.min(1, scroller.scrollTop / 24)));
+          schedule();
         }, { capture: true, passive: true });
         docked.addEventListener('input', () => {
           real.value = docked.value;

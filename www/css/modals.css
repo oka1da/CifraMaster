@@ -6676,3 +6676,34 @@ html:root #home-view:not(.is-stage-home) #home-local-search-results .song-card.c
     transition: none !important;
   }
 }
+
+/* Fade entre as pílulas e o conteúdo ao rolar (igual ao do cabeçalho da Início). */
+#queue-add-picker-sheet .queue-tabs-fade {
+  position: sticky;
+  top: var(--picker-rail-height, 44px);
+  height: 0;
+  z-index: 11;
+  pointer-events: none;
+}
+#queue-add-picker-sheet .queue-tabs-fade::after,
+#queue-add-picker-sheet.is-pl-create-pager #queue-available-list.is-queue-pager-host::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 16px;
+  background: linear-gradient(to bottom, var(--bg) 0%, transparent 100%);
+  opacity: var(--cm-queue-fade, 0);
+  pointer-events: none;
+}
+#queue-add-picker-sheet.is-pl-create-pager .queue-tabs-fade,
+#queue-add-picker-sheet:has(#queue-source-tabs.view-hidden) .queue-tabs-fade {
+  display: none;
+}
+#queue-add-picker-sheet.is-pl-create-pager #queue-available-list.is-queue-pager-host {
+  position: relative;
+}
+#queue-add-picker-sheet.is-pl-create-pager #queue-available-list.is-queue-pager-host::before {
+  z-index: 3;
+}
