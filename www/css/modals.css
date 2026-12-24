@@ -6802,3 +6802,55 @@ html:root #home-view:not(.is-stage-home) #home-local-search-results .song-card.c
     animation: none;
   }
 }
+
+/* ═══════════════════════════════════════════════════════════
+   BARRAS DE PESQUISA MAIORES + MICROFONE (padrão app nativo)
+   Barra 40px / raio 20px / ícone 20px / texto 15px; microfone 36px (ícone 22px)
+   ═══════════════════════════════════════════════════════════ */
+#home-view:not(.is-stage-home) .home-yt-header .home-yt-pill-bar,
+#queue-add-picker-sheet .queue-search-pill {
+  height: 40px !important;
+  border-radius: 20px !important;
+  padding: 0 3px 0 14px !important;
+}
+#home-view:not(.is-stage-home) .home-yt-header .home-yt-pill-bar-ico,
+#queue-add-picker-sheet .queue-search-pill-ico {
+  width: 20px !important;
+  height: 20px !important;
+  flex: 0 0 20px !important;
+  margin-right: 10px !important;
+}
+#home-view:not(.is-stage-home) .home-yt-header :is(#home-search, #home-pill-song-search),
+#queue-add-picker-sheet .queue-search-pill :is(#queue-filter-songs, #queue-filter-songs-docked) {
+  font-size: 15px !important;
+  font-weight: 500 !important;
+}
+#queue-add-picker-sheet .queue-picker-head-tools .queue-search-pill {
+  max-width: 300px;
+}
+.cm-voice-btn,
+.home-yt-pill-bar .cm-voice-btn,
+.queue-search-pill .cm-voice-btn,
+.search-box .cm-voice-btn {
+  width: 36px;
+  height: 36px;
+  min-width: 36px;
+  flex: 0 0 36px;
+  flex-basis: 36px;
+  color: var(--text);
+}
+.cm-voice-btn .ico-svg,
+.cm-voice-btn svg {
+  width: 22px !important;
+  height: 22px !important;
+  flex: 0 0 22px !important;
+}
+.cm-voice-wrap > input.has-voice-btn {
+  min-height: 46px !important;
+  padding-right: 52px !important;
+  border-radius: 23px !important;
+  font-size: 15px !important;
+}
+.cm-voice-wrap > .cm-voice-btn {
+  right: 5px;
+}
