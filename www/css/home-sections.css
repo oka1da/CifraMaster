@@ -9439,6 +9439,10 @@ html:root body.is-queue-picker-open #home-view:not(.is-stage-home) #home-dock-wr
   background: var(--bg);
   pointer-events: none;
 }
+body.is-queue-picker-open #home-view #home-content,
+body.is-queue-picker-open #home-view #home-bottom-blur-scrim {
+  visibility: hidden !important;
+}
 body.is-queue-picker-open #queue-add-picker-sheet::after {
   content: "";
   position: absolute;
