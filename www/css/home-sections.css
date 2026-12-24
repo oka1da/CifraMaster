@@ -9424,10 +9424,20 @@ body.is-queue-picker-open #queue-add-picker-sheet {
   overflow: hidden !important;
   box-sizing: border-box !important;
 }
-body.is-queue-picker-open #home-view #home-dock-wrap {
+html:root body.is-queue-picker-open #home-view:not(.is-stage-home) #home-dock-wrap {
   bottom: 0 !important;
   padding: 0 16px calc(8px + env(safe-area-inset-bottom, 0px)) !important;
   background: var(--bg) !important;
+}
+html:root body.is-queue-picker-open #home-view:not(.is-stage-home) #home-dock-wrap::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 100%;
+  height: 12px;
+  background: var(--bg);
+  pointer-events: none;
 }
 body.is-queue-picker-open #queue-add-picker-sheet::after {
   content: "";
