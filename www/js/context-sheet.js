@@ -9,7 +9,6 @@
 
   let overlayEl = null;
   let backdropEl = null;
-  let iconSpotlightEl = null;
   let sheetEl = null;
   let isOpen = false;
   let closeTimer = null;
@@ -36,7 +35,6 @@
     overlayEl.setAttribute('aria-modal', 'true');
     overlayEl.innerHTML = `
       <div class="cm-ctx-backdrop" id="cm-ctx-backdrop" aria-hidden="true"></div>
-      <div class="cm-ctx-icon-spot view-hidden" id="cm-ctx-icon-spot" aria-hidden="true"></div>
       <div class="cm-ctx-sheet cm-ctx-popup" id="cm-context-sheet">
         <div class="cm-ctx-header" id="cm-ctx-header"></div>
         <div class="cm-ctx-list" id="cm-ctx-list" role="menu"></div>
@@ -44,7 +42,6 @@
     `;
     document.body.appendChild(overlayEl);
     backdropEl = overlayEl.querySelector('#cm-ctx-backdrop');
-    iconSpotlightEl = overlayEl.querySelector('#cm-ctx-icon-spot');
     sheetEl = overlayEl.querySelector('#cm-context-sheet');
 
     // Fechar ao tocar fora
@@ -84,10 +81,6 @@
     closeTimer = setTimeout(() => {
       if (!isOpen && overlayEl) {
         overlayEl.classList.add('view-hidden');
-        if (iconSpotlightEl) {
-          iconSpotlightEl.classList.add('view-hidden');
-          iconSpotlightEl.innerHTML = '';
-        }
       }
       closeTimer = null;
     }, 240);
@@ -112,47 +105,12 @@
     return { targetEl, isRowCard };
   }
 
-  function applyBackdropHighlight(targetEl, isRowCard) {
-    if (iconSpotlightEl) {
-      iconSpotlightEl.classList.add('view-hidden');
-      iconSpotlightEl.innerHTML = '';
-    }
-    if (!targetEl || !targetEl.getBoundingClientRect) return;
-    const r = targetEl.getBoundingClientRect();
-    if (r.width <= 0 || r.height <= 0) return;
-
-    // Para botões de ícone (3 pontinhos, ordenar, +), exibe apenas o ícone limpo no tamanho exato sem fundo
-    if (!isRowCard && iconSpotlightEl) {
-      const svg = targetEl.querySelector && targetEl.querySelector('svg');
-      if (svg) {
-        const cs = window.getComputedStyle(targetEl);
-        const svgCs = window.getComputedStyle(svg);
-        const svgRect = svg.getBoundingClientRect();
-        const svgClone = svg.cloneNode(true);
-        if (svgRect.width > 0 && svgRect.height > 0) {
-          svgClone.style.width = `${svgRect.width}px`;
-          svgClone.style.height = `${svgRect.height}px`;
-        }
-        if (svgCs.strokeWidth) svgClone.style.strokeWidth = svgCs.strokeWidth;
-        iconSpotlightEl.innerHTML = '';
-        iconSpotlightEl.appendChild(svgClone);
-        iconSpotlightEl.style.left = `${Math.round(r.left)}px`;
-        iconSpotlightEl.style.top = `${Math.round(r.top)}px`;
-        iconSpotlightEl.style.width = `${Math.round(r.width)}px`;
-        iconSpotlightEl.style.height = `${Math.round(r.height)}px`;
-        iconSpotlightEl.style.color = cs.color || 'var(--text, #FFFFFF)';
-        iconSpotlightEl.classList.remove('view-hidden');
-      }
-    }
-  }
-
   function positionPopupNearAnchor(targetEl, isRowCard) {
     if (!sheetEl) return;
     const vw = window.innerWidth || document.documentElement.clientWidth || 360;
     const vh = window.innerHeight || document.documentElement.clientHeight || 640;
     const margin = 12;
 
-    applyBackdropHighlight(targetEl, isRowCard);
 
     let ax = vw / 2;
     let aLeft = ax;
