@@ -240,8 +240,6 @@
     let homeVoiceRecognition = null;
     let homeVoiceButton = null;
     let homeVoiceRequestId = 0;
-    let homeVoiceModelReady = false;
-    let homeVoiceModelProbeError = null;
 
     function setHomeVoiceButtonState(button, listening, label) {
       if (!button) return;
@@ -295,25 +293,20 @@
 
       try {
         const options = { langs: ['pt-BR'], processLocally: true };
-        if (!homeVoiceModelReady) {
+        let availability = await Recognition.available(options);
+        if (requestId !== homeVoiceRequestId) return;
+        if (availability === 'downloadable') {
           showToast('Preparando reconhecimento de voz no aparelho…', 'info');
-          const installedPromise = Recognition.install({ langs: ['pt-BR'] });
-          const installed = await installedPromise;
-          if (installed) homeVoiceModelReady = true;
+          const installed = await Recognition.install(options);
           if (requestId !== homeVoiceRequestId) return;
           if (!installed) {
-            const availability = await Recognition.available(options);
-            if (requestId !== homeVoiceRequestId) return;
-            if (availability !== 'available') {
-              throw new Error('O pacote de voz em português não pôde ser instalado.');
-            }
-            homeVoiceModelReady = true;
+            throw new Error('O pacote de voz em português não pôde ser instalado.');
           }
-          homeVoiceModelProbeError = null;
-          homeVoiceButton = null;
-          setHomeVoiceButtonState(button, false, 'Pesquisar por voz no aparelho');
-          showToast('Reconhecimento local pronto. Toque novamente para iniciar a busca por voz.', 'success');
-          return;
+          availability = await Recognition.available(options);
+          if (requestId !== homeVoiceRequestId) return;
+        }
+        if (availability !== 'available') {
+          throw new Error('O reconhecimento de voz local em português não está disponível neste aparelho.');
         }
 
         const recognition = new Recognition();
@@ -355,63 +348,19 @@
         homeVoiceRecognition = null;
         homeVoiceButton = null;
         setHomeVoiceButtonState(button, false, 'Pesquisar por voz no aparelho');
-        const message = (error && error.message) || (homeVoiceModelProbeError && homeVoiceModelProbeError.message) ||
-          'Não foi possível iniciar a pesquisa por voz local.';
-        homeVoiceModelProbeError = null;
-        showToast(message, 'error');
+        showToast(error && error.message ? error.message : 'Não foi possível iniciar a pesquisa por voz local.', 'error');
       }
-    }
-
-    function ensurePillVoiceSearchButtons(root) {
-      if (!root) return;
-      const bars = [];
-      if (root.nodeType === 1 && root.matches('.home-pill-song-search')) bars.push(root);
-      if (root.querySelectorAll) bars.push(...root.querySelectorAll('.home-pill-song-search'));
-      bars.forEach(bar => {
-        if (bar.querySelector('.home-voice-search-btn')) return;
-        const button = document.createElement('button');
-        button.type = 'button';
-        button.className = 'home-voice-search-btn';
-        button.setAttribute('title', 'Pesquisar por voz no aparelho');
-        button.setAttribute('aria-label', 'Pesquisar por voz no aparelho');
-        button.setAttribute('aria-pressed', 'false');
-        button.innerHTML = '<svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg>';
-        bar.appendChild(button);
-      });
     }
 
     function ensureHomeVoiceSearchBound() {
       if (window._cmHomeVoiceSearchBound) return;
       window._cmHomeVoiceSearchBound = true;
-      const home = $('home-view') || document.body;
-      ensurePillVoiceSearchButtons(home);
-      const Recognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-      if (Recognition && typeof Recognition.available === 'function') {
-        try {
-          Recognition.available({ langs: ['pt-BR'], processLocally: true })
-            .then(status => {
-              if (!homeVoiceModelReady) homeVoiceModelReady = status === 'available';
-              if (homeVoiceModelReady) homeVoiceModelProbeError = null;
-            })
-            .catch(error => { homeVoiceModelProbeError = error; });
-        } catch (error) {
-          homeVoiceModelProbeError = error;
-        }
-      }
-      if (window.MutationObserver && home) {
-        const observer = new MutationObserver(records => {
-          records.forEach(record => record.addedNodes.forEach(node => {
-            if (node.nodeType === 1) ensurePillVoiceSearchButtons(node);
-          }));
-        });
-        observer.observe(home, { childList: true, subtree: true });
-      }
       document.addEventListener('click', (event) => {
         const button = event.target.closest('.home-voice-search-btn');
         if (!button) return;
         event.preventDefault();
         event.stopPropagation();
-        const searchBar = button.closest('#home-header-pill-bar, .home-pill-song-search, .search-box');
+        const searchBar = button.closest('#home-header-pill-bar, .home-pill-song-search');
         const input = searchBar && searchBar.querySelector('input[type="search"]');
         if (!input) {
           showToast('A barra de pesquisa por voz não está disponível.', 'error');
@@ -3227,7 +3176,16 @@
       const categorySearchInput = contentEl.querySelector('#home-pill-song-search');
       if (categorySearchInput) {
         const categorySearchBar = categorySearchInput.closest('.home-pill-song-search');
-        ensurePillVoiceSearchButtons(categorySearchBar);
+        if (categorySearchBar && !categorySearchBar.querySelector('.home-voice-search-btn')) {
+          const voiceButton = document.createElement('button');
+          voiceButton.type = 'button';
+          voiceButton.className = 'home-voice-search-btn';
+          voiceButton.setAttribute('title', 'Pesquisar por voz no aparelho');
+          voiceButton.setAttribute('aria-label', 'Pesquisar por voz no aparelho');
+          voiceButton.setAttribute('aria-pressed', 'false');
+          voiceButton.innerHTML = '<svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg>';
+          categorySearchBar.appendChild(voiceButton);
+        }
         ensureHomeVoiceSearchBound();
         categorySearchInput.addEventListener('input', () => {
           const value = categorySearchInput.value;
