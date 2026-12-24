@@ -93,6 +93,161 @@
         }
       }
 
+      function syncThemePreview() {
+        const frame = $('cfg-theme-preview-frame');
+        const previewDoc = frame && frame.contentDocument;
+        if (!previewDoc || !previewDoc.getElementById('home-view')) return;
+        const root = document.documentElement;
+        previewDoc.documentElement.setAttribute('data-theme', root.getAttribute('data-theme') || 'dark');
+        previewDoc.documentElement.setAttribute('data-theme-variant', root.getAttribute('data-theme-variant') || '');
+        previewDoc.documentElement.style.cssText = root.style.cssText;
+      }
+
+      function sizeThemePreview() {
+        const frame = $('cfg-theme-preview-frame');
+        const container = $('cfg-theme-live-preview');
+        if (!frame || !container || !container.clientWidth) return;
+        const width = window.innerWidth;
+        const height = window.innerHeight;
+        const scale = Math.min(container.clientWidth / width, container.clientHeight / height);
+        frame.style.width = `${width}px`;
+        frame.style.height = `${height}px`;
+        frame.style.left = `${(container.clientWidth - width * scale) / 2}px`;
+        frame.style.transform = `scale(${scale})`;
+      }
+
+      function addThemePreviewSetlist(homeCopy, activeSlide) {
+        const content = activeSlide || homeCopy.querySelector('#home-content');
+        if (!content) return;
+        let block = content.querySelector('[data-home-block="playlists"]');
+        if (!block) {
+          block = document.createElement('div');
+          block.className = 'home-block';
+          block.dataset.homeBlock = 'playlists';
+          block.innerHTML = '<section class="home-hub-section" aria-label="Setlists"><div class="hub-section-header"><h2>Meus setlists <span class="count-badge">0</span></h2></div></section>';
+          content.prepend(block);
+        }
+        const section = block.querySelector('.home-hub-section');
+        if (!section) return;
+        const count = section.querySelector('.count-badge');
+        if (count) count.textContent = String((parseInt(count.textContent, 10) || 0) + 1);
+        const empty = section.querySelector('.hub-pl-empty-first');
+        if (empty) empty.remove();
+        let cards = section.querySelector('.hub-pl-cards');
+        if (!cards) {
+          const container = document.createElement('div');
+          container.className = 'playlists-hub-card can-cols-2 pl-layout-list';
+          container.innerHTML = '<div class="playlists-hub-main"><div class="playlists-hub-right"><div class="hub-pl-cards"></div></div></div>';
+          section.appendChild(container);
+          cards = container.querySelector('.hub-pl-cards');
+        }
+        cards.insertAdjacentHTML('afterbegin', `
+          <div class="hub-pl-mini-card">
+            <div class="hub-pl-title-row">
+              <button type="button" class="hub-pl-mini-open"><span class="hub-pl-mini-name">Setlist de exemplo</span></button>
+            </div>
+            <div class="hub-pl-mini-actions">
+              <span class="hub-pl-mini-summary"><span class="hub-pl-meta-inline"><span class="hub-pl-meta-count">8 músicas</span></span></span>
+              <div class="hub-pl-art-card is-fallback" aria-hidden="true">
+                <span class="hub-pl-art-fallback-ico"><svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="m20.5 3.5-5.8 5.8M18.6 2.6 21.4 5.4M14.7 9.3a4 4 0 0 0-5.4 1.1c-.7 1-.9 2-1.8 2.9-.9.9-2.2.7-3.2 1.7a3.8 3.8 0 0 0 0 5.4 3.8 3.8 0 0 0 5.4 0c1-1 .8-2.3 1.7-3.2.9-.9 1.9-1.1 2.9-1.8a4 4 0 0 0 1.1-5.4Z"/><circle cx="9.2" cy="14.8" r="1.1"/></svg></span>
+              </div>
+              <div class="hub-pl-play-btns">
+                <button type="button" class="hub-pl-pill-icon hub-pl-rect-play" aria-label="Tocar setlist de exemplo">
+                  <svg viewBox="0 0 24 24" fill="currentColor" stroke="none" aria-hidden="true"><path d="M5.5 5.8c0-1.15 1.25-1.86 2.24-1.28l10.2 6.2c.98.59.98 1.97 0 2.56l-10.2 6.2c-.99.58-2.24-.13-2.24-1.28V5.8z"/></svg>
+                </button>
+              </div>
+            </div>
+          </div>`);
+      }
+
+      function refreshThemePreview() {
+        const frame = $('cfg-theme-preview-frame');
+        const home = $('home-view');
+        if (!frame || !home) return;
+        const previewDoc = document.implementation.createHTMLDocument('Prévia da tela inicial');
+        Array.from(document.documentElement.attributes).forEach(attr => {
+          previewDoc.documentElement.setAttribute(attr.name, attr.value);
+        });
+        const base = previewDoc.createElement('base');
+        base.href = document.baseURI;
+        previewDoc.head.appendChild(base);
+        const viewport = previewDoc.createElement('meta');
+        viewport.name = 'viewport';
+        viewport.content = 'width=device-width, initial-scale=1';
+        previewDoc.head.appendChild(viewport);
+        document.querySelectorAll('link[rel="stylesheet"]').forEach(link => {
+          const copy = link.cloneNode();
+          copy.href = link.href;
+          previewDoc.head.appendChild(copy);
+        });
+        previewDoc.body.className = document.body.className;
+        const homeCopy = home.cloneNode(false);
+        const scrollPositions = [];
+        homeCopy.classList.remove('view-hidden');
+        home.querySelectorAll(':scope > .home-header, :scope > #home-quick-queue-bar, :scope > #home-content, :scope > #home-bottom-blur-scrim, :scope > #home-fixed-pill-toolbar, :scope > #home-dock-wrap').forEach(el => {
+          const copy = el.cloneNode(true);
+          const originals = [el, ...el.querySelectorAll('*')];
+          const copies = [copy, ...copy.querySelectorAll('*')];
+          originals.forEach((original, index) => {
+            if ((!original.scrollTop && !original.scrollLeft) || original.closest('#home-content')) return;
+            copies[index].setAttribute('data-preview-scroll', String(scrollPositions.length));
+            scrollPositions.push({ top: original.scrollTop, left: original.scrollLeft });
+          });
+          homeCopy.appendChild(copy);
+        });
+        const wrapper = homeCopy.querySelector('#home-content .swiper-wrapper');
+        const currentSlide = wrapper && wrapper.querySelector(':scope > .swiper-slide-active');
+        const homeSlide = wrapper && wrapper.querySelector(':scope > [data-pager-tab="Todas"]');
+        const previewSlide = homeSlide && homeSlide.querySelector('[data-home-block]') ? homeSlide : currentSlide;
+        if (previewSlide) {
+          Array.from(wrapper.children).forEach(slide => {
+            if (slide !== previewSlide) slide.remove();
+          });
+          if (previewSlide !== homeSlide) previewSlide.replaceChildren();
+          previewSlide.classList.remove('swiper-slide-prev', 'swiper-slide-next');
+          previewSlide.classList.add('swiper-slide-active');
+          previewSlide.removeAttribute('aria-hidden');
+          wrapper.style.transform = 'none';
+          wrapper.style.transition = 'none';
+          previewSlide.style.width = '100%';
+        }
+        if (currentSlide && currentSlide !== homeSlide) {
+          homeCopy.classList.remove('is-pill-tab-active', 'is-pill-searching', 'has-docked-pill-actions');
+          const header = homeCopy.querySelector('#home-yt-header');
+          if (header) header.style.setProperty('--pill-hdr-p', '0');
+          homeCopy.querySelectorAll('#style-tabs [data-tab]').forEach(pill => {
+            pill.classList.remove('active', 'is-indicator-covered');
+            pill.setAttribute('aria-selected', 'false');
+          });
+          const indicator = homeCopy.querySelector('#home-tabs-sliding-indicator');
+          if (indicator) indicator.style.opacity = '0';
+          const toolbar = homeCopy.querySelector('#home-fixed-pill-toolbar');
+          if (toolbar) toolbar.classList.add('view-hidden');
+          const homeButton = homeCopy.querySelector('#btn-home-dock-home');
+          if (homeButton) homeButton.classList.add('active');
+        }
+        addThemePreviewSetlist(homeCopy, previewSlide);
+        previewDoc.body.appendChild(homeCopy);
+        frame.onload = () => {
+          syncThemePreview();
+          sizeThemePreview();
+          const doc = frame.contentDocument;
+          if (!doc) return;
+          doc.querySelectorAll('[data-preview-scroll]').forEach(el => {
+            const pos = scrollPositions[Number(el.getAttribute('data-preview-scroll'))];
+            if (pos) {
+              el.scrollTop = pos.top;
+              el.scrollLeft = pos.left;
+            }
+            el.removeAttribute('data-preview-scroll');
+          });
+        };
+        frame.srcdoc = '<!doctype html>' + previewDoc.documentElement.outerHTML;
+        sizeThemePreview();
+      }
+
+      window.addEventListener('resize', sizeThemePreview);
+
       function setSettingsSection(section, animDir) {
         const prevSection = currentSettingsSection;
         currentSettingsSection = section || 'main';
@@ -131,6 +286,7 @@
         const themeScrollEl = $('cfg-theme-scroll-body');
         if (themeScrollEl) themeScrollEl.scrollTop = 0;
         if (currentSettingsSection === 'theme' && typeof window.syncThemeStudioUI === 'function') {
+          refreshThemePreview();
           window.syncThemeStudioUI();
         }
         if (titleEl) {
@@ -260,16 +416,6 @@
         const curThemeMode = (document.documentElement.getAttribute('data-theme') || 'dark') === 'light' ? 'light' : 'dark';
         const curThemeVariant = document.documentElement.getAttribute('data-theme-variant')
           || (typeof getThemeVariant === 'function' ? getThemeVariant(curThemeMode) : (curThemeMode === 'light' ? 'claro' : 'obsidian'));
-        const btnThemeDark = $('btn-cfg-theme-dark');
-        const btnThemeLight = $('btn-cfg-theme-light');
-        if (btnThemeDark) {
-          btnThemeDark.classList.toggle('active', curThemeMode === 'dark');
-          btnThemeDark.setAttribute('aria-pressed', String(curThemeMode === 'dark'));
-        }
-        if (btnThemeLight) {
-          btnThemeLight.classList.toggle('active', curThemeMode === 'light');
-          btnThemeLight.setAttribute('aria-pressed', String(curThemeMode === 'light'));
-        }
         document.querySelectorAll('#cfg-view-theme [data-theme-pick]').forEach(btn => {
           const isMatch = btn.dataset.themeMode === curThemeMode && btn.dataset.themeVariant === curThemeVariant;
           btn.classList.toggle('is-active', isMatch);
@@ -554,15 +700,6 @@ function initSettingsListeners() {
           syncSettingsModalUI();
         });
       }
-      ['light', 'dark'].forEach(mode => {
-        const button = $(`btn-cfg-theme-${mode}`);
-        if (!button) return;
-        button.addEventListener('click', () => {
-          if (document.documentElement.getAttribute('data-theme') !== mode) {
-            applyTheme(mode, getThemeVariant(mode), false);
-          }
-        });
-      });
       const matchThemePreset = (mode, cfg) => {
         const list = (typeof THEME_FINETUNE_PRESETS !== 'undefined' && THEME_FINETUNE_PRESETS[mode]) || [];
         for (let i = 0; i < list.length; i++) {
@@ -595,6 +732,7 @@ function initSettingsListeners() {
         if (typeof getSavedThemeFineTune !== 'function' || typeof applyThemeFineTune !== 'function') return;
         const cur = getSavedThemeFineTune(mode);
         const tokens = applyThemeFineTune(mode, cur, false);
+        syncThemePreview();
         const ranges = (typeof THEME_FINETUNE_RANGES !== 'undefined' && THEME_FINETUNE_RANGES[mode])
           ? THEME_FINETUNE_RANGES[mode]
           : {};

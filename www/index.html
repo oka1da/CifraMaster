@@ -2887,75 +2887,13 @@
 
       <div id="cfg-view-theme" class="cfg-subview-stack view-hidden">
         <div class="cfg-theme-scroll-body" id="cfg-theme-scroll-body">
-          <div class="cfg-theme-mode-card">
-            <div class="cfg-theme-section-title">Aparência</div>
-            <div class="cfg-theme-section-subtitle">Escolha o modo do aplicativo</div>
-            <div class="cfg-theme-mode-options" role="group" aria-label="Modo de aparência">
-              <button type="button" class="cfg-theme-mode-option" id="btn-cfg-theme-light" aria-pressed="false">
-                <svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41m11.32 11.32 1.41 1.41M2 12h2m16 0h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
-                <span>Claro</span>
-              </button>
-              <button type="button" class="cfg-theme-mode-option" id="btn-cfg-theme-dark" aria-pressed="false">
-                <svg class="ico-svg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
-                <span>Escuro</span>
-              </button>
-            </div>
-          </div>
-
         <div class="cfg-theme-preview-fixed">
           <div class="cfg-theme-preview-heading">
             <span class="cfg-theme-section-title">Prévia</span>
             <span class="cfg-theme-section-subtitle">Atualizada em tempo real</span>
           </div>
-          <div class="cfg-theme-live-preview" id="cfg-theme-live-preview" aria-label="Prévia do tema">
-            <div class="cfg-tp-topbar">
-              <span class="cfg-tp-brand">CifraMaster</span>
-              <span class="cfg-tp-novo">+ Novo</span>
-            </div>
-            <div class="cfg-tp-pills" aria-hidden="true">
-              <span class="is-active">Setlists</span>
-              <span>Todas</span>
-              <span>Favoritas</span>
-              <span>Estilo</span>
-            </div>
-            <div class="cfg-tp-cards">
-              <div class="cfg-tp-card">
-                <div class="cfg-tp-title">Sertanejo</div>
-                <div class="cfg-tp-sub">8 músicas • 35 min</div>
-                <div class="cfg-tp-card-foot">
-                  <div class="cfg-tp-covers"><span></span><span></span><span></span></div>
-                  <span class="cfg-tp-play" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><path d="M5.5 5.8c0-1.15 1.25-1.86 2.24-1.28l10.2 6.2c.98.59.98 1.97 0 2.56l-10.2 6.2c-.99.58-2.24-.13-2.24-1.28V5.8z"/></svg>
-                  </span>
-                </div>
-              </div>
-              <div class="cfg-tp-card">
-                <div class="cfg-tp-title">Rock nacional</div>
-                <div class="cfg-tp-sub">1 música • 3 min</div>
-                <div class="cfg-tp-card-foot">
-                  <div class="cfg-tp-covers"><span></span></div>
-                  <span class="cfg-tp-play" aria-hidden="true">
-                    <svg viewBox="0 0 24 24" width="12" height="12" fill="currentColor"><path d="M5.5 5.8c0-1.15 1.25-1.86 2.24-1.28l10.2 6.2c.98.59.98 1.97 0 2.56l-10.2 6.2c-.99.58-2.24-.13-2.24-1.28V5.8z"/></svg>
-                  </span>
-                </div>
-              </div>
-            </div>
-            <div class="cfg-tp-recent-row">
-              <div class="cfg-tp-recent-info">
-                <span class="cfg-tp-recent-title">Sertanejo</span>
-                <span class="cfg-tp-recent-sub">8 músicas • 35 min</span>
-              </div>
-              <span class="cfg-tp-continue">
-                <svg viewBox="0 0 24 24" width="9" height="9" fill="currentColor" aria-hidden="true"><polygon points="7 5 19 12 7 19 7 5"/></svg>
-                <span>Continuar</span>
-              </span>
-            </div>
-            <div class="cfg-tp-dock" aria-hidden="true">
-              <span class="is-active">Início</span>
-              <span>Buscar</span>
-              <span>Afinador</span>
-              <span>Metrônomo</span>
-            </div>
+          <div class="cfg-theme-live-preview" id="cfg-theme-live-preview" aria-label="Prévia da tela inicial">
+            <iframe id="cfg-theme-preview-frame" title="Prévia da tela inicial" sandbox="allow-same-origin" tabindex="-1" aria-hidden="true"></iframe>
           </div>
         </div>
 
