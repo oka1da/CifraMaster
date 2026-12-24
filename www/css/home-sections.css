@@ -9429,6 +9429,20 @@ body.is-queue-picker-open #home-view #home-dock-wrap {
   padding: 0 16px calc(8px + env(safe-area-inset-bottom, 0px)) !important;
   background: var(--bg) !important;
 }
+body.is-queue-picker-open #queue-add-picker-sheet {
+  position: relative;
+}
+body.is-queue-picker-open #queue-add-picker-sheet::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 28px;
+  background: linear-gradient(to bottom, transparent, var(--bg));
+  pointer-events: none;
+  z-index: 2;
+}
 body.is-queue-picker-open #queue-picker-bottom-bar {
   padding: 10px 16px !important;
 }
