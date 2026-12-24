@@ -2609,6 +2609,40 @@
       }
     }
 
+    // Destaca o trecho filtrado usando a mesma comparação (minúsculas, substring) que filtra a lista.
+    function highlightQueuePickerMatches(rootEl, query) {
+      if (!rootEl) return;
+      rootEl.querySelectorAll('mark.queue-match-hl').forEach(m => m.replaceWith(document.createTextNode(m.textContent)));
+      rootEl.normalize();
+      if (!query) return;
+      rootEl.querySelectorAll('.cm-song-title, .song-title, .cm-song-artist, .song-artist, .pl-edit-title, .queue-row-sub-artist').forEach(el => {
+        const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT, null);
+        const nodes = [];
+        let n;
+        while ((n = walker.nextNode())) nodes.push(n);
+        nodes.forEach(node => {
+          if (!node.parentNode || node.parentNode.classList.contains('queue-match-hl')) return;
+          const orig = node.nodeValue || '';
+          const lower = orig.toLowerCase();
+          if (lower.length !== orig.length || !lower.includes(query)) return;
+          const frag = document.createDocumentFragment();
+          let cursor = 0;
+          let pos = lower.indexOf(query);
+          while (pos !== -1) {
+            if (pos > cursor) frag.appendChild(document.createTextNode(orig.slice(cursor, pos)));
+            const mark = document.createElement('mark');
+            mark.className = 'queue-match-hl';
+            mark.textContent = orig.slice(pos, pos + query.length);
+            frag.appendChild(mark);
+            cursor = pos + query.length;
+            pos = lower.indexOf(query, cursor);
+          }
+          if (cursor < orig.length) frag.appendChild(document.createTextNode(orig.slice(cursor)));
+          node.parentNode.replaceChild(frag, node);
+        });
+      });
+    }
+
     function renderQueueBuilderLists() {
       if (!queueDraftState) return;
       const selEl = $('queue-selected-list');
@@ -2953,6 +2987,8 @@
           `;
         }).join('');
       };
+
+      const queueFilterQuery = (queueDraftState.searchQuery || (filterInp ? filterInp.value : '') || '').toLowerCase().trim();
 
       const buildQueueModePayload = (tabMode, isPreview) => {
         let html = '';
@@ -3395,6 +3431,7 @@
             if (prevScrollTop > 0) activeSlide.scrollTop = prevScrollTop;
           }
           bindQueueAvailListeners(activeSlide, mode, activePayload);
+          highlightQueuePickerMatches(activeSlide, queueFilterQuery);
         }
         window.queueCreatePager.preloadNeighbors((tabKey) => buildQueueModePayload(tabKey, true).html);
       } else {
@@ -3404,6 +3441,7 @@
         }
         availEl.innerHTML = activePayload.html;
         bindQueueAvailListeners(availEl, mode, activePayload);
+        highlightQueuePickerMatches(availEl, queueFilterQuery);
       }
 
       selEl.querySelectorAll('[data-queue-rem-idx]').forEach(btn => {

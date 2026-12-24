@@ -6707,3 +6707,11 @@ html:root #home-view:not(.is-stage-home) #home-local-search-results .song-card.c
 #queue-add-picker-sheet.is-pl-create-pager #queue-available-list.is-queue-pager-host::before {
   z-index: 3;
 }
+
+/* Trecho filtrado aceso no Montar fila (mesma cor do destaque da busca da Início). */
+#queue-add-picker-sheet mark.queue-match-hl {
+  background: transparent !important;
+  color: #f59e0b !important;
+  font-weight: 700 !important;
+  padding: 0;
+}
