@@ -871,17 +871,23 @@
           if (typeof openMetronomeView === 'function') openMetronomeView();
         });
       }
-      if ($('btn-home-account')) {
-        const syncDrawerAccountPanel = () => {
-          const hasAcc = !!(typeof gdriveState !== 'undefined' && (gdriveState.accessToken || gdriveState.userEmail));
-          const discEl = $('drawer-acc-disconnected');
-          const connEl = $('drawer-acc-connected');
-          if (discEl) discEl.classList.toggle('view-hidden', hasAcc);
-          if (connEl) connEl.classList.toggle('view-hidden', !hasAcc);
-          if (typeof updateGoogleDriveUI === 'function') {
-            try { updateGoogleDriveUI(); } catch (_) {}
+      const syncAccountNow = async () => {
+        const buttons = [$('btn-drawer-acc-primary'), $('btn-acc-sync')].filter(Boolean);
+        const drawerLabel = $('btn-drawer-acc-primary')?.querySelector('span');
+        buttons.forEach(btn => { btn.disabled = true; });
+        if (drawerLabel) drawerLabel.textContent = 'Sincronizando...';
+        try {
+          const ok = await pushToGoogleDriveNow(true);
+          if (!ok && hasValidGoogleToken()) {
+            await syncFromGoogleDrive(true);
           }
-        };
+          updateGoogleDriveUI();
+        } finally {
+          buttons.forEach(btn => { btn.disabled = false; });
+          if (drawerLabel) drawerLabel.textContent = 'Sincronizar agora';
+        }
+      };
+      if ($('btn-home-account')) {
         $('btn-home-account').addEventListener('click', () => {
           const accWrap = $('drawer-account-accordion');
           const panel = $('drawer-account-panel');
@@ -893,7 +899,8 @@
           accWrap.classList.toggle('is-expanded', nextOpen);
           $('btn-home-account').setAttribute('aria-expanded', nextOpen ? 'true' : 'false');
           panel.setAttribute('aria-hidden', nextOpen ? 'false' : 'true');
-          if (nextOpen) syncDrawerAccountPanel();
+          panel.inert = !nextOpen;
+          if (nextOpen) updateGoogleDriveUI();
         });
         if ($('btn-drawer-acc-connect')) {
           $('btn-drawer-acc-connect').addEventListener('click', (e) => {
@@ -908,11 +915,7 @@
         if ($('btn-drawer-acc-primary')) {
           $('btn-drawer-acc-primary').addEventListener('click', (e) => {
             e.stopPropagation();
-            if (typeof syncGoogleDriveNow === 'function') {
-              syncGoogleDriveNow();
-            } else {
-              openAccountModal();
-            }
+            syncAccountNow();
           });
         }
         if ($('btn-drawer-acc-details')) {
@@ -936,13 +939,7 @@
         });
       }
       if ($('btn-acc-sync')) {
-        $('btn-acc-sync').addEventListener('click', async () => {
-          const ok = await pushToGoogleDriveNow(true);
-          if (!ok && hasValidGoogleToken()) {
-            await syncFromGoogleDrive(true);
-          }
-          syncAccountModalUI();
-        });
+        $('btn-acc-sync').addEventListener('click', syncAccountNow);
       }
       if ($('btn-acc-disconnect')) {
         $('btn-acc-disconnect').addEventListener('click', () => {

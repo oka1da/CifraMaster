@@ -257,6 +257,10 @@
 
       const hasToken = hasPersistentGoogleSession();
       const hasAccount = !!(hasToken || gdriveState.userEmail);
+      const drawerDisconnected = $('drawer-acc-disconnected');
+      const drawerConnected = $('drawer-acc-connected');
+      if (drawerDisconnected) drawerDisconnected.classList.toggle('view-hidden', hasAccount);
+      if (drawerConnected) drawerConnected.classList.toggle('view-hidden', !hasAccount);
 
       if (statusEl && btnConnect) {
         if (hasToken) {
@@ -326,14 +330,12 @@
       const drawerLastSyncEl = $('drawer-account-last-sync');
       if (drawerLastSyncEl) {
         if (hasAccountIssue) {
-          drawerLastSyncEl.textContent = 'Sincronização com erro — toque em Preferências';
+          drawerLastSyncEl.textContent = 'Falha na sincronização. Tente novamente.';
           drawerLastSyncEl.classList.add('is-error');
         } else {
           drawerLastSyncEl.classList.remove('is-error');
           if (gdriveState.lastSyncAt) {
-            const d = new Date(gdriveState.lastSyncAt);
-            const hhmm = Number.isNaN(d.getTime()) ? '' : d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' });
-            drawerLastSyncEl.textContent = hhmm ? `Última sincronização: ${hhmm}` : 'Sincronizado com o Drive';
+            drawerLastSyncEl.textContent = `Última sincronização: ${formatLastSyncDateTime(gdriveState.lastSyncAt)}`;
           } else {
             drawerLastSyncEl.textContent = 'Ainda não sincronizado';
           }
@@ -356,19 +358,25 @@
       }
       const drawerAccName = $('drawer-account-name');
       const drawerAccSub = $('drawer-account-sub');
+      const drawerAccStatus = $('drawer-account-status');
       if (drawerAccName) {
         drawerAccName.textContent = hasAccount
-          ? (gdriveState.userName || gdriveState.userEmail || 'Conta conectada')
+          ? (gdriveState.userName || 'Conta Google')
           : 'Entrar com Google';
       }
       if (drawerAccSub) {
-        if (hasAccountIssue) {
-          drawerAccSub.textContent = 'Toque para reconectar o Drive';
-        } else if (hasAccount) {
+        if (hasAccount) {
           drawerAccSub.textContent = gdriveState.userEmail || 'Drive conectado';
         } else {
           drawerAccSub.textContent = 'Backup e sincronização na nuvem';
         }
+      }
+      if (drawerAccStatus) {
+        drawerAccStatus.textContent = hasAccountIssue
+          ? 'Sincronização precisa de atenção'
+          : (hasToken ? 'Google Drive conectado' : 'Sessão pausada');
+        drawerAccStatus.classList.toggle('is-error', hasAccountIssue);
+        drawerAccStatus.classList.toggle('is-paused', !hasAccountIssue && !hasToken);
       }
 
       syncAccountModalUI();
@@ -386,7 +394,7 @@
       const iso = ts || new Date().toISOString();
       gdriveState.lastSyncAt = iso;
       try { localStorage.setItem(GDRIVE_LAST_SYNC_KEY, iso); } catch (e) {}
-      syncAccountModalUI();
+      updateGoogleDriveUI();
       if (typeof syncSettingsModalUI === 'function') syncSettingsModalUI();
     }
 
