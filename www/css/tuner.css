@@ -1432,11 +1432,7 @@
   bottom: 0 !important;
   padding: calc(12px + env(safe-area-inset-top)) 12px calc(90px + env(safe-area-inset-bottom, 0px)) !important;
 }
-/* Evita uma segunda faixa de fundo atrás do dock durante os pop-ups. */
-body:has(#tuner-view:not(.view-hidden)) #home-bottom-blur-scrim,
-body:has(#metronome-view:not(.view-hidden)) #home-bottom-blur-scrim {
-  visibility: hidden !important;
-}
+/* O scrim original da Home permanece visível para preservar o fundo do dock. */
 body:has(#reader-view:not(.view-hidden)) #tuner-view,
 body:has(#reader-view:not(.view-hidden)) #metronome-view {
   bottom: 0 !important;
@@ -1596,12 +1592,10 @@ body:not(:has(#reader-view:not(.view-hidden))):has(#home-view:not(.view-hidden):
   inset: 0;
   z-index: 44;
   pointer-events: none;
-  background: rgba(0, 0, 0, 0.72);
-  backdrop-filter: blur(6px);
-  -webkit-backdrop-filter: blur(6px);
-}
-[data-theme="light"] body:not(:has(#reader-view:not(.view-hidden))):has(#home-view:not(.view-hidden):not(.is-stage-home)):has(:is(#tuner-view, #metronome-view):not(.view-hidden)) #home-view::after {
-  background: rgba(9, 9, 11, 0.42);
+  /* Sem tingimento: mantém a cor original do tema da Home. */
+  background: transparent;
+  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);
 }
 body:not(:has(#reader-view:not(.view-hidden))):has(#home-view:not(.view-hidden):not(.is-stage-home)) :is(#tuner-view, #metronome-view) {
   bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important;
