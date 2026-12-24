@@ -262,8 +262,14 @@
           || (typeof getThemeVariant === 'function' ? getThemeVariant(curThemeMode) : (curThemeMode === 'light' ? 'claro' : 'obsidian'));
         const btnThemeDark = $('btn-cfg-theme-dark');
         const btnThemeLight = $('btn-cfg-theme-light');
-        if (btnThemeDark) btnThemeDark.classList.toggle('active', curThemeMode === 'dark');
-        if (btnThemeLight) btnThemeLight.classList.toggle('active', curThemeMode === 'light');
+        if (btnThemeDark) {
+          btnThemeDark.classList.toggle('active', curThemeMode === 'dark');
+          btnThemeDark.setAttribute('aria-pressed', String(curThemeMode === 'dark'));
+        }
+        if (btnThemeLight) {
+          btnThemeLight.classList.toggle('active', curThemeMode === 'light');
+          btnThemeLight.setAttribute('aria-pressed', String(curThemeMode === 'light'));
+        }
         document.querySelectorAll('#cfg-view-theme [data-theme-pick]').forEach(btn => {
           const isMatch = btn.dataset.themeMode === curThemeMode && btn.dataset.themeVariant === curThemeVariant;
           btn.classList.toggle('is-active', isMatch);
@@ -548,6 +554,15 @@ function initSettingsListeners() {
           syncSettingsModalUI();
         });
       }
+      ['light', 'dark'].forEach(mode => {
+        const button = $(`btn-cfg-theme-${mode}`);
+        if (!button) return;
+        button.addEventListener('click', () => {
+          if (document.documentElement.getAttribute('data-theme') !== mode) {
+            applyTheme(mode, getThemeVariant(mode), false);
+          }
+        });
+      });
       const matchThemePreset = (mode, cfg) => {
         const list = (typeof THEME_FINETUNE_PRESETS !== 'undefined' && THEME_FINETUNE_PRESETS[mode]) || [];
         for (let i = 0; i < list.length; i++) {
