@@ -1428,7 +1428,8 @@
 /* Afinador e Metrônomo abrem ACIMA da dock da Home (mantendo a dock visível com espaço seguro) */
 #tuner-view,
 #metronome-view {
-  bottom: calc(64px + env(safe-area-inset-bottom)) !important;
+  /* Dock flutuante: 60px de altura + 12px de margem + 4px de folga. */
+  bottom: calc(76px + env(safe-area-inset-bottom, 0px)) !important;
   padding: calc(12px + env(safe-area-inset-top)) 12px 14px !important;
 }
 body:has(#reader-view:not(.view-hidden)) #tuner-view,
