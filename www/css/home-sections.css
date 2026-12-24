@@ -11475,3 +11475,27 @@ html:root #home-view:not(.is-stage-home).is-tb-in-slide #home-content.is-home-pa
 html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide[data-pager-tab="Todas"] :is(.loose-hub-card .song-card.is-loose-song-card, .recent-section.recent-layout-list .recent-list-card:not(.can-cols-2) .recent-card.is-recent-song) .cm-song-key-inline {
   font-size: 15px !important;
 }
+
+/* Ícones do dock: família de traço uniforme, sem reduzir a área de toque. */
+#home-view:not(.is-stage-home) #home-dock-wrap .dock-item .ico-svg {
+  width: 21px !important;
+  height: 21px !important;
+  flex: 0 0 21px !important;
+  stroke-width: 1.8 !important;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+#home-view:not(.is-stage-home) #home-dock-wrap .home-dock-avatar-slot {
+  width: 21px;
+  height: 21px;
+}
+/* Todas as pílulas do repertório pertencem a Início. O destaque do ícone
+   permanece visível, sem alterar a animação da pílula nem os demais estados. */
+#home-view:not(.is-stage-home):not(.is-repertoire-searching):not(.is-search-mode).is-pill-tab-active
+  .home-dock:not(:has(.dock-item.active:not(#btn-home-dock-home))) #btn-home-dock-home,
+#home-view:not(.is-stage-home):not(.is-repertoire-searching):not(.is-search-mode).is-pill-tab-active
+  .home-dock:not(:has(.dock-item.active:not(#btn-home-dock-home))) #btn-home-dock-home .ico-svg,
+#home-view:not(.is-stage-home):not(.is-repertoire-searching):not(.is-search-mode).is-pill-tab-active
+  .home-dock:not(:has(.dock-item.active:not(#btn-home-dock-home))) #btn-home-dock-home .dock-label {
+  color: var(--dock-active-fg) !important;
+}
