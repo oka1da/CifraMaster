@@ -107,6 +107,9 @@
       const TUNER_SNAP_CENTS = 2.2;    // Trava magnética restrita a ±2.2 cents
       const TUNER_CONFIRM_MS = 450;    // Permanência no verde para confirmar corda (450ms)
       const TUNER_ATTACK_GUARD_MS = 140; // Ignora pico inicial da palhetada (140ms)
+      const TUNER_TREBLE_ATTACK_MS = 70;  // Cordas finas: sustain curto
+      const TUNER_TREBLE_CONFIRM_MS = 110; // Confirmação somente com sinal real estável
+      const TUNER_TREBLE_MIN_RMS = 0.0012;
       const TUNER_MAX_CENTS_PER_SEC = 260; // Slew rate limiter físico do ponteiro
 
       const tunerState = {
@@ -240,7 +243,7 @@
         return Math.max(5, Math.min(95, 50 + norm * 44));
       }
 
-      function detectPitchYIN(buf, sampleRate, hintFreq) {
+      function detectPitchYIN(buf, sampleRate, hintFreq, a4Ratio = 1) {
         const len = buf.length;
         // Remove DC offset para RMS e diferença limpos
         let mean = 0;
@@ -253,8 +256,8 @@
           rmsSum += v * v;
         }
         const rms = Math.sqrt(rmsSum / len);
-        // Piso mínimo ultra-sensível (0.0018 ou 25% do threshold): usa periodicidade (clarity) como barreira principal
-        const minEntryRms = Math.min(0.0018, getTunerRmsThreshold() * 0.25);
+        // Permite avaliar a cauda das agudas; o filtro final exige periodicidade maior em sinais fracos.
+        const minEntryRms = Math.min(TUNER_TREBLE_MIN_RMS, getTunerRmsThreshold() * 0.25);
         if (rms < minEntryRms) return null;
 
         const half = len >> 1;
@@ -314,7 +317,16 @@
         }
         if (bestTau === -1) return null;
 
-        // Proteção reforçada contra 2ª harmônica nas cordas graves (< 165 Hz: E2 82.4Hz, A2 110Hz, D3 146.8Hz)
+        // O mínimo interpolado evita que o arredondamento de tau simule uma fundamental.
+        const refinedScore = (t) => {
+          const shift = refineTau(t) - t;
+          const left = cmnd[t - 1];
+          const right = cmnd[t + 1];
+          return cmnd[t] + 0.5 * (right - left) * shift
+            + 0.5 * (left - 2 * cmnd[t] + right) * shift * shift;
+        };
+
+        // Protege contra detecção da 2ª harmônica sem forçar tons puros uma oitava abaixo.
         const doubleTau = bestTau * 2;
         if (doubleTau > minLag && doubleTau < maxLag - 2) {
           let subBest = doubleTau;
@@ -330,9 +342,19 @@
               const curDist = Math.abs(Math.log2(curFreq / hintFreq));
               const subDist = Math.abs(Math.log2(subFreq / hintFreq));
               if (subDist < curDist * 0.65) bestTau = subBest;
-            } else if (cmnd[subBest] < cmnd[bestTau] - 0.008) {
-              // Só desce para a oitava abaixo se 2*tau tiver periodicidade ESTRITAMENTE melhor (sinal real de fundamental grave)
-              bestTau = subBest;
+            } else {
+              // Em notas agudas, a segunda harmônica pode estar muito acima de todas
+              // as cordas do preset e esconder a fundamental (especialmente B3/E4).
+              const strings = getTunerPreset().strings;
+              const nearestCents = freq => Math.min(...strings.map(s =>
+                Math.abs(1200 * Math.log2(freq / (s.freq * a4Ratio)))));
+              const isTrebleHarmonic = subFreq > 200
+                && nearestCents(subFreq) <= 170
+                && nearestCents(curFreq) >= 250
+                && refinedScore(bestTau) - refinedScore(subBest) > 0.0004;
+              if (isTrebleHarmonic || cmnd[subBest] < cmnd[bestTau] - 0.008) {
+                bestTau = subBest;
+              }
             }
           }
         }
@@ -343,11 +365,11 @@
         if (freq < minFreqHz || freq > 1150) return null;
 
         const clarity = Math.max(0, 1 - cmnd[bestTau]);
-        // Filtro principal por periodicidade (clarity):
-        // Agudas > 200 Hz (B3/E4): rms >= 0.0018 e clarity >= 0.83 | Graves <= 200 Hz: rms >= 0.0045 e clarity >= 0.89
+        // Agudas fracas precisam de mais clareza para não interpretar ruído como nota.
+        // Mantém os limiares das graves e das agudas com sinal normal.
         const isTreble = freq > 200 || hintFreq > 200;
-        const reqRms = isTreble ? 0.0018 : 0.0045;
-        const reqClarity = isTreble ? 0.83 : 0.89;
+        const reqRms = isTreble ? TUNER_TREBLE_MIN_RMS : 0.0045;
+        const reqClarity = isTreble ? (rms < 0.0018 ? 0.92 : 0.83) : 0.89;
         if (rms < reqRms || clarity < reqClarity) return null;
 
         return { freq, clarity, rms };
@@ -700,7 +722,7 @@
           const manualHint = (!tunerState.autoMode && tunerState.selectedIdx >= 0 && preset.strings[tunerState.selectedIdx])
             ? preset.strings[tunerState.selectedIdx].freq * a4Ratio
             : 0;
-          const res = detectPitchYIN(tunerState.buf, tunerState.audioCtx.sampleRate, manualHint);
+          const res = detectPitchYIN(tunerState.buf, tunerState.audioCtx.sampleRate, manualHint, a4Ratio);
           const minValidHz = tunerState.presetId === 'bass_std' ? 35 : 60;
 
           if (res && res.freq >= minValidHz && res.freq <= 1150) {
@@ -752,6 +774,7 @@
 
                 let targetIdx = tunerState.selectedIdx;
                 let waitingStringSwitch = false;
+                let switchedString = false;
 
                 if (tunerState.autoMode || targetIdx < 0 || targetIdx >= preset.strings.length) {
                   let bestIdx = 0;
@@ -781,6 +804,7 @@
                       const curDist = Math.abs(1200 * Math.log2(medianFreq / (preset.strings[tunerState.selectedIdx].freq * a4Ratio)));
                       const switchWait = confirmedOutlierSwitch ? 0 : (curDist > 160 ? 55 : 100);
                       if (now - tunerState.candStrSince >= switchWait) {
+                        switchedString = true;
                         tunerState.selectedIdx = bestIdx;
                         tunerState.inTuneSince = 0;
                         tunerState.isLockedTuned = false;
@@ -812,25 +836,30 @@
 
                 const targetStr = preset.strings[targetIdx];
                 const targetFreq = targetStr.freq * a4Ratio;
-                const isNewStrongPluck = !tunerState.hasSignal || (tunerState.lastRms > 0 && res.rms > tunerState.lastRms * 1.8);
+                const isTrebleTarget = targetFreq > 200;
+                const rawCents = 1200 * Math.log2(medianFreq / targetFreq);
+                const instantCents = 1200 * Math.log2(res.freq / targetFreq);
+                const isNewStrongPluck = !tunerState.hasSignal || (isTrebleTarget && switchedString)
+                  || (tunerState.lastRms > 0 && res.rms > tunerState.lastRms * 1.8);
                 if (isNewStrongPluck) {
                   tunerState.pluckPeakRms = res.rms;
-                  // 2. Filtro de ataque da palheta: aguarda 140ms antes de permitir zona verde ou lockedTuned
-                  tunerState.pluckAttackUntil = now + TUNER_ATTACK_GUARD_MS;
+                  // Ataque mais curto nas agudas sem alterar as cordas graves.
+                  tunerState.pluckAttackUntil = now + (isTrebleTarget ? TUNER_TREBLE_ATTACK_MS : TUNER_ATTACK_GUARD_MS);
                 } else {
                   tunerState.pluckPeakRms = Math.max(tunerState.pluckPeakRms || 0, res.rms);
                 }
                 const inAttackGuard = now < tunerState.pluckAttackUntil;
 
                 if (!waitingStringSwitch) {
-                  const rawCents = 1200 * Math.log2(medianFreq / targetFreq);
                   const clampedCents = Math.max(-220, Math.min(220, rawCents));
 
                   // 1. Trava de Estado Afinado (Post-Tune Lock):
                   // Enquanto lockedTuned === true, ignora quedas naturais do sustain;
                   // só destrava com nova palhetada forte (rms > lastRms * 1.8) claramente fora do verde (|rawCents| > 12)
                   if (tunerState.lockedTuned) {
-                    if (isNewStrongPluck && Math.abs(rawCents) > 12) {
+                    if ((isNewStrongPluck && Math.abs(rawCents) > 12)
+                      || (isTrebleTarget && Math.abs(rawCents) > TUNER_IN_TUNE_EXIT
+                        && Math.abs(instantCents) > TUNER_IN_TUNE_EXIT)) {
                       tunerState.lockedTuned = false;
                       tunerState.isLockedTuned = false;
                       tunerState.inTuneSince = 0;
@@ -860,17 +889,16 @@
 
                     // Proteção contra ruído residual no final da nota (< 45% do pico e já dentro da zona verde <= 3.8c)
                     const isWeakTail = !inAttackGuard && tunerState.hasSignal && tunerState.pluckPeakRms > 0 && res.rms < tunerState.pluckPeakRms * 0.45;
-                    if (isWeakTail && (tunerState.isLockedTuned || Math.abs(tunerState.smoothCents) <= TUNER_IN_TUNE_EXIT)) {
+                    if (isWeakTail && (!isTrebleTarget || Math.abs(rawCents) <= TUNER_IN_TUNE_ENTER)
+                      && (tunerState.isLockedTuned || Math.abs(tunerState.smoothCents) <= TUNER_IN_TUNE_EXIT)) {
                       tunerState.smoothCents *= Math.exp(-dt / 0.09);
                     }
 
-                    // 1. Zona verde precisa com histerese (entra em ±2.5c, mantém até ±3.8c), bloqueada nos 140ms iniciais da palhetada
+                    // Zona verde com a mesma precisão e histerese para todas as cordas.
                     const absSmooth = Math.abs(tunerState.smoothCents);
-                    const inGreenZone = !inAttackGuard && (
-                      tunerState.isLockedTuned
-                        ? absSmooth <= TUNER_IN_TUNE_EXIT
-                        : absSmooth <= TUNER_IN_TUNE_ENTER
-                    );
+                    const greenLimit = tunerState.isLockedTuned ? TUNER_IN_TUNE_EXIT : TUNER_IN_TUNE_ENTER;
+                    const inGreenZone = !inAttackGuard && absSmooth <= greenLimit
+                      && (!isTrebleTarget || Math.abs(rawCents) <= greenLimit);
                     tunerState.isLockedTuned = inGreenZone;
 
                     // 3. Trava Magnética restrita a ±2.2 cents; fora disso mostra o desvio real para guiar a tarraxa
@@ -899,10 +927,14 @@
                   });
                 }
 
-                // 3. Confirmação após 450ms estáveis dentro da zona verde (±2.5c / histerese ±3.8c) e fora do ataque inicial
-                if (now >= tunerState.refToneNoConfirmUntil && !inAttackGuard && (tunerState.isLockedTuned || tunerState.lockedTuned)) {
+                // Confirma as agudas mais cedo, mas só com frequência real dentro da precisão.
+                const confirmMs = isTrebleTarget ? TUNER_TREBLE_CONFIRM_MS : TUNER_CONFIRM_MS;
+                const trebleAccurate = !isTrebleTarget || (Math.abs(rawCents) <= TUNER_IN_TUNE_ENTER
+                  && Math.abs(instantCents) <= TUNER_IN_TUNE_EXIT);
+                if (now >= tunerState.refToneNoConfirmUntil && !waitingStringSwitch && !inAttackGuard
+                  && trebleAccurate && (tunerState.isLockedTuned || tunerState.lockedTuned)) {
                   if (!tunerState.inTuneSince) tunerState.inTuneSince = now;
-                  if (now - tunerState.inTuneSince >= TUNER_CONFIRM_MS) {
+                  if (now - tunerState.inTuneSince >= confirmMs) {
                     tunerState.lockedTuned = true;
                     tunerState.isLockedTuned = true;
                     tunerState.smoothCents = 0;
@@ -937,10 +969,12 @@
           const targetIdx = tunerState.selectedIdx;
           const targetStr = targetIdx >= 0 ? preset.strings[targetIdx] : null;
           const isTrebleActive = (targetStr && targetStr.freq * getTunerA4Ratio() > 200) || tunerState.displayFreq > 200;
+          // Não confirma uma aguda utilizando apenas o rastro visual após perder o sinal.
+          if (isTrebleActive && sinceLast > 65) tunerState.inTuneSince = 0;
           const sustainHoldMs = (tunerState.lockedTuned || isTrebleActive) ? 1400 : 1050;
           if (tunerState.hasSignal && (holdCurrentOnTransient || sinceLast <= sustainHoldMs) && targetStr) {
             // 2. Decaimento silencioso mantendo o verde (sem cair para amarelo/vermelho)
-            const keepGreenLocked = tunerState.lockedTuned || (targetIdx >= 0 && tunerState.tunedSet.has(targetIdx));
+            const keepGreenLocked = tunerState.lockedTuned || (!isTrebleActive && targetIdx >= 0 && tunerState.tunedSet.has(targetIdx));
             if (keepGreenLocked) {
               tunerState.lockedTuned = true;
               tunerState.isLockedTuned = true;
@@ -951,6 +985,7 @@
               const targetDisplay = tunerState.isLockedTuned ? 0 : tunerState.smoothCents;
               stepTunerPinSpring(targetDisplay, dt, smoothOn ? 11 : 16);
               if (
+                !isTrebleActive &&
                 now >= tunerState.refToneNoConfirmUntil &&
                 tunerState.isLockedTuned &&
                 sinceLast <= 420 &&
@@ -1313,6 +1348,15 @@ function initTunerListeners() {
           tunerState.smoothCents = 0;
           tunerState.displayCents = 0;
           tunerState.hasSignal = false;
+          tunerState.isLockedTuned = false;
+          tunerState.lockedTuned = false;
+          tunerState.inTuneSince = 0;
+          tunerState.lastRms = 0;
+          tunerState.pluckPeakRms = 0;
+          tunerState.outlierCount = 0;
+          tunerState.outlierFreq = 0;
+          tunerState.displayFreq = 0;
+          tunerState.pinVelocity = 0;
           $('tuner-tuning-menu').classList.add('view-hidden');
           if ($('btn-tuner-tuning-select')) $('btn-tuner-tuning-select').setAttribute('aria-expanded', 'false');
           renderTunerControls();
@@ -1346,6 +1390,16 @@ function initTunerListeners() {
             tunerState.freqWindow = [];
             tunerState.inTuneSince = 0;
             tunerState.hasSignal = false;
+            tunerState.isLockedTuned = false;
+            tunerState.lockedTuned = false;
+            tunerState.lastRms = 0;
+            tunerState.pluckPeakRms = 0;
+            tunerState.outlierCount = 0;
+            tunerState.outlierFreq = 0;
+            tunerState.displayFreq = 0;
+            tunerState.smoothCents = 0;
+            tunerState.displayCents = 0;
+            tunerState.pinVelocity = 0;
             const s = preset.strings[idx];
             playTunerReferenceTone(s.freq * getTunerA4Ratio());
             renderTunerControls();
