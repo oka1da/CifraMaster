@@ -222,6 +222,12 @@
   }
 
   function applyContinuousPageFloat(pageFloat, force) {
+    const ytHeader = document.getElementById('home-yt-header');
+    const tbProgress = Math.max(0, Math.min(1, pageFloat));
+    if (ytHeader) {
+      setStyleProperty(ytHeader, '--pill-hdr-p', tbProgress.toFixed(4));
+      ytHeader.classList.toggle('is-pill-hdr-swiping', tbProgress > 0.001 && tbProgress < 0.999);
+    }
     if (!railElRef || !indicatorElRef || !pillMetrics.length || !pillMetrics[0].width) {
       refreshTabMetrics(0);
       if (!railElRef || !indicatorElRef || !pillMetrics.length || !pillMetrics[0].width) return;
@@ -333,17 +339,7 @@
       }
     }
 
-    // 4. Sincroniza cabeçalho superior (Início <-> 1ª pílula): barra já aberta entra junto com o slide da pílula
-    const hv = document.getElementById('home-view');
-    const ytHeader = document.getElementById('home-yt-header');
-    const tbProgress = Math.max(0, Math.min(1, clamped));
-    if (hv) {
-      hv.classList.remove('is-tb-in-slide');
-    }
-    if (ytHeader) {
-      setStyleProperty(ytHeader, '--pill-hdr-p', tbProgress.toFixed(4));
-      ytHeader.classList.toggle('is-pill-hdr-swiping', tbProgress > 0.001 && tbProgress < 0.999);
-    }
+
   }
 
   function cancelGestureFrame() {

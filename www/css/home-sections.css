@@ -7495,12 +7495,12 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
   box-shadow: none !important;
 }
 
-#home-view:not(.is-stage-home) #home-content .recent-section.recent-layout-list .recent-list-card:not(.can-cols-2) #recent-songs-strip > .recent-card:last-child,
+#home-view:not(.is-stage-home) #home-content .recent-section.recent-layout-list .recent-list-card:not(.can-cols-2) .recent-strip > .recent-card:last-child,
 #home-view:not(.is-stage-home) #home-content .recent-section.recent-layout-list .recent-list-card:not(.can-cols-2) .recent-strip-extra > .recent-card:last-child {
   border-bottom: 0 !important;
 }
 
-#home-view:not(.is-stage-home) #home-content .recent-section.recent-layout-list .recent-list-card:not(.can-cols-2):has(.recent-extra-collapse.is-open) #recent-songs-strip > .recent-card:last-child {
+#home-view:not(.is-stage-home) #home-content .recent-section.recent-layout-list .recent-list-card:not(.can-cols-2):has(.recent-extra-collapse.is-open) .recent-strip > .recent-card:last-child {
   border-bottom: 1px solid var(--divider) !important;
 }
 
@@ -8407,13 +8407,13 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
 }
 
 /* Remove linha divisória do último item visível (e mantém quando expandido) */
-#home-view:not(.is-stage-home) #home-content .recent-section.recent-layout-list .recent-list-card:not(.can-cols-2) #recent-songs-strip > .recent-card:last-child,
+#home-view:not(.is-stage-home) #home-content .recent-section.recent-layout-list .recent-list-card:not(.can-cols-2) .recent-strip > .recent-card:last-child,
 #home-view:not(.is-stage-home) #home-content .recent-section.recent-layout-list .recent-list-card:not(.can-cols-2) .recent-strip-extra > .recent-card:last-child,
 #home-view:not(.is-stage-home) #home-content .loose-hub-card .songs-grid > .song-card:last-child,
 #home-view:not(.is-stage-home) #home-content .songs-grid.can-cols-2:not(.pl-cols-2) > .song-card:last-child {
   border-bottom: 0 !important;
 }
-#home-view:not(.is-stage-home) #home-content .recent-section.recent-layout-list .recent-list-card:not(.can-cols-2):has(.recent-extra-collapse.is-open) #recent-songs-strip > .recent-card:last-child,
+#home-view:not(.is-stage-home) #home-content .recent-section.recent-layout-list .recent-list-card:not(.can-cols-2):has(.recent-extra-collapse.is-open) .recent-strip > .recent-card:last-child,
 #home-view:not(.is-stage-home) #home-content .loose-hub-card.open .loose-hub-body > .songs-grid > .song-card:last-child {
   border-bottom: 0 !important;
 }
@@ -8727,14 +8727,14 @@ body:not(.is-queue-picker-open) .floating-queue-fab.view-hidden,
 }
 
 /* Oculta o divisor no último item visível (e mostra entre bloco principal e expandido quando aberto) */
-#home-view:not(.is-stage-home) #home-content .recent-section.recent-layout-list .recent-list-card:not(.can-cols-2) #recent-songs-strip > .recent-card:last-child::after,
+#home-view:not(.is-stage-home) #home-content .recent-section.recent-layout-list .recent-list-card:not(.can-cols-2) .recent-strip > .recent-card:last-child::after,
 #home-view:not(.is-stage-home) #home-content .recent-section.recent-layout-list .recent-list-card:not(.can-cols-2) .recent-strip-extra > .recent-card:last-child::after,
 #home-view:not(.is-stage-home) #home-content .loose-hub-card .songs-grid > .song-card:last-child::after,
 #home-view:not(.is-stage-home) #home-content .songs-grid.can-cols-2:not(.pl-cols-2) > .song-card:last-child::after {
   display: none !important;
   content: none !important;
 }
-#home-view:not(.is-stage-home) #home-content .recent-section.recent-layout-list .recent-list-card:not(.can-cols-2):has(.recent-extra-collapse.is-open) #recent-songs-strip > .recent-card:last-child::after,
+#home-view:not(.is-stage-home) #home-content .recent-section.recent-layout-list .recent-list-card:not(.can-cols-2):has(.recent-extra-collapse.is-open) .recent-strip > .recent-card:last-child::after,
 #home-view:not(.is-stage-home) #home-content .loose-hub-card.open .loose-hub-body > .songs-grid > .song-card:last-child::after {
   display: block !important;
   content: "" !important;
@@ -10608,7 +10608,7 @@ html:root #home-view:not(.is-stage-home) #home-dock-wrap .home-dock {
   flex-shrink: 0;
   line-height: 1.2;
   transform: none;
-  opacity: clamp(0, calc(1 - (var(--pill-hdr-p, 0) - 0.45) / 0.29), 1);
+  opacity: clamp(0, calc(1 - var(--pill-hdr-p, 0) / 0.42), 1);
   will-change: opacity;
 }
 #home-view:not(.is-stage-home) .home-yt-right {
@@ -10637,7 +10637,7 @@ html:root #home-view:not(.is-stage-home) #home-dock-wrap .home-dock {
   flex: 0 0 auto;
 }
 #home-view:not(.is-stage-home) .home-yt-pill-bar {
-  --pill-bar-in: clamp(0, calc((var(--pill-hdr-p, 0) - 0.22) / 0.78), 1);
+  --pill-bar-in: clamp(0, calc((var(--pill-hdr-p, 0) - 0.42) / 0.58), 1);
   display: flex;
   align-items: center;
   position: absolute;
@@ -10654,7 +10654,7 @@ html:root #home-view:not(.is-stage-home) #home-dock-wrap .home-dock {
   overflow: hidden;
   z-index: 3;
   opacity: clamp(0, calc(var(--pill-bar-in) * 2.5), 1);
-  transform: translate3d(calc((1 - var(--pill-bar-in)) * (100% + 24px)), -50%, 0);
+  transform: translate3d(calc((1 - var(--pill-bar-in)) * 16px), -50%, 0);
   pointer-events: none;
   will-change: transform, opacity;
 }
@@ -11423,7 +11423,7 @@ html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide[data-pa
   margin-right: 8px !important;
   padding-right: 0 !important;
 }
-html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide[data-pager-tab="Todas"] #btn-hub-new-playlist {
+html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide[data-pager-tab="Todas"] .hub-section-header .hub-new-amber-btn {
   margin-right: 0 !important;
   padding-right: 0 !important;
 }
@@ -11431,7 +11431,7 @@ html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide[data-pa
   margin-right: 0 !important;
   padding-right: 0 !important;
 }
-html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide[data-pager-tab="Todas"] #btn-recent-kebab {
+html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide[data-pager-tab="Todas"] .recent-header .recent-kebab-btn {
   width: 36px !important;
   height: 36px !important;
   padding: 0 !important;

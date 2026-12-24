@@ -292,7 +292,7 @@
 
       if (hv) hv.classList.toggle('is-pill-tab-active', isPillTab);
       const ytHeader = $('home-yt-header');
-      if (ytHeader && !ytHeader.classList.contains('is-pill-hdr-swiping')) {
+      if (ytHeader && !window.homePager?.isActive()) {
         ytHeader.style.setProperty('--pill-hdr-p', isPillTab ? '1' : '0');
       }
       _lastFixedToolbarTab = currentTab;
@@ -361,7 +361,7 @@
           return a.localeCompare(b, 'pt-BR');
         });
 
-      const tabsEl = $('style-tabs');
+      const tabsEl = opts && opts._previewOnly ? null : $('style-tabs');
       if (tabsEl) tabsEl.classList.toggle('view-hidden', isStageHome || !hp.showStyleTabs);
       const CATEGORY_TABS = ['Estilo', 'Afinação', 'Tom', 'Artista'];
       const isPillsGrid2 = !isStageHome && state.activeTab === 'Todas' && hp.playlistsCardStyle === 'grid2';
