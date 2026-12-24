@@ -701,6 +701,12 @@ function initSettingsListeners() {
           syncThemeFineTuneUI();
         });
       }
+      if ($('btn-cfg-theme-cancel')) {
+        $('btn-cfg-theme-cancel').addEventListener('click', () => {
+          themeDraft = null;
+          syncThemeFineTuneUI();
+        });
+      }
       if ($('btn-cfg-theme-apply')) {
         $('btn-cfg-theme-apply').addEventListener('click', () => {
           const mode = document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';

@@ -2148,6 +2148,7 @@
 #settings-modal .cfg-cat-btn:focus-visible,
 #settings-modal .cfg-preset-item:focus-visible,
 #settings-modal .cfg-ft-range:focus-visible,
+#settings-modal .cfg-theme-cancel-btn:focus-visible,
 #settings-modal .cfg-theme-apply-btn:focus-visible,
 #settings-modal .cfg-ft-reset-btn:focus-visible {
   outline: 2px solid var(--text);
@@ -2170,21 +2171,39 @@
 .cfg-theme-apply-wrap {
   display: flex;
   flex: 0 0 auto;
-  justify-content: center;
-  padding: 4px 16px max(8px, env(safe-area-inset-bottom, 0px));
+  gap: 8px;
+  margin: 8px 16px max(8px, env(safe-area-inset-bottom, 0px));
+  padding: 8px;
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  background: var(--bg-card);
+  box-sizing: border-box;
 }
 .cfg-theme-apply-wrap[hidden] {
   display: none;
 }
+.cfg-theme-cancel-btn,
 .cfg-theme-apply-btn {
-  width: min(100%, 240px);
-  min-height: 56px;
-  padding: 0 20px;
+  flex: 1 1 0;
+  min-width: 0;
+  min-height: 52px;
+  padding: 0 12px;
   border: 0;
-  background: transparent;
-  color: var(--text);
-  font-size: 1rem;
+  border-radius: 12px;
+  font-size: 0.95rem;
   font-weight: 700;
+}
+.cfg-theme-cancel-btn {
+  background: var(--bg-elev);
+  color: var(--text);
+}
+.cfg-theme-apply-btn {
+  background: var(--action-bg);
+  color: var(--action-fg);
+}
+.cfg-theme-cancel-btn:active,
+.cfg-theme-apply-btn:active {
+  opacity: 0.82;
 }
 .cfg-theme-apply-btn:disabled {
   opacity: 0.5;
