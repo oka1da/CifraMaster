@@ -1138,6 +1138,7 @@ Que a flor do campo é o alecrim`
     const navStack = [];
     let isHandlingPopState = false;
     let ignoreNextPop = 0;
+    let pendingHomePillHistorySync = false;
     let navPendingReplaceTag = null;
 
     function hasAnyHomeExpanded() {
@@ -1205,15 +1206,6 @@ Que a flor do campo é o alecrim`
     }
 
     function pushNav(tag) {
-      if (tag !== 'home-expand') {
-        collapseAllHomeExpanded(true);
-        if (navStack[navStack.length - 1] === 'home-expand') {
-          navStack[navStack.length - 1] = tag;
-          navPendingReplaceTag = null;
-          try { history.replaceState({ cmNav: tag }, ''); } catch (e) {}
-          return;
-        }
-      }
       if (navStack[navStack.length - 1] === tag) {
         navPendingReplaceTag = null;
         return;
@@ -1232,6 +1224,40 @@ Que a flor do campo é o alecrim`
       }
       navStack.push(tag);
       try { history.pushState({ cmNav: tag }, ''); } catch (e) {}
+    }
+
+    function syncHomePillNavigation() {
+      if (isHandlingPopState) return;
+      if (ignoreNextPop > 0) {
+        pendingHomePillHistorySync = true;
+        return;
+      }
+      pendingHomePillHistorySync = false;
+      const homeTags = ['home-tab', 'home-group', 'home-pill-search'];
+      let start = navStack.length;
+      while (start > 0 && homeTags.includes(navStack[start - 1])) start--;
+      const currentCount = navStack.length - start;
+      const desired = [];
+      if (state.activeTab !== 'Todas') {
+        desired.push('home-tab');
+        if (state.homeGroupFilter) desired.push('home-group');
+        const hv = $('home-view');
+        if (hv && hv.classList.contains('is-pill-searching')) desired.push('home-pill-search');
+      }
+      for (let i = 0; i < Math.min(currentCount, desired.length); i++) {
+        navStack[start + i] = desired[i];
+      }
+      navPendingReplaceTag = null;
+      if (currentCount > desired.length) {
+        navStack.splice(start + desired.length);
+        ignoreNextPop++;
+        try { history.go(desired.length - currentCount); } catch (_) { ignoreNextPop--; }
+      } else {
+        if (currentCount && desired.length) {
+          try { history.replaceState({ cmNav: desired[currentCount - 1] }, ''); } catch (_) {}
+        }
+        for (let i = currentCount; i < desired.length; i++) pushNav(desired[i]);
+      }
     }
 
     function markNavReplace(tag) {
@@ -1276,6 +1302,7 @@ Que a flor do campo é o alecrim`
     window.addEventListener('popstate', () => {
       if (ignoreNextPop > 0) {
         ignoreNextPop--;
+        if (ignoreNextPop === 0 && pendingHomePillHistorySync) syncHomePillNavigation();
         return;
       }
       if (navStack.length === 0) {
@@ -1368,12 +1395,8 @@ Que a flor do campo é o alecrim`
           collapseAllHomeExpanded(true);
         }
         else if (top === 'home-tab') {
-          state.activeTab = 'Todas';
-          state.homeGroupFilter = null;
-          state.homeGroupSearchQuery = '';
-          state.selectedHomeStyle = null;
+          activateHomeTab('Todas', true);
           if (typeof renderHome === 'function') renderHome({ skipEntryAnim: true });
-          try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) {}
         }
         else if (top === 'reader') closeReader(true);
         else if (top === 'stage-home') confirmExitStageMode(true);

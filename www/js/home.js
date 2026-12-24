@@ -62,6 +62,64 @@
     }
 
     let _lastFixedToolbarTab = null;
+    // Session-only navigation memory; each pill owns its filters and subview.
+    const homeTabContexts = Object.create(null);
+
+    function getHomeTabContext(tab) {
+      return homeTabContexts[tab] || { group: null, query: '', style: null, searching: false };
+    }
+
+    function getHomeScrollKey(tab, group = state.homeGroupFilter) {
+      return JSON.stringify([tab, group || null]);
+    }
+
+    function rememberHomeTabContext() {
+      const hv = $('home-view');
+      homeTabContexts[state.activeTab] = {
+        group: state.homeGroupFilter || null,
+        query: state.homeGroupSearchQuery || '',
+        style: state.selectedHomeStyle || null,
+        searching: !!(hv && hv.classList.contains('is-pill-searching'))
+      };
+    }
+
+    function applyHomeTabContext(tab) {
+      const ctx = getHomeTabContext(tab);
+      state.activeTab = tab;
+      state.homeGroupFilter = ctx.group;
+      state.homeGroupSearchQuery = ctx.query;
+      state.selectedHomeStyle = ctx.style;
+    }
+
+    function syncHomeTabSearchUI() {
+      const hv = $('home-view');
+      const inp = $('home-pill-song-search');
+      const searching = state.activeTab !== 'Todas' && (getHomeTabContext(state.activeTab).searching || !!state.homeGroupSearchQuery);
+      if (hv) hv.classList.toggle('is-pill-searching', searching);
+      if (inp) {
+        if (document.activeElement === inp) inp.blur();
+        inp.value = state.homeGroupSearchQuery || '';
+      }
+    }
+
+    function activateHomeTab(tab, skipHistory = false) {
+      if (tab === state.activeTab) return false;
+      rememberHomeTabContext();
+      applyHomeTabContext(tab);
+      syncHomeTabSearchUI();
+      if (!skipHistory && typeof syncHomePillNavigation === 'function') syncHomePillNavigation();
+      return true;
+    }
+
+    function scrollHomeToTop() {
+      const pager = window.homePager;
+      const scroller = pager && pager.isActive() ? pager.getActiveSlide() : $('home-content');
+      if (scroller) {
+        const behavior = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth';
+        try { scroller.scrollTo({ top: 0, behavior }); } catch (_) { scroller.scrollTop = 0; }
+      }
+    }
+
     let _headerPillSearchBound = false;
 
     function openHeaderPillSearch() {
@@ -70,8 +128,8 @@
       if (!hv || !inp) return;
       const wasOpen = hv.classList.contains('is-pill-searching');
       hv.classList.add('is-pill-searching');
-      if (!wasOpen && typeof pushNav === 'function') {
-        pushNav('home-pill-search');
+      if (!wasOpen && typeof syncHomePillNavigation === 'function') {
+        syncHomePillNavigation();
       }
       if (document.activeElement !== inp) {
         inp.focus({ preventScroll: true });
@@ -91,8 +149,8 @@
         if (inp) inp.value = '';
         if (typeof renderHome === 'function') renderHome({ skipEntryAnim: true });
       }
-      if (wasOpen && !skipHistory && typeof popNav === 'function') {
-        popNav('home-pill-search');
+      if (wasOpen && !skipHistory && typeof syncHomePillNavigation === 'function') {
+        syncHomePillNavigation();
       }
     }
     window.openHeaderPillSearch = openHeaderPillSearch;
@@ -147,13 +205,11 @@
       const hv = $('home-view');
       const extraSlot = $('home-header-pill-extra-actions');
       const pillSearchInput = $('home-pill-song-search');
-      const prevTab = _lastFixedToolbarTab;
       const currentTab = (scopeEl && scopeEl.dataset && scopeEl.dataset.pagerTab) || state.activeTab || 'Todas';
       const isPillTab = currentTab !== 'Todas';
 
-      if (prevTab !== null && prevTab !== currentTab && hv && hv.classList.contains('is-pill-searching')) {
-        closeHeaderPillSearch(true);
-      }
+      // The pager may prepare a different slide before activation commits.
+      // Only activation changes the saved search state; early toolbar sync must not clear it.
 
       if (hv) hv.classList.toggle('is-pill-tab-active', isPillTab);
       const ytHeader = $('home-yt-header');
@@ -174,7 +230,7 @@
           pillSearchInput.placeholder = ph;
           pillSearchInput.setAttribute('aria-label', ar);
           if (document.activeElement !== pillSearchInput) {
-            pillSearchInput.value = state.homeGroupSearchQuery || '';
+            pillSearchInput.value = (currentTab === state.activeTab ? state.homeGroupSearchQuery : getHomeTabContext(currentTab).query) || '';
           }
         }
       }
@@ -570,27 +626,16 @@
             const justDragged = Number(btn.dataset.justDragged || 0);
             if (justDragged && (Date.now() - justDragged) < 460) return;
             const nextTab = btn.dataset.tab;
-            const prevTab = state.activeTab;
-            const hadGroup = !!state.homeGroupFilter;
-            state.activeTab = nextTab;
-            state.selectedHomeStyle = null;
-            state.homeGroupFilter = null;
-            state.homeGroupSearchQuery = '';
-            if (nextTab === 'Todas') {
-              if (typeof popNavTo === 'function') popNavTo('home-tab');
-            } else {
-              if (hadGroup && typeof popNav === 'function') popNav('home-group');
-              if (prevTab === 'Todas' && typeof pushNav === 'function') pushNav('home-tab');
+            if (nextTab === state.activeTab) {
+              scrollHomeToTop();
+              return;
             }
-            if (nextTab !== prevTab && window.homePager && window.homePager.isActive()) {
+            activateHomeTab(nextTab);
+            if (window.homePager && window.homePager.isActive()) {
               window.homePager.slideToTab(nextTab, false);
               renderHome({ skipEntryAnim: true, force: true, fromPager: true });
             } else {
               renderHome({ skipEntryAnim: true });
-              try {
-                const activeBtn = document.querySelector(`#style-tabs .tab-pill[data-tab="${CSS.escape(nextTab)}"]`);
-                if (activeBtn) activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
-              } catch (err) {}
             }
           });
         });
@@ -605,7 +650,6 @@
         if (addCustomTabBtn) {
           addCustomTabBtn.addEventListener('click', (e) => {
             e.stopPropagation();
-            if (typeof collapseAllHomeExpanded === 'function') collapseAllHomeExpanded(false);
             if (state.tabsReorderMode && typeof exitHomeTabsReorderMode === 'function') {
               exitHomeTabsReorderMode();
             }
@@ -664,8 +708,7 @@
               const tabKey = 'custom:' + newId;
               appendCustomTabToHomeOrder(tabKey);
               if (typeof saveCustomTabs === 'function') saveCustomTabs(false);
-              state.activeTab = tabKey;
-              state.homeGroupFilter = null;
+              activateHomeTab(tabKey);
               renderHome({ skipEntryAnim: true });
               requestAnimationFrame(() => {
                 if (window.homePager && window.homePager.isActive()) {
@@ -2290,23 +2333,13 @@
       if (usePager) {
         const pagerTabs = orderedTabs.slice();
         const activeSlide = window.homePager.ensurePager(pagerTabs, state.activeTab, (newTab) => {
-          const prevTab = state.activeTab;
-          const hadGroup = !!state.homeGroupFilter;
-          state.activeTab = newTab;
-          state.selectedHomeStyle = null;
-          state.homeGroupFilter = null;
-          state.homeGroupSearchQuery = '';
-          if (newTab === 'Todas') {
-            if (typeof popNavTo === 'function') popNavTo('home-tab');
-          } else {
-            if (hadGroup && typeof popNav === 'function') popNav('home-group');
-            if (prevTab === 'Todas' && typeof pushNav === 'function') pushNav('home-tab');
-          }
+          activateHomeTab(newTab);
           renderHome({ skipEntryAnim: true, force: true, fromPager: true });
         });
         if (activeSlide) {
           if (!forceRedraw && contentEl.dataset.lastHomeHtml === htmlKey && activeSlide.innerHTML) {
             window.homePager.mountHomeQuickQueueBar();
+            window.homePager.restoreScrollForTab(state.activeTab);
             return;
           }
           contentEl.dataset.lastHomeHtml = htmlKey;
@@ -2315,7 +2348,11 @@
           if (state.activeTab === 'Todas') {
             window.homePager.restoreHomeQuickQueueBar();
           }
+          window.homePager.saveScrollForTab(state.activeTab);
+          activeSlide.dataset.pagerScrollKey = getHomeScrollKey(state.activeTab);
           activeSlide.innerHTML = html;
+          // Force a fresh preview when this slide next becomes a neighbor.
+          delete activeSlide.dataset.lastPreviewKey;
           window.homePager.mountHomeQuickQueueBar();
           window.homePager.restoreScrollForTab(state.activeTab);
           bindHomeEvents();
@@ -2326,13 +2363,10 @@
             const savedGroup = state.homeGroupFilter;
             const savedSearch = state.homeGroupSearchQuery;
             const savedStyle = state.selectedHomeStyle;
-            state.activeTab = neighborTab;
-            state.homeGroupFilter = null;
-            state.homeGroupSearchQuery = '';
-            state.selectedHomeStyle = null;
+            applyHomeTabContext(neighborTab);
             let previewHtml = '';
             try {
-              previewHtml = renderHome({ _previewOnly: true }) || '';
+              previewHtml = { html: renderHome({ _previewOnly: true }) || '', scrollKey: getHomeScrollKey(neighborTab) };
             } finally {
               state.activeTab = savedTab;
               state.homeGroupFilter = savedGroup;
@@ -2881,8 +2915,11 @@
           const wasEmpty = !state.homeGroupFilter;
           state.homeGroupFilter = val;
           state.homeGroupSearchQuery = '';
+          if ($('home-view')) $('home-view').classList.remove('is-pill-searching');
+          const input = $('home-pill-song-search');
+          if (input && document.activeElement === input) input.blur();
           if (window.cmSearchCollapse) window.cmSearchCollapse.resetHome(true);
-          if (wasEmpty && typeof pushNav === 'function') pushNav('home-group');
+          if (wasEmpty && typeof syncHomePillNavigation === 'function') syncHomePillNavigation();
           renderHome({ skipEntryAnim: true });
         };
         card.addEventListener('click', (e) => {
@@ -2902,8 +2939,9 @@
         catBackBtn.addEventListener('click', () => {
           state.homeGroupFilter = null;
           state.homeGroupSearchQuery = '';
+          if ($('home-view')) $('home-view').classList.remove('is-pill-searching');
           if (window.cmSearchCollapse) window.cmSearchCollapse.resetHome(true);
-          if (typeof popNav === 'function') popNav('home-group');
+          if (typeof syncHomePillNavigation === 'function') syncHomePillNavigation();
           renderHome({ skipEntryAnim: true });
         });
       }
@@ -6375,9 +6413,8 @@
         state.homePrefs.tabsOrder = state.homePrefs.tabsOrder.filter(k => k !== tabKey);
         if (typeof saveHomePrefs === 'function') saveHomePrefs();
       }
-      if (state.activeTab === tabKey) {
-        state.activeTab = 'Todas';
-      }
+      if (state.activeTab === tabKey) activateHomeTab('Todas');
+      delete homeTabContexts[tabKey];
       if ($('style-tabs')) $('style-tabs').dataset.lastHtml = '';
       if (typeof renderHome === 'function') renderHome({ skipEntryAnim: true });
       showToast(`"${target.name}" foi excluído.`, 'success');
@@ -6483,7 +6520,7 @@
             if (typeof saveCustomTabs === 'function') saveCustomTabs(false);
             closeCustomTabModal();
             if (targetKey) {
-              state.activeTab = targetKey;
+              activateHomeTab(targetKey);
             }
             if ($('style-tabs')) $('style-tabs').dataset.lastHtml = '';
             if (typeof renderHome === 'function') renderHome({ skipEntryAnim: true });

@@ -746,41 +746,9 @@
         } catch (e) {}
       })();
 
-      let _pendingHomeExpandNavClean = false;
-      const _collapseHomeExpandOnBackground = () => {
-        if (typeof hasAnyHomeExpanded === 'function' && hasAnyHomeExpanded()) {
-          if (typeof collapseAllHomeExpanded === 'function') collapseAllHomeExpanded(true);
-          _pendingHomeExpandNavClean = true;
-        }
-      };
-      const _cleanupHomeExpandOnForeground = () => {
-        const hadAny = (typeof hasAnyHomeExpanded === 'function' && hasAnyHomeExpanded());
-        if (hadAny && typeof collapseAllHomeExpanded === 'function') {
-          collapseAllHomeExpanded(true);
-        }
-        if ((hadAny || _pendingHomeExpandNavClean) && typeof popNav === 'function') {
-          _pendingHomeExpandNavClean = false;
-          popNav('home-expand');
-        }
-      };
-      window.addEventListener('pagehide', _collapseHomeExpandOnBackground);
-      window.addEventListener('pageshow', _cleanupHomeExpandOnForeground);
-      try {
-        const capApp = window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.App;
-        if (capApp && typeof capApp.addListener === 'function') {
-          capApp.addListener('appStateChange', (st) => {
-            if (st && st.isActive === false) _collapseHomeExpandOnBackground();
-            else if (st && st.isActive === true) _cleanupHomeExpandOnForeground();
-          });
-        }
-      } catch (e) {}
-
+      // Backgrounding is not a new session: preserve expanded Home sections.
       document.addEventListener('visibilitychange', async () => {
-        if (document.hidden) {
-          _collapseHomeExpandOnBackground();
-          return;
-        }
-        _cleanupHomeExpandOnForeground();
+        if (document.hidden) return;
         if (state.micScrollEnabled && micCtx && micCtx.state === 'suspended') {
           micCtx.resume().catch(() => {});
         }
@@ -803,97 +771,39 @@
 
       // Drawer & Home Dock
       $('btn-open-drawer').addEventListener('click', openSideDrawer);
-      const navigateToHomeAllTab = () => {
-        if (typeof closeMetronomeView === 'function' && (
-          (typeof metronomeState !== 'undefined' && metronomeState.open) ||
-          ($('metronome-view') && !$('metronome-view').classList.contains('view-hidden'))
-        )) {
-          closeMetronomeView();
-        }
-        if (typeof closeTunerView === 'function' && (
-          (typeof tunerState !== 'undefined' && tunerState.open) ||
-          ($('tuner-view') && !$('tuner-view').classList.contains('view-hidden'))
-        )) {
-          closeTunerView();
-        }
-        if (typeof closeSideDrawer === 'function') closeSideDrawer();
-        if (typeof closeSettingsModal === 'function' && $('settings-modal') && $('settings-modal').classList.contains('open')) {
-          closeSettingsModal();
-        }
-        if (typeof closeAccountModal === 'function') closeAccountModal();
-        if (typeof closePlaylistSettingsModal === 'function') closePlaylistSettingsModal();
-        if (typeof closeRecentSettingsModal === 'function') closeRecentSettingsModal();
-        if (typeof closeCustomTabModal === 'function') closeCustomTabModal();
-        if (typeof closePlaylistViewModal === 'function') closePlaylistViewModal();
-        if (typeof closeQueueBuilderModal === 'function') closeQueueBuilderModal();
-        if (typeof closeOnlineModal === 'function') closeOnlineModal();
-        if ($('home-view') && $('home-view').classList.contains('is-repertoire-searching')) {
-          if (typeof exitRepertoireSearchMode === 'function') {
-            exitRepertoireSearchMode(true);
-          } else {
-            $('home-view').classList.remove('is-repertoire-searching');
-            if ($('home-search')) $('home-search').value = '';
-            if ($('home-search-popup')) $('home-search-popup').classList.add('view-hidden');
-            if ($('home-search-backdrop')) $('home-search-backdrop').classList.add('view-hidden');
-            if ($('home-cancel-search')) $('home-cancel-search').classList.add('view-hidden');
-            state.searchQuery = '';
-          }
-        }
-        const needTabReset = state.activeTab !== 'Todas' || !!state.homeGroupFilter || !!state.tabsExpanded || !!state.tabsReorderMode;
-        state.activeTab = 'Todas';
-        state.homeGroupFilter = null;
+      const navigateToHomeAllTab = (returning = false) => {
+        const wasHome = state.activeTab === 'Todas';
+        const homeView = $('home-view');
+        const wasSearching = homeView && homeView.classList.contains('is-repertoire-searching');
+        if (wasSearching && typeof exitRepertoireSearchMode === 'function') exitRepertoireSearchMode(true);
+        const needRender = !wasHome || !!state.tabsExpanded || !!state.tabsReorderMode;
+        if (!wasHome) activateHomeTab('Todas');
         state.tabsExpanded = false;
         state.tabsReorderMode = false;
-        if (needTabReset && typeof renderHome === 'function') {
-          renderHome({ skipEntryAnim: true });
-        }
-        if (window.cmSearchCollapse) window.cmSearchCollapse.resetHome(true);
-        const mainEl = $('home-content');
-        if (mainEl && mainEl.scrollTop > 0) {
-          try { mainEl.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { mainEl.scrollTop = 0; }
-        }
-        if (window.scrollY > 0) {
-          try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
-        }
+        if (needRender && typeof renderHome === 'function') renderHome({ skipEntryAnim: true });
+        if (wasHome && !returning && !wasSearching) scrollHomeToTop();
         if (typeof cmHaptic === 'function') cmHaptic(6);
       };
 
       if ($('btn-home-dock-home')) {
         $('btn-home-dock-home').addEventListener('click', (e) => {
           e.stopPropagation();
-          const hadExpanded = (typeof collapseAllHomeExpanded === 'function')
-            ? collapseAllHomeExpanded(false)
-            : !!(state.playlistsPanelOpen || state.looseSongsExpanded || state.recentSongsExpanded);
-          state.playlistsPanelOpen = false;
-          state.looseSongsExpanded = false;
-          state.recentSongsExpanded = false;
-          if (typeof tunerState !== 'undefined' && tunerState.open && typeof closeTunerView === 'function') {
-            closeTunerView(true);
+          // Dismissing a dock popup returns to the underlying page, not a new Home.
+          if (typeof tunerState !== 'undefined' && tunerState.open) {
+            closeTunerView();
+          } else if (typeof metronomeState !== 'undefined' && metronomeState.open) {
+            closeMetronomeView();
+          } else if ($('queue-builder-modal') && !$('queue-builder-modal').classList.contains('view-hidden')) {
+            closeQueueBuilderModal(true, true);
+            if (typeof popNavTo === 'function') popNavTo('queue-modal');
+          } else {
+            navigateToHomeAllTab();
           }
-          if (typeof metronomeState !== 'undefined' && metronomeState.open && typeof closeMetronomeView === 'function') {
-            closeMetronomeView(true);
-          }
-          if ($('queue-builder-modal') && !$('queue-builder-modal').classList.contains('view-hidden') && typeof closeQueueBuilderModal === 'function') {
-            closeQueueBuilderModal(false, true);
-          }
-          navigateToHomeAllTab();
           if ($('btn-home-tuner')) $('btn-home-tuner').classList.remove('active');
           if ($('btn-home-metronome')) $('btn-home-metronome').classList.remove('active');
           if ($('btn-create-quick-queue')) $('btn-create-quick-queue').classList.remove('active');
           if ($('btn-home-search')) $('btn-home-search').classList.remove('active');
-          if ($('btn-home-dock-home')) $('btn-home-dock-home').classList.add('active');
-          const homeTabsRail = $('home-tabs-primary-row');
-          if (homeTabsRail && homeTabsRail.scrollLeft > 0) {
-            homeTabsRail.scrollTo({ left: 0, behavior: 'smooth' });
-          }
-          const homeTabsInd = $('home-tabs-sliding-indicator');
-          if (homeTabsInd) {
-            homeTabsInd.style.opacity = '0';
-            homeTabsInd.style.width = '0px';
-          }
-          if (hadExpanded && typeof renderHome === 'function') {
-            renderHome({ skipEntryAnim: true });
-          }
+          if ($('btn-home-dock-home')) $('btn-home-dock-home').classList.toggle('active', state.activeTab === 'Todas');
         });
       }
       initTunerListeners();
@@ -944,9 +854,7 @@
           if ($('home-view') && $('home-view').classList.contains('is-repertoire-searching') && typeof exitRepertoireSearchMode === 'function') {
             exitRepertoireSearchMode(true, true);
           }
-          if (typeof metronomeState !== 'undefined' && metronomeState.open && typeof closeMetronomeView === 'function') {
-            closeMetronomeView(true);
-          }
+          // openTunerView handles replacement of the metronome history entry.
         }, true);
       }
       if ($('btn-home-metronome')) {
@@ -959,9 +867,7 @@
           if ($('home-view') && $('home-view').classList.contains('is-repertoire-searching') && typeof exitRepertoireSearchMode === 'function') {
             exitRepertoireSearchMode(true, true);
           }
-          if (typeof tunerState !== 'undefined' && tunerState.open && typeof closeTunerView === 'function') {
-            closeTunerView(true);
-          }
+          // openMetronomeView handles replacement of the tuner history entry.
           if (typeof openMetronomeView === 'function') openMetronomeView();
         });
       }
@@ -1636,10 +1542,14 @@
         $('btn-dock-home').addEventListener('click', (e) => {
           e.preventDefault();
           e.stopPropagation();
-          state.activeTab = 'Todas';
-          state.homeGroupFilter = null;
-          closeReader(false);
-          if (typeof navigateToHomeAllTab === 'function') navigateToHomeAllTab();
+          if (state.activeTab !== 'Todas') {
+            if (typeof popNavTo === 'function') popNavTo('home-tab');
+            activateHomeTab('Todas', true);
+          } else if (typeof popNavTo === 'function') {
+            popNavTo('reader');
+          }
+          closeReader(true);
+          if (typeof navigateToHomeAllTab === 'function') navigateToHomeAllTab(true);
         });
       }
       $('cifra-content').addEventListener('click', (e) => {

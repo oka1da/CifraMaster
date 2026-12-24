@@ -10,6 +10,7 @@
   let currentTabs = [];
   let currentActiveTab = 'Todas';
   const scrollPositions = Object.create(null);
+  let homeScrollSuspended = false;
   let isProgrammaticSlide = false;
   let onTabActivatedCb = null;
   let preloadTimer = null;
@@ -53,18 +54,16 @@
 
   function saveScrollForTab(tabKey) {
     const slide = getSlideEl(tabKey);
-    if (slide) {
-      scrollPositions[tabKey] = slide.scrollTop || 0;
+    if (!homeScrollSuspended && slide && slide.dataset.pagerScrollKey && slide.clientHeight > 0) {
+      scrollPositions[slide.dataset.pagerScrollKey] = slide.scrollTop || 0;
     }
   }
 
   function restoreScrollForTab(tabKey) {
     const slide = getSlideEl(tabKey);
-    if (slide) {
-      const saved = Number(scrollPositions[tabKey] || 0);
-      if (saved > 0) {
-        slide.scrollTop = saved;
-      }
+    if (slide && slide.dataset.pagerScrollKey && slide.clientHeight > 0) {
+      const saved = Number(scrollPositions[slide.dataset.pagerScrollKey] || 0);
+      slide.scrollTop = saved;
       if (tabKey === currentActiveTab && window.cmSearchCollapse && typeof window.cmSearchCollapse.syncHomeScroller === 'function') {
         window.cmSearchCollapse.syncHomeScroller(slide);
       }
@@ -346,6 +345,7 @@
   }
 
   function destroy() {
+    saveScrollForTab(currentActiveTab);
     stopAnimRaf();
     if (metricsRetryRafId) {
       cancelAnimationFrame(metricsRetryRafId);
@@ -398,7 +398,8 @@
         slide.className = 'swiper-slide home-pager-slide';
         slide.dataset.pagerTab = tabKey;
         slide.addEventListener('scroll', () => {
-          scrollPositions[tabKey] = slide.scrollTop || 0;
+          if (homeScrollSuspended || !slide.isConnected || !slide.dataset.pagerScrollKey || !slide.clientHeight) return;
+          scrollPositions[slide.dataset.pagerScrollKey] = slide.scrollTop || 0;
           if (tabKey === currentActiveTab && window.cmSearchCollapse && typeof window.cmSearchCollapse.onHomeScroll === 'function') {
             window.cmSearchCollapse.onHomeScroll(slide);
           }
@@ -554,12 +555,15 @@
         const slide = getSlideEl(tabKey);
         if (!slide) return;
         try {
-          const html = buildPreviewHtml(tabKey);
-          if (typeof html === 'string') {
-            const cleaned = stripIds(html);
-            if (slide.dataset.lastPreviewKey !== cleaned) {
+          const preview = buildPreviewHtml(tabKey);
+          if (preview && typeof preview.html === 'string') {
+            const cleaned = stripIds(preview.html);
+            if (tabKey === currentActiveTab) return;
+            if (slide.dataset.lastPreviewKey !== cleaned || slide.dataset.pagerScrollKey !== preview.scrollKey) {
+              saveScrollForTab(tabKey);
               if (tabKey === 'Todas') restoreHomeQuickQueueBar();
               slide.dataset.lastPreviewKey = cleaned;
+              slide.dataset.pagerScrollKey = preview.scrollKey;
               slide.innerHTML = cleaned;
               if (tabKey === 'Todas') mountHomeQuickQueueBar();
               restoreScrollForTab(tabKey);
@@ -580,6 +584,14 @@
     preloadNeighbors,
     saveScrollForTab,
     restoreScrollForTab,
+    suspendScrollMemory() {
+      saveScrollForTab(currentActiveTab);
+      homeScrollSuspended = true;
+    },
+    resumeScrollMemory() {
+      restoreScrollForTab(currentActiveTab);
+      homeScrollSuspended = false;
+    },
     restoreHomeQuickQueueBar,
     mountHomeQuickQueueBar,
     syncPillsUi: syncDockAndAria,

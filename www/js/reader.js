@@ -621,6 +621,9 @@
       syncEditButtonAppearance();
 
       if (typeof cancelHideAnim === 'function') cancelHideAnim($('reader-view'));
+      if (!wasReaderOpen && window.homePager && window.homePager.isActive()) {
+        window.homePager.suspendScrollMemory();
+      }
       $('home-view').classList.add('view-hidden');
       $('reader-view').classList.remove('view-hidden');
       if (!wasReaderOpen) pushNav('reader');
@@ -769,6 +772,9 @@
         else popNav('reader');
       }
       renderHome({ skipEntryAnim: true });
+      if (window.homePager) {
+        window.homePager.resumeScrollMemory();
+      }
       if (typeof hideWithAnim === 'function' && !rvEl.classList.contains('view-hidden')) {
         hideWithAnim(rvEl, 170);
       } else {
