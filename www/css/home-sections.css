@@ -11460,11 +11460,10 @@ html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide :is(.so
 :root[data-theme="light"] #home-view:not(.is-stage-home) .home-dock .dock-item {
   --dock-active-fg: color-mix(in srgb, var(--chord-color, #d97706) 72%, var(--text));
 }
-#home-view:not(.is-stage-home) .home-dock .dock-item::before {
-  background: color-mix(in srgb, var(--dock-active-fg) 12%, transparent);
-}
-:root[data-theme="light"] #home-view:not(.is-stage-home) .home-dock .dock-item::before {
-  background: color-mix(in srgb, var(--dock-active-fg) 10%, transparent);
+/* Sem pílula individual: apenas ícone e texto sinalizam o item ativo
+   nos temas claro e escuro. Mantém a transição de cor do pager. */
+#home-view:not(.is-stage-home) #home-dock-wrap .home-dock .dock-item::before {
+  content: none !important;
 }
 
 /* O toolbar no pager também usa altura compacta sem cortar as ações de 40px. */
