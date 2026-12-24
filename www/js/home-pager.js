@@ -52,6 +52,28 @@
     return null;
   }
 
+  // The fade belongs to the visible scroll viewport, never to the header controls.
+  function syncHomeHeaderFade(scroller) {
+    const view = document.getElementById('home-view');
+    if (!view) return;
+    const y = scroller ? Math.max(0, Number(scroller.scrollTop) || 0) : 0;
+    const fade = Math.min(1, y / 16).toFixed(2);
+    // The group detail has its own sticky subheader. When pinned, move the
+    // fade to its bottom edge to keep its back button and title fully readable.
+    const detail = y > 0 && scroller ? scroller.querySelector('.home-cat-detail-head') : null;
+    const detailPinned = !!(detail && detail.getBoundingClientRect().top <= scroller.getBoundingClientRect().top + 1);
+    if (view.style.getPropertyValue('--cm-home-header-fade') !== fade) {
+      view.style.setProperty('--cm-home-header-fade', fade);
+    }
+    view.classList.toggle('has-pinned-home-detail-header', detailPinned);
+  }
+
+  // Also covers the plain Home scroller when the horizontal pager is inactive.
+  document.addEventListener('scroll', (ev) => {
+    const active = swiperInstance ? getSlideEl(currentActiveTab) : getHost();
+    if (active && ev.target === active && !homeScrollSuspended) syncHomeHeaderFade(active);
+  }, { capture: true, passive: true });
+
   function saveScrollForTab(tabKey) {
     const slide = getSlideEl(tabKey);
     if (!homeScrollSuspended && slide && slide.dataset.pagerScrollKey && slide.clientHeight > 0) {
@@ -64,6 +86,7 @@
     if (slide && slide.dataset.pagerScrollKey && slide.clientHeight > 0) {
       const saved = Number(scrollPositions[slide.dataset.pagerScrollKey] || 0);
       slide.scrollTop = saved;
+      if (tabKey === currentActiveTab) syncHomeHeaderFade(slide);
       if (tabKey === currentActiveTab && window.cmSearchCollapse && typeof window.cmSearchCollapse.syncHomeScroller === 'function') {
         window.cmSearchCollapse.syncHomeScroller(slide);
       }
@@ -366,6 +389,7 @@
     }
     currentTabs = [];
     lastAppliedFloat = -1;
+    syncHomeHeaderFade(null);
   }
 
   function ensurePager(tabs, activeTab, onTabActivated) {
@@ -450,6 +474,7 @@
             currentActiveTab = newTab;
             syncDockAndAria(newTab);
             const nextSlideEl = getSlideEl(newTab);
+            syncHomeHeaderFade(nextSlideEl);
             if (window.cmSearchCollapse) {
               if (window.cmSearchCollapse.isHomeCollapsedOrAnimating && window.cmSearchCollapse.isHomeCollapsedOrAnimating()) {
                 window.cmSearchCollapse.expandHomeSlow(nextSlideEl);
@@ -495,6 +520,7 @@
     refreshTabMetrics();
     syncDockAndAria(currentActiveTab);
     const activeSlideEl = getSlideEl(currentActiveTab);
+    syncHomeHeaderFade(activeSlideEl);
     if (needRebuild && window.cmSearchCollapse && typeof window.cmSearchCollapse.resetHome === 'function') {
       window.cmSearchCollapse.resetHome(true, activeSlideEl);
     }
@@ -513,6 +539,7 @@
     currentActiveTab = tabKey;
     syncDockAndAria(tabKey);
     const targetSlideEl = getSlideEl(tabKey);
+    syncHomeHeaderFade(targetSlideEl);
     if (window.cmSearchCollapse) {
       if (!instant && window.cmSearchCollapse.isHomeCollapsedOrAnimating && window.cmSearchCollapse.isHomeCollapsedOrAnimating()) {
         window.cmSearchCollapse.expandHomeSlow(targetSlideEl);

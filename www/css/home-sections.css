@@ -11498,3 +11498,28 @@ html:root #home-view:not(.is-stage-home) #home-content .home-pager-slide[data-pa
   .home-dock:not(:has(.dock-item.active:not(#btn-home-dock-home))) #btn-home-dock-home .dock-label {
   color: var(--dock-active-fg) !important;
 }
+
+/* Fade de rolagem no topo: usa o fundo do tema, sem deslocar a lista
+   nem capturar eventos de toque. No início da lista a opacidade é zero. */
+#home-view:not(.is-stage-home):not(.is-repertoire-searching) > .home-header::after,
+#home-view:not(.is-stage-home):not(.is-repertoire-searching).has-pinned-home-detail-header
+  #home-content .home-pager-slide.swiper-slide-active .home-cat-detail-head::after,
+#home-view:not(.is-stage-home):not(.is-repertoire-searching).has-pinned-home-detail-header
+  #home-content:not(.is-home-pager-host) .home-cat-detail-head::after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: 16px;
+  background: linear-gradient(to bottom, var(--bg) 0%, transparent 100%);
+  opacity: var(--cm-home-header-fade, 0);
+  pointer-events: none;
+  z-index: 1;
+}
+
+/* Se um subcabeçalho de grupo está fixado, o fade fica abaixo dele,
+   e não sobre o título ou o botão Voltar. */
+#home-view:not(.is-stage-home).has-pinned-home-detail-header > .home-header::after {
+  opacity: 0;
+}
