@@ -599,7 +599,10 @@ function initSettingsListeners() {
           Object.entries(colors).forEach(([name, value]) => preview.style.setProperty(name, value));
         }
         const applyBtn = $('btn-cfg-theme-apply');
-        if (applyBtn) applyBtn.disabled = JSON.stringify(tokens.cfg) === JSON.stringify(saved);
+        const applyWrap = $('cfg-theme-apply-wrap');
+        const hasChanges = JSON.stringify(tokens.cfg) !== JSON.stringify(saved);
+        if (applyBtn) applyBtn.disabled = !hasChanges;
+        if (applyWrap) applyWrap.hidden = !hasChanges;
         const ranges = (typeof THEME_FINETUNE_RANGES !== 'undefined' && THEME_FINETUNE_RANGES[mode])
           ? THEME_FINETUNE_RANGES[mode]
           : {};

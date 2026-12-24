@@ -1740,7 +1740,7 @@
 }
 .cfg-theme-scroll-body {
   display: block !important;
-  flex: 1 1 0 !important;
+  flex: 0 1 auto !important;
   min-height: 0 !important;
   overflow-y: auto !important;
   overflow-x: hidden !important;
@@ -1759,7 +1759,6 @@
 }
 
 .cfg-theme-live-preview {
-  grid-area: 1 / 1;
   display: flex;
   flex-direction: column;
   gap: 10px;
@@ -1771,17 +1770,15 @@
 .cfg-preview-pills {
   display: flex;
   align-items: center;
-  gap: 1px;
-  min-height: 36px;
-  padding-right: 56px;
+  gap: 2px;
   overflow: hidden;
   color: var(--text-muted);
-  font-size: 0.6rem;
+  font-size: 0.64rem;
   font-weight: 600;
   white-space: nowrap;
 }
 .cfg-preview-pills span {
-  padding: 5px 3px;
+  padding: 5px 6px;
   border-radius: 999px;
 }
 .cfg-preview-pills .is-active {
@@ -1829,6 +1826,7 @@
 .cfg-preview-play svg {
   width: 14px;
   height: 14px;
+  transform: translateX(1px);
 }
 .cfg-preview-dock {
   display: grid;
@@ -2178,24 +2176,24 @@
 }
 #settings-modal .cfg-theme-preview-fixed {
   box-sizing: border-box;
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
   margin: 16px 16px 0;
   padding: 16px;
   border-radius: 16px;
   overflow: hidden;
   background: var(--bg-card);
 }
-.cfg-theme-preview-heading {
-  grid-area: 1 / 1;
-  justify-self: end;
-  align-self: start;
-  z-index: 1;
-  margin: 8px;
+.cfg-theme-apply-wrap {
+  display: flex;
+  flex: 0 0 auto;
+  justify-content: flex-end;
+  padding: 0 16px max(8px, env(safe-area-inset-bottom, 0px));
+}
+.cfg-theme-apply-wrap[hidden] {
+  display: none;
 }
 .cfg-theme-apply-btn {
-  min-height: 36px;
-  padding: 0 2px;
+  min-height: 44px;
+  padding: 0 16px;
   border: 0;
   background: transparent;
   color: var(--text);
@@ -2244,6 +2242,21 @@
     padding: 2px 1px;
   }
 }
+@media (min-height: 441px) and (max-height: 580px) {
+  #settings-modal .cfg-theme-preview-fixed {
+    padding: 8px;
+  }
+  .cfg-theme-live-preview {
+    gap: 4px;
+    padding: 4px;
+  }
+  .cfg-preview-setlist {
+    padding: 4px 10px;
+  }
+  .cfg-preview-dock span {
+    padding: 0 1px;
+  }
+}
 @media (min-width: 480px) and (max-height: 440px) {
   .cfg-theme-live-preview {
     display: grid;
@@ -2254,7 +2267,7 @@
   }
 }
 #settings-modal .cfg-theme-controls {
-  gap: 4px !important;
+  gap: 12px !important;
   padding: 10px 16px 12px !important;
 }
 #settings-modal .cfg-preset-item {
